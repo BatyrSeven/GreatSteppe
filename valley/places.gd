@@ -1,0 +1,110 @@
+extends Node3D
+const Town=preload("res://valley/town.gd")
+const Nomads=preload("res://valley/nomads.gd")
+const Caravan=preload("res://valley/caravan.gd")
+const FIRST:=6
+const CARAVAN:=11
+var caravan:=Caravan.new()
+var clay:=ShaderMaterial.new()
+var models: Array[MeshInstance3D]=[]
+var specs: Array
+var camp_key: Array=[]
+const Homes=preload("res://valley/households.gd")
+
+func build(field: RefCounted,scenery: RefCounted) -> void:
+	specs=field.sites
+	clay.shader=preload("res://valley/miniatures.gdshader")
+	clay.set_shader_parameter("grain",field.detail)
+	for s: Dictionary in specs:
+		var node:=MeshInstance3D.new()
+		match s.id:
+			"city": node.mesh=Town.new().city()
+			"grain","craft": node.mesh=Town.new().village(s.id=="grain")
+			"horde","tribe":
+				var k:=1. if s.id=="horde" else .66
+				node.mesh=Nomads.new().camp(s.id=="horde")
+				node.scale=Vector3.ONE*k
+				scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,s.id=="tribe")
+			"silk":
+				node.free()
+				var animal:=clay.duplicate() as ShaderMaterial
+				animal.set_shader_parameter("livestock",true)
+				caravan.create(self,field,animal)
+				continue
+		node.scale*=float(s.scale)
+		node.name=s.id
+		node.position=Vector3(s.x,s.y,s.z)
+		node.material_override=clay
+		models.append(node)
+		add_child(node)
+
+	occlusion(field.land)
+
+func occlusion(material: ShaderMaterial) -> void:
+	# Soft contact under painted miniatures. Coordinates are local to the central valley.
+	var width:=1536
+	var data:=PackedByteArray()
+	data.resize(width*width)
+	for model in models:
+		if not model.visible: continue
+		for foot: Vector4 in model.mesh.get_meta("footprints"):
+			var r:=Vector2(foot.z,foot.w)*model.scale.x*12.
+			var pos:=model.position+Vector3(foot.x,0,foot.y)*model.scale.x
+			var c:=(Vector2(pos.x,pos.z)+Vector2(64,64))*12.+r*.18
+			for y in range(floori(c.y-r.y*1.65),ceili(c.y+r.y*1.65)):
+				if y<0 or y>=width: continue
+				for x in range(floori(c.x-r.x*1.65),ceili(c.x+r.x*1.65)):
+					if x<0 or x>=width: continue
+					var d:=((Vector2(x,y)-c)/r).length()
+					var i:=y*width+x
+					data[i]=maxi(data[i],roundi(255.*(1.-smoothstep(.59,1.61,d))))
+	var tex:=Image.create_from_data(width,width,false,Image.FORMAT_R8,data)
+	tex.generate_mipmaps()
+	material.set_shader_parameter("contact",ImageTexture.create_from_image(tex))
+
+func center(index: int) -> Vector3:
+	if index==CARAVAN: return caravan.center()
+	var s: Dictionary=specs[index-FIRST]
+	return Vector3(s.x,s.y+s.top*.38,s.z)
+
+func pick(cam: Camera3D,point: Vector2) -> int:
+	var origin:=cam.project_ray_origin(point)
+	var dir:=cam.project_ray_normal(point)
+	if caravan.pick(origin,dir): return CARAVAN
+	var nearest:=INF
+	var hit:=-1
+	for i in models.size():
+		var node:=models[i]
+		if not node.visible: continue
+		var inverse:=node.transform.affine_inverse()
+		var local: Variant=node.get_aabb().intersects_ray(inverse*origin,inverse.basis*dir)
+		if local==null: continue
+		var dist:=origin.distance_to(node.transform*local)
+		if dist<nearest:
+			hit=FIRST+i
+			nearest=dist
+	return hit
+
+func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
+	var key:=[r.camp,r.packed,r.captive,r.buildings.size()]
+	if camp_key==key: return
+	var node:=models[3]
+	var s: Dictionary=specs[3]
+	var start:=r.camp.distance_to(Homes.START)<.01
+	var k:=.85 if start else .61
+	var ground: float=1.85 if start else field.altitude(r.camp.x,r.camp.y)
+	var standing:=not r.packed and not r.captive
+	var rebuild: bool=camp_key.is_empty() or camp_key[3]!=r.buildings.size()
+	camp_key=key
+	if rebuild: node.mesh=Nomads.new().camp(true,2 in r.buildings,3 in r.buildings)
+	node.visible=standing
+	node.position=Vector3(r.camp.x,ground,r.camp.y)
+	node.scale=Vector3.ONE*k
+	s.x=r.camp.x
+	s.y=ground
+	s.z=r.camp.y
+	s.top=5.9*k
+	var flat:=Vector4(s.x,s.z,ground,1. if standing and not start else 0.)
+	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.timber]:
+		mat.set_shader_parameter("encampment",flat)
+	occlusion(field.land)

@@ -1,0 +1,87 @@
+extends RefCounted
+
+const March=preload("res://valley/march.gd")
+const STEP:=50
+var game: Node
+var sim: March
+var scroll: ScrollContainer
+
+func _init(root: Node,state: March) -> void:
+	game=root
+	sim=state
+
+func toggle(id: int) -> void:
+	var top:=scroll.scroll_vertical if is_instance_valid(scroll) else 0
+	sim.toggle_row(id)
+	game.columns.refresh()
+	game.orders.updated()
+	if sim.dispatching() and game.view.zoom_goal<48.:
+		game.go(1)
+	if is_instance_valid(scroll): scroll.set_deferred("scroll_vertical",top)
+
+func row_view(parent: Control,row: Dictionary,mine: bool,width: int) -> void:
+	var chosen:=sim.marked.has(row.id)
+	var training: bool=row.get("ready",0)>sim.season
+	if training: mine=false
+	var fill: Color=Color("23564f") if chosen else game.DEEP
+	var tint: Color=game.GOLD if chosen else game.MUTED
+	var cell:=Button.new()
+	cell.name="Squad%d"%row.id
+	cell.set_meta("squad",row.id)
+	cell.custom_minimum_size=Vector2(0,STEP-5)
+	cell.focus_mode=Control.FOCUS_NONE
+	cell.add_theme_stylebox_override("normal",game.box(fill,game.GOLD if chosen else game.DIM,4))
+	for mode in ["hover","pressed"]:
+		cell.add_theme_stylebox_override(mode,game.box(fill.lightened(.12),game.GOLD,4))
+	if mine:
+		cell.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		cell.pressed.connect(toggle.bind(row.id))
+		cell.pressed.connect(game.sounds.play.bind("tap"))
+		cell.tooltip_text="Снять отметку" if chosen else "Выбрать для отдельного приказа ПКМ"
+	else:
+		cell.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(cell)
+	var kind: String="%d-я сотня"%row.id if row.mounted else "Пехота · %d"%row.id
+	if training: kind="Обучение"
+	var ratio: float=float(row.size_now)/row.full
+	var state: Color=game.MUTED if training else (game.GREEN if ratio>=.99 else (game.GOLD if ratio>=.5 else game.RED))
+	game.icon(cell,"horse" if row.mounted else "foot",10,10,24,game.GOLD if mine else game.RED)
+	game.label(cell,kind,43,0,135,32,16,game.MILK,game.strong)
+	var right:=width-37 if mine else width-13
+	game.label(cell,"%d / %d"%[row.size_now,row.full],right-94,0,94,32,16,state,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.stripe(cell,43,32,right-43,4,game.DIM)
+	game.stripe(cell,43,32,(right-43)*ratio,4,state)
+	if mine:
+		var check: Panel=game.panel(cell,width-26,14,16,16,game.DARK,tint,3)
+		check.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		if chosen: game.stripe(cell,width-23,17,10,10,game.GOLD)
+
+func draw_list(host: Panel) -> int:
+	var unit: Dictionary=sim.forces[sim.selected]
+	var n: int=unit.rows.size()
+	var move:=sim.movers()
+	var mine:=sim.own()
+	var range_text:=("%.1f из %d ОД"%[March.left(move),March.speed(move)]).replace(".",",")
+	game.label(host,"В строю  ·  %d"%March.number(unit),16,45,164,32,17,game.MILK,game.strong)
+	game.label(host,range_text,167,45,175,32,17,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.ornament(host,15,82,329)
+	game.label(host,"ОТРЯДЫ   /   %d"%n,16,88,163,33,14,game.GOLD,game.strong)
+	if mine and not sim.marked.is_empty():
+		game.button(host,"Снять отметки",182,88,161,31,toggle.bind(-1),"","bare")
+	else:
+		game.label(host,"ЧИСЛЕННОСТЬ",174,89,166,31,13,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	var height:=mini(5,n)*STEP
+	var rows: VBoxContainer=game.scroll_box(host,15,124,329,height)
+	scroll=rows.get_parent()
+	rows.add_theme_constant_override("separation",5)
+	for row: Dictionary in unit.rows:
+		row_view(rows,row,mine and sim.meetings.is_empty(),309 if n>5 else 329)
+	var y:=124+height
+	if mine:
+		var hint: String="ПКМ  ·  отправить всю армию"
+		if not sim.meetings.is_empty(): hint="Войска идут на соединение"
+		elif sim.partial(): hint="ПКМ  ·  отделить и отправить %d"%March.number(move)
+		game.label(host,hint,15,y,328,31,16,game.GOLD if sim.partial() else game.MUTED,game.strong)
+	else:
+		game.label(host,"Зона встречи  ·  3 ед." if sim.war else "Нейтральный дозор охраняет округ",16,y,324,31,16)
+	return y+37

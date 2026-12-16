@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://valley/valley.gd" id="1"]
+[ext_resource type="Script" path="res://valley/orbit.gd" id="2"]
+
+[ext_resource type="Script" path="res://valley/places.gd" id="3"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.61,0.72,0.77,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.73,0.79,0.92,1)
+ambient_light_energy = 0.54
+reflected_light_source = 1
+
+[node name="ShuValley" type="Node"]
+script = ExtResource("1")
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-33,-124,0)
+light_color = Color(1,0.905,0.741,1)
+light_energy = 1.02
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 0.72
+directional_shadow_mode = 0
+directional_shadow_max_distance = 355.0
+
+[node name="Landscape" type="Node3D" parent="."]
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Settlements" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="View" type="Camera3D" parent="."]
+projection = 1
+size = 67.0
+near = 1.0
+far = 720.0
+current = true
+script = ExtResource("2")
+
+[node name="HUD" type="CanvasLayer" parent="."]

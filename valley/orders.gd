@@ -1,0 +1,501 @@
+extends Control
+## Map orders and feedback share a single preview with the movement simulation.
+const March=preload("res://valley/march.gd")
+const Columns=preload("res://valley/columns.gd")
+const Roster=preload("res://valley/roster.gd")
+const Center=preload("res://valley/center_card.gd")
+var center_card: Center
+var pending_action: Dictionary={}
+var list: Roster
+var aiming:=false
+var pointer:=Vector2.ZERO
+const CAMP:=9
+const Places=preload("res://valley/places.gd")
+var game: Node
+var sim: March
+var figures: Columns
+var top: Panel
+var notice: Panel
+var prompt: Label
+var shade: Panel
+var journal: Panel
+var last_order: Dictionary={}
+var badges: Dictionary={}
+var warning:=""
+var last_key: Array=[]
+var age:=0.
+var feedback_pos:=Vector2.ZERO
+var open_book:=false
+var hover:=-1
+
+func setup(root: Node, state: March, models: Columns) -> void:
+	game=root
+	sim=state
+	list=Roster.new(root,state)
+	center_card=Center.new(root,state)
+	figures=models
+	figures.joined.connect(func(): updated(sim.message))
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func layout(w: float,h: float) -> void:
+	top=game.panel(game.hud,w-513,18,401,68,Color("102526f5"),game.LINE,6)
+	game.button(top,"Дипломатия",6,9,164,50,game.diplomacy.open,"dip","flat","Обзор отношений между фракциями · F2")
+	game.button(top,"",174,9,43,50,book,"book","flat","Летопись · B")
+	game.mode_button=game.button(top,"Авто",221,9,80,50,game.cycle_layer,"","flat","Авто → Рельеф → Атлас   ·   M")
+	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
+	game.button(top,"",352,9,43,50,game.menu,"menu","flat","Меню   ·   Esc")
+	game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
+	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
+	notice.visible=false
+	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	prompt=game.label(notice,"",6,2,614,36,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	shade=game.panel(game.hud,0,0,w,h,Color("0615157a"))
+	journal=game.panel(shade,(w-644)*.5,(h-436)*.5,644,436,game.DEEP,game.GOLD,7)
+	shade.visible=false
+	open_book=false
+	refresh_text()
+
+func book() -> void:
+	if game.help.visible: return
+	open_book=not open_book
+	shade.visible=open_book
+	if not open_book: return
+	game.view.drag=0
+	cancel_aim()
+	for n in journal.get_children(): n.queue_free()
+	game.label(journal,"Летопись похода",22,15,482,37,24,game.MILK,game.bold)
+	game.button(journal,"",581,14,44,39,book,"close","flat")
+	game.ornament(journal,19,67,604)
+	var rows: VBoxContainer=game.scroll_box(journal,22,82,602,274)
+	for i in range(sim.logbook.size()-1,-1,-1):
+		var line:=Label.new()
+		line.text=sim.logbook[i]
+		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		line.add_theme_color_override("font_color",game.MILK if i==sim.logbook.size()-1 else game.MUTED)
+		rows.add_child(line)
+	game.button(journal,"Заново",24,372,149,42,confirm.bind("reset"),"load","flat","Вернуться к весне 1465 года")
+	game.button(journal,"К карте",392,372,228,42,book,"map","active")
+
+func refresh_text() -> void:
+	game.resources.refresh()
+	game.month_button.text=sim.date()
+	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
+
+func tell(message: String,bad:=false) -> void:
+	prompt.text=message
+	prompt.add_theme_color_override("font_color",game.RED if bad else game.MILK)
+	notice.visible=message!=""
+
+func updated(text: String="",bad:=false) -> void:
+	cancel_aim()
+	warning=""
+	if text:
+		tell(text,bad)
+		age=4.7 if bad else 3.0
+		feedback_pos=get_local_mouse_position()
+	else:
+		age=0.
+		tell("")
+	refresh_text()
+	game.show_detail()
+
+func deselect() -> void:
+	center_card.page=Center.TROOPS
+	sim.choose(-1)
+	figures.refresh()
+	updated()
+
+func choose(id: int,focus:=false) -> void:
+	if id not in sim.forces: return
+	if figures.active>=0: figures.finish()
+	game.map_text.selected=-1
+	game.follow=false
+	center_card.page=Center.TROOPS
+	sim.choose(id)
+	figures.refresh()
+	updated()
+	if focus:
+		var p: Vector2=sim.forces[id].p
+		game.view.preset(1)
+		game.view.goal=p
+		game.sync()
+	game.sounds.play("tap")
+
+func cycle() -> void:
+	var ids: Array=[]
+	for id: int in sim.forces:
+		if not sim.forces[id].foreign: ids.append(id)
+	if ids.is_empty():
+		game.select(6 if sim.realm.captive else CAMP)
+		return
+	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
+
+func next_season() -> void:
+	if sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
+	figures.finish()
+	var motions:=sim.end_season()
+	game.winter=sim.season%4==3
+	figures.play_orders(motions)
+	game.sync()
+	updated(sim.message)
+	game.sounds.play("season")
+
+func confirm(action: String) -> void:
+	if open_book: book()
+	cancel_aim()
+	warning=action
+	game.show_detail()
+
+func action_prompt(host: Panel) -> void:
+	host.visible=true
+	host.size.y=173
+	if warning=="source":
+		game.label(host,"Снабжение армии",16,12,327,34,22,game.GOLD,game.bold)
+		game.label(host,"Какой центр будет снабжать войска?",16,51,326,30,16)
+		game.button(host,"Ханская ставка",15,91,175,42,source.bind(9),"tent","active")
+		game.button(host,"Аккала",198,91,145,42,source.bind(6),"city","flat")
+		game.button(host,"",306,9,40,34,updated,"close","bare")
+		return
+	var msg: String={"reset":"Все приказы и потери будут сброшены.","last":"Ставка останется без охраны." if sim.realm.owned else "Последняя ставка останется без охраны."}[warning]
+	var title: String={"reset":"Начать заново?","last":"Забрать всю охрану?"}[warning]
+	game.label(host,title,15,13,331,36,21,game.GOLD,game.bold)
+	game.label(host,msg,15,56,332,32,15)
+	game.button(host,"Отмена",15,111,127,44,updated,"","flat")
+	game.button(host,"Подтвердить",152,111,191,44,accept,"","war")
+
+func source(site: int) -> void:
+	pending_action.supply=site
+	execute(pending_action,true)
+
+func accept() -> void:
+	match warning:
+		"last": execute(pending_action,true)
+		"reset":
+			sim.reset()
+			figures.finish()
+			game.winter=false
+			game.home_view()
+			figures.refresh()
+			updated("Начало похода · весна 1465 года")
+
+func divide() -> void:
+	if figures.active>=0: figures.finish()
+	sim.divide()
+	figures.refresh()
+	updated(sim.message)
+
+func army_controls(host: Panel) -> void:
+	var u: Dictionary=sim.forces[sim.selected]
+	var mine:=not bool(u.foreign)
+	var name_text: String="Дозор Аккалы" if not mine else ("Войско хана" if u.foot and u.horse else ("Пехота хана" if u.foot else "Конница хана"))
+	host.visible=true
+	game.label(host,name_text,16,9,285,33,22,game.MILK,game.bold)
+	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
+	var y:=list.draw_list(host)
+	if not mine or not sim.meetings.is_empty():
+		host.size.y=y+10
+		return
+	if sim.realm.owned:
+		game.label(host,"Снабжение   ·   "+("Аккала" if u.source==6 else "Ханская ставка"),15,y,329,26,15,game.MUTED)
+		y+=31
+	if not u.plan.is_empty():
+		var when: String=["весны","лета","осени","зимы"][u.plan.due%4]
+		game.label(host,"Переход в конце "+when,16,y,208,39,16,game.GOLD,game.strong)
+		game.button(host,"Отменить",230,y,114,39,stop_march,"","flat","Отменить переход")
+		y+=47
+	if March.can_divide(u):
+		game.button(host,"Отделить выбранных" if sim.partial() else "Разделить армию",15,y,329,41,divide,"split","flat","Разделить на месте",sim.marked.size()==u.rows.size())
+		y+=48
+	for id: int in sim.forces:
+		var other: Dictionary=sim.forces[id]
+		if id==u.id or other.foreign or u.p.distance_to(other.p)>.03: continue
+		game.button(host,"Соединить с отрядом · %d"%March.number(other),15,y,329,38,join.bind(id),"merge","active")
+		y+=45
+		break
+	host.size.y=y+10
+
+func stop_march() -> void:
+	sim.cancel_plan()
+	updated(sim.message)
+
+func join(id: int) -> void:
+	execute({"p":Vector2.ZERO,"join":id,"back":false})
+
+func reserve(shapes: Array[Rect2]) -> void:
+	badges.clear()
+	if notice.visible: shapes.append(notice.get_rect())
+	for id: int in sim.forces:
+		if not figures.columns.has(id): continue
+		var pos: Vector3=figures.columns[id].position
+		var head: Vector2=game.view.unproject_position(pos+Vector3.UP*4.3)
+		var rect:=Rect2(head.round()-Vector2(40,38),Vector2(80,32))
+		for level in 9:
+			# Keep a banner visible if the top bars leave no space above.
+			if level==7: rect.position=head.round()+Vector2(17,-18)
+			if level==8: rect.position=head.round()-Vector2(97,18)
+			var fits:=Rect2(Vector2.ONE*4,size-Vector2.ONE*8).encloses(rect)
+			for used in shapes:
+				if used.grow(4).intersects(rect):
+					fits=false
+					break
+			if fits:
+				badges[id]=rect
+				shapes.append(rect)
+				break
+			rect.position.y-=37.
+
+	# Keep site titles clear of nearby figure groups at close zoom.
+	if game.view.size<48.:
+		for id: int in sim.forces:
+			var center: Vector2=game.view.unproject_position(figures.columns[id].position)
+			var extent: Vector2=Vector2(2.2,2.0)*size.y/game.view.size
+			shapes.append(Rect2(center-extent,extent*2.))
+
+func pick(pos: Vector2) -> int:
+	for id: int in badges:
+		if id in sim.forces and badges[id].has_point(pos): return id
+	var nearest: float=maxf(12.,size.y/game.view.size*1.65)
+	var chosen:=-1
+	for id: int in sim.forces:
+		var p: Vector3=figures.columns[id].position
+		var a: Vector2=game.view.unproject_position(p)
+		var b: Vector2=game.view.unproject_position(p+Vector3.UP*3.8)
+		var d:=Geometry2D.get_closest_point_to_segment(pos,a,b).distance_to(pos)
+		if id==0:
+			for i in 4:
+				var cart: Vector3=figures.columns[0].get_child(i).global_position
+				d=minf(d,pos.distance_to(game.view.unproject_position(cart+Vector3.UP)))
+		if d<nearest:
+			nearest=d
+			chosen=id
+	return chosen
+
+func intent(pos: Vector2) -> Dictionary:
+	var id:=pick(pos)
+	if id!=-1 and (not sim.own() or id==sim.selected or (sim.forces[id].foreign and not sim.war)):
+		return {"select":id}
+	var site: int=game.map_text.locate(pos) if id==-1 else -1
+	if not sim.own() or site==Places.CARAVAN:
+		return {"site":site}
+	var hit: Vector3=game.view.at(pos)
+	var point:=Vector2(hit.x,hit.z)
+	if site==0: point=sim.nav.crossing_target(March.Routes.BRIDGE)
+	if site==2: point=sim.nav.crossing_target(March.Routes.FORD)
+	if site==1:
+		var pass_at: Vector3=game.map_text.world(1)
+		point=Vector2(pass_at.x,pass_at.z)
+	var approach:=""
+	if site>=3 and site<=5:
+		var pasture: Vector3=game.map_text.world(site)
+		point=Vector2(pasture.x,pasture.z)
+	if site==CAMP: point=sim.realm.rally
+	elif site>=Places.FIRST:
+		var entry: Array=game.field.sites[site-Places.FIRST].approach
+		point=Vector2(entry[0],entry[1])
+		approach="К воротам" if site==6 else ("К кочевью" if site==10 else "К деревне")
+	return {"p":point,"join":-1 if id==0 else id,"back":site==CAMP or id==0,"approach":approach,"target":site}
+
+func click(pos: Vector2) -> void:
+	if warning:
+		updated()
+		return
+	var id:=pick(pos)
+	if id!=-1: choose(id)
+	else: game.select(game.map_text.locate(pos))
+
+func execute(action: Dictionary,confirmed:=false) -> void:
+	if figures.active>=0: figures.finish()
+	var site: int=action.get("target",-1)
+	if not confirmed and sim.station==CAMP and sim.dispatching() and sim.marked.size()==sim.reserve.size():
+		if not sim.preview(action.p,action.join,action.back,site).has("error"):
+			pending_action=action
+			confirm("last")
+			return
+	if action.join>0 and action.join in sim.forces and not action.has("supply"):
+		var to: Dictionary=sim.forces[action.join]
+		if not to.foreign and to.source!=sim.movers().source and sim.realm.owned and not sim.realm.captive:
+			if not sim.preview(action.p,action.join,action.back,site).has("error"):
+				pending_action=action
+				confirm("source")
+				return
+	var order:=sim.commit(action.p,action.join,action.back,site,action.get("supply",-1))
+	if order.has("error"):
+		updated(order.error,true)
+		return
+	game.map_text.selected=-1
+	center_card.page=Center.TROOPS
+	figures.play_orders([order])
+	game.sounds.play("low" if order.enemy>=0 or order.assault else ("horse" if order.mounted else "foot"))
+	updated(sim.message)
+
+func over_map(pos: Vector2) -> bool:
+	if game.hidden_ui or game.help.visible or open_book or warning or not get_rect().has_point(pos): return false
+	for control: Control in game.hud.get_children():
+		if control.visible and control.mouse_filter!=Control.MOUSE_FILTER_IGNORE and control.get_rect().has_point(pos): return false
+	return true
+
+func begin_aim(pos: Vector2) -> void:
+	if not sim.own() or game.view.drag or not over_map(pos) or not sim.meetings.is_empty(): return
+	if figures.active>=0: figures.finish()
+	aiming=true
+	pointer=pos
+	age=0.
+	preview_at(pos)
+
+func cancel_aim() -> void:
+	if aiming: tell("")
+	aiming=false
+	last_order={}
+	last_key=[]
+	queue_redraw()
+
+func release_aim(pos: Vector2) -> void:
+	if not aiming: return
+	cancel_aim()
+	if not sim.own() or not over_map(pos): return
+	var action:=intent(pos)
+	if action.has("p"): execute(action)
+	elif action.get("select",-1)!=sim.selected: updated(reason(action),true)
+
+func reason(action: Dictionary) -> String:
+	if action.has("site"): return "Караван можно осмотреть левой кнопкой"
+	if action.select==sim.selected: return "Выберите место назначения"
+	return "Дозор нейтрален. Объявление войны требует подтверждения."
+
+func preview_at(pos: Vector2) -> void:
+	if not aiming: return
+	if not over_map(pos):
+		last_order={}
+		last_key=[]
+		tell("Верните курсор на карту или отпустите ПКМ для отмены")
+		return
+	var action:=intent(pos)
+	if not action.has("p"):
+		last_order={}
+		last_key=[]
+		tell(reason(action))
+		return
+	var key:=[action.p,action.join,action.back,action.approach,action.target,sim.generation]
+	if key==last_key: return
+	last_key=key
+	last_order=sim.preview(action.p,action.join,action.back,action.target)
+	if last_order.has("error"):
+		tell(last_order.error,true)
+		return
+	if action.approach and last_order.action=="Перейти": last_order.action=action.approach
+	var via: String="  ·  "+last_order.crossing if last_order.crossing else ""
+	if last_order.has("pitch"):
+		var check: String=last_order.pitch if last_order.pitch else "Можно разбить лагерь"
+		tell(("%.1f ОД   /   останется %.1f   /   %s"%[last_order.cost,last_order.after,check]).replace(".",","),last_order.pitch!="")
+	elif not last_order.future.is_empty():
+		tell(("%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"%[last_order.action,via,last_order.cost,last_order.full_cost-last_order.cost]).replace(".",","))
+	else:
+		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
+
+func _process(dt: float) -> void:
+	if not game.help.visible and not open_book and not game.diplomacy.visible:
+		figures.tick(dt)
+		age-=dt
+	var cursor:=get_local_mouse_position()
+	hover=pick(cursor)
+	if aiming:
+		preview_at(pointer)
+	elif age<=0. or (cursor.distance_to(feedback_pos)>18. and figures.active<0):
+		age=0.
+		if notice.visible: tell("")
+	queue_redraw()
+
+func project(p: Vector2) -> Vector2:
+	return game.view.unproject_position(figures.surface(p)+Vector3.UP*.18)
+
+func stroke(points: PackedVector2Array,tint: Color,thickness: float) -> void:
+	draw_polyline(points,Color("142522cf"),thickness+2.8,true)
+	draw_polyline(points,tint,thickness,true)
+
+func ring(p: Vector2,r: float,col: Color) -> void:
+	var points:=PackedVector2Array()
+	for i in 65: points.append(project(p+Vector2.RIGHT.rotated(i*TAU/64.)*r))
+	stroke(points,col,2.)
+
+func projected_path(path: PackedVector2Array) -> PackedVector2Array:
+	var points:=PackedVector2Array([project(path[0])])
+	for i in range(1,path.size()):
+		var count:=maxi(1,ceili(path[i-1].distance_to(path[i])))
+		for j in range(1,count+1):
+			points.append(project(path[i-1].lerp(path[i],float(j)/count)))
+	return points
+
+func dotted_path(path: PackedVector2Array) -> void:
+	if path.size()<2: return
+	var beyond:=projected_path(path)
+	var until:=0.
+	for i in range(1,beyond.size()):
+		var d:=beyond[i-1].distance_to(beyond[i])
+		while until<d:
+			var dot:=beyond[i-1].lerp(beyond[i],until/d)
+			draw_circle(dot,3.6,game.DEEP,true,-1,true)
+			draw_circle(dot,2.3,game.MILK,true,-1,true)
+			until+=10.
+		until-=d
+	draw_circle(beyond[-1],10.,game.DEEP,true,-1,true)
+	draw_circle(beyond[-1],7.,game.MILK,false,2.5,true)
+
+func itinerary() -> void:
+	var points:=projected_path(last_order.path)
+	var tint: Color=game.RED if last_order.enemy>=0 else Color("ffda82")
+	dotted_path(last_order.future)
+	if points.size()<2: return
+	stroke(points,tint,3.3)
+	var left:=16.
+	for i in range(1,points.size()):
+		var d:=points[i-1].distance_to(points[i])
+		while left<d:
+			draw_circle(points[i-1].lerp(points[i],left/d),2.8,game.MILK,true,-1,true)
+			left+=16.
+		left-=d
+	draw_circle(points[-1],9.,game.DEEP,true,-1,true)
+	draw_circle(points[-1],7.,tint,false,3.,true)
+
+func destination_pin() -> void:
+	if sim.selected<0 or not sim.own() or aiming or sim.dispatching(): return
+	var plan: Dictionary=sim.forces[sim.selected].plan
+	if plan.is_empty(): return
+	var pos: Vector2=sim.forces[plan.join].p if sim.forces.has(plan.join) else plan.p
+	dotted_path(plan.line)
+	var pin:=project(pos)
+	draw_circle(pin,7.,game.DEEP,true,-1,true)
+	draw_circle(pin,4.,game.GOLD,true,-1,true)
+	draw_line(pin,pin-Vector2(0.,31.),game.DEEP,4.,true)
+	draw_line(pin,pin-Vector2(0.,31.),game.GOLD,2.,true)
+	draw_colored_polygon([pin-Vector2(0,31),pin+Vector2(19,-25),pin-Vector2(0,19)],game.GOLD)
+
+func _draw() -> void:
+	destination_pin()
+	if figures.active<0:
+		for unit: Dictionary in sim.forces.values():
+			if unit.id==sim.selected and unit.id!=0: ring(unit.p,2.15,game.GOLD)
+			if sim.war and unit.foreign: ring(unit.p,March.CONTACT,game.RED)
+		if aiming and last_order.has("path"): itinerary()
+	for id: int in badges:
+		if not sim.forces.has(id): continue
+		var unit: Dictionary=sim.forces[id]
+		var r: Rect2=badges[id]
+		var fill:=Color("713828") if unit.foreign else Color("0e4444")
+		var border: Color=game.RED if sim.war and unit.foreign else game.GOLD
+		if sim.selected==id or hover==id: border=game.MILK
+		if sim.selected==id: fill=fill.lightened(.19)
+		var end: Vector2=game.view.unproject_position(figures.columns[id].position+Vector3.UP*4.3)
+		var tip:=Vector2(r.get_center().x,r.end.y)
+		var axis:=Vector2.DOWN
+		if absf(r.get_center().x-end.x)>45.:
+			axis=Vector2.RIGHT*signf(end.x-r.get_center().x)
+			tip=r.get_center()+axis*r.size.x*.5
+		var crossbar:=axis.orthogonal()*6.
+		draw_line(tip,end,border,1.5,true)
+		draw_colored_polygon([tip-crossbar,tip+crossbar,tip+axis*6.],border)
+		var plate: StyleBoxFlat=game.box(fill,border,5)
+		if sim.selected==id: plate.set_border_width_all(2)
+		draw_style_box(plate,r)
+		draw_texture_rect(Icons.get_icon("tent" if id==0 else ("mixed" if unit.horse and unit.foot else ("horse" if unit.horse else "foot"))),Rect2(r.position+Vector2(7,5),Vector2(22,22)),false,border)
+		draw_string(game.strong,r.position+Vector2(30,22),"Орда" if id==0 else str(March.number(unit)),HORIZONTAL_ALIGNMENT_CENTER,45,16,game.MILK)

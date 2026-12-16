@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Великая степь · Художественное направление карты</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#0d2222;color:#f7edd8;font:16px "Segoe UI",sans-serif;--gold:#e7bd77;--border:#39514c;--quiet:#aec0b9;--cut:50%}
+body{margin:0 auto;padding:0 3.1vw 20px;max-width:2200px}
+button,a{color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button{background:none;border:1px solid var(--border);border-radius:5px;padding:8px 13px;font-size:14px}
+button:hover,a:hover{color:#ffe0a2;border-color:var(--gold)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header,nav,.brand,.controls,.foot,footer{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;min-height:83px;border-bottom:1px solid var(--border)}
+.brand{font: bold 25px Georgia,serif;letter-spacing:.01em}
+.brand i{color:var(--gold);font:normal 18px Georgia}
+.tag{color:var(--gold);font:bold 12px "Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+main{width:min(100%,calc((100svh - 217px) * 1.777 + 312px));margin:24px auto 0;min-width:min(100%,990px)}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(255px,19vw,360px);gap:clamp(14px,2vw,38px)}
+figure{position:relative;aspect-ratio:1672/941;isolation:isolate;margin:0;align-self:start;overflow:hidden;container-type:inline-size;border-radius:4px;box-shadow:0 0 0 1px #e6bd7555}
+figure>img{display:block;width:100%;height:100%;position:absolute;inset:0}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.slider{display:none;position:absolute;inset:0}
+.compare .slider{display:block}
+#drag{margin:0;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:2}
+.split{position:absolute;left:var(--cut);height:100%;width:2px;background:#ffedbb;box-shadow:0 0 5px #0008}
+.split:after{content:"◂  ▸";display:grid;place-items:center;color:var(--gold);font-size:19px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#0e2928;border:1px solid var(--gold)}
+#drag:focus-visible+.split:after{outline:3px solid white}
+.slider b{position:absolute;left:15px;top:15px;padding:6px 11px;border-radius:3px;color:#ffdf99;background:#0c2222ec}
+.slider b:last-child{left:auto;right:15px}
+.pin{position:absolute;white-space:nowrap;display:flex;align-items:center;gap:.6em;transform:translate(-50%,-50%);font-size:clamp(10px,1.36cqw,21px);font-weight:600;color:#fff5de;border:1px solid #ecc675;color-scheme:dark;background:#0b2525ed;box-shadow:0 2px 6px #0005;padding:.29em .68em .37em;border-radius:3px}
+.pin:before{content:"";width:.5em;height:.5em;background:#6ac5b7;transform:rotate(45deg)}
+.pin:nth-child(2):before{background:#e69e70}.pin:nth-child(3):before{background:#f9da92}
+.pin:after{content:"";position:absolute;top:100%;left:50%;border:5px solid transparent;border-top-color:#ecc675}
+.pin:last-child:after{top:auto;bottom:100%;border-color:transparent transparent #ecc675}
+aside h1{font:normal clamp(23px,2vw,33px) Georgia,serif;margin:4px 0 15px}
+nav{flex-direction:column;gap:8px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:6px 9px 6px 6px;font-size:clamp(14px,1.12vw,19px)}
+nav img{width:31%;border-radius:3px;aspect-ratio:16/10;object-fit:cover}
+nav small{display:block;color:var(--quiet);font-size:.76em;margin-top:3px}
+nav b{color:var(--gold);margin-right:8px}
+button[aria-pressed=true]{border-color:#e5b970;background:#243e37;color:#ffe4b1}
+aside p{line-height:1.48;font-size:clamp(14px,1.03vw,17px);color:#cbdad1;margin:16px 0 0}
+.foot{justify-content:space-between;flex-wrap:wrap;padding-top:14px}
+#caption{font:normal clamp(20px,1.8vw,30px) Georgia,serif;color:var(--gold)}
+.controls{flex-wrap:wrap;gap:8px}
+.controls a{color:var(--gold);font-size:14px;padding-left:8px}
+footer{color:var(--quiet);font-size:13px;justify-content:space-between;border-top:1px solid var(--border);margin-top:20px;padding:15px 0}
+footer a{color:#efd7a8}
+[hidden]{display:none}
+@media(max-width:950px){
+main{margin-top:14px}section{display:block}header{min-height:65px}.brand{font-size:21px}.brand svg{width:35px}
+aside h1{display:none}nav{margin-top:17px;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{justify-content:center;min-height:45px;padding:8px 4px}nav img,nav small{display:none}aside p{min-height:3em}
+footer{flex-wrap:wrap}}
+@media(max-width:600px){header .tag{display:none}nav{grid-template-columns:repeat(2,1fr)}.controls{gap:5px}.controls button{font-size:13px;padding:7px}.pin{font-size:clamp(7px,2.2cqw,10px)}.pin:before{display:none}.foot{gap:8px}footer{font-size:12px}}
+</style>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true">
+<circle cx="50" cy="50" r="49" fill="#103d40"/>
+<g fill="none" stroke="#efc477" stroke-width="4">
+<circle cx="50" cy="50" r="44" stroke-width="2"/><circle cx="50" cy="50" r="34"/>
+<path d="M20 34Q50 45 80 34M16 43Q50 55 84 43M16 54Q50 66 84 54M34 20Q45 50 34 80M43 16Q55 50 43 84M54 16Q66 50 54 84" transform="rotate(45 50 50)"/>
+<circle cx="50" cy="50" r="39" stroke-dasharray="2.7 5" stroke-width="4"/>
+</g></svg>Великая степь <i>1465</i></div><span class="tag">Карта кампании · GDD 2.0</span></header>
+<main>
+<section>
+<div>
+<figure aria-label="Концепт глобальной карты">
+<img id="scene" src="a-steppe.png" alt="Весенняя долина с городом и кочевой ставкой у реки">
+<img id="left" src="a-steppe.png" hidden alt="Слева для сравнения — Живая степь">
+<div id="labels" hidden>
+<span class="pin">Ставка · 600</span><span class="pin">Город у переправы</span><span class="pin">Караван</span><span class="pin">Конница · 200</span>
+</div>
+<div class="slider">
+<input id="drag" type="range" min="0" max="100" value="50" aria-label="Доля карты A слева">
+<div class="split"></div><b>A</b><b id="versus">B</b>
+</div>
+</figure>
+<div class="foot">
+<div id="caption" aria-live="polite">A · Живая степь</div>
+<div class="controls">
+<button type="button" id="labelButton" aria-pressed="false">Подписи</button>
+<button type="button" id="compareButton" aria-pressed="false">Сравнить с B</button>
+<a id="original" href="a-steppe.png" target="_blank" rel="noopener">Открыть PNG ↗</a>
+</div>
+</div>
+</div>
+<aside>
+<h1>Долина у переправы</h1>
+<nav aria-label="Концепты карты">
+<button aria-pressed="true"><img src="a-steppe.png" alt=""><span><b>A</b>Живая степь<small>Весенний свет</small></span></button>
+<button aria-pressed="false"><img src="b-miniature.png" alt=""><span><b>B</b>Миниатюры<small>Крупные формы</small></span></button>
+<button aria-pressed="false"><img src="c-atlas.png" alt=""><span><b>C</b>Рельефный атлас<small>Политический слой</small></span></button>
+<button aria-pressed="false"><img src="d-winter.png" alt=""><span><b>D</b>Зимний перевал<small>Общий план</small></span></button>
+</nav>
+<p id="note"></p>
+</aside>
+</section>
+<footer><span>Художественные концепты · 1–4 для выбора · L для подписей</span><a href="../GREAT_STEPPE_GDD_2.0.md">Читать GDD 2.0 в Markdown ↗</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const items = [...document.querySelectorAll('nav button')]
+const notes = [
+'Весна в долине Шу. Сравните две стороны реки. Заметно ли на фоне травы отдельное знамя конницы, когда лагерь остаётся на другом берегу?',
+'Крупные силуэты и ровные цветовые пятна. Проверьте, насколько быстро можно отличить юрты от деревень и найти всадников без подписей.',
+'Охра показывает городские земли, бирюза отмечает ставку. Золотой пунктир ведёт через мост. На дальнем плане этот слой можно проявлять поверх рельефа.',
+'Увеличили охват карты и сменили сезон. Проследите путь от каравана через мост к перевалу. Удаётся ли найти вторую стоянку на снегу?'
+]
+const marks = [[18,45],[79,17],[30,38],[45,86]]
+const winter = [[39,47],[62,38],[26,43],[52,68]]
+const fig = document.querySelector('figure')
+const compare = byId('compareButton'), show = byId('labelButton'), slider = byId('drag')
+let current = 0, comparing = false, labeled = false
+function render(){
+  const item = items[current], src = item.querySelector('img').getAttribute('src')
+  const title = item.querySelector('b').textContent + ' · ' + item.querySelector('span').childNodes[1].textContent
+  items.forEach((button,i) => button.setAttribute('aria-pressed',String(current===i)))
+  byId('caption').textContent = title
+  byId('scene').src = byId('original').href = src
+  byId('scene').alt = title + '. ' + notes[current]
+  byId('note').textContent = notes[current]
+  byId('left').hidden = !comparing
+  fig.classList.toggle('compare', comparing)
+  compare.textContent = comparing ? 'Один вид' : current===0 ? 'Сравнить с B' : 'Сравнить с A'
+  compare.setAttribute('aria-pressed',String(comparing))
+  byId('versus').textContent = item.querySelector('b').textContent
+  byId('labels').hidden = !labeled
+  show.setAttribute('aria-pressed',String(labeled))
+  document.querySelectorAll('.pin').forEach((pin,i)=>{
+    const pos = (current===3 ? winter : marks)[i]
+    pin.style.left = pos[0]+'%'
+    pin.style.top = pos[1]+'%'
+  })
+  fig.style.setProperty('--cut', slider.value+'%')
+}
+function choose(i){
+  current = i
+  if (i === 0) comparing = false
+  if (i === 3 && comparing) labeled = false
+  render()
+}
+items.forEach((el,i)=>el.addEventListener('click',()=>choose(i)))
+compare.onclick = () => {
+  comparing = !comparing
+  if (comparing && current===0) current = 1
+  if (comparing && current===3) labeled = false
+  slider.value = 50
+  render()
+}
+slider.oninput=()=>fig.style.setProperty('--cut',slider.value+'%')
+show.onclick = () => {
+  if (comparing && current===3) comparing = false
+  labeled = !labeled
+  render()
+}
+document.addEventListener('keydown',e=>{
+  if (e.altKey||e.metaKey||e.ctrlKey||e.repeat) return
+  if (/^[1-4]$/.test(e.key)) choose(Number(e.key)-1)
+  if (e.code==='KeyL') show.click()
+  if (e.key==='Escape' && comparing) compare.click()
+})
+choose(0)
+</script>
+</html>

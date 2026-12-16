@@ -1,0 +1,418 @@
+extends "res://ui/kit.gd"
+
+const Surface=preload("res://valley/surface.gd")
+const Orbit=preload("res://valley/orbit.gd")
+var scenery:=preload("res://valley/scenery.gd").new()
+const Places=preload("res://valley/places.gd")
+@onready var places: Places=$Settlements
+var march:=preload("res://valley/march.gd").new()
+var columns:=preload("res://valley/columns.gd").new()
+var orders:=preload("res://valley/orders.gd").new()
+const ResourcesBar=preload("res://valley/resources.gd")
+var resources: ResourcesBar
+var follow:=false
+var field:=Surface.new()
+@onready var view: Orbit=$View
+var atlas:=0.0
+var winter:=false
+var frost:=0.0
+var layer:=0
+var route_mode:=0
+
+func _ready() -> void:
+	if not field.load_fields():
+		push_error("Cannot load terrain fields")
+		get_tree().quit(1)
+		return
+	init_style()
+	RenderingServer.directional_shadow_atlas_set_size(4096,true)
+	field.build($Landscape)
+	scenery.build($Scenery,field)
+	places.build(field,scenery)
+	march.start(field.navigation)
+	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.PASTURES))
+	add_child(columns)
+	columns.setup(field,march,places.clay)
+	view.ground=field
+	view.preset(1,true)
+	get_viewport().msaa_3d=Viewport.MSAA_2X
+	setup()
+	print("Shu valley loaded V3.3.1 ",field.steps," intervals")
+
+func _process(dt: float) -> void:
+	var old_angle:=view.bearing
+	field.land.set_shader_parameter("moving_camp",march.selected==0 and not march.dispatching() and not diplomacy.visible)
+	var old_atlas:=atlas>.5
+	if not help.visible and not orders.open_book and not diplomacy.visible:
+		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
+		if dir!=Vector2.ZERO: follow=false
+		var caravan:=places.caravan
+		if caravan.playing:
+			caravan.advance(minf(.08,dt))
+			if not caravan.playing: show_detail()
+			if follow and map_text.selected==Places.CARAVAN:
+				var p:=caravan.center()
+				view.goal=Vector2(p.x,p.z)-Vector2(0,p.y/tan(deg_to_rad(view.tilt_goal))).rotated(-view.yaw_goal)
+		view.keyboard(dir,Input.is_key_pressed(KEY_SHIFT),minf(dt,.08))
+	view.step(dt)
+	if old_angle!=view.bearing: compass.queue_redraw()
+	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
+	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
+	frost=move_toward(frost,float(winter),dt*1.7)
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.timber,places.clay,columns.material]:
+		mat.set_shader_parameter("atlas",atlas)
+		mat.set_shader_parameter("frost",frost)
+	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))
+	field.land.set_shader_parameter("commerce",0. if diplomacy.visible else (atlas if route_mode==0 else float(route_mode==1)))
+	if old_atlas!=(atlas>.5): sync()
+
+const MapText=preload("res://valley/captions.gd")
+var map_text:=MapText.new()
+var diplomacy:=preload("res://valley/diplomacy.gd").new()
+var hud:=Control.new()
+var compass: Button
+var buttons: Array[Button]=[]
+var options: Array[Button]=[]
+var detail: Panel
+var help: Panel
+var curtain: Panel
+var mode_button: Button
+var month_button: Button
+var hidden_ui:=false
+var edges:=0
+
+func setup() -> void:
+	if DisplayServer.get_name()!="headless":
+		get_window().title="Великая степь · Долина Шу · V3.3.1"
+		get_window().min_size=Vector2i(960,560)
+		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
+			get_window().mode=Window.MODE_MAXIMIZED
+	$HUD.add_child(map_text)
+	map_text.setup(self)
+	map_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	$HUD.add_child(orders)
+	orders.setup(self,march,columns)
+	$HUD.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.theme=skin
+	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	$HUD.add_child(diplomacy)
+	diplomacy.setup(self,march)
+	get_viewport().size_changed.connect(layout)
+	layout()
+
+func layout() -> void:
+	var keep_help:=is_instance_valid(help) and help.visible
+	for child in hud.get_children():
+		hud.remove_child(child)
+		child.queue_free()
+	buttons.clear()
+	options.clear()
+	var rect:=get_viewport().get_visible_rect().size
+	var w:=rect.x
+	var h:=rect.y
+	var plaque:=panel(hud,20,18,235,68,Color("0d2525f7"),GOLD,6)
+	art(plaque,SEAL,11,9,50,50)
+	label(plaque,"Долина Шу",72,3,157,34,23,MILK,bold)
+	month_button=button(plaque,"",64,34,161,30,toggle_season,"spring","bare","Завершить сезон   ·   T")
+	month_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+	month_button.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
+	month_button.add_theme_constant_override("h_separation",8)
+	resources=ResourcesBar.new()
+	resources.setup(self,march,hud,267,w-525,18)
+	compass=button(hud,"",w-98,12,78,78,north,"","bare","Север вверх   ·   N")
+	compass.draw.connect(map_text.compass.bind(compass))
+	var tabs:=panel(hud,(w-530)/2,h-75,530,56,Color("102526f5"),LINE,7)
+	for i in 4:
+		buttons.append(button(tabs,["1   Вблизи","2   Долина","3   Регион","4   Обзор"][i],6+130*i,6,128,44,go.bind(i),"","bare"))
+	var layers:=panel(hud,20,h-73,308,52,Color("102526f5"),LINE,6)
+	for i in 3:
+		options.append(button(layers,["Границы","Путь","Подписи"][i],[6,113,193][i],6,[104,77,109][i],40,option.bind(i),"","flat",["Границы владений   ·   G","Шёлковый путь   ·   P","Названия на карте   ·   L"][i]))
+	var nav:=panel(hud,w-444,h-73,164,52,Color("102526f5"),LINE,6)
+	button(nav,"",6,6,47,40,zoom_view.bind(1.25),"minus","flat","Отдалить")
+	button(nav,"",58,6,48,40,home_view,"center","flat","Общий вид   ·   Home")
+	button(nav,"",111,6,47,40,zoom_view.bind(.8),"plus","flat","Приблизить")
+	detail=panel(hud,20,102,359,88,Color("0e2325f4"),LINE,5)
+	orders.layout(w,h)
+	show_detail()
+	curtain=panel(hud,0,0,w,h,Color("0615157a"))
+	curtain.visible=false
+	help=panel(curtain,(w-520)/2,(h-516)/2,520,516,DEEP,GOLD,7)
+	help.visible=false
+	if keep_help: toggle_help()
+	if diplomacy.visible: diplomacy.layout()
+	sync()
+
+func mark(control: Button, active: bool) -> void:
+	control.add_theme_stylebox_override("normal",box(Color("24615a") if active else DEEP,GOLD if active else Color.TRANSPARENT,4))
+	control.add_theme_color_override("font_color",MILK if active else MUTED)
+
+func borders_visible() -> bool:
+	return edges==1 or (edges==0 and atlas>.5)
+
+func route_visible() -> bool:
+	return route_mode==1 or (route_mode==0 and atlas>.5)
+
+func sync() -> void:
+	var level:=0 if view.zoom_goal<48 else (1 if view.zoom_goal<101 else (2 if view.zoom_goal<170 else 3))
+	for i in 4: mark(buttons[i],level==i)
+	mark(options[0],borders_visible())
+	mark(options[1],route_visible())
+	mark(options[2],map_text.show_names)
+	orders.refresh_text()
+	mode_button.text=["Авто","Рельеф","Атлас"][layer]
+
+func go(level: int) -> void:
+	view.preset(level)
+	if march.selected>=0: view.goal=march.forces[march.selected].p
+	elif map_text.selected>=0:
+		var at:=map_text.world(map_text.selected)
+		view.goal=Vector2(at.x,at.z)-Vector2(0.,at.y/tan(deg_to_rad(view.tilt_goal))).rotated(-view.yaw_goal)
+	elif level==0: view.goal=Vector2.ZERO
+	elif level==1: view.goal=Vector2(0,-15)
+	else: view.goal=Vector2.ZERO
+	sync()
+
+func show_detail() -> void:
+	places.update_camp(march.realm,field,scenery)
+	field.land.set_shader_parameter("control_state",2 if march.realm.owned else (1 if march.realm.occupied else 0))
+	field.land.set_shader_parameter("moving_camp",march.selected==0 and not march.dispatching())
+	for old in detail.get_children(): old.queue_free()
+	if orders.warning:
+		orders.action_prompt(detail)
+		return
+	if march.realm.defeated:
+		detail.visible=true
+		detail.size.y=145
+		label(detail,"Поход окончен",16,9,330,37,22,GOLD,bold)
+		label(detail,"Последняя Орда попала в плен.",16,48,330,31,16)
+		button(detail,"Начать заново",15,89,329,42,orders.confirm.bind("reset"),"load","active")
+		return
+	if march.selected==0:
+		orders.center_card.display(detail,9)
+		return
+	if march.selected>0:
+		orders.army_controls(detail)
+		return
+	detail.visible=map_text.selected>=0
+	if not detail.visible: return
+	var id:=map_text.selected
+	if id in [6,9,10]:
+		march.station=id
+		orders.center_card.display(detail,id)
+		return
+	detail.size.y=88
+	if id>=Places.FIRST:
+		var data: Dictionary=field.sites[id-Places.FIRST]
+		detail.size.y=219 if id==Places.CARAVAN else 173
+		label(detail,data.title,18,10,278,30,23,MILK,bold)
+		label(detail,data.kind.to_upper(),18,44,322,21,14,GOLD,strong)
+		ornament(detail,16,74,326)
+		for i in 3:
+			var line: String=data.info[i]
+			if id in [7,8] and i==0 and march.realm.owned: line="Казахское ханство   ·   Аккала"
+			if id in [7,8] and i==2 and march.realm.occupied: line="Производство приостановлено"
+			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
+		if id==Places.CARAVAN:
+			var c:=places.caravan
+			var action: String="Приостановить" if c.playing else ("Показать заново" if c.distance>=c.finish else "Показать путь")
+			button(detail,action,16,166,326,40,preview,"trade","active","Пробный рейс до перевала · Пробел")
+	else:
+		var info: Array=MapText.Sites[id]
+		label(detail,info[0],16,8,280,30,20,GOLD,bold)
+		label(detail,info[4],16,39,332,33,15,TEXT,sans)
+	button(detail,"",307,6,40,34,select.bind(-1),"close","bare")
+
+func preview() -> void:
+	places.caravan.toggle()
+	follow=places.caravan.playing
+	if follow:
+		route_mode=1
+		go(0)
+	show_detail()
+
+func select(id: int) -> void:
+	if id==9 and march.realm.packed:
+		orders.choose(0,true)
+		return
+	follow=id==Places.CARAVAN
+	map_text.selected=id
+	orders.deselect()
+	if id>=0:
+		sounds.play("tap")
+		go(0)
+
+func home_view() -> void:
+	select(-1)
+	edges=0
+	route_mode=0
+	layer=0
+	view.home()
+	sync()
+
+func north() -> void:
+	view.lock_zoom=false
+	view.yaw_goal=0.
+
+func zoom_view(k: float) -> void:
+	follow=false
+	view.zoom(k,get_viewport().get_visible_rect().size*.5)
+	sync()
+
+func option(i: int) -> void:
+	match i:
+		0: edges=2 if borders_visible() else 1
+		1: route_mode=2 if route_visible() else 1
+		2: map_text.show_names=not map_text.show_names
+	sync()
+
+func cycle_layer() -> void:
+	layer=(layer+1)%3
+	sync()
+
+func toggle_season() -> void:
+	orders.next_season()
+
+func toggle_help(is_menu:=false) -> void:
+	view.drag=0
+	orders.cancel_aim()
+	help.visible=not help.visible
+	curtain.visible=help.visible
+	if not help.visible: return
+	for old in help.get_children(): old.queue_free()
+	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
+	label(help,"УПРАВЛЕНИЕ ХАНСТВОМ    /    V3.3.1",27,64,400,24,14,GOLD,strong)
+	button(help,"",455,19,43,40,toggle_help,"close","bare")
+	ornament(help,24,98,472)
+	var rows: Array=[
+		["ЛКМ / WASD","Выбор / сдвиг  ·  Shift ускоряет"],
+		["Средняя кнопка","Вращение и наклон"],
+		["Колесо","Масштаб к курсору"],
+		["Удерживать ПКМ","Путь  ·  отпустить для перехода"],
+		["ЛКМ по отрядам","Выбор для отправки  ·  Esc отмена"],
+		["Q   /   B   /   F2","Войска / летопись / дипломатия"],
+		["1  /  2  /  3  /  4","Высота обзора"],
+		["Home  /  N","Общий вид  /  Север вверх"],
+		["T  /  M","Конец сезона  /  Оформление"],
+		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
+		["H  /  F11","Скрыть панели  /  Полный экран"]]
+	for j in rows.size():
+		label(help,rows[j][0],26,113+j*30,188,28,16,GOLD,strong)
+		label(help,rows[j][1],212,113+j*30,288,28,16)
+	button(help,"Вернуться к карте",25,455,263,42,toggle_help,"","active")
+	button(help,"Выйти из игры",304,455,190,42,get_tree().quit,"","flat")
+
+func menu() -> void:
+	toggle_help(true)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key=event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode
+		if orders.aiming and key not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
+			orders.cancel_aim()
+			if key==KEY_ESCAPE: return
+		if key==KEY_F11:
+			var window:=get_window()
+			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+			return
+		if diplomacy.visible:
+			if key==KEY_ESCAPE: diplomacy.back()
+			elif key==KEY_F2: diplomacy.close()
+			return
+		if key==KEY_F2 and not hidden_ui:
+			diplomacy.open()
+			return
+		if key==KEY_H or (key==KEY_ESCAPE and hidden_ui):
+			if help.visible: toggle_help()
+			if orders.open_book: orders.book()
+			hidden_ui=not hidden_ui
+			$HUD.visible=not hidden_ui
+			return
+		if orders.open_book:
+			if key in [KEY_ESCAPE,KEY_B]: orders.book()
+			return
+		if key==KEY_ESCAPE:
+			if help.visible: toggle_help()
+			elif orders.warning: orders.updated()
+			elif map_text.selected<0 and march.selected<0: menu()
+			else: select(-1)
+			return
+		if key==KEY_F1 and not hidden_ui: toggle_help()
+		if help.visible: return
+		match key:
+			KEY_1,KEY_2,KEY_3,KEY_4: go(key-KEY_1)
+			KEY_HOME: home_view()
+			KEY_SPACE:
+				if map_text.selected==Places.CARAVAN: preview()
+			KEY_N: north()
+			KEY_T: toggle_season()
+			KEY_Q: orders.cycle()
+			KEY_B:
+				if not hidden_ui: orders.book()
+			KEY_M: cycle_layer()
+			KEY_G: option(0)
+			KEY_P: option(1)
+			KEY_L: option(2)
+	if diplomacy.visible:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			diplomacy.pick(event.position)
+		return
+	if help.visible or orders.open_book: return
+	if event is InputEventMouseButton and event.pressed:
+		if event.is_action("valley_order"):
+			orders.begin_aim(event.position)
+			return
+		match event.button_index:
+			MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE:
+				if view.drag: return
+				if event.button_index==MOUSE_BUTTON_LEFT: view.velocity=Vector2.ZERO
+				view.drag=event.button_index
+				view.pressed=event.position
+				view.last=event.position
+				view.travelled=false
+				view.lock_zoom=false
+			MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
+				follow=false
+				view.zoom(.82 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./.82,event.position)
+				sync()
+
+func _input(event: InputEvent) -> void:
+	if diplomacy.visible: return
+	if orders.aiming:
+		if event is InputEventMouseMotion:
+			orders.pointer=event.position
+			orders.preview_at(event.position)
+		elif event is InputEventMouseButton:
+			if event.is_action_released("valley_order"):
+				orders.release_aim(event.position)
+				get_viewport().set_input_as_handled()
+				return
+			if event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE]:
+				orders.cancel_aim()
+				get_viewport().set_input_as_handled()
+				return
+	# Finish a captured drag even when the pointer moves over a HUD control.
+	if view.drag==0: return
+	if event is InputEventMouseMotion:
+		if not view.travelled and event.position.distance_to(view.pressed)<4.: return
+		view.travelled=true
+		var diff: Vector2=event.position-view.last
+		view.last=event.position
+		if view.drag==MOUSE_BUTTON_LEFT:
+			follow=false
+			view.slide(-diff)
+		else:
+			view.yaw_goal-=diff.x*.006
+			view.tilt_goal=clampf(view.tilt_goal+diff.y*.21,34.,78.)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and not event.pressed and view.drag==event.button_index:
+		view.drag=0
+		if not view.travelled and event.button_index==MOUSE_BUTTON_LEFT and not hidden_ui:
+			orders.click(event.position)
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(view):
+		orders.cancel_aim()
+		view.drag=0
+		view.velocity=Vector2.ZERO

@@ -1,0 +1,102 @@
+extends RefCounted
+## State of the two centres. Neither the view nor the moving token owns people.
+const Routes=preload("res://valley/routes.gd")
+const CITY:=6
+const CAMP:=9
+const TRIBE:=10
+const GATE:=Vector2(23.6,-2.65)
+const START:=Vector2(-24,6.4)
+const PASTURES:=[Vector4(-25,1,18,15),Vector4(-34,-20,14,8.5),Vector4(53,-20,12,9)]
+const NAMES:=["Открытый луг","Жайлау","Зимовка"]
+enum { HORSE, FOOT, TENT, PEN, UPGRADE }
+const RECRUITS:=[100,200]
+const COSTS:=[18,24,30,24]
+const ACTIONS:=["Конная сотня","Пеший отряд","Торговый шатёр","Загон","Повысить уровень"]
+const INITIAL_GOLD:=145
+var gold:=INITIAL_GOLD
+var authority:=60
+var recruitment_cost:=0
+var construction_cost:=0
+var infantry_season:=-1
+var camp:=START
+var rally:=Vector2(-15,6)
+var packed:=false
+var captive:=false
+var defeated: bool:
+	get: return captive and not owned
+var lock_turn:=-1
+var occupied:=false
+var owned:=false
+var level:=4
+var city_share:=1.
+var buildings: Dictionary={}
+var garrison: Array=[]
+var kin: Array=[]
+var population:={CAMP:3000,CITY:2000,TRIBE:1500}
+var livestock:={CAMP:6000,CITY:2000,TRIBE:3000}
+
+func controls(site: int) -> bool:
+	return (site==CAMP and not captive) or (site==CITY and owned)
+
+func total(stock: Dictionary) -> int:
+	var amount:=0
+	for site in [CAMP,CITY]:
+		if controls(site): amount+=stock[site]
+	return amount
+
+func cost(action: int) -> int:
+	return 18+10*level if action==UPGRADE else COSTS[action]
+
+func unavailable(site: int,action: int,season: int) -> String:
+	if action<0 or action>=ACTIONS.size(): return "Неизвестное действие"
+	if occupied and site==CITY: return "До мира найм и стройка закрыты"
+	if not controls(site): return "Чужое владение"
+	if site==CAMP and packed: return "Сначала разбейте лагерь"
+	if action in [HORSE,FOOT]:
+		if site==CITY and action==HORSE: return "Конницу нанимают только в ставке"
+		if site==CAMP and action==FOOT and infantry_season==season:
+			return "Пехота уже набрана в этом сезоне"
+		if population[site]-RECRUITS[action]<100: return "Должно остаться 100 мирных жителей"
+	elif action==UPGRADE:
+		if site!=CITY: return "Только в городе"
+		if level>=10: return "Достигнут предел развития"
+	elif site!=CAMP: return "Только в ставке"
+	elif action in buildings: return "Уже построено"
+	if gold<cost(action): return "Недостаточно золота"
+	return ""
+
+func battle_authority(won: bool) -> int:
+	var before:=authority
+	authority=clampi(authority+(4 if won else -5),0,100)
+	return authority-before
+
+func pasture(p: Vector2) -> int:
+	for i in PASTURES.size():
+		var v: Vector4=PASTURES[i]
+		if ((p-Vector2(v.x,v.y))/Vector2(v.z,v.w)).length_squared()<=1.: return i
+	return -1
+
+func pitch_error(p: Vector2,points: float,nav: Routes,forces: Dictionary) -> String:
+	if points+.0001<10.: return "Для лагеря нужно 10 ОД"
+	var meadow:=pasture(p)
+	if meadow<0: return "Нужно пастбище"
+	if meadow==2 and not owned: return "Нет права выпаса на зимовке"
+	for unit: Dictionary in forces.values():
+		if unit.id==0: continue
+		var d: Vector2=(p-unit.p).abs()
+		if d.x<(8.8 if p.distance_to(START)<.01 else 7.) and d.y<5.5: return "Рядом войско"
+	if p.distance_to(START)<.01: return ""
+	# Leave space for the tents and the muster point on the eastern edge.
+	for z in range(roundi(p.y)-3,roundi(p.y)+4):
+		for x in range(roundi(p.x)-5,roundi(p.x)+6):
+			var idx:=Routes.cell(Vector2(x,z))
+			if nav.weights[idx]==3: return "Ставка перекроет дорогу"
+			if nav.weights[idx]==0 or nav.weights[idx]>6: return "Нужна свободная ровная площадка"
+	if not nav.reason(p+Vector2(7,0)).is_empty() or not nav.reason(p+Vector2(6,0)).is_empty(): return "Нет места для сбора охраны"
+	return ""
+
+func pitch(p: Vector2,season: int) -> void:
+	camp=p
+	packed=false
+	rally=Vector2(-15,6) if camp.distance_to(START)<.01 else camp+Vector2(7,0)
+	lock_turn=season
