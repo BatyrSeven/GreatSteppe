@@ -88,7 +88,10 @@ def path(points, commercial=False, grade_route=False):
             for i in order:
                 k = i-order.step
                 rise = .20*np.linalg.norm(coords[k]-coords[i])
-                level[i] = np.clip(level[i],level[k]-rise,level[k]+rise)
+                if grade_route:
+                    level[i] = min(level[i],level[k]+rise)
+                else:
+                    level[i] = np.clip(level[i],level[k]-rise,level[k]+rise)
     start = samples[0]
     for idx,end in enumerate(samples[1:]):
         lo, hi = np.minimum(start,end)-7, np.maximum(start,end)+7
@@ -104,8 +107,12 @@ def path(points, commercial=False, grade_route=False):
         np.minimum(region,dist,out=region)
         start=end
     if commercial or grade_route:
-        apron = smooth(3.45,.84,result+.18*warp)*smooth(5,11,abs(x))
-        apron *= smooth(0,1.5,wetlands)
+        # Round a narrow cut through the hills. Widen just the shoulders of
+        # deeper cuts to meet the uphill face without a straight vertical wall.
+        width = 3.45+1.97*smooth(1.16,5.34,np.abs(height-grade))
+        apron = smooth(width,.84,result+.227*warp)
+        apron *= np.maximum(smooth(5,11,abs(x)),smooth(80.,94.,abs(z)))
+        apron *= smooth(.24,1.63,margin)
         height[:] = mix(height,np.maximum(.59,grade)+.021*grit,apron)
     return result
 
@@ -214,31 +221,71 @@ for name,ax,az,bx,bz,ford_link in world['crossings']:
         ford = np.maximum(ford,apron)
 height = mix(-.9+.81*ford,height,smooth(-1.5,1.76,margin))
 height = np.maximum(height, -.98).astype('f')
-for site in sites[:-1]+foundations:
+# Broad alluvial approaches. A crossing over a narrow stream must not end
+# in an abrupt rise into the ridgeline a couple of steps beyond either bank.
+for _,ax,az,bx,bz,ford_link in world['crossings']:
+    mid_x,mid_z=(ax+bx)*.5,(az+bz)*.5
+    left,right=np.searchsorted(axis,[mid_x-88,mid_x+88])
+    back,front=np.searchsorted(axis,[mid_z-88,mid_z+88])
+    sl=np.s_[back:front,left:right]
+    dx=np.maximum(np.abs(x[:,sl[1]]-mid_x)-(bx-ax)*.5,0.)
+    dz=np.maximum(np.abs(z[sl[0],:]-mid_z)-(bz-az)*.5,0.)
+    if ax==bx: dx=dx*1.523
+    else: dz=dz*1.523
+    river_distance=np.hypot(dx,dz)
+    hill=river_distance+smooth(.71,21.,river_distance)*(1.2*mid[sl]+2.3*low[sl]+.27*small[sl])
+    lowland=(.46 if ford_link else .68)+.186*hill+.048*grit[sl]
+    weight=smooth(69.,26.,hill)*smooth(.74,1.74,margin[sl])
+    height[sl]=mix(height[sl],np.minimum(height[sl],lowland),weight)
+
+def terrace(site):
+    # Let a level town plot open into a shallow apron before meeting the
+    # harder slopes. Cap the rise by distance, not a fraction of cliff height.
+    px,pz=site["x"],site["z"]
+    left,right=np.searchsorted(axis,[px-41,px+41])
+    back,front=np.searchsorted(axis,[pz-40,pz+40])
+    sl=np.s_[back:front,left:right]
+    dx=np.maximum(0.,np.abs(x[:,sl[1]]-px)-site["w"])
+    dz=np.maximum(0.,np.abs(z[sl[0],:]-pz)-site["d"])
+    distance=np.hypot(dx,dz)
+    curve=distance+smooth(.447,9.,distance)*(.989*mid[sl]+.461*small[sl]+1.304*low[sl])
+    fade=smooth(32.,13.,curve)*smooth(-.31,1.24,margin[sl])
+    d=np.maximum(.0,curve-.27)
+    rise=.145*d+.0249*d*d
+    delta=height[sl]-site["y"]
+    cap=rise*np.tanh(delta/(rise+.0001))
+    floor=site["y"]+cap+.052*grit[sl]*smooth(.43,3.,d)
+    height[sl]=mix(height[sl],floor,fade)
+
+for site in foundations: terrace(site)
+for site in sites[:-1]:
     distance = np.maximum(abs(x-site["x"])-site["w"],abs(z-site["z"])-site["d"])
     height = mix(height,site["y"],smooth(4.5,.15,distance))
 print("Trails",flush=True)
 road = []
-main = path([(-350,74),(-305,69),(-267,58),(-233,33),(-198,10),(-166,-5),(-155,-5),(-141,-5),(-112,-14),(-85,2),(-67,-1),(-49,4),(-33,2),(-25,-.9),(-11,.6),(-4,0),
+main = path([*world["roads"][0],(-166,-5),(-155,-5),(-141,-5),(-112,-14),(-85,2),(-67,-1),(-49,4),(-33,2),(-25,-.9),(-11,.6),(-4,0),
              (4,0),(13,-1.4),(22,.8),(31,.6),(39,-5),(39,-13),
              (33,-19),(36,-22),(41,-25),(38,-29),(34,-31),(37,-35)] +
             [(float(gate(t)),t) for t in range(-38,-89,-3)] +
             [(43,-97),(52,-105),(61,-116),(84,-154),(135,-210),(140,-330)], True)
 spur = path([(-34,2),(-36,7),(-30,13),(-19,16),(-17,24),(-9,26),(-4,26),(6,24),(11,19),(15,13),(26,10),(31,.6)])
 links = [ [(23.6,1.0),(23.6,-2.65),(23.6,-4.84)], [(39,-5),(43,-4),(44,-4)], [(16,12.6),(17,14.4)],
-          [(-21,0),(-21,2.6)], [(-47,4),(-51,-3),(-50,-11.6)] ]
+          [(-21,0),(-21,2.6)], [(-47,4),(-51,-3),(-50,-10.25)] ]
 for branch in links:
     spur = np.minimum(spur,path(branch))
 print("High roads",flush=True)
-for branch in world['roads']:
+for branch in world['roads'][1:]:
     main = np.minimum(main,path(branch,grade_route=True))
 for d in world['districts']:
     gate_x,gate_z = d["x"],d["z"]+6
     for name,px,pz in [d['grain'],d['craft']]:
-        middle_x = gate_x+np.sign(px-gate_x)*9
+        side = np.sign(px-gate_x)
+        middle_x = gate_x+side*9
         branch = [(gate_x,gate_z),(middle_x,gate_z+1),
-                  (px-7*np.sign(px-gate_x),pz+6),(px,pz+6)]
-        spur = np.minimum(spur,path(branch))
+                  (px-7*side,pz+6),(px,pz+6)]
+        if d["id"]==12 and name==d["grain"][0]:
+            branch=[(gate_x,gate_z),(-118,-12),(-117,-4),(-116,0),(px,pz+6)]
+        spur = np.minimum(spur,path(branch,grade_route=True))
 for px,pz in ports[:15]:
     spur = np.minimum(spur,path([(px,pz+1),(px,pz-2.2)]))
 track = np.minimum(main,spur*1.56)
@@ -288,6 +335,7 @@ for name,ax,az,bx,bz,ford_link in world['crossings']:
         level = mix(-1.,.65,smooth(-1.,1.15,margin))
     height = mix(height,level,patch)
 # Re-seat the foundations after grading the approach roads.
+for site in foundations: terrace(site)
 for s in sites[:-1]+foundations:
     dist = np.maximum(abs(x-s["x"])-s["w"], abs(z-s["z"])-s["d"])
     height = mix(height,s["y"],smooth(.88,0.,dist))

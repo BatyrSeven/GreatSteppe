@@ -806,13 +806,13 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "0247EDD135EA86D6ED5074E91D3C192152434E9D5602DD7161462E316CC324D2",
-      "bytes": 6659215,
+      "sha256": "84D1E8BC5D9F160A9D75FA2F57DE8F3CC4FCF92EADAD3B0B487933D4B6C4E1F7",
+      "bytes": 6756492,
       "technical": {
         "format": "GSF1",
         "seed": 701465,
-        "instances": 216583,
-        "groups": 1365
+        "instances": 219723,
+        "groups": 1369
       },
       "visual_locks": [
         "scale",
@@ -821,7 +821,7 @@
         "seasonal detail"
       ],
       "source": {
-        "kind": "Original procedural placement on project terrain, AI-assisted authoring",
+        "kind": "Original procedural project data, AI-assisted authoring",
         "url_or_tool": "Python and NumPy",
         "creator": "Great Steppe project with OpenAI Codex",
         "created_at": "2026-12-23",
@@ -834,7 +834,77 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-groves.txt"
+        "evidence": "docs/qa/v700-roads.txt"
+      }
+    },
+    {
+      "id": "shu-bin",
+      "path": "valley/shu.bin",
+      "role": "Terrain grid, route and passability fields",
+      "status": "tested in Godot",
+      "sha256": "422D037CAD915A371273C4618886C77CB50F821DE47A0CAEC16A7374E245FBC4",
+      "bytes": 66965018,
+      "technical": {
+        "format": "SHU5",
+        "seed": 1465,
+        "steps": 3072
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python and NumPy",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/shu.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-roads.txt"
+      }
+    },
+    {
+      "id": "landmarks-bin",
+      "path": "valley/landmarks.bin",
+      "role": "Precalculated shortest-path acceleration",
+      "status": "tested in Godot",
+      "sha256": "6932D67EC887FAA874DEB0A3D36DB5626A76F60A2E153B14036828AF6260F554",
+      "bytes": 20424411,
+      "technical": {
+        "format": "ALT2",
+        "passages": 25,
+        "closed": 23
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python and NumPy, SciPy 1.16.3",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/landmarks.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-roads.txt"
       }
     }
   ]

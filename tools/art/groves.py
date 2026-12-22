@@ -31,8 +31,8 @@ def packet(f):
     return data
 
 
-def terrain():
-    with TERRAIN.open("rb") as f:
+def terrain(source=TERRAIN):
+    with source.open("rb") as f:
         assert struct.unpack("<4sIf",f.read(12))==(b"SHU5",3072,592.)
         height=np.frombuffer(packet(f),"<f4").reshape((3073,3073))
         bio=np.frombuffer(packet(f),"u1").reshape((3073,3073,4))
