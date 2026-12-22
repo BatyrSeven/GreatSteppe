@@ -86,7 +86,15 @@ func crossing_cost(a: int,b: int) -> float:
 	var length:=float(absi(b-a))
 	return cost(0. if is_ford else length,length if is_ford else 0.,0.,0.,int(is_ford),false)
 
-func spread(start: Vector2, points: float, winter: bool) -> void:
+var exit_cell:=-1
+
+func escape(start: Vector2,points: float,winter: bool) -> Dictionary:
+	spread(start,points,winter,true)
+	if exit_cell<0: return {"error":"Нет выхода из округа"}
+	return plan(center(exit_cell))
+
+func spread(start: Vector2, points: float, winter: bool,escaping:=false) -> void:
+	exit_cell=-1
 	source=start
 	season=1.25 if winter else 1.
 	limit=points/season
@@ -102,18 +110,22 @@ func spread(start: Vector2, points: float, winter: bool) -> void:
 	# Dijkstra buckets are narrower than the cheapest edge (0.75).
 	# Bucket indices are quantized, movement costs are kept at full precision.
 	bins.append([root])
-	expand_to(-1)
+	expand_to(-2 if escaping else -1)
 
 # Retain the frontier. A distant order extends the same shortest-path search
 # only as far as needed; inspecting a nearby point still costs just one season.
 func expand_to(target: int) -> void:
 	while next_bin<bins.size():
-		if target<0 and next_bin>(limit+2.)*2.: break
+		if target==-2 and exit_cell>=0: break
+		if target==-1 and next_bin>(limit+2.)*2.: break
 		if target>=0 and price[target]*2.<next_bin: break
 		var k:=next_bin
 		next_bin+=1
 		for i: int in bins[k]:
 			if price[i]*2.<k: continue
+			if target==-2 and not (terrain[i]&FOREIGN):
+				if exit_cell<0 or price[i]<price[exit_cell]: exit_cell=i
+				continue
 			if price[i]<=limit: reachable[i]=255
 			for offset: int in STEPS:
 				var j:=i+offset

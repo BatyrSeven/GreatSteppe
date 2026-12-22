@@ -78,6 +78,7 @@ func refresh() -> Dictionary:
 		game.num(Homes.INITIAL_GOLD),game.num(-r.recruitment_cost),game.num(-r.construction_cost)]
 	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)
 	if r.exchange_gold: cells[0].tooltip_text+="\nЯрмарка   "+game.signed_num(r.exchange_gold)
+	if sim.accords.spent: cells[0].tooltip_text+="\nДары   "+game.num(-sim.accords.spent)
 	if r.rent_paid: cells[0].tooltip_text+="\nПраво выпаса   "+game.num(-r.rent_paid)
 	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
 	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)

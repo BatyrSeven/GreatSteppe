@@ -24,6 +24,7 @@ var rent_paid:=0
 var grazing_until:=-1
 var seasonal_gold:=0
 var city_treasury:=95
+var under_attack:=false
 var grain_blocked:=false
 var craft_blocked:=false
 

@@ -21,6 +21,10 @@ const RALLY:=Vector2(-15,6)
 const CONTACT:=3.
 const SEASONS:=["Весна","Лето","Осень","Зима"]
 var nav:=Routes.new()
+# A separate pathfinder can quote a legal exit without opening the border to the cursor.
+var transit:=Routes.new()
+const Treaties=preload("res://valley/treaties.gd")
+var accords:=Treaties.new()
 var forces: Dictionary={}
 var meetings: Dictionary={}
 const Squads=preload("res://valley/squads.gd")
@@ -42,6 +46,8 @@ var generation:=0
 func start(data: PackedByteArray,commercial: Curve2D=null) -> void:
 	road=commercial if commercial else Surface.trade_route()
 	nav.prepare(data)
+	transit.prepare(data)
+	transit.access(true)
 	reset()
 
 func reset() -> void:
@@ -49,6 +55,7 @@ func reset() -> void:
 	ending=false
 	queue.clear()
 	realm=Homes.new()
+	accords=Treaties.new()
 	forage=Economy.CAPACITY.duplicate()
 	previous_budget={}
 	leaders=Commanders.new()
@@ -113,6 +120,7 @@ func movers() -> Dictionary:
 	return part
 
 func toggle_row(id: int) -> void:
+	if exit_only(selected): return
 	if encounter or (not own() and not realm.controls(station)) or not meetings.is_empty(): return
 	if id<0: marked.clear()
 	elif marked.has(id): marked.erase(id)
@@ -193,6 +201,8 @@ func grazing_error() -> String:
 	if war: return "Сначала заключите мир"
 	if not passage: return "Сначала договоритесь о проходе"
 	if realm.grazing_until>season: return "Выпас уже оплачен"
+	if accords.standing<10: return "Для зимовки нужны отношения от +10"
+	if accords.status!=Treaties.VASSAL and accords.remaining(season)<2: return "Сначала продлите проход на два сезона"
 	if realm.gold<Homes.GRAZING_FEE: return "Недостаточно золота"
 	return ""
 
@@ -251,14 +261,54 @@ func choose(which: int) -> void:
 	marked.clear()
 	measure()
 
-func treaty(declare: bool) -> void:
-	if encounter or war or realm.owned or realm.defeated or not meetings.is_empty(): return
-	war=declare
-	passage=not war
-	if war: end_lease()
-	nav.access(true)
-	note("Объявлена война владениям Аккалы." if war else "Получено право прохода через владения Аккалы.")
-	measure()
+func treaty(declare: bool) -> bool:
+	return accords.act(self,"war" if declare else "pass")
+
+func exit_only(id: int) -> bool:
+	if nav.allowed or not forces.has(id) or forces[id].foreign: return false
+	return (nav.terrain[Routes.cell(forces[id].p)]&Routes.FOREIGN)!=0
+
+func sync_access() -> void:
+	passage=accords.active(season) and not war and not realm.owned
+	var open:=passage or war or realm.owned
+	if nav.allowed==open: return
+	nav.access(open)
+	for u: Dictionary in forces.values():
+		if u.foreign: continue
+		if exit_only(u.id):
+			u.plan={}
+			continue
+		if not open and u.plan and nav.reason(u.plan.p):
+			u.plan={}
+			note("Приказ №%d отменён. Право прохода истекло."%u.id)
+
+func exit_order(id: int) -> Dictionary:
+	if not exit_only(id): return {"error":"Войску доступен обычный путь"}
+	var u: Dictionary=forces[id]
+	var order:=transit.escape(u.p,left(u),season%4==3)
+	if order.has("error"): return order
+	order.actor=id
+	order.mounted=u.horse>0
+	order.wagon=id==0
+	order.action="Выйти из округа"
+	order.after=maxf(0.,left(u)-order.cost)
+	return order
+
+func leave_district(id: int) -> Dictionary:
+	if realm.defeated or encounter or not meetings.is_empty(): return {"error":"Сначала завершите действие"}
+	var order:=exit_order(id)
+	if order.has("error"): return order
+	var u: Dictionary=forces[id]
+	if order.cost<.0001: return {"error":"Выход продолжится в следующем сезоне"}
+	u.p=order.goal
+	u.share=maxf(0.,u.share-order.cost/speed(u))
+	u.plan={}
+	if id==0:
+		realm.camp=u.p
+		guard_share=minf(guard_share,u.share)
+	note(("Продолжается выход из округа." if exit_only(id) else "Выход из округа завершён.")+" Потрачено %.1f ОД."%order.cost)
+	choose(selected)
+	return order
 
 func end_season() -> Array:
 	if encounter or ending or not meetings.is_empty() or realm.defeated: return []
@@ -267,6 +317,8 @@ func end_season() -> Array:
 	focus=selected
 	ending=true
 	queue=forces.keys()
+	# Resolve compulsory exits before voluntary rendezvous can lock a formation.
+	queue.sort_custom(func(a: int,b: int) -> bool: return exit_only(a) and not exit_only(b))
 	return continue_season()
 
 func dissolve_camp() -> void:
@@ -291,6 +343,10 @@ func continue_season() -> Array:
 	while not queue.is_empty():
 		var id: int=queue.pop_front()
 		if not forces.has(id) or meetings.has(id) or meetings.values().has(id): continue
+		if exit_only(id):
+			var order:=leave_district(id)
+			if not order.has("error"): motions.append(order)
+			continue
 		var plan: Dictionary=forces[id].plan
 		if plan.is_empty() or plan.due>season: continue
 		choose(id)
@@ -329,6 +385,9 @@ func continue_season() -> Array:
 	if season%4==0 and not realm.defeated:
 		note("Зима позади. В ханстве %d жителей и %d голов скота."%[b.people,b.herd])
 	if realm.grazing_until==season: end_lease()
+	if passage and not accords.active(season):
+		sync_access()
+		note("Право прохода истекло. Оставшиеся в округе войска выйдут автоматически.")
 	if not motions.is_empty(): message=result
 	if b.crisis and not realm.defeated: message="Кризис снабжения. Потеряно бойцов — %d. Итоги сезона в F3."%(-b.troops_delta)
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
@@ -430,7 +489,8 @@ func purchase(site: int,action: int) -> bool:
 	return true
 
 func footprint() -> void:
-	nav.camp_at(realm.camp,not realm.packed and not realm.lost_camp,realm.camp.distance_to(Homes.START)<.01)
+	for mesh: Routes in [nav,transit]:
+		mesh.camp_at(realm.camp,not realm.packed and not realm.lost_camp,realm.camp.distance_to(Homes.START)<.01)
 
 func pack() -> bool:
 	if encounter or realm.packed or realm.lost_camp or not meetings.is_empty(): return false
@@ -471,31 +531,13 @@ func pitch() -> bool:
 	return true
 
 func peace(transfer: bool) -> bool:
-	if encounter or realm.defeated or not war or (transfer and not realm.occupied) or not meetings.is_empty(): return false
-	war=false
-	realm.owned=transfer
-	realm.occupied=false
-	var opponents: Array=[]
-	for u: Dictionary in forces.values():
-		if u.foreign: opponents.append(u.id)
-	if transfer:
-		for id: int in opponents: forces.erase(id)
-		realm.garrison.clear()
-		note("По мирному договору Аккала и обе деревни вошли в ханство.")
-	else:
-		note("Белый мир. Аккала сохранила округ. Проход открыт.")
-	passage=not transfer
-	nav.access(true)
-	for u: Dictionary in forces.values():
-		if u.plan.get("assault",false) or u.plan.get("join",-1) in opponents: u.plan={}
-	choose(selected)
-	return true
+	return accords.sign(self,Treaties.ANNEX if transfer else Treaties.WHITE)
 
 static func can_divide(u: Dictionary) -> bool:
 	return u.rows.size()>1
 
 func divide() -> void:
-	if encounter or not own() or selected<=0: return
+	if encounter or not own() or selected<=0 or exit_only(selected): return
 	var u: Dictionary=forces[selected]
 	if not can_divide(u): return
 	if not partial():
@@ -532,6 +574,7 @@ func contact(a: Vector2,b: Vector2) -> Dictionary:
 func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictionary:
 	if encounter: return {"error":"Сначала завершите сражение"}
 	if not own(): return {"error":"Сначала выберите своё знамя"}
+	if exit_only(selected) or exit_only(join): return {"error":"Сначала выйдите из округа или продлите проход"}
 	if meetings.has(selected) or selected in meetings.values(): return {"error":"Войска соединяются"}
 	var u:=movers()
 	var wagon: bool=u.get("wagon",false)

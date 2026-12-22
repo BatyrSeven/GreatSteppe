@@ -57,7 +57,7 @@ func settle() -> bool:
 	var changes:=[f.gold_delta,f.herd_delta,f.people_delta,f.troops_delta,f.authority_delta]
 	for i in before.size():
 		expect(before[i]+changes[i]==predicted[i],"Unreconciled resource %d in %s"%[i,f.date])
-	expect(f.income==f.taxes+f.crafts+f.market+f.trade,"Income breakdown")
+	expect(f.income==f.taxes+f.crafts+f.market+f.trade+f.tribute,"Income breakdown")
 	var upkeep:=0
 	var losses:=0
 	var soldiers:=0

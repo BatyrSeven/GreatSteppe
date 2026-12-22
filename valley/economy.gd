@@ -122,6 +122,8 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
 		for key: String in ["taxes","crafts","market","trade"]:
 			q[key]+=s[key]
 			q.income+=s[key]
+	q.tribute=mini(m.accords.PAYMENTS[m.accords.status],r.city_treasury) if not r.occupied and not r.owned and not m.war else 0
+	q.income+=q.tribute
 	q.sites=sites.values()
 	q.armies=armies(m,sites)
 	for army: Dictionary in q.armies:
@@ -165,6 +167,7 @@ static func settle(m: RefCounted) -> Dictionary:
 	var r: Homes=m.realm
 	var report:=forecast(m)
 	r.gold=report.gold
+	r.city_treasury-=report.tribute
 	r.seasonal_gold+=report.gold_delta
 	r.authority=report.authority
 	for i in report.pastures.size(): m.forage[i]=report.pastures[i].next

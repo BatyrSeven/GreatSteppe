@@ -89,6 +89,12 @@ func refresh_text() -> void:
 func refresh_alert(q: Dictionary) -> void:
 	var r:=sim.realm
 	var risks:=PackedStringArray()
+	if sim.passage and sim.accords.status!=March.Treaties.VASSAL and sim.accords.remaining(sim.season)==1:
+		risks.append("Истекает проход · F2")
+	for id: int in sim.forces:
+		if sim.exit_only(id):
+			risks.append("Выход из округа · F2")
+			break
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
 		if s.shortage: risks.append("Нет еды · "+s.title)

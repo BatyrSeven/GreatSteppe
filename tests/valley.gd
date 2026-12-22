@@ -386,8 +386,8 @@ func continuing_orders() -> void:
 	m.start(demo.field.navigation)
 	var start: Vector2=m.forces[1].p
 	var pass_goal:=Vector2(40.64,-47)
-	m.treaty(false)
 	m.season=3
+	m.treaty(false) # Winter order needs passage through the following spring.
 	m.choose(1)
 	var full:=m.preview(pass_goal)
 	var order:=m.commit(pass_goal)
