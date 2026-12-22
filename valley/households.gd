@@ -2,6 +2,7 @@ extends RefCounted
 ## Households and allegiances. Neither the view nor the moving token owns people.
 const Routes=preload("res://valley/routes.gd")
 const Clan=preload("res://valley/clan.gd")
+const Grazing=preload("res://valley/grazing.gd")
 const Frontier=preload("res://valley/frontier.gd")
 var lands:=Frontier.new()
 var clan:=Clan.new()
@@ -9,9 +10,8 @@ const CITY:=6
 const CAMP:=9
 const TRIBE:=10
 const GATE:=Vector2(23.6,-2.65)
-const START:=Vector2(-24,6.4)
-const PASTURES:=[Vector4(-25,1,18,15),Vector4(-34,-20,14,8.5),Vector4(53,-20,12,9)]
-const NAMES:=["Открытый луг","Жайлау","Зимовка"]
+const START:=Grazing.ORIGIN
+const NAMES:=Grazing.TITLES
 enum { HORSE, FOOT, TENT, PEN, UPGRADE }
 const RECRUITS:=[100,200]
 const COSTS:=[18,24,30,24]
@@ -21,7 +21,7 @@ const LOT:=500
 const BUY_PRICE:=12
 const SELL_PRICE:=8
 const GRAZING_FEE:=8
-const WINTER_CAMP:=Vector2(46,-13)
+const WINTER_CAMP:=Grazing.WINTER_CAMP
 var last_fair: Dictionary={}
 var exchange_gold:=0
 var rent_paid:=0
@@ -116,19 +116,18 @@ func battle_authority(won: bool) -> int:
 	return authority-before
 
 func can_graze(index: int) -> bool:
-	return index>=0 and (index!=2 or owned or grazing_until>=0)
+	return Grazing.allowed(self,index)
 
 func pasture(p: Vector2) -> int:
-	for i in PASTURES.size():
-		var v: Vector4=PASTURES[i]
-		if ((p-Vector2(v.x,v.y))/Vector2(v.z,v.w)).length_squared()<=1.: return i
-	return -1
+	return Grazing.meadow(p)
 
 func pitch_error(p: Vector2,points: float,nav: Routes,forces: Dictionary) -> String:
 	if points+.0001<10.: return "Для лагеря нужно 10 ОД"
 	var meadow:=pasture(p)
 	if meadow<0: return "Нужно пастбище"
-	if not can_graze(meadow): return "Нет права выпаса на зимовке"
+	if not can_graze(meadow):
+		if meadow==2: return "Нет права выпаса на зимовке"
+		return "Нужен выпас в F6   ·   "+Frontier.name_of(Grazing.owners[meadow])
 	for unit: Dictionary in forces.values():
 		if unit.id==0: continue
 		var d: Vector2=(p-unit.p).abs()

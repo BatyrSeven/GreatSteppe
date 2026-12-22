@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[round_trip,safety,winter,roll,on_the_road,corrupt,invalid,autos,fixture]
+	var scenarios: Array[Callable]=[round_trip,safety,winter,roll,on_the_road,corrupt,invalid,autos,roster,fixture]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -230,6 +230,14 @@ func autos() -> bool:
 	expect(saves.latest() in [4,5,6],"Resume most recent turn")
 	return true
 
+func roster() -> bool:
+	var s: Dictionary=m.realm.lands.seats[27]
+	s.standing=65
+	s.known=true
+	if not m.realm.lands.act(m,27,"oath") or not saves.store(3,m): return false
+	expect(saves.catalogue()[3].people==m.realm.total(m.realm.population),"Save slot counts every sworn family")
+	return true
+
 func fixture() -> bool:
 	var path:=ProjectSettings.globalize_path("res://tests/fixtures/valley-v1.json")
 	if not FileAccess.file_exists(path):
@@ -261,6 +269,12 @@ func fixture() -> bool:
 	m.end_season()
 	m.finish_meetings()
 	expect(m.forces[id].rows.size()==2 and m.forces[id].source==27 and m.total()==n,"Combined after load")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v5.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v5 fixture")
+	expect(m.season==4 and m.realm.lands.seats[12].lease==7 and m.forage[5]==16865,"Preserve a leased meadow and separate fodder")
+	expect(m.realm.pasture(m.realm.camp)==5 and not m.realm.packed,"Winter outside Shu")
+	for t in 3: m.end_season()
+	expect(m.realm.packed and not m.realm.can_graze(5) and m.forces.has(0),"Expired lease after load folds the camp")
 	return true
 
 func cleanup() -> void:

@@ -196,7 +196,7 @@ func market_open() -> bool:
 
 func at_road() -> bool:
 	if realm.packed or realm.lost_camp or not road: return false
-	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE
+	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE or Homes.Grazing.at_road(realm.camp,Economy.TRADE_DISTANCE)
 
 func forecast() -> Dictionary:
 	return Economy.forecast(self)
@@ -442,6 +442,7 @@ func continue_season() -> Array:
 	if season%4==0 and not realm.defeated:
 		note("Зима позади. В ханстве %d жителей и %d голов скота."%[b.people,b.herd])
 	if realm.grazing_until==season: end_lease()
+	Homes.Grazing.expire(self)
 	if realm.clan.winter_until==season: Migration.fold_winter(self)
 	if passage and not accords.active(season):
 		sync_access()
@@ -603,7 +604,7 @@ func pitch() -> bool:
 	forces.erase(0)
 	footprint()
 	choose(-1)
-	note("Орда разбила лагерь   ·   "+Homes.NAMES[realm.pasture(realm.camp)])
+	note("Орда разбила лагерь   ·   "+Homes.Grazing.names[realm.pasture(realm.camp)])
 	return true
 
 func peace(transfer: bool) -> bool:

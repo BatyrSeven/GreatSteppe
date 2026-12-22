@@ -76,7 +76,7 @@ func settle() -> bool:
 func first_spring() -> bool:
 	var m:=game
 	var r:=m.realm
-	expect(m.previous_budget.is_empty() and m.forage==[12000,16000,14000],"Fresh campaign stocks")
+	expect(m.previous_budget.is_empty() and m.forage.slice(0,3)==[12000,16000,14000] and m.forage==March.Economy.CAPACITY,"Fresh campaign stocks")
 	var f:=m.forecast()
 	var camp:=site(f,CAMP)
 	expect(f.date=="Весна 1465" and f.sites.size()==1,"No independent tribe or neutral city")
@@ -119,7 +119,7 @@ func nomadic_year() -> bool:
 		var route:=m.commit(dest)
 		expect(route.goal==dest and route.after>=10. and m.pitch(),"Seasonal trek must leave time to pitch")
 		expect(settle(),"Settle after pitching")
-	expect(m.realm.livestock[CAMP]==6891 and m.forage==[5176,13724,14000],"Autumn stocks")
+	expect(m.realm.livestock[CAMP]==6891 and m.forage.slice(0,3)==[5176,13724,14000] and m.forage.slice(3)==March.Economy.CAPACITY.slice(3),"Autumn stocks")
 	var winter:=m.forecast()
 	expect(site(winter,CAMP).growth==-723 and winter.pastures[0].left==0,"Cold plus hunger in the open")
 	expect(settle(),"Open winter")

@@ -126,7 +126,7 @@ static func leadership(group: Dictionary,base: RefCounted) -> bool:
 static func itinerary(plan: Dictionary,unit: Dictionary,serial: int) -> bool:
 	if not plan: return true
 	if not structure(plan,{"p":Vector2.ZERO,"site":0,"join":0,"back":false,"due":0,"assault":false,"supply":0,"line":PackedVector2Array()}): return false
-	if not point(plan.p) or plan.due<0 or plan.due>MAX_TURN or plan.site< -1 or plan.site>March.Routes.World.LAST: return false
+	if not point(plan.p) or plan.due<0 or plan.due>MAX_TURN or plan.site< -1 or plan.site>Homes.Grazing.LAST: return false
 	if plan.join==unit.id or plan.join< -1 or plan.join>serial or plan.line.size()>4096: return false
 	for position: Vector2 in plan.line:
 		if not point(position): return false
@@ -193,6 +193,15 @@ static func assets(d: Dictionary) -> bool:
 	for store: Dictionary in [r.livestock,r.population]:
 		for key in CENTRES:
 			if not store.get(key) is int or store[key]<0 or store[key]>MAX_COUNT: return false
+	if r.grazing_until!=-1 and (r.grazing_until<=d.core.season or r.grazing_until>d.core.season+2): return false
+	if not r.packed and not r.captive and r.population[CAMP]>0:
+		var index:=Homes.Grazing.meadow(r.camp)
+		if index<0: return false
+		var owner: int=Homes.Grazing.owners[index]
+		if owner==CITY and not r.owned and r.grazing_until<0: return false
+		if owner in Frontier.SEATS:
+			var hold: Dictionary=d.lands.seats[owner]
+			if not hold.attached and hold.lease<0: return false
 	for key: Variant in r.buildings:
 		if key not in [Homes.TENT,Homes.PEN] or not r.buildings[key] is int or r.buildings[key]<0 or r.buildings[key]>d.core.season+1: return false
 	for key: Variant in r.last_fair:
@@ -223,12 +232,17 @@ static func report(q: Dictionary,sample: March) -> bool:
 	var example:=sample.forecast()
 	if not structure(q,example) or not structure(q.freight,example.freight) or not structure(q.council,example.council): return false
 	if q.freight.status not in range(March.Treaties.TERMS.size()): return false
-	if q.pastures.size()!=3 or q.sites.size()>CENTRES.size() or q.armies.size()>MAX_FORCES+CENTRES.size(): return false
+	if q.pastures.size() not in [3,Homes.Grazing.COUNT] or q.sites.size()>CENTRES.size() or q.armies.size()>MAX_FORCES+CENTRES.size(): return false
 	for field: Variant in q.pastures:
 		if not structure(field,example.pastures[0]) or not fraction(field.coverage) or not fraction(field.projected_coverage): return false
 	for site: Variant in q.sites:
-		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>3: return false
-		if site.id==CAMP and site.pasture>=3: return false
+		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>=Homes.Grazing.COUNT: return false
+		if site.id==CAMP and site.pasture>=0:
+			if site.pasture>=q.pastures.size(): return false
+			var plot: Dictionary=q.pastures[site.pasture]
+			if not plot.allowed or plot.projected_growth!=site.growth: return false
+			if plot.demand<=plot.clan and site.herd>0: return false
+		elif site.id!=CAMP and site.pasture>3: return false
 	for unit: Variant in q.armies:
 		if not structure(unit,March.Economy.formation("",0,[],[])): return false
 	return true
@@ -237,7 +251,7 @@ static func view_ok(v: Dictionary) -> bool:
 	if not v: return true
 	if not structure(v,{"goal":Vector2.ZERO,"zoom":0.,"yaw":0.,"tilt":0.,"site":-1,"layer":0,"borders":0,"trade":0,"labels":true}): return false
 	if not v.goal.is_finite() or v.goal.length()>520. or v.zoom<13. or v.zoom>510. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
-	return v.site>=-1 and v.site<=March.Routes.World.LAST and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
+	return v.site>=-1 and v.site<=Homes.Grazing.LAST and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
 
 static func government(d: Dictionary,sample: March) -> bool:
 	if not structure(d.get("court"),take(sample.court,COURT)): return false
@@ -297,6 +311,16 @@ static func add_regions(d: Dictionary) -> bool:
 	d.lands=take(lands,LANDS)
 	return true
 
+static func add_meadows(d: Dictionary) -> bool:
+	if not d.get("core") is Dictionary or not d.core.get("forage") is Array or d.core.forage.size()!=3: return false
+	if not d.get("lands") is Dictionary or not d.lands.get("seats") is Dictionary: return false
+	d.core.forage.append_array(Homes.Grazing.capacity.slice(3))
+	for id: Variant in d.lands.seats:
+		var s: Variant=d.lands.seats[id]
+		if not s is Dictionary: return false
+		s.lease=-1
+	return true
+
 static func regions(d: Dictionary) -> bool:
 	var ref:=Frontier.new()
 	ref.seed_households(Squads.new(),{},{})
@@ -311,6 +335,7 @@ static func regions(d: Dictionary) -> bool:
 		if s.motive not in range(4) or s.level not in range(1,11) or s.treasury<0: return false
 		if absi(s.standing)>100 or s.loyalty<0 or s.loyalty>100: return false
 		if s.patron not in [-1,CAMP] or s.losses<0 or s.visits<0 or s.deliveries<0: return false
+		if s.lease!=-1 and (s.war or s.attached or not s.known or s.lease<=d.core.season or s.lease>d.core.season+5): return false
 		if s.occupied and not s.war: return false
 		if s.trade and (not s.known or s.war or s.attached): return false
 		if s.attached and (s.war or not s.known or s.pledged<0): return false

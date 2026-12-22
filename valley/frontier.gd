@@ -12,6 +12,7 @@ const PAY:=40
 const BREAK:=25
 const SERVICE:=45
 const THRESHOLD:=50
+const Grazing=preload("res://valley/grazing.gd")
 const Unions=preload("res://valley/unions.gd")
 var seats: Dictionary={}
 var unions: Dictionary={}
@@ -39,7 +40,7 @@ func seed_households(rolls: Squads,people: Dictionary,herds: Dictionary) -> void
 		herds[id]=1100+level*250 if town else people[id]*2
 		seats[id]={"id":id,"level":level,"rows":rows,"share":1.,"treasury":40+12*level,
 			"standing":10+(i*13)%25,"loyalty":0,"known":id==12,"attached":false,"summer":false,
-			"war":false,"occupied":false,"coerced":false,"trade":false,"deliveries":0,"gift":-1,
+			"war":false,"occupied":false,"coerced":false,"trade":false,"deliveries":0,"gift":-1,"lease":-1,
 			"visits":0,"envoy":-1,"pledged":-1,"patron":-1,"escort":-1,"muster":-1,"last_build":-1,"battle_turn":-1,
 			"pasture":9800,"winter":11200,"leaving":-1,"pressure":0,"motive":i%4,"losses":0,"news":""}
 
@@ -112,6 +113,7 @@ func has_consent(m: RefCounted,id: int) -> bool:
 func cost(id: int,action: String) -> int:
 	match action:
 		"envoy": return 6
+		"graze": return Grazing.LEASE
 		"gift": return gift_cost(id)
 		"annex": return attach_cost(id)
 		"peace": return 0 if seats[id].occupied else 10
@@ -135,6 +137,10 @@ func error(m: RefCounted,id: int,action: String) -> String:
 		"envoy":
 			if s.known: return "Связь уже установлена"
 			if s.envoy>=0: return "Послы уже в пути"
+		"graze":
+			if not Grazing.linked.has(id): return "Здесь нет свободной стоянки"
+			if s.standing<20: return "Нужны отношения 20"
+			if s.lease>now+1: return "До конца сезона «"+m.calendar(s.lease-1)+"»"
 		"gift":
 			if s.attached and not kin: return "Округ под вашим управлением"
 			if s.gift==now: return "Уже одарили в этом сезоне"
@@ -205,11 +211,16 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 	var price:=cost(id,action)
 	var now: int=m.season
 	r.gold-=price
-	if action not in ["build","hire"]: season_paid+=price
+	if action not in ["build","hire","graze"]: season_paid+=price
 	match action:
 		"envoy":
 			s.envoy=now+envoy_time(m,id)
 			announce(m,id,"Послы прибудут в сезон «"+m.calendar(s.envoy)+"».")
+		"graze":
+			s.lease=maxi(now,s.lease)+Grazing.TERM
+			r.rent_paid+=price
+			s.treasury+=price
+			announce(m,id,"Выпас у пастбища «%s» оплачен до конца сезона «%s»."%[Grazing.names[Grazing.linked[id]],m.calendar(s.lease-1)])
 		"gift","relief":
 			s.gift=now
 			if action=="relief":
@@ -241,6 +252,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 				s.rows=[]
 			s.loyalty=oath_value(id) if kin else 100
 			s.coerced=kin and s.occupied
+			s.lease=-1
 			s.attached=true
 			s.war=false
 			s.occupied=false
@@ -253,6 +265,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			announce(m,id,"Род присягнул хану. Преданность %d."%s.loyalty if kin else "Мир подписан. Округ вошёл в ханство.")
 		"war":
 			s.war=true
+			Grazing.terminate(m,id)
 			s.trade=false
 			s.standing=-60
 			s.patron=-1
@@ -303,6 +316,7 @@ func release(m: RefCounted,id: int,agreed:=false) -> bool:
 	var home: Array=[]
 	var guests:=recall(s.rows,id,home)
 	s.attached=false
+	Grazing.terminate(m,id)
 	s.standing=25 if agreed else -10
 	s.leaving=-1
 	s.loyalty=0

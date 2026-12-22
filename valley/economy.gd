@@ -3,7 +3,7 @@ extends RefCounted
 ## all use the same numbers. No reference to a live company goes into a report.
 const Homes=preload("res://valley/households.gd")
 const Squads=preload("res://valley/squads.gd")
-const CAPACITY:=[12000,16000,14000]
+static var CAPACITY: Array=Homes.Grazing.capacity
 const TRADE_DISTANCE:=10.
 
 static func coverage(demand: int,stock: int) -> float:
@@ -17,9 +17,9 @@ static func graze(herd: int,rate: int,demand: int,stock: int) -> int:
 	return roundi(herd*effective/(100.*demand))
 
 static func rate_at(season: int,index: int,pen: bool) -> int:
-	if season%4==3: return 0 if index==2 else -8
+	if season%4==3: return 0 if Homes.Grazing.shelter(index) else -8
 	if index<0: return 0
-	var base: int=[8,12 if index==1 else 4,4][season%4]
+	var base: int=[8,12 if Homes.Grazing.summer(index) else 4,4][season%4]
 	return base+(2 if pen else 0)
 
 static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Array:
@@ -31,11 +31,11 @@ static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Arr
 		var stock: int=m.forage[i]
 		var capacity: int=CAPACITY[i]
 		var replenished:=0 if m.season%4==2 else floori(capacity*.25)
-		var extra: int=r.livestock[Homes.TRIBE] if clan_zone==i else 0
+		var extra: int=r.livestock[Homes.TRIBE] if i<3 and clan_zone==i else 0
 		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
-		fields.append({"title":Homes.NAMES[i],"stock":stock,"capacity":capacity,
+		fields.append({"title":Homes.Grazing.names[i],"stock":stock,"capacity":capacity,
 			"left":left,"next":mini(capacity,left+replenished),"demand":demand,
 			"coverage":coverage(demand,stock),"allowed":r.can_graze(i),"rate":rate,
 			"clan":extra,"projected_coverage":coverage(herd+extra,stock),"projected_growth":graze(herd,rate,herd+extra,stock)})
@@ -49,7 +49,7 @@ static func proposal(m: RefCounted,index: int) -> Dictionary:
 	if not r.can_graze(zone): zone=-1
 	var herd: int=0 if r.lost_camp else r.livestock[Homes.CAMP]
 	var other: int=r.livestock[Homes.TRIBE]
-	var shared:=zone==index and zone>=0
+	var shared:=zone==index and zone>=0 and zone<3
 	var stock: int=m.forage[index] if index in [0,1,2] else (r.clan.local_stock if index==Homes.Clan.FOOTHILLS else 0)
 	var demand:=other+(herd if shared else 0)
 	var cost:=formation("",Homes.TRIBE,[],r.kin)
@@ -73,7 +73,7 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 		if clan_zone==-2: clan_zone=clan.zone
 		var estimate:=proposal(m,clan_zone)
 		s.title="Бозтау"
-		s.pasture=clan_zone
+		s.pasture=clan_zone if clan_zone!=Homes.Clan.FOOTHILLS else -1
 		s.rate=rate_at(m.season,clan_zone,false)
 		s.growth=estimate.growth
 		s.taxes=clan.dues

@@ -4,7 +4,7 @@ extends RefCounted
 const State=preload("res://valley/campaign_state.gd")
 const Codec=preload("res://valley/save_codec.gd")
 const March=State.March
-const VERSION:=4
+const VERSION:=5
 const LIMIT:=8*1024*1024
 const QUICK:=0
 const AUTO_FIRST:=4
@@ -72,6 +72,7 @@ static func read_one(file: String) -> Dictionary:
 		snapshot.court=State.take(court,State.COURT)
 	if version<=3:
 		if not State.add_regions(snapshot): return bad
+	if version<=4 and not State.add_meadows(snapshot): return bad
 	if not State.valid(snapshot): return bad
 	return {"state":snapshot,"time":time,"version":version,"backup":false}
 
@@ -103,6 +104,8 @@ func catalogue() -> Array:
 			if not state.centres.captive: line.people+=state.centres.population[State.CAMP]
 			if state.centres.owned: line.people+=state.centres.population[State.CITY]
 			if state.clan.joined: line.people+=state.centres.population[State.TRIBE]
+			for site: int in State.Frontier.SEATS:
+				if state.lands.seats[site].attached: line.people+=state.centres.population[site]
 			line.authority=state.centres.authority
 		list.append(line)
 	return list
