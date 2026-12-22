@@ -34,6 +34,18 @@ var shots: Dictionary={
 	"camels-pass":[Vector2(39.,-32.),1.55,13.,36.,-.41],
 	"camels-cross":[Vector2(0.,0.),2.2,13.,34.,.221],
 	"camels-rest":[Vector2(22.,.7),1.69,13.,34.,.376],
+	"spring-lake":[Vector2(216.,-147.),1.1,56.,44.,.263],
+	"winter-inlet":[Vector2(207.,-158.),1.,32.,44.,.84],
+	"winter-lake":[Vector2(224.,-133.),1.1,17.,37.,.182],
+	"winter-shallows":[Vector2(-4.,26.),.71,13.,41.,.164],
+	"winter-bridge":[Vector2(0,0),1.73,13.,34.,-.513],
+	"winter-bay":[Vector2(-6.,69.),1.25,31.,39.,.117],
+	"bend":[Vector2(-5.,-10.),1.7,13.,38.,-.151],
+	"sun-glare":[Vector2(0.,0.),1.87,13.,44.,1.243],
+	"talas-end":[Vector2(-142.,-155.),1.12,28.,45.,-.21],
+	"wading":[Vector2(-4.84,26.),1.38,13.,34.,-.216],
+	"river-foot":[Vector2(-4.84,26.),1.13,13.,34.,.286],
+	"winter-ford":[Vector2(-4.84,26.),1.38,13.,34.,-.216],
 	"bridge":[Vector2(0,0),1.73,13.,34.,-.513],
 	"talas":[Vector2(-148,-5),1.29,14.,34.,.322],
 	"otyrar-crossing":[Vector2(-171,159),1.7,17.,39.,-1.13],
@@ -137,6 +149,7 @@ func shoot() -> void:
 		else: army.pose(1,game.march.forces[1].p,0.)
 		if label=="crossed": army.pose(1,Vector2(-.3,0.),PI,true)
 		if label.begins_with("forest-"): army.pose(1,Vector2(-7.12,-3.7),.516,true)
+		if label in ["wading","winter-ford"]: army.pose(1,Vector2(-4.,26.),0.,true)
 		if label=="riders": army.pose(1,game.march.forces[1].p,0.,true)
 		if label=="mixed" or label=="leader":
 			var force: Dictionary=game.march.forces[1]
@@ -148,6 +161,7 @@ func shoot() -> void:
 			army.refresh()
 			army.pose(1,force.p,0.,label=="mixed")
 		if label=="patrol": army.pose(2,Vector2(3.7,0.),0.,true)
+		elif label=="river-foot": army.pose(2,Vector2(-4.,26.),PI,true)
 		else: army.pose(2,game.march.forces[2].p,PI)
 		game.march.realm.level=10 if label in ["capital","winter-city"] else 4
 		game.march.war=label=="closed"

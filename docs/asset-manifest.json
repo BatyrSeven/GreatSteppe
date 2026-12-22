@@ -1134,6 +1134,82 @@
         "evidence": "docs/qa/v700-strata.txt",
         "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
       }
+    },
+    {
+      "id": "riffles-png",
+      "path": "valley/art/workshop/riffles.png",
+      "role": "Wave relief and foam",
+      "status": "tested in Godot",
+      "sha256": "4B8769A734B5F7FC4323419834AA7FD5D4926702C7464C0E4762D9F989CD8D23",
+      "bytes": 3823445,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "RG slope, B foam, A height",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riffles.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-water.txt",
+        "relief_checked_via": "Live river material at 1920x1080 near camera and atlas, with and without frost"
+      }
+    },
+    {
+      "id": "frazil-png",
+      "path": "valley/art/workshop/frazil.png",
+      "role": "River ice and cracks",
+      "status": "tested in Godot",
+      "sha256": "50FC44460AEF0D8C9DA149483736B1EDE70F6625ED0ACC9D03C1C3A7E2C282AB",
+      "bytes": 3597177,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "R edge, G mass, B inclusions, A fissures",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riffles.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-water.txt",
+        "relief_checked_via": "Live river material at 1920x1080 near camera and atlas, with and without frost"
+      }
     }
   ]
 }

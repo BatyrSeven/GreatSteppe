@@ -64,7 +64,9 @@ func populate(field: Surface) -> bool:
 	var transforms:=Surface._read(file).to_float32_array()
 	var shade:=Surface._read(file)
 	if transforms.size()!=total*12 or shade.size()!=span*span: return false
-	field.land.set_shader_parameter("canopy",Surface._texture(shade,span,Image.FORMAT_R8,true))
+	var cover:=Surface._texture(shade,span,Image.FORMAT_R8,true)
+	field.land.set_shader_parameter("canopy",cover)
+	field.stream.set_shader_parameter("canopy",cover)
 	# Distant objects share five large draws. Keep both close-range meshes
 	# resident to avoid rebuilding buffers at the instant the wheel turns.
 	var offset:=0

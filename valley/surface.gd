@@ -73,9 +73,22 @@ func load_fields() -> bool:
 	land.set_shader_parameter("litter",preload("res://valley/art/workshop/litter.png"))
 	land.set_shader_parameter("shingle",preload("res://valley/art/workshop/shingle.png"))
 	land.set_shader_parameter("gravel",preload("res://valley/art/workshop/gravel.png"))
+	stream.set_shader_parameter("ripple",preload("res://valley/art/workshop/riffles.png"))
+	stream.set_shader_parameter("ice",preload("res://valley/art/workshop/frazil.png"))
+	for key: String in ["shingle","gravel"]:
+		stream.set_shader_parameter(key,land.get_shader_parameter(key))
+	var spans:=PackedVector4Array([water_span(Routes.BRIDGE[0],Routes.BRIDGE[1])])
+	for crossing: Dictionary in Routes.World.crossings:
+		if not crossing.ford: spans.append(water_span(crossing.a,crossing.b))
+	stream.set_shader_parameter("spans",spans)
 	land.set_shader_parameter("biome",_texture(biomes,steps+1,Image.FORMAT_RGBA8,true))
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
 	return true
+
+static func water_span(a: Vector2,b: Vector2) -> Vector4:
+	var centre:=(a+b)*.5
+	var axis:=(b-a)*.1
+	return Vector4(centre.x,centre.y,axis.x,axis.y)
 
 # Match both borders of every neighbouring patch. Even where a coarse outer
 # strip meets the fine grid, the shared edge always has identical vertices.
@@ -155,11 +168,12 @@ func altitude(x: float,z: float) -> float:
 	return lerpf(lerpf(height[n],height[n+1],u-i),lerpf(height[n+steps+1],height[n+steps+2],u-i),v-j)
 
 func support(p: Vector2) -> Vector3:
-	var v:=point(p.x,p.y)
+	# Walk on the riverbed at fords. A formation can overhang the deeper edge.
+	var y:=maxf(-.271,altitude(p.x,p.y))
 	var deck:=Routes.World.deck(p)
 	if absf(deck.x)<4.65 and absf(deck.y)<1.14:
-		v.y=maxf(v.y,1.256-.031*deck.x*deck.x)
-	return v
+		y=maxf(y,1.256-.031*deck.x*deck.x)
+	return Vector3(p.x,y,p.y)
 
 func point(x: float,z: float) -> Vector3:
 	return Vector3(x,maxf(0,altitude(x,z)),z)

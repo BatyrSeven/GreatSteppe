@@ -378,6 +378,78 @@ func troops() -> void:
 	army.refresh()
 
 
+func crossing_water() -> void:
+	var army: Node=demo.columns
+	var field: RefCounted=demo.field
+	var m: RefCounted=demo.march
+	const Routes=preload("res://valley/routes.gd")
+	var spans: PackedVector4Array=field.stream.get_shader_parameter("spans")
+	expect(spans.size()==3,"Water displacement at three timber crossings")
+	for key in ["shingle","gravel","canopy"]:
+		expect(field.stream.get_shader_parameter(key)==field.land.get_shader_parameter(key),"Match land and river "+key)
+	for key in ["ripple","ice"]:
+		var map: Texture2D=field.stream.get_shader_parameter(key)
+		expect(map.get_size()==Vector2(1024,1024),"Channel texture "+key)
+	demo.places.detail_for(64.)
+	army.detail_for()
+	var links: Array=[{"a":Routes.BRIDGE[0],"b":Routes.BRIDGE[1],"ford":false,"title":"Мост Шу"},
+		{"a":Routes.FORD[0],"b":Routes.FORD[1],"ford":true,"title":"Брод Шу"}]+Routes.World.crossings
+	var timber:=0
+	for span: Dictionary in links:
+		var start: Vector2=span.a
+		var end: Vector2=span.b
+		var across:=start.direction_to(end)
+		if not span.ford:
+			var map: Vector4=spans[timber]
+			timber+=1
+			for i in range(-4,5):
+				var post:=Vector2(map.x,map.y)+Vector2(map.z,map.w)*i
+				var deck:=Routes.World.deck(post)
+				expect(absf(deck.x-i)<.001 and absf(deck.y)<.001,"Post "+str(i)+" "+span.title)
+		var walked:=0
+		var lowest:=INF
+		var dry:=0
+		var wet:=0
+		var deepest:=0.
+		var supported:=0
+		for id in [1,2]:
+			var a: Vector2=start if id==1 else end
+			var b: Vector2=end if id==1 else start
+			var after:=b+across*(4. if id==1 else -4.)
+			var path:=PackedVector2Array([a,b,after])
+			m.forces[id].p=after
+			army.facing[id]=-a.direction_to(b).angle()
+			army.play_orders([{"path":path,"actor":id}])
+			var group: Node3D=army.columns[id]
+			for frame in 121:
+				if army.active<0: break
+				army.tick(.01)
+				if army.active<0: break
+				for j in group.get_child_count()-1:
+					var person: Node3D=group.get_child(j)
+					var feet: RefCounted=person.feet
+					for k in feet.legs.size():
+						var q: Vector3=person.global_transform*person.bones.get_bone_global_pose(feet.legs[k][-1])*feet.sole[k]
+						if field.altitude(q.x,q.z)>-.04: continue
+						walked+=1
+						var p:=Vector2(q.x,q.z)
+						var support: Vector3=army.surface(p)
+						if absf(q.y-support.y)<.015: supported+=1
+						deepest=maxf(deepest,support.y-q.y)
+						lowest=minf(lowest,q.y)
+						if q.y<-.045: wet+=1
+						elif q.y>.44: dry+=1
+			expect(army.active<0 and group.global_position.distance_to(army.surface(after))<.001,"Arrive on shore "+span.title)
+			for j in group.get_child_count()-1:
+				var person: Node3D=group.get_child(j)
+				expect(not person.moving and person.global_position.y>0.,"Dry halt "+span.title)
+		print("Crossing ",span.title," samples ",walked," grounded ",supported," wet ",wet," on deck ",dry," lowest ",lowest," penetration ",deepest)
+		expect(walked>100 and supported>walked*.28 and deepest<.052,"Ground contact "+span.title)
+		expect(wet>walked*.31 and lowest>-.312 if span.ford else dry==walked,"Surface level "+span.title)
+	m.campaign(1465)
+	army.refresh()
+
+
 func duel_motion(won: bool,unfit: bool) -> void:
 	const Stage=preload("res://valley/duel_stage.gd")
 	var stage:=Stage.new()
@@ -632,6 +704,7 @@ func test() -> void:
 	caravans()
 	wagons()
 	troops()
+	crossing_water()
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	load_old_city()

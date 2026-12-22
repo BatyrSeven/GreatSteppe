@@ -1,0 +1,120 @@
+23.12.2026. Материалы воды. Сначала проверка команд в мире и торговли, затем уточнение зимнего льда и 22 кадра в 1080p.
+riffles 1024 RGBA. Mean [127.51 127.51  92.99 129.05] edge jump ratios [0.799 0.945]
+frazil 1024 RGBA. Mean [139.39 130.71 166.35  23.99] edge jump ratios [0.852 0.817]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+riffles 1024 RGBA. Mean [127.51 127.51  92.99 129.05] edge jump ratios [0.799 0.945]
+frazil 1024 RGBA. Mean [139.39 130.71 166.35  23.99] edge jump ratios [0.852 0.817]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK winter-lake (1920, 1080) draws 45 primitives 1262780
+LOOK winter-inlet (1920, 1080) draws 81 primitives 2303616
+LOOK winter-bay (1920, 1080) draws 112 primitives 3916646
+LOOK winter-ford (1920, 1080) draws 91 primitives 2807326
+LOOK winter-valley (1920, 1080) draws 324 primitives 4795512
+LOOK winter-bridge (1920, 1080) draws 144 primitives 3601992
+LOOK winter-shallows (1920, 1080) draws 79 primitives 2644132
+LOOK valley (1920, 1080) draws 315 primitives 4618048
+LOOK summer-valley (1920, 1080) draws 312 primitives 4592340
+LOOK bridge (1920, 1080) draws 134 primitives 3319700
+LOOK wading (1920, 1080) draws 86 primitives 2681670
+LOOK river-foot (1920, 1080) draws 120 primitives 2796664
+LOOK otyrar-crossing (1920, 1080) draws 62 primitives 1605202
+LOOK sun-glare (1920, 1080) draws 117 primitives 2945390
+LOOK talas (1920, 1080) draws 75 primitives 2424674
+LOOK talas-end (1920, 1080) draws 65 primitives 2194574
+LOOK spring-lake (1920, 1080) draws 147 primitives 1586368
+LOOK bend (1920, 1080) draws 90 primitives 2998626
+LOOK syr-ford (1920, 1080) draws 57 primitives 1847570
+LOOK camels-cross (1920, 1080) draws 120 primitives 3580982
+LOOK atlas (1920, 1080) draws 257 primitives 5115102
+LOOK vellum (1920, 1080) draws 315 primitives 4618048
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 219723, occupied forest zones 36, max elevation error 0.00002035230136, in road 0
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Duel win false unfit false ms 32.406 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 23.778 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.105 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.606 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1760 checks, 0 failed
+Studio landscape PNG                    Resolution  White % Black % Median RGB   Luma 5/50/95
+builds\riffles4\winter-lake.png                      1920x1080   0.000   0.000 [ 44  79 109] [ 59  75 166]
+builds\riffles4\winter-inlet.png                     1920x1080   0.000   0.000 [ 55  80 108] [ 44  75 165]
+builds\riffles4\winter-bay.png                       1920x1080   0.000   0.000 [ 63  76 101] [ 37  72 169]
+builds\riffles4\winter-ford.png                      1920x1080   0.011   0.002 [133 117 119] [ 55 121 194]
+builds\riffles4\winter-valley.png                    1920x1080   0.020   0.000 [143 123 119] [ 52 128 192]
+builds\riffles4\winter-bridge.png                    1920x1080   0.001   0.000 [128 112 117] [ 52 116 197]
+builds\riffles4\winter-shallows.png                  1920x1080   0.000   0.000 [123 111 117] [ 56 115 193]
+builds\riffles4\valley.png                           1920x1080   0.002   0.000 [124 123  61] [ 45 119 162]
+builds\riffles4\summer-valley.png                    1920x1080   0.001   0.000 [133 127  65] [ 47 124 167]
+builds\riffles4\bridge.png                           1920x1080   0.001   0.000 [ 98 109  60] [ 44 102 175]
+builds\riffles4\wading.png                           1920x1080   0.011   0.002 [ 97 116  65] [ 46 108 174]
+builds\riffles4\river-foot.png                       1920x1080   0.001   0.003 [ 90 112  66] [ 45 104 173]
+builds\riffles4\otyrar-crossing.png                  1920x1080   0.004   0.000 [122 118  64] [ 60 114 162]
+builds\riffles4\sun-glare.png                        1920x1080   0.001   0.001 [ 81 109  59] [ 39 101 164]
+builds\riffles4\talas.png                            1920x1080   0.001   0.000 [100 109  57] [ 40 103 163]
+builds\riffles4\talas-end.png                        1920x1080   0.000   0.000 [110 115  56] [ 50 109 154]
+builds\riffles4\spring-lake.png                      1920x1080   0.000   0.000 [73 98 72] [ 39  89 149]
+builds\riffles4\bend.png                             1920x1080   0.003   0.000 [ 79 103  59] [ 43  93 171]
+builds\riffles4\syr-ford.png                         1920x1080   0.001   0.000 [129 127  65] [ 56 123 166]
+builds\riffles4\camels-cross.png                     1920x1080   0.001   0.000 [ 87 104  56] [ 41  95 172]
+builds\riffles4\atlas.png                            1920x1080   0.000   0.000 [198 166 113] [107 169 181]
+builds\riffles4\vellum.png                           1920x1080   0.014   0.000 [194 135  87] [ 80 144 181]
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (1280, 720) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 515
+range (1280, 720) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 545
+planned (1280, 720) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 686
+talas (1280, 720) labels [33] draws 178
+syr (1280, 720) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 220
+steppe (1280, 720) labels [34] draws 272
+east (1280, 720) labels [24, 26] draws 313
+town (1280, 720) labels [15, 16] draws 180
+delta (1280, 720) labels [22, 38] draws 171
+valley (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 522
+World captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 369
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 366
+commission (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 558
+escort (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 720
+route (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 827
+journey (1920, 1080) labels [11, 7, 0] draws 317
+exit (1920, 1080) labels [6, 0] draws 833
+delivery (1920, 1080) labels [6, 0] draws 939
+settlement (1920, 1080) labels [6, 0] draws 361
+support (1920, 1080) labels [6, 0] draws 359
+Silk Road captures complete, failed false
