@@ -145,12 +145,12 @@ func character(figure: Node,budget: int,clips:=["Pace","Rest"]) -> void:
 	var rig: Skeleton3D=figure.bones
 	var player: AnimationPlayer=figure.player
 	var previous:=budget*3+1
-	for level in 3:
+	for level in figure.skins.size():
 		var body: MeshInstance3D=figure.skins[level]
 		var info: int=body.mesh.surface_get_format(0)
 		var flags:=Mesh.ARRAY_FORMAT_BONES|Mesh.ARRAY_FORMAT_WEIGHTS|Mesh.ARRAY_FORMAT_TANGENT|Mesh.ARRAY_FORMAT_TEX_UV
 		expect((info&flags)==flags,"Armature and PBR")
-		expect(body.skin.get_bind_count()==rig.get_bone_count(),"All three skins follow the same rig")
+		expect(body.skin.get_bind_count()==rig.get_bone_count(),"All skins follow the same rig")
 		var indices: int=body.mesh.surface_get_array_index_len(0)
 		expect(body.mesh.get_surface_count()==1 and indices<previous,"One surface with decreasing budget")
 		previous=indices
@@ -166,6 +166,124 @@ func character(figure: Node,budget: int,clips:=["Pace","Rest"]) -> void:
 				expect(absf(first.dot(last))>.99999,"Rotation seam "+str(a.track_get_path(i)))
 			elif first is Vector3:
 				expect(first.distance_to(last)<.001,"Translation seam "+str(a.track_get_path(i)))
+
+func held(body: Node3D,joint: String,point: Vector3) -> Vector3:
+	var bones: Skeleton3D=body.bones
+	var index:=bones.find_bone(joint)
+	return body.transform*bones.get_bone_global_pose(index)*bones.get_bone_global_rest(index).affine_inverse()*point
+
+func handwork(baker: Node3D,potter: Node3D,wheel: Node3D) -> void:
+	var grip:=0.
+	var slip:=0.
+	var step:=0.
+	var gap:=0.
+	for f in 120:
+		baker.pose(1.2*f/120.,false)
+		potter.pose(8.6*f/120.,false)
+		for side in [-1.,1.]:
+			var digit: String="Right" if side>0 else "Left"
+			var p:=Vector3(.393,1.097,.191*side)
+			grip=maxf(grip,held(baker,digit+"Hand",p).distance_to(held(baker,"Parcel",p)))
+			var q:=held(potter,digit+"Hand",p)-wheel.position
+			var h:=(q.y-.641)/.536
+			var radius:=remap(h,.385,.56,.344,.359)
+			if h>.56: radius=remap(h,.56,.704,.359,.313)
+			if h>.704: radius=remap(h,.704,.81,.313,.154)
+			var error:=absf(Vector2(q.x,q.z).length()-radius*.536-.028)
+			gap=maxf(gap,error)
+			expect(h>.53 and h<.81 and q.z*side>0.,"Shaping clay on opposite sides")
+	# No shoe sliding on either leg of the trip. Test positions in yard coordinates.
+	for leg in [0.,.5]:
+		for s in [-1.,1.]:
+			var bind:=Vector3(.012,0.,s*.113)
+			var shoe: String="LeftFoot" if s<0. else "RightFoot"
+			var first:=Vector3.ZERO
+			for i in 49:
+				baker.pose(baker.period*leg+(.6 if s<0. else 0.)+.014+.013*i,false)
+				var sole:=held(baker,shoe,bind)
+				if i==0: first=sole
+				step=maxf(step,sole.distance_to(first))
+				expect(absf(sole.y-.23)<.0035,"Boardwalk surface")
+		for i in 6:
+			var shoe: String="RightFoot" if i%2==0 else "LeftFoot"
+			var sign_z:=.113 if i%2==0 else -.113
+			var first:=Vector3.ZERO
+			for f in 24:
+				baker.pose(baker.period*leg+baker.trip+baker.WAIT+baker.TURN*(i+(f+.1)/24.)/6.,false)
+				var sole:=held(baker,shoe,Vector3(.012,.0,sign_z))
+				if f==0: first=sole
+				slip=maxf(slip,sole.distance_to(first))
+	print("Basket grip ",grip,". Clay gap error ",gap,". Foot slip, walk ",step," and turn ",slip)
+	expect(grip<.003 and gap<.003,"Palms follow moving goods")
+	expect(slip<.003 and step<.003,"Pivot and walk with anchored feet")
+
+func craftsmanship() -> void:
+	group("Wheel",1950)
+	var places: Node=demo.places
+	var yard: RefCounted=places.life
+	var art: RefCounted=places.art
+	var campaign: RefCounted=demo.march
+	campaign.campaign(1465)
+	var city: RefCounted=campaign.realm
+	places.update_camp(city,demo.field,demo.scenery)
+	var local: Dictionary={}
+	var totals: Dictionary={}
+	for body: Node3D in yard.people:
+		if body.site<=9: local[body.job]=body
+		totals[body.job]=totals.get(body.job,0)+1
+		expect(body.skins.size()==2 and body.bones.get_bone_count()==17,"Village rig "+body.name)
+	expect(yard.people.size()==34 and yard.wheels.size()==6 and totals.Bread==8,"Town, craft, clan and court")
+	for person: Node3D in [local.Grain,local.Wheel,local.Cloth]:
+		character(person,8200,["Carry","Wait","Pivot","Shape"])
+	var wheel: MeshInstance3D=yard.wheels[local.Wheel]
+	var kiln: Node3D=art.kilns[6]
+	for detail in [5.,19.,44.]:
+		places.detail_for(detail)
+		expect(wheel.mesh==art.model("Wheel") and wheel.visible==(detail>6.2),"Wheel LOD")
+	handwork(local.Grain,local.Wheel,wheel)
+	var view: Camera3D=demo.view
+	var prev:=[view.focus,view.size]
+	view.focus=Vector2(kiln.position.x,kiln.position.z)
+	view.size=minf(13.,root.size.y/50.)
+	art.guard(1.,city,false)
+	var start:=wheel.rotation.y
+	yard.tick(.1,places,city,view,0.,0.)
+	expect(local.Wheel.visible and local.Pitcher.visible and not local.Bread.visible,"Camera distance")
+	expect(not is_equal_approx(start,wheel.rotation.y),"Wheel in motion")
+	var angle:=wheel.rotation.y
+	city.craft_blocked=true
+	art.guard(1.,city,false)
+	art.weather(.04,0,0.,0.,13.)
+	yard.tick(.1,places,city,view,0.,0.)
+	expect(not local.Wheel.visible and not local.Pitcher.visible and is_equal_approx(angle,wheel.rotation.y),"Stopped kiln")
+	for veil: MeshInstance3D in art.smoke_sources:
+		expect(veil.visible==(art.smoke_sources[veil]!=kiln),"No firing at a blocked kiln")
+	city.craft_blocked=false
+	expect(yard.at_work(local.Grain,places,city,.3) and not yard.at_work(local.Grain,places,city,.64),"Fields in winter")
+	city.grain_blocked=true
+	expect(not yard.at_work(local.Grain,places,city,0.),"No field labour during blockade")
+	city.grain_blocked=false
+	art.guard(1.,city,true)
+	expect(not yard.at_work(local.Lane,places,city,0.),"Stay clear of closed gates")
+	art.guard(1.,city,false)
+	expect(yard.at_work(local.Lane,places,city,0.),"Return after gate swings open")
+	view.focus=city.camp
+	yard.tick(.1,places,city,view,0.,0.)
+	expect(local.Bread.visible and not local.Cloth.visible,"No bazaar until built")
+	city.buildings[2]=0
+	places.update_camp(city,demo.field,demo.scenery)
+	yard.tick(.1,places,city,view,0.,0.)
+	expect(local.Cloth.is_visible_in_tree(),"Open stall")
+	expect(campaign.pack(),"Packing up")
+	places.update_camp(city,demo.field,demo.scenery)
+	yard.tick(.1,places,city,view,0.,0.)
+	expect(not local.Cloth.visible and not local.Bread.visible,"No figures in transit")
+	yard.tick(.1,places,city,view,1.,0.)
+	for body: Node3D in yard.people: expect(not body.visible,"Quiet atlas")
+	view.focus=prev[0]
+	view.size=prev[1]
+	campaign.campaign(1465)
+	places.update_camp(campaign.realm,demo.field,demo.scenery)
 
 func sheepfold() -> void:
 	var places: Node=demo.places
@@ -849,6 +967,7 @@ func test() -> void:
 	sheepfold()
 	cities()
 	rural()
+	craftsmanship()
 	caravans()
 	wagons()
 	troops()

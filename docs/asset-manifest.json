@@ -241,8 +241,8 @@
       "path": "valley/art/workshop/villages.glb",
       "role": "Farms, wheat, kilns and wooden bridges",
       "status": "tested in Godot",
-      "sha256": "A453638E175B440D30E428DEEC1CB93C36FDA5477F33C44B897C729FD6E02DC5",
-      "bytes": 12179928,
+      "sha256": "CECBD619A2D45496FC0A764B82ED7C187588C108DF63078ABA0534A8BB5E6598",
+      "bytes": 12399236,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
@@ -250,15 +250,18 @@
           "BridgeFar": 2192,
           "BridgeNear": 18008,
           "BridgeVillage": 6304,
-          "FarmFar": 1022,
-          "FarmNear": 12872,
-          "FarmVillage": 9068,
+          "FarmFar": 1214,
+          "FarmNear": 13064,
+          "FarmVillage": 9260,
           "PotteryFar": 1568,
-          "PotteryNear": 21036,
-          "PotteryVillage": 10816,
+          "PotteryNear": 21300,
+          "PotteryVillage": 10740,
           "WheatFar": 5616,
           "WheatNear": 45864,
-          "WheatVillage": 11232
+          "WheatVillage": 11232,
+          "WheelFar": 266,
+          "WheelNear": 1404,
+          "WheelVillage": 600
         }
       },
       "visual_locks": [
@@ -281,7 +284,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-villages.txt"
+        "evidence": "docs/qa/v700-bazaar.txt"
       }
     },
     {
@@ -1252,6 +1255,56 @@
         "technical_checks_passed": true,
         "approved_by": null,
         "evidence": "docs/qa/v700-flocks.txt"
+      }
+    },
+    {
+      "id": "bazaar-glb",
+      "path": "valley/art/workshop/bazaar.glb",
+      "role": "People at the market, farms, gates and pottery wheel",
+      "status": "tested in Godot",
+      "sha256": "CBEEAB2BD0B0E36E88C3FAC5FD5EC56A3C9CE1254D2065B744171F071837CC81",
+      "bytes": 1989088,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "BakerNear": 6718,
+          "BakerVillage": 3452,
+          "PotterNear": 4794,
+          "PotterVillage": 2498,
+          "TraderNear": 5526,
+          "TraderVillage": 2866
+        },
+        "clips": [
+          "Carry",
+          "Pivot",
+          "Shape",
+          "Wait"
+        ],
+        "rig": "tools/art/rig.py",
+        "joints": 17
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/bazaar.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-bazaar.txt"
       }
     }
   ]

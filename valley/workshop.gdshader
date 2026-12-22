@@ -8,6 +8,7 @@ uniform float frost = 0.;
 uniform float atlas = 0.;
 uniform float haze = 0.;
 uniform float flock = -1.;
+uniform bool firing = true;
 uniform bool sheltered = false;
 uniform vec3 coat : source_color = vec3(.072,.401,.451);
 uniform vec3 facing : source_color = vec3(.056,.263,.29);
@@ -59,8 +60,18 @@ void fragment() {
 	ALBEDO*=1.-haze;
 	EMISSION=vec3(.712,.581,.492)*haze;
 	if (flock<0. && COLOR.a>.026 && COLOR.a<.06) {
-		float pulse=sin(TIME*11.+local_point.x*8.)*.146+cos(TIME*19.-local_point.y*17.)*.091;
-		EMISSION=COLOR.rgb*(.643+pulse);
+		ALBEDO*=vec3(.09,.15,.18);
+		if (firing) {
+			float x=local_point.x+local_point.z*.19;
+			float h=local_point.y;
+			float pulse=sin(TIME*10.3+x*16.)*.166+cos(TIME*16.1-h*17.)*.127;
+			float drift=x+.031*sin(TIME*6.73-h*12.);
+			float tongue=sin(35.*drift+TIME*3.1+h*3.)+.481*cos(52.*drift-TIME*4.73);
+			float fire=1.-smoothstep(.107,.472+.133*pulse,h-.084*tongue-.04*pulse);
+			float heat=clamp(fire+.08*pulse,.0,1.);
+			vec3 flame=vec3(1.21*heat,.47*heat*heat*heat,.116*pow(heat,5.));
+			EMISSION=COLOR.r<.3 ? flame*(.741+pulse)+vec3(.134,.024,.0)*(1.-smoothstep(.212,.77,h)) : COLOR.rgb*(.847+pulse);
+		}
 	}
 	METALLIC=surface.b*(1.-snow)*(1.-haze);
 	NORMAL_MAP=relief;

@@ -15,6 +15,7 @@ var caravan:=Caravan.new()
 const Workshop=preload("res://valley/workshop.gd")
 var art:=Workshop.new()
 const Flock=preload("res://valley/flock.gd")
+var life:=preload("res://valley/bazaar.gd").new()
 var flocks: Dictionary[int,Flock]={}
 var stall: MeshInstance3D
 var fold: MeshInstance3D
@@ -35,7 +36,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		var node:=MeshInstance3D.new()
 		match s.id:
 			"city": art.city(node,6)
-			"grain","craft": art.village(node,s.id=="grain")
+			"grain","craft": art.village(node,s.id=="grain",6)
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
 				node.mesh=art.model("Royal" if s.id=="horde" else "Clan")
@@ -78,7 +79,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
 		node.material_override=base.material_override
 		if id in World.CAPITALS: art.city(node,id)
-		elif data.id in ["grain","craft"]: art.village(node,data.id=="grain")
+		elif data.id in ["grain","craft"]: art.village(node,data.id=="grain",id-(1 if data.id=="grain" else 2))
 		if id in World.KIN:
 			gather(node,id)
 			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
@@ -101,6 +102,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 	field.land.set_shader_parameter("districts",boundaries)
 	field.land.set_shader_parameter("allegiances",colors)
 	occlusion(field.land)
+	life.setup(self)
 
 func gather(parent: MeshInstance3D,id: int) -> void:
 	var sheep:=Flock.new()

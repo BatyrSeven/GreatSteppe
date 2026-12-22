@@ -105,9 +105,10 @@ func _process(dt: float) -> void:
 	traces.advance(dt,view.focus,view.size,frost,march.season)
 	daylight()
 	places.palette(atlas)
+	places.life.tick(dt,places,march.realm,view,atlas,frost)
 	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
-	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.stone,places.art.fabric,places.art.livestock]:
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.stone,places.art.fabric,places.art.cold,places.art.livestock]:
 		mat.set_shader_parameter("atlas",atlas)
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))

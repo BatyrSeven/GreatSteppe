@@ -29,6 +29,12 @@ var shots: Dictionary={
 	"sauran":[Vector2(-216,85),4.3,13.,39.,-.04],
 	"otyrar":[Vector2(-136,139),4.2,13.,37.,.51],
 	"koksu":[Vector2(170,-87),4.21,13.,35.,-.33],
+	"winter-craft":[Vector2(46.2,-2.1),3.1,13.,38.,.124],
+	"potter":[Vector2(46.2,-2.1),3.1,13.,34.,.712],
+	"idle-kilns":[Vector2(46.2,-2.1),3.1,13.,34.,.712],
+	"basket":[Vector2(-26.,9.3),2.64,13.,34.,.264],
+	"summer-cross":[Vector2(19.4,20.1),2.45,13.,34.,.375],
+	"lane":[Vector2(22.2,-5.4),3.12,13.,47.,-.098],
 	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
 	"wagon":[Vector2(-24.98,6.4),3.15,13.,34.,-.41],
 	"wagon-front":[Vector2(-24.98,6.4),3.15,13.,34.,.507],
@@ -154,6 +160,7 @@ func shoot() -> void:
 		var s: Array=shots[label].duplicate()
 		if label.begins_with("wagon"):
 			if not game.march.realm.packed:
+				game.march.campaign(950)
 				if not game.march.pack():
 					push_error(game.march.message)
 					quit(1)
@@ -200,8 +207,9 @@ func shoot() -> void:
 		else: army.pose(2,game.march.forces[2].p,PI)
 		game.march.realm.level=10 if label in ["capital","winter-city"] else 4
 		game.march.war=label=="closed"
+		game.march.realm.craft_blocked=label=="idle-kilns"
 		game.places.art.guard(1.,game.march.realm,game.march.war)
-		if label=="market":
+		if label in ["market","basket"] and not game.march.realm.buildings.has(2):
 			game.march.purchase(9,2)
 			game.march.purchase(9,3)
 			game.show_detail()
@@ -233,6 +241,12 @@ func shoot() -> void:
 		game.sync()
 		game.traces.clear()
 		for i in 4: await RenderingServer.frame_post_draw
+		for resident: Node in game.places.life.people:
+			if not resident.visible: continue
+			match label:
+				"potter","winter-craft","market","basket": resident.pose(1.417,false)
+				"summer-cross": resident.pose(resident.trip*3.34/10.93,false)
+				"lane": resident.pose(resident.period-3.718,false)
 		footfalls(label,s)
 		await RenderingServer.frame_post_draw
 		var img:=root.get_texture().get_image()
@@ -251,5 +265,6 @@ func shoot() -> void:
 		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("LOOK ",label," ",img.get_size()," draws ",draws," primitives ",prims)
+	await game.sounds.drain()
 	print("STUDIO COMPLETE")
 	quit()

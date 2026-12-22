@@ -24,7 +24,7 @@ BONE = "ebe0bc"
 SLEEVE = (.845,.845,.845,.452)
 
 
-def visage(m,k):
+def visage(m,k,whiskers=True):
     n=(11,9,6,26)[k]
     with m.bind("Rider"):
         m.lathe(ORIGIN,[(.456,.081,.081),(.608,.068,.066),(.724,.065,.067)],CLOTH,SKIN,n)
@@ -57,10 +57,12 @@ def visage(m,k):
         if k<=0:
             m.pipe([(.116,.643,-.032),(.124,.644,0.),(.116,.643,.032)],
                    [.003,.005,.003],CLOTH,"7d403b",6)
+            if not whiskers: return
             for side in [-1.,1.]:
                 m.pipe([(.125,.662,.002*side),(.124,.662,.022*side),(.115,.659,.039*side),
                         (.101,.646,.064*side),(.087,.64,.078*side)],
                        [.005,.011,.009,.007,.002],CLOTH,BEARD,6)
+        if not whiskers: return
         beard=[(.549,.014,.014,.084),(.589,.051,.059,.075),(.618,.064,.077,.064),
                (.639,.056,.082,.052)]
         m.lathe(ORIGIN,beard,COAT,BEARD,n)

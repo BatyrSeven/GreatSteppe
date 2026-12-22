@@ -12,7 +12,7 @@ from steppe import BRASS, ROPE, chest, vessel, cloth_shell
 from towns import GRADES, awning, house, opening
 
 ROWS = (-4.16,.032,4.224)
-LANES = (.742,2.916)
+LANES = (.647,3.011)
 STRIPS = ("e6b756","abb547","d9a547","c9b954","90a144","ecc568")
 
 
@@ -38,11 +38,24 @@ def kiln(m,x,z,level,yaw,scale):
                     m.block((0,1.51,.856),(.134,.073,.091),CEDAR,(.19,.18,.174,0.))
         with m.local((0,0,1.016)):
             opening(m,1.037,1.085,.471,.329,.879,level,False)
-            m.block((0,.382,.073),(.646,.882,.097),CEDAR,(.214,.123,.087,0.))
+            # Recessed hot wall behind ashen wood and uneven coals.
+            m.block((0,.382,.073),(.646,.882,.097),CEDAR,(.214,.123,.087,.04))
             if level<2:
-                for j in range(6):
-                    m.pole((-.262,.073+j*.028,.187),(.293,.091+(5-j)*.032,.127+j*.019),
-                           .042,CLOTH,(1.,.317,.052,.04) if j%2 else (.846,.097,.031,.04),6)
+                rng=Random(3814)
+                for i in range(18 if not level else 9):
+                    x=rng.uniform(-.241,.241)
+                    z=rng.uniform(.149,.25)
+                    hot=rng.uniform(.47,1.)
+                    m.egg((x,.121-.165*abs(x)+rng.uniform(-.038,.018),z),
+                          (.062,.041,.039),HIDE,(hot,.22*hot**3,.046,.04),5,3)
+                for a,b,r in [((-.249,.093,.266),(.281,.079,.238),.049),
+                              ((-.258,.097,.207),(-.083,.186,.114),.051),
+                              ((.077,.097,.221),(.181,.232,.114),.044)]:
+                    m.pole(a,b,r,CEDAR,(.178,.121,.093,0.),7)
+                    if not level:
+                        bias=Vector((0.,r*.692,r*.667))
+                        m.pole(Vector(a).lerp(Vector(b),.23)+bias,Vector(a).lerp(Vector(b),.87)+bias,
+                               r*.104,CEDAR,(.591,.109,.064,.04),4)
                 for i in [-1,1]:
                     m.pole((i*.362,.02,.263),(i*.31,.213,.323),.061,HIDE,.84,6)
 
@@ -63,13 +76,30 @@ def amphora(m, p, height, level, glaze=False):
                     (.413*s,.752,0),(.344*s,.589,0)],.039,tile,.992,6)
 
 
-def wheel(m,x,z,level):
-    with m.local((x,0,z)):
-        m.lathe(ORIGIN,[(-.044,.348),(.079,.343),(.14,.075),(.576,.071),(.594,.392),(.654,.378)],
-                CEDAR,.761,14,hard=True)
-        amphora(m,(0,.641,0),.536,level)
-        m.block((-.523,.196,.058),(.383,.352,.39),CEDAR,.78,.027)
-        m.block((-.52,.408,.058),(.444,.084,.451),CEDAR,.92)
+CLAY=[(-.01,.254),(.133,.278),(.385,.344),(.56,.359),(.704,.313),
+      (.81,.154),(.947,.155),(.967,.187),(1.,.187),(1.,.13),(.711,.127)]
+
+
+def clay_radius(h):
+    for (a,x),(b,z) in zip(CLAY,CLAY[1:]):
+        if a<=h<=b:
+            return .536*(x+(z-x)*(h-a)/(b-a))
+    raise ValueError(h)
+
+
+def turntable(m,level):
+    n=(18,12,7)[level]
+    m.lathe(ORIGIN,[(-.044,.348),(.079,.343),(.14,.075),(.576,.071),(.594,.392),(.654,.378)],
+            CEDAR,.761,n,hard=True)
+    with m.local((0,.641,0),.536):
+        m.lathe(ORIGIN,CLAY,HIDE,"eba774",n)
+        m.lathe(ORIGIN,[(.704,.125),(.719,.137)],HIDE,.116,n)
+        if not level:
+            for h in [.448,.491,.55,.608]:
+                m.torus((0,h,0),clay_radius(h)/.536,.009,HIDE,"edac86",n,4)
+    if level<2:
+        for angle in (.132,2.448,3.278,4.83):
+            m.egg((.305*cos(angle),.655,.305*sin(angle)),(.024,.008,.017),HIDE,.623,6,3)
 
 
 def pottery(m, level):
@@ -89,7 +119,9 @@ def pottery(m, level):
             m.block((0,-1.171,.729),(1.911,.481,.578),CEDAR,.873,.023)
         for j in range(5):
             amphora(m,(-4.189+.362*j,.49,3.209),.307+.06*((j+2)%4),level,j%2==1)
-        wheel(m,1.267,.117,level)
+        with m.local((-1.769,0.,3.4)):
+            m.block((-.003,.196,0.),(.383,.352,.39),CEDAR,.78,.027)
+            m.block((0.,.408,0.),(.444,.1,.451),CEDAR,.92)
     for i in range(7):
         x,z = [(-2.046,.827),(-1.781,.25),(-1.578,-.387),(-1.034,-.504),
                (.681,-1.574),(.596,-1.),(1.232,2.227)][i]
@@ -117,12 +149,14 @@ def irrigation(m, level):
             for i in [-1,1]:
                 m.pole((x+i*.206,.058,1.577),(x+i*.219,.337,1.576),.035,CEDAR,.932,6)
     for i,x in enumerate(ROWS):
+        # A raised walking strip meets the wooden crossings at the same level.
+        m.block((x,.087,1.827),(3.826,.283,.54),ADOBE,.861,.031)
         for j,z in enumerate(LANES):
-            m.block((x,.014,z),(3.799,.219,1.921),ADOBE,.478+.072*((i+j)%2),.058)
+            m.block((x,.014,z),(3.799,.219,1.79),ADOBE,.478+.072*((i+j)%2),.058)
             if level==2: continue
             for row in range(13):
                 d=x+(row-6)*.284
-                m.block((d,.124,z),(.221,.087,1.893),ADOBE,.628,.037,taper=.836)
+                m.block((d,.124,z),(.221,.087,1.771),ADOBE,.628,.037,taper=.836)
 
 
 def sheaf(m, p, scale, level):
@@ -181,7 +215,7 @@ def wheat(m,level):
             for row in range(13):
                 for n in range(count):
                     x=px+(row-6)*.284+rng.uniform(-.047,.047)/max(1,level)
-                    z=pz+((n+.5)/count-.5)*1.835
+                    z=pz+((n+.5)/count-.5)*1.714
                     if not level: z+=rng.uniform(-.042,.042)
                     with m.local((x,.119,z),rotation=ry(.119*sin(n*.31))):
                         h=(.94 if (2*i+j)%3 else 1.16)*rng.uniform(.308,.506)
@@ -263,7 +297,7 @@ def author():
     for level,grade in enumerate(GRADES):
         for name,fn,limits in [
                 ("Pottery",pottery,(41800,15000,6400)),("Farm",farm,(34000,12500,5200)),
-                ("Wheat",wheat,(49000,17000,6100)),("Bridge",timber_bridge,(24000,10000,3800))]:
+                ("Wheel",turntable,(1950,890,540)),("Wheat",wheat,(49000,17000,6100)),("Bridge",timber_bridge,(24000,10000,3800))]:
             m=Sculpt()
             fn(m,level)
             m.finish(name+grade,limits[level],mat)

@@ -24,6 +24,10 @@ const GROUND: Array[Vector4]=[
 	Vector4(6.45,4.59,.28,.25)]
 var fabric:=ShaderMaterial.new()
 var livestock: ShaderMaterial
+var cold: ShaderMaterial
+var turntables: Dictionary[MeshInstance3D,MeshInstance3D]={}
+var smoke_sources: Dictionary[MeshInstance3D,MeshInstance3D]={}
+var kilns: Dictionary[int,MeshInstance3D]={}
 var library: Dictionary[String,ArrayMesh]={}
 var level:=1
 var towns: Dictionary[int,MeshInstance3D]={}
@@ -48,6 +52,8 @@ func _init() -> void:
 	fabric.set_shader_parameter("pigment",preload("res://valley/art/workshop/pigment.png"))
 	fabric.set_shader_parameter("weave",preload("res://valley/art/workshop/normal.png"))
 	fabric.set_shader_parameter("orm",preload("res://valley/art/workshop/orm.png"))
+	cold=fabric.duplicate()
+	cold.set_shader_parameter("firing",false)
 	livestock=fabric.duplicate()
 	livestock.set_shader_parameter("sheltered",true)
 	register(ORDA)
@@ -76,7 +82,7 @@ func _init() -> void:
 		library["Pottery"+lod].set_meta("footprints",[Vector4(-3.226,.009,1.181,1.043),
 			Vector4(-.466,1.289,1.312,1.226),Vector4(3.039,1.384,1.533,1.376),
 			Vector4(-2.862,-2.557,1.811,1.37),Vector4(.129,-2.806,1.48,1.261),
-			Vector4(2.847,-2.096,1.631,1.64),Vector4(-3.44,3.22,1.256,.56)])
+			Vector4(2.847,-2.096,1.631,1.64),Vector4(-3.44,3.22,1.256,.56),Vector4(-1.531,3.367,.736,.451)])
 		library["Farm"+lod].set_meta("footprints",[Vector4(-2.923,-2.579,1.712,1.425),
 			Vector4(-.158,-2.726,1.51,1.221),Vector4(2.446,-2.341,1.527,1.47),
 			Vector4(4.288,-1.507,.84,.84),Vector4(-5.205,-1.76,1.144,1.44)])
@@ -111,7 +117,10 @@ func choose(pixels: float) -> bool:
 	level=next
 	for bridge: MeshInstance3D in planks: bridge.mesh=model("Bridge")
 	for farm: MeshInstance3D in fields: farm.mesh=model("Farm")
-	for kiln: MeshInstance3D in workshops: kiln.mesh=model("Pottery")
+	for kiln: MeshInstance3D in workshops:
+		kiln.mesh=model("Pottery")
+		turntables[kiln].mesh=model("Wheel")
+		turntables[kiln].visible=level!=2
 	for corn: MeshInstance3D in crops: corn.mesh=model("Wheat")
 	for id: int in towns:
 		towns[id].mesh=model("ShuWall" if id==6 else "TradeWall")
@@ -147,6 +156,10 @@ func guard(dt: float,realm: RefCounted,war: bool) -> void:
 		last_tier=realm.level
 		for i in annexes.size():
 			annexes[i].visible=last_tier>=i+5
+	for id: int in kilns:
+		var lit: bool=not (realm.craft_blocked or realm.occupied) if id==6 else not realm.lands.holds.has(id)
+		var finish:=fabric if lit else cold
+		if kilns[id].material_override!=finish: kilns[id].material_override=finish
 	for id: int in gates:
 		var closed: bool=war or realm.under_attack
 		if id!=6: closed=realm.lands.seats.has(id) and realm.lands.seats[id].war
@@ -171,8 +184,9 @@ func smoke(parent: Node3D,base: Vector3,scale: float,fire:=false) -> void:
 	veil.custom_aabb=AABB(Vector3(-1.,0.,-1.),Vector3(3.62,3.,2.97))
 	parent.add_child(veil)
 	wisps.append(veil)
+	if not fire: smoke_sources[veil]=parent
 
-func village(node: MeshInstance3D,farm: bool) -> void:
+func village(node: MeshInstance3D,farm: bool,seat: int) -> void:
 	node.mesh=model("Farm" if farm else "Pottery")
 	node.material_override=fabric
 	if farm:
@@ -182,6 +196,10 @@ func village(node: MeshInstance3D,farm: bool) -> void:
 		crops.append(crop)
 	else:
 		workshops.append(node)
+		kilns[seat]=node
+		var wheel:=part(node,"Wheel",true)
+		wheel.position=Vector3(-1.249,0.,3.4)
+		turntables[node]=wheel
 		smoke(node,Vector3(-3.226,2.632,.009),1.)
 		smoke(node,Vector3(-.466,2.997,1.289),1.18)
 
@@ -203,4 +221,5 @@ func weather(dt: float,season: int,frost: float,atlas: float,zoom: float) -> voi
 	var fade:=1.-smoothstep(32.,68.,zoom)
 	steam.set_shader_parameter("visibility",fade)
 	hearth.set_shader_parameter("visibility",fade*lerpf(.74,1.68,frost))
-	for veil: MeshInstance3D in wisps: veil.visible=fade>0.
+	for veil: MeshInstance3D in wisps:
+		veil.visible=fade>0. and (not smoke_sources.has(veil) or smoke_sources[veil].material_override!=cold)
