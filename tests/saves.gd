@@ -291,6 +291,10 @@ func fixture() -> bool:
 	expect(not entry.has("error") and State.restore(m,entry.state),"Real v8 fixture")
 	if not entry.has("state"): return false
 	expect(m.realm.lands.holds[12].due==10 and m.realm.lands.act(m,15,"peace") and m.realm.controls(12),"Resolve an earlier occupation by treaty")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v9.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v9 fixture")
+	if not entry.has("state"): return false
+	expect(m.realm.lands.seats[28].grievance.contains("Голод") and not m.petitions.current and not m.petitions.history,"Retain the cause of unrest, no retrospective petitions")
 	return true
 
 func cleanup() -> void:

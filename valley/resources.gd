@@ -83,6 +83,7 @@ func refresh() -> Dictionary:
 	cells[0].tooltip_text="Общая казна   ·   с начала похода\nВ начале   %s\nНайм   %s\nПостройки   %s"%[
 		game.num(Homes.INITIAL_GOLD),game.num(-r.recruitment_cost),game.num(-r.construction_cost)]
 	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)
+	if sim.petitions.gold_delta: cells[0].tooltip_text+="\nПросители   "+game.signed_num(sim.petitions.gold_delta)
 	if r.exchange_gold: cells[0].tooltip_text+="\nЯрмарка   "+game.signed_num(r.exchange_gold)
 	if sim.accords.spent: cells[0].tooltip_text+="\nДары   "+game.num(-sim.accords.spent)
 	if r.lands.season_paid: cells[0].tooltip_text+="\nДоговоры с землями   "+game.num(-r.lands.season_paid)

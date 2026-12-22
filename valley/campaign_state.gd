@@ -15,6 +15,8 @@ const CORE:="season serial forage reserve guard_share forces selected station ma
 const ECONOMY:="provision last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
+const Stories=March.Petitions
+const STORIES:="seed next_at current follow last history gold_delta wind_plot wind_until"
 const COURT:="princes ruler candidates accession next_spring pending senior last_office last_feast last_betrothal nominee pledged supporters alliances marriages ties history decisions disputed spent news"
 const NEIGHBOURS:="active city clan warning last_muster last_petition city_news clan_news offer"
 const FREIGHT:="guard reserved last_delivery total_deliveries escorted blocked"
@@ -45,7 +47,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
-		"lands":take(m.realm.lands,LANDS),
+		"lands":take(m.realm.lands,LANDS),"petitions":take(m.petitions,STORIES),
 		"court":take(m.court,COURT),"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
 		"duels":[m.duel_rng.seed,m.duel_rng.state],"councils":[m.council_rng.seed,m.council_rng.state]}
@@ -57,6 +59,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	put(m,CORE,d.core)
 	put(m.rivals,NEIGHBOURS,d.rivals)
 	put(m.court,COURT,d.court)
+	put(m.petitions,STORIES,d.petitions)
 	put(m.realm,ECONOMY,d.centres)
 	put(m.realm.lands,LANDS,d.lands)
 	put(m.realm.clan,CLAN,d.clan)
@@ -439,6 +442,44 @@ static func regions(d: Dictionary) -> bool:
 			if g[key]!=-4 and (g[key]<g.established or g[key]>d.core.season): return false
 	return true
 
+static func stories(d: Dictionary,base: March) -> bool:
+	if not structure(d.get("petitions"),take(base.petitions,STORIES)): return false
+	var p: Dictionary=d.petitions
+	var turn: int=d.core.season
+	if p.seed<0 or p.seed>=1000003 or p.next_at<1 or p.next_at>turn+5: return false
+	if p.wind_plot==-1:
+		if p.wind_until!=-1: return false
+	elif p.wind_plot<0 or p.wind_plot>=Homes.Grazing.COUNT or p.wind_until<turn or p.wind_until>turn+1 or p.wind_until%4!=3: return false
+	for id: Variant in p.last:
+		if not id is String or id not in Stories.nodes or not p.last[id] is int or p.last[id]<0 or p.last[id]>turn: return false
+	if p.current:
+		var v: Dictionary=p.current
+		if p.follow or not structure(v,{"id":"","site":0,"opened":0,"expires":0,"plot":-1}): return false
+		if not Stories.legal_site(v.id,v.site) or v.opened<0 or v.opened>turn or p.last.get(v.id)!=v.opened: return false
+		var trigger: String=Stories.nodes[v.id].trigger
+		var instant:=trigger in ["autumn","sheltered","travel","occupied"]
+		if v.expires!=v.opened+int(not instant) or v.expires<turn: return false
+		if v.plot< -1 or v.plot>=Homes.Grazing.COUNT or (v.plot>=0)!=(trigger in ["autumn","worn","sheltered"]): return false
+		if (trigger=="autumn" and turn%4!=2) or (trigger=="sheltered" and turn%4!=3): return false
+	if p.history.size()>Stories.KEEP: return false
+	var previous:=turn+1
+	for item: Variant in p.history:
+		if not structure(item,{"id":"","site":0,"season":0,"choice":"","applied":{}}): return false
+		if item.season<0 or item.season>=previous or not Stories.legal_site(item.id,item.site): return false
+		previous=item.season
+		var c:=Stories.choice(item.id,item.choice)
+		if not c or item.applied.size()!=c.effect.size(): return false
+		for k: String in c.effect:
+			var a: Variant=item.applied.get(k)
+			var n:=int(c.effect[k])
+			if not a is int or a<mini(n,0) or a>maxi(n,0): return false
+	if p.follow:
+		if not structure(p.follow,{"id":"","site":0,"due":0}) or not p.history: return false
+		var latest: Dictionary=p.history[0]
+		var link:=Stories.choice(latest.id,latest.choice)
+		if not link.next or p.follow.id!=link.next or p.follow.site!=latest.site or p.follow.due!=latest.season+int(link.delay): return false
+	return true
+
 static func valid(d: Dictionary) -> bool:
 	if d.get("map")!=MAP or not pair(d.get("duels")) or not pair(d.get("councils")): return false
 	if not d.get("squad_serial") is int or d.squad_serial<1 or d.squad_serial>MAX_COUNT: return false
@@ -455,4 +496,4 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
 	if not regions(d) or not assets(d) or not troops(d) or not government(d,base) or not occupations(d): return false
-	return report(d.core.previous_budget,base)
+	return stories(d,base) and report(d.core.previous_budget,base)

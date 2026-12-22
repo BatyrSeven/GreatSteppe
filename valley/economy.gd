@@ -36,6 +36,7 @@ static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Arr
 		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
+		if m.petitions.sheltered(i,m.season): rate=0
 		fields.append({"title":Homes.Grazing.names[i],"stock":stock,"capacity":capacity,
 			"left":left,"next":mini(capacity,left+replenished),"demand":demand,
 			"coverage":coverage(demand,stock),"allowed":r.can_graze(i),"rate":rate,

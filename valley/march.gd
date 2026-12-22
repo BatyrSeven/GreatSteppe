@@ -13,6 +13,8 @@ const Homes=preload("res://valley/households.gd")
 const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
 const Court=preload("res://valley/court.gd")
+const Petitions=preload("res://valley/petitions.gd")
+var petitions:=Petitions.new()
 var court:=Court.new()
 var leaders:=Commanders.new()
 var council_rng:=RandomNumberGenerator.new()
@@ -68,6 +70,7 @@ func campaign(world_seed: int) -> void:
 	reset()
 	var gen:=RandomNumberGenerator.new()
 	gen.seed=world_seed
+	petitions.seed=absi(world_seed%1000003)
 	duel_rng.seed=gen.randi()
 	council_rng.seed=gen.randi()
 	rivals.start(gen.randi_range(0,3),gen.randi_range(0,3))
@@ -76,6 +79,7 @@ func campaign(world_seed: int) -> void:
 func reset() -> void:
 	rivals=Neighbours.new()
 	court=Court.new()
+	petitions=Petitions.new()
 	encounter=null
 	ending=false
 	queue.clear()
@@ -469,7 +473,9 @@ func continue_season() -> Array:
 	var held:=Occupation.first(realm.lands)
 	if held>=0: message=Occupation.title(held)+". До конца сезона «"+calendar(realm.lands.holds[held].due)+"» освободите город или заключите мир в F6."
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
-	if rivals.active: court.season(self)
+	if rivals.active:
+		court.season(self)
+		petitions.turn(self)
 	choose(focus)
 	return motions
 

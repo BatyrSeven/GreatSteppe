@@ -57,6 +57,7 @@ $suites = [ordered]@{
     markets = '(?m)^Markets: [1-9]\d* checks, 0 failed\r?$'
     provisions= '(?m)^Provisions: [1-9]\d* checks, 0 failed\r?$'
     occupation= '(?m)^Occupation: [1-9]\d* checks, 0 failed\r?$'
+    stories = '(?m)^Stories: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'

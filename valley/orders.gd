@@ -152,7 +152,8 @@ func refresh_alert(q: Dictionary) -> void:
 		if not r.packed and land>=3:
 			var owner: int=March.Homes.Grazing.owners[land]
 			if owner>=0 and r.lands.seats[owner].lease==sim.season+1: lease_alert=owner
-		if sim.season%4>=2 and (r.packed or not March.Homes.Grazing.shelter(land)): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
+		var protected:=March.Homes.Grazing.shelter(land) or sim.petitions.sheltered(land,sim.season+int(sim.season%4==2))
+		if sim.season%4>=2 and (r.packed or not protected): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
 		if sim.guard==0: risks.append("Орда без охраны")
 		if r.packed: risks.append("Обоз без выпаса")
 	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
