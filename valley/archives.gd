@@ -4,7 +4,8 @@ extends RefCounted
 const State=preload("res://valley/campaign_state.gd")
 const Codec=preload("res://valley/save_codec.gd")
 const March=State.March
-const VERSION:=12
+const VERSION:=13
+const OldPasses=preload("res://valley/previous_passes.gd")
 const LIMIT:=8*1024*1024
 const QUICK:=0
 const AUTO_FIRST:=4
@@ -83,7 +84,32 @@ static func read_one(file: String) -> Dictionary:
 		if not snapshot.get("centres") is Dictionary: return bad
 		snapshot.centres.stockpile=0
 	if not State.valid(snapshot): return bad
-	return {"state":snapshot,"time":time,"version":version,"backup":false}
+	var adjusted:=version<=12 and adjust_positions(snapshot)
+	if adjusted and not State.valid(snapshot): return bad
+	return {"state":snapshot,"time":time,"version":version,"backup":false,"adjusted":adjusted}
+
+static func on_new_road(p: Vector2) -> Vector2:
+	var at:=March.Routes.cell(p)
+	if not OldPasses.NEAREST.has(at): return p
+	return March.Routes.center(OldPasses.NEAREST[at])
+
+static func adjust_positions(snapshot: Dictionary) -> bool:
+	var changed:=false
+	for unit: Dictionary in snapshot.core.forces.values():
+		var target:=on_new_road(unit.p)
+		if unit.p!=target:
+			unit.p=target
+			if unit.id==0: snapshot.centres.camp=target
+			changed=true
+		var plan: Dictionary=unit.plan
+		if plan and plan.p!=on_new_road(plan.p):
+			plan.p=on_new_road(plan.p)
+			changed=true
+	var rally:=on_new_road(snapshot.centres.rally)
+	if rally!=snapshot.centres.rally:
+		snapshot.centres.rally=rally
+		changed=true
+	return changed
 
 func find(slot: int) -> Dictionary:
 	var file:=path(slot)
@@ -176,6 +202,7 @@ func resume(slot: int,m: March) -> Dictionary:
 	if not State.restore(m,entry.state): return {"error":BROKEN}
 	last_turn=m.season
 	last_notice=("Восстановлено из копии" if entry.backup else "Поход загружен")+"   ·   "+m.date()
+	if entry.adjusted: last_notice+="   ·   После обновления карты позиции сдвинуты на соседний проход."
 	return {"view":entry.state.view,"backup":entry.backup,"notice":last_notice}
 
 func automatic(m: March,view: Dictionary={}) -> bool:

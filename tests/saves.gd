@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[round_trip,safety,winter,roll,on_the_road,corrupt,invalid,autos,roster,fixture]
+	var scenarios: Array[Callable]=[round_trip,safety,winter,roll,on_the_road,corrupt,invalid,autos,roster,legacy_terrain,fixture]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -237,6 +237,68 @@ func roster() -> bool:
 	if not m.realm.lands.act(m,27,"oath") or not saves.store(3,m): return false
 	expect(saves.catalogue()[3].people==m.realm.total(m.realm.population),"Save slot counts every sworn family")
 	return true
+
+func legacy_terrain() -> bool:
+	var previous:=Archive.OldPasses.NEAREST
+	expect(previous.size()==111 and Archive.VERSION>=13,"Terrace map conversion")
+	var before:=State.capture(m)
+	var effective:=0
+	var shallow:=0
+	for key: int in previous:
+		var source:=Routes.center(key)
+		var result:=Archive.on_new_road(source)
+		var id:=Routes.cell(result)
+		var west:=m.nav.fixed[key]
+		var east:=m.nav.fixed[id]
+		var delta: Vector2=(source-result).abs()
+		shallow+=int((west&15)==Routes.WATER)
+		expect((west&15)<3 and (east&15)>=3 and (west&Routes.FOREIGN)==(east&Routes.FOREIGN),"Preserve access "+str(key))
+		expect(delta.x+delta.y<=2. and Archive.on_new_road(result)==result,"Nearest exit "+str(key))
+		m.nav.access(true)
+		m.nav.spread(result,12.,false)
+		for step: int in Routes.STEPS:
+			if m.nav.weights[id+step] and not m.nav.plan(Routes.center(id+step)).has("error"):
+				effective+=1
+				break
+	expect(effective==111 and shallow==2,"Every replacement permits travel")
+	m.nav.access(false)
+	expect(State.capture(m)==before,"Navigation probe leaves campaign intact")
+	var path:=ProjectSettings.globalize_path("res://tests/fixtures/valley-v12.json")
+	if not FileAccess.file_exists(path):
+		path=OS.get_environment("GREAT_STEPPE_FIXTURES").path_join("valley-v12.json")
+	var original:=FileAccess.get_file_as_string(path)
+	var file:=saves.path(2)
+	expect(not original.is_empty() and Archive.write_file(file,original),"Install historical terrain fixture")
+	var raw: Dictionary=Codec.new().read(JSON.parse_string(original).body)
+	var horse: Dictionary=raw.core.forces[1]
+	expect(horse.p==Vector2(-104,-17) and not m.nav.reason(horse.p).is_empty(),"Old position is no longer accessible")
+	var read:=saves.resume(2,m)
+	expect(not read.has("error") and read.get("notice","").contains("соседний проход"),"Inform about the changed terrain")
+	expect(m.forces[1].p==Vector2(-105,-17) and m.forces[1].share==horse.share,"Move once, no extra movement points")
+	expect(m.forces[1].rows==horse.rows and m.realm.gold==raw.centres.gold and m.realm.stockpile==raw.centres.stockpile,"Preserve troops and provisions")
+	expect(FileAccess.get_file_as_string(file)==original,"Loading never rewrites the old file")
+	var after:=State.capture(m)
+	expect(saves.store(2,m) and Archive.read_one(file).version==Archive.VERSION,"Re-save after restoring exit")
+	expect(FileAccess.get_file_as_string(file+".bak")==original,"Old revision remains as backup")
+	m.reset()
+	read=saves.resume(2,m)
+	expect(not read.has("error") and not read.notice.contains("соседний проход") and State.capture(m)==after,"No repeat adjustment")
+	m.end_season()
+	m.choose(1)
+	var order:=m.commit(Vector2(-110,-14))
+	expect(not order.has("error") and m.forces[1].p!=Vector2(-105,-17),"Real march after conversion")
+	m.reset()
+	m.pack()
+	var wagon:=State.capture(m)
+	var old:=Vector2(-335,73)
+	wagon.centres.camp=old
+	wagon.core.forces[0].p=old
+	expect(Archive.write_file(file,Archive.document(wagon,12)),"Legacy wagon by the water")
+	expect(not saves.resume(2,m).has("error") and m.realm.packed and m.realm.camp!=old,"Wagon on new shore")
+	expect(m.forces[0].p==m.realm.camp and is_same(m.forces[0].rows,m.reserve),"Keep moving household and guard together")
+	print("Terrain migration ",effective," exits, ",shallow," former bank cells")
+	return true
+
 
 func fixture() -> bool:
 	var path:=ProjectSettings.globalize_path("res://tests/fixtures/valley-v1.json")

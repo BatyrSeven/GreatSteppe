@@ -1,0 +1,27 @@
+23.12.2026. Схема 13. Тест версии 12 создан при движении отряда 1 к (-104, -17) на прежней карте 386fcf7. После исправления поход возобновляется с (-105, -17). Файл в тестах. Проверка меню в двух процессах отдельно на новой карте, 1280×720.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Terrain migration 111 exits, 2 former bank cells
+Saves: 417 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+start-menu (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 341
+pause (1280, 720) labels [0, 2] draws 175
+write (1280, 720) labels [0, 2] draws 171
+Saved in process 7196 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+continue (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 344
+slots (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 375
+loaded (1280, 720) labels [9, 0, 2] draws 269
+restore (1280, 720) labels [9, 0, 2] draws 200
+quick (1280, 720) labels [0, 2] draws 305
+recovered (1280, 720) labels [0, 2] draws 305
+Restored in process 10828 from Осень 1465
+Council save, pause, load and election agree, Бурундук
+Archive captures complete, failed false
