@@ -271,6 +271,113 @@ func wagons() -> void:
 	expect(not army.columns.has(0),"No leftover convoy")
 
 
+func troops() -> void:
+	var m: RefCounted=demo.march
+	var army: Node=demo.columns
+	var places: Node=demo.places
+	m.choose(1)
+	for id in [0,1,2,-1]:
+		expect(m.appoint(id),"Appoint a new commander")
+		army.refresh()
+		var company: Node3D=army.columns[1]
+		var lead: Node3D=company.get_child(0)
+		var leader: Dictionary=m.leaders.leading(m.forces[1])
+		expect(company.get_meta("standard")[2]==leader.portrait,"Identity under the standard")
+		var palette: Array=lead.Faces.PALETTES[leader.portrait]
+		var tint: Color=lead.dye.get_shader_parameter("coat")
+		expect(tint.is_equal_approx(Color(palette[1])),"Officer palette")
+	var mixed: int=m.spawn(Vector2(-14,0),100,200)
+	m.forces[mixed].rows[0].clan=10
+	m.forces[mixed].rows[1].clan=10
+	army.refresh()
+	character(army.columns[1].get_child(0),19452)
+	character(army.columns[2].get_child(0),9100)
+	for id in [1,2,mixed]:
+		var company: Node3D=army.columns[id]
+		var count:=company.get_child_count()-1
+		expect(count==army.group_size(m.forces[id]),"Formation size")
+		if id==mixed: expect(company.get_meta("standard")[1]==10,"Boztau crest")
+		for pixels in [35.,13.,4.,41.]:
+			places.detail_for(pixels)
+			army.detail_for()
+			for i in count:
+				var person: Node3D=company.get_child(i)
+				var body: MeshInstance3D=person.skins[person.level]
+				var weapon: MeshInstance3D=person.equipment
+				var polys: int=body.mesh.surface_get_array_index_len(0)+weapon.mesh.surface_get_array_index_len(0)
+				if person.shield:
+					polys+=person.shield.mesh.surface_get_array_index_len(0)
+					expect(person.shield.mesh==places.art.model("Shield"),"Shield detail")
+				expect(person.level==places.art.level and body.visible and weapon.mesh==places.art.model(weapon.name),"Equipment LOD")
+				expect(polys<=(20000 if person.mounted else 9200)*3,"Figure and armament budget")
+		var worst:=0.
+		var touches:=0
+		var grip_error:=0.
+		var clearance:=INF
+		for i in 151:
+			army.progress=13.5*i/150.
+			army.pose(id,Vector2(-5.2+army.progress,0.),0.,true)
+			for j in count:
+				var figure: Node3D=company.get_child(j)
+				var bones: Skeleton3D=figure.bones
+				var wrist: Vector3=figure.global_transform*bones.get_bone_global_pose(figure.grip).origin
+				grip_error=maxf(grip_error,wrist.distance_to(figure.equipment.global_position))
+				var loc:=figure.global_position
+				if absf(loc.x)>4.64 or absf(loc.z)>.02: continue
+				if j>0:
+					var other: Node3D=company.get_child(j-1)
+					clearance=minf(clearance,loc.distance_to(other.global_position))
+				var feet: RefCounted=figure.feet
+				var soles: Array[Vector3]=[]
+				for k in feet.legs.size():
+					soles.append(figure.global_transform*bones.get_bone_global_pose(feet.legs[k][-1])*feet.sole[k])
+				feet.clear()
+				for k in feet.legs.size():
+					var foot: Vector3=bones.get_bone_global_pose(feet.legs[k][-1])*feet.sole[k]
+					if absf(foot.y)>.003: continue
+					var q:=soles[k]
+					var support: Vector3=army.surface(Vector2(q.x,q.z))
+					worst=maxf(worst,absf(support.y-q.y))
+					touches+=1
+		print("Formation ",count," contacts ",touches," max ",worst," socket drift ",grip_error," spacing ",clearance)
+		expect(grip_error<.001,"Weapons remain in hand")
+		expect(touches>350 and worst<.013,"Boots and hooves on deck "+str(count))
+		expect(clearance>(2.831 if count==3 else .994),"Single file on the bridge")
+		var turn:=PackedVector2Array([Vector2(-12,-3),Vector2(-6,0),Vector2(-5,0),
+			Vector2(5,0),Vector2(6,0),Vector2(6,2)])
+		m.forces[id].p=turn[-1]
+		army.play_orders([{"path":turn,"actor":id}])
+		var seen:=0
+		var drift:=0.
+		var closest:=INF
+		for frame in 106:
+			army.tick(.01)
+			if army.progress<7.5: continue
+			for j in count:
+				var current: Vector3=company.get_child(j).global_position
+				if absf(current.x)<4.53:
+					seen+=1
+					drift=maxf(drift,absf(current.z))
+				for k in j:
+					var neighbour: Vector3=company.get_child(k).global_position
+					closest=minf(closest,current.distance_to(neighbour))
+		var rear: Node3D=company.get_child(count-1)
+		var arrival:=rear.global_position
+		army.refresh()
+		expect(army.active<0 and arrival.is_equal_approx(rear.global_position) and not rear.moving,"Halt on far bank")
+		expect(seen>80 and drift<.001 and arrival.x<3.1,"Trail follows the deck round a corner")
+		expect(closest>(2.03 if count==3 else .72),"No overlap across the corner")
+		print("Turn ",count," deck samples ",seen," drift ",drift," separation ",closest)
+	# A mixed detachment may arrive in a garrison before it is ever rendered.
+	army.play_orders([{"path":PackedVector2Array([Vector2(-12.,1.),Vector2(-6.,0.)]),
+		"actor":881,"mounted":true,"departing":m.forces[mixed].rows}])
+	expect(army.columns[881].get_child_count()==6,"Temporary mixed company")
+	army.finish()
+	expect(not army.columns.has(881),"Retired detachment cleaned up")
+	m.campaign(1465)
+	army.refresh()
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -310,6 +417,7 @@ func test() -> void:
 	rural()
 	caravans()
 	wagons()
+	troops()
 	load_old_city()
 	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")

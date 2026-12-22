@@ -16,7 +16,6 @@ var art:=Workshop.new()
 var herd: MeshInstance3D
 var stall: MeshInstance3D
 var fold: MeshInstance3D
-var clay:=ShaderMaterial.new()
 var models: Array[MeshInstance3D]=[]
 var specs: Array
 var camp_key: Array=[]
@@ -30,8 +29,6 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 	specs=field.sites
 	art.steam.set_shader_parameter("eddies",field.detail)
 	art.hearth.set_shader_parameter("eddies",field.detail)
-	clay.shader=preload("res://valley/miniatures.gdshader")
-	clay.set_shader_parameter("grain",field.detail)
 	for s: Dictionary in specs:
 		var node:=MeshInstance3D.new()
 		match s.id:

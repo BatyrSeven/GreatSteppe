@@ -14,16 +14,18 @@ var saved: Dictionary[int,Quaternion]={}
 func _init(bones: Skeleton3D,field: Surface) -> void:
 	rig=bones
 	chest=rig.find_bone("Trunk")
-	targets.resize(4)
 	ground=field
-	for leg in ["FrontRight","FrontLeft","HindRight","HindLeft"]:
+	var names:=["FrontRight","FrontLeft","HindRight","HindLeft"] if rig.find_bone("FrontRightFoot")>=0 else ["Left","Right"]
+	targets.resize(names.size())
+	for leg in names:
 		var end:=rig.find_bone(leg+"Foot")
 		var shin:=rig.get_bone_parent(end)
 		var fore:=rig.get_bone_parent(shin)
 		var upper:=rig.get_bone_parent(fore)
-		legs.append(PackedInt32Array([upper,fore,shin,end]))
+		var links:=PackedInt32Array([fore,shin,end] if upper==chest else [upper,fore,shin,end])
+		legs.append(links)
 		var reach:=0.
-		for member in [fore,shin,end]:
+		for member in links.slice(1):
 			reach+=rig.get_bone_rest(member).origin.length()
 		lengths.append(reach)
 		var bind:=rig.get_bone_global_rest(end)
@@ -53,7 +55,7 @@ func adjust(frame: Transform3D) -> void:
 	var down:=0.
 	for k in legs.size():
 		var ids:=legs[k]
-		var ankle:=rig.get_bone_global_pose(ids[3])
+		var ankle:=rig.get_bone_global_pose(ids[-1])
 		var foot:=ankle*sole[k]
 		var expected:=frame*Vector3(foot.x,0.,foot.z)
 		var p:=Vector2(expected.x,expected.z)
@@ -72,14 +74,19 @@ func adjust(frame: Transform3D) -> void:
 		var dy:=targets[k]+chest_offset.length()/up.length()
 		if absf(dy)<.002: continue
 		var ids:=legs[k]
-		var ankle:=rig.get_bone_global_pose(ids[3])
+		var ankle:=rig.get_bone_global_pose(ids[-1])
 		var a:=rig.get_bone_global_pose(ids[0])
 		var b:=rig.get_bone_global_pose(ids[1])
-		var c:=rig.get_bone_global_pose(ids[2])
 		var ab:=a.origin.distance_to(b.origin)
+		var goal: Vector3=ankle.origin+dy*up
+		if ids.size()==3:
+			var shank:=b.origin.distance_to(ankle.origin)
+			var knee:=joint(a.origin,goal,b.origin,ab,shank)
+			orient(ids,[a,b,ankle],[a.origin,knee,goal])
+			continue
+		var c:=rig.get_bone_global_pose(ids[2])
 		var bc:=b.origin.distance_to(c.origin)
 		var cd:=c.origin.distance_to(ankle.origin)
-		var goal: Vector3=ankle.origin+dy*up
 		var reach:=a.origin.distance_to(goal)
 		var flex:=clampf((bc+cd-b.origin.distance_to(ankle.origin))/maxf(.001,ab+bc+cd-a.origin.distance_to(ankle.origin)),.03,.96)
 		if reach>ab+bc+cd-.001:
@@ -88,15 +95,16 @@ func adjust(frame: Transform3D) -> void:
 		var middle:=bc+cd-flex*(ab+bc+cd-reach)
 		var u:=joint(a.origin,goal,b.origin,ab,middle)
 		var v:=joint(u,goal,c.origin,bc,cd)
-		var rest: Array[Transform3D]=[a,b,c,ankle]
-		var next: Array[Vector3]=[a.origin,u,v,goal]
-		var parent:=rig.get_bone_global_pose(rig.get_bone_parent(ids[0])).basis.get_rotation_quaternion()
-		for i in 4:
-			var rot:=rest[i].basis.get_rotation_quaternion()
-			if i<3:
-				var prev:=rest[i].origin.direction_to(rest[i+1].origin)
-				var aim:=next[i].direction_to(next[i+1])
-				rot=Quaternion(prev,aim)*rot
-			saved[ids[i]]=rig.get_bone_pose_rotation(ids[i])
-			rig.set_bone_pose_rotation(ids[i],(parent.inverse()*rot).normalized())
-			parent=rot
+		orient(ids,[a,b,c,ankle],[a.origin,u,v,goal])
+
+func orient(ids: PackedInt32Array,rest: Array[Transform3D],next: Array[Vector3]) -> void:
+	var parent:=rig.get_bone_global_pose(rig.get_bone_parent(ids[0])).basis.get_rotation_quaternion()
+	for i in ids.size():
+		var rot:=rest[i].basis.get_rotation_quaternion()
+		if i+1<ids.size():
+			var prev:=rest[i].origin.direction_to(rest[i+1].origin)
+			var aim:=next[i].direction_to(next[i+1])
+			rot=Quaternion(prev,aim)*rot
+		saved[ids[i]]=rig.get_bone_pose_rotation(ids[i])
+		rig.set_bone_pose_rotation(ids[i],(parent.inverse()*rot).normalized())
+		parent=rot

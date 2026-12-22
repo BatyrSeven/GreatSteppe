@@ -18,7 +18,7 @@ static func puller(parent: Node3D,field: Surface,art: RefCounted,id: int) -> Fig
 	return camel
 
 static func position(field: Surface,body: MeshInstance3D,wheels: MeshInstance3D,camel: Figure,
-		p: Vector2,angle: float,distance: float,moving: bool) -> void:
+		p: Vector2,angle: float,distance: float,moving: bool,gait:=INF) -> void:
 	var ahead:=Vector2.from_angle(-angle)
 	var r:=Vector2(-ahead.y,ahead.x)
 	var port:=field.support(p-r*HALF_TRACK)
@@ -36,7 +36,7 @@ static func position(field: Surface,body: MeshInstance3D,wheels: MeshInstance3D,
 	if moving or distance!=0.: wheels.rotation.z=-distance/RADIUS
 	var slope:=atan2(fore.y-rear.y,1.152)
 	camel.global_transform=Transform3D(along*Basis(Vector3.BACK,slope),pos)
-	if moving: camel.walk(distance)
+	if moving: camel.walk(distance if is_inf(gait) else gait)
 	else: camel.rest()
 
 static func pair(parent: Node3D,field: Surface,art: RefCounted) -> void:

@@ -228,6 +228,6 @@ def strand(m, start, middle, end, width, tile, color, sides=5):
 
 
 def retain(profile,level):
-    if not level: return profile
+    if level<=0: return profile
     skip = level + 1
     return [point for i,point in enumerate(profile) if i in (0,len(profile)-1) or i%skip==1]

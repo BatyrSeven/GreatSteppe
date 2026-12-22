@@ -5,6 +5,7 @@ const ORDA=preload("res://valley/art/workshop/ordas.glb")
 const TOWNS=preload("res://valley/art/workshop/towns.glb")
 const COURT:={6:"Akkala",12:"Taraz",15:"Sygnak",18:"Sauran",21:"Otyrar",24:"Koksu"}
 const SWING:=1.28
+const ARMS=preload("res://valley/art/workshop/arms.glb")
 const WHEELS=preload("res://valley/art/workshop/wagons.glb")
 const FARMS=preload("res://valley/art/workshop/villages.glb")
 const COAT=preload("res://valley/workshop.gdshader")
@@ -53,6 +54,7 @@ func _init() -> void:
 	register(TOWNS)
 	register(FARMS)
 	register(WHEELS)
+	register(ARMS)
 	ears.shader=preload("res://valley/crops.gdshader")
 	steam.shader=preload("res://valley/smoke.gdshader")
 	hearth.shader=steam.shader

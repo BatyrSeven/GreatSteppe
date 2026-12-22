@@ -69,10 +69,22 @@ void fragment() {
 		float edge=max(.008,.43*fwidth(mark));
 		ink=max(1.-smoothstep(.038-edge,.038+edge,mark),1.-smoothstep(.01,.035,abs(band-.08)));
 	}
+	vec3 stitch=vec3(1.,.8,.34);
+	if (crest<0) {
+		// Ochre wheel on linen identifies a public crossing.
+		vec2 a=abs((UV-vec2(.328,.5))*vec2(1.845,1.));
+		float wheel=abs(length(a)-.239);
+		float spokes=min(abs(a.x-a.y)*.707,min(a.x,a.y));
+		float line=min(wheel,max(length(a)-.241,spokes));
+		float edge=max(.008,.36*fwidth(line));
+		ink=1.-smoothstep(.026-edge,.032+edge,min(line,abs(band-.079)));
+		field=vec3(.816,.726,.479);
+		stitch=vec3(.446,.196,.066);
+	}
 	vec2 thread=UV*vec2(213.,113.);
 	float clarity=1.-smoothstep(.21,.49,max(fwidth(thread.x),fwidth(thread.y)));
 	float weave=clarity*.046*sin(thread.x*6.283)*sin(thread.y*6.283);
-	ALBEDO=mix(field,vec3(1.,.8,.34),ink)*(light_fold+weave);
+	ALBEDO=mix(field,stitch,ink)*(light_fold+weave);
 }
 void light() {
 	float back=abs(dot(NORMAL,LIGHT));

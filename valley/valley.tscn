@@ -5,13 +5,29 @@
 
 [ext_resource type="Script" path="res://valley/places.gd" id="3"]
 
+[sub_resource type="ProceduralSkyMaterial" id="Haze"]
+sky_top_color = Color(0.326, 0.511, 0.667, 1)
+sky_horizon_color = Color(0.888, 0.851, 0.779, 1)
+sky_curve = 0.298
+sky_energy_multiplier = 0.763
+ground_bottom_color = Color(0.192, 0.161, 0.096, 1)
+ground_horizon_color = Color(0.674, 0.598, 0.416, 1)
+ground_curve = 0.19
+ground_energy_multiplier = 0.682
+sun_angle_max = 5.15
+
+[sub_resource type="Sky" id="Daylight"]
+sky_material = SubResource("Haze")
+radiance_size = 2
+
 [sub_resource type="Environment" id="Env"]
+sky = SubResource("Daylight")
 background_mode = 1
 background_color = Color(0.61,0.72,0.77,1)
 ambient_light_source = 2
 ambient_light_color = Color(0.78,0.811,0.895,1)
 ambient_light_energy = 0.615
-reflected_light_source = 1
+reflected_light_source = 2
 
 [node name="ShuValley" type="Node"]
 script = ExtResource("1")

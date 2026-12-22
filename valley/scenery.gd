@@ -103,7 +103,7 @@ func wooden_span(root: Node3D,art: RefCounted,title: String,a: Vector2,b: Vector
 	bridge_mesh.rotation.y=-delta.angle()
 	bridge_mesh.scale.x=delta.length()/10.
 	for side in [-1.,1.]:
-		pennant(root,bridge_mesh.transform*Vector3(side*4.61,.46,-1.35))
+		pennant(root,bridge_mesh.transform*Vector3(side*4.61,.46,-1.35),.71,false,-1)
 
 func reserved(x: float,z: float) -> bool:
 	for s: Dictionary in field.sites:
@@ -126,6 +126,6 @@ func pennant(root: Node3D, foot: Vector3, factor:=1., red:=false,crest:=0) -> Me
 	cloth.material=mat
 	fabric.mesh=cloth
 	fabric.rotation.y=-.34
-	fabric.position=foot+fabric.basis*Vector3(.905*factor,2.84 if factor==1. else 4.93,0)
+	fabric.position=foot+fabric.basis*Vector3(.905*factor,2.893 if crest<0 else 4.93,0)
 	root.add_child(fabric)
 	return fabric

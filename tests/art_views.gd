@@ -37,6 +37,13 @@ var shots: Dictionary={
 	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
 	"grass":[Vector2(-10,5),1.2,13.,37.,.5],
 	"gorge":[Vector2(3,-39),4.,32.,37.,-.08],
+	"riders":[Vector2(-11,10),2.98,13.,34.,.611],
+	"mixed":[Vector2(-11,10),2.53,13.,34.,.27],
+	"leader":[Vector2(-11,10),2.73,13.,34.,-.81],
+	"infantry":[Vector2(13,-7),2.21,13.,34.,-.293],
+	"marching":[Vector2(0,0),2.63,13.,34.,-.251],
+	"crossed":[Vector2(1.,0.),2.69,13.,36.,.391],
+	"patrol":[Vector2(1.,0.),2.26,13.,34.,-.48],
 	"knights":[Vector2(-11,10),1.85,13.,34.,-.78],
 	"guards":[Vector2(13,-7),1.3,13.,34.,.67],
 	"valley":[Vector2(0,-6),1.5,64.,44.,0.],
@@ -98,6 +105,23 @@ func shoot() -> void:
 			s[1]=middle.y
 		else:
 			game.places.caravan.restart()
+		var army: Node=game.columns
+		army.progress=1.31
+		if label=="marching": army.pose(1,Vector2(3.,0.),0.,true)
+		else: army.pose(1,game.march.forces[1].p,0.)
+		if label=="crossed": army.pose(1,Vector2(-.3,0.),PI,true)
+		if label=="riders": army.pose(1,game.march.forces[1].p,0.,true)
+		if label=="mixed" or label=="leader":
+			var force: Dictionary=game.march.forces[1]
+			game.march.choose(1)
+			game.march.appoint(2)
+			if label=="mixed":
+				force.rows.append({"id":9999,"mounted":false,"size_now":174,"full":200})
+				game.march.Squads.assign_rows(force,force.rows)
+			army.refresh()
+			army.pose(1,force.p,0.,label=="mixed")
+		if label=="patrol": army.pose(2,Vector2(3.7,0.),0.,true)
+		else: army.pose(2,game.march.forces[2].p,PI)
 		game.march.realm.level=10 if label in ["capital","winter-city"] else 4
 		game.march.war=label=="closed"
 		game.places.art.guard(1.,game.march.realm,game.march.war)
@@ -127,6 +151,9 @@ func shoot() -> void:
 			push_error("Image capture "+label)
 			quit(1)
 			return
+		if label=="mixed" or label=="leader":
+			game.march.campaign(950)
+			army.refresh()
 		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("LOOK ",label," ",img.get_size()," draws ",draws," primitives ",prims)

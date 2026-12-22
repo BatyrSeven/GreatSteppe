@@ -89,7 +89,7 @@ func animate_cart(t: float) -> void:
 		var length:=delta.length()
 		if at<=length or i==path.size()-1:
 			var p:=path[i-1]+delta.normalized()*at
-			game.places.Wagon.position(game.field,model,wheels,game.places.teams[card.site],p,atan2(-delta.y,delta.x),t*distance,t>.0 and t<1.)
+			game.places.Wagon.position(game.field,model,wheels,game.places.teams[card.site],p,atan2(-delta.y,delta.x),t*distance,t>.0 and t<1.,t*minf(distance,5.17))
 			var pos:=model.position
 			var data: Dictionary=game.places.specs[card.site-6]
 			data.x=pos.x

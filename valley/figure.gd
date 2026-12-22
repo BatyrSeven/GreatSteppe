@@ -38,6 +38,9 @@ func detail_for(lod: int) -> void:
 	for i in skins.size(): skins[i].visible=i==level
 	set_process(level<2)
 
+func gear() -> void:
+	pass
+
 func stand(field: RefCounted) -> void:
 	feet=Footing.new(bones,field)
 
@@ -48,12 +51,16 @@ func walk(distance: float) -> void:
 	if not moving:
 		player.play(&"Pace",0.)
 		moving=true
-	if level==2: return
+	if level==2:
+		gear()
+		return
 	if feet: feet.clear()
 	player.seek(fposmod(distance/step,1.)*player.current_animation_length,true)
 	if feet: feet.adjust(global_transform)
+	gear()
 
 func rest() -> void:
+	gear()
 	if not moving: return
 	moving=false
 	player.play(&"Rest",.19)
@@ -66,4 +73,5 @@ func _process(dt: float) -> void:
 		if feet: feet.clear()
 		player.advance(timer)
 		if feet: feet.adjust(global_transform)
+		gear()
 		timer=0.

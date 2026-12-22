@@ -7,6 +7,11 @@ uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float frost = 0.;
 uniform float atlas = 0.;
 uniform bool sheltered = false;
+uniform vec3 coat : source_color = vec3(.072,.401,.451);
+uniform vec3 facing : source_color = vec3(.056,.263,.29);
+uniform vec3 beard : source_color = vec3(.189,.122,.087);
+uniform vec3 complexion : source_color = vec3(.926,.628,.394);
+uniform vec3 helmet : source_color = vec3(.75,.769,.82);
 uniform vec3 hair = vec3(1.);
 uniform vec3 embroidery = vec3(1.);
 varying vec3 local_point;
@@ -21,7 +26,12 @@ void fragment() {
 	vec3 color=texture(pigment,UV).rgb*COLOR.rgb;
 	ivec2 tile=ivec2(floor(UV*4.));
 	if (sheltered) {
-		if (tile==ivec2(1,3)) color*=hair;
+		if ((tile==ivec2(1,3) && COLOR.a>.98) || abs(COLOR.a-.617)<.009) color*=hair;
+		if (abs(COLOR.a-.452)<.009) color*=coat;
+		if (abs(COLOR.a-.531)<.009) color*=facing;
+		if (abs(COLOR.a-.731)<.009) color*=beard;
+		if (abs(COLOR.a-.87)<.009) color*=complexion;
+		if (abs(COLOR.a-.306)<.009) color*=helmet;
 		if (COLOR.a>.20 && COLOR.a<.23) color=mix(color,color.bgr,smoothstep(.77,1.25,embroidery.r))*embroidery;
 		if (tile==ivec2(1,0) || tile==ivec2(2,0)) color*=embroidery;
 	}
@@ -39,7 +49,7 @@ void fragment() {
 	AO=surface.r;
 	AO_LIGHT_AFFECT=.46;
 	ROUGHNESS=mix(surface.g,.904,snow);
-	EMISSION=color*surface.b*.18;
+	EMISSION=vec3(.0);
 	if (COLOR.a>.026 && COLOR.a<.06) {
 		float pulse=sin(TIME*11.+local_point.x*8.)*.146+cos(TIME*19.-local_point.y*17.)*.091;
 		EMISSION=COLOR.rgb*(.643+pulse);

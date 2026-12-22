@@ -36,7 +36,7 @@ func _ready() -> void:
 	march.start(field.navigation,field.trail)
 	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.Grazing.spots))
 	add_child(columns)
-	columns.setup(field,march,places.clay,places.art)
+	columns.setup(field,march,places.art)
 	view.ground=field
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
@@ -72,8 +72,9 @@ func _process(dt: float) -> void:
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
 	places.caravan.palette(atlas)
+	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
-	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,places.clay,places.art.fabric,places.art.livestock,columns.material]:
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,places.art.fabric,places.art.livestock]:
 		mat.set_shader_parameter("atlas",atlas)
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))

@@ -431,6 +431,150 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-wagons.txt"
       }
+    },
+    {
+      "id": "riders-glb",
+      "path": "valley/art/workshop/riders.glb",
+      "role": "Steppe horse, warrior, bow case and reins",
+      "status": "tested in Godot",
+      "sha256": "508A60587B24261FC77330827C9FF727B8E29D18BC97E2D7AD7907537612D49E",
+      "bytes": 2509420,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "RiderFar": 3640,
+          "RiderNear": 19332,
+          "RiderVillage": 8834
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, tools/art/warrior.py and tools/art/horse.py, 28 joints",
+        "units_per_stride": 2.08
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riders.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-troops.txt"
+      }
+    },
+    {
+      "id": "infantry-glb",
+      "path": "valley/art/workshop/infantry.glb",
+      "role": "Foot guards with armour and boots",
+      "status": "tested in Godot",
+      "sha256": "FE459C2D3E97992338773B6068301A4CCEF3B9DB215C4B37A50120EB16B58F03",
+      "bytes": 981112,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "GuardFar": 1512,
+          "GuardNear": 7108,
+          "GuardVillage": 3248
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, tools/art/warrior.py, 14 joints",
+        "units_per_stride": 1.364
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/infantry.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-troops.txt"
+      }
+    },
+    {
+      "id": "arms-glb",
+      "path": "valley/art/workshop/arms.glb",
+      "role": "Equipment and standards for the map and the duel",
+      "status": "tested in Godot",
+      "sha256": "71332DED80A00111F8648187FBC4B0B83CD6AD99CA526EE70D7FBCC1FFC08F97",
+      "bytes": 490980,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "Hand socket",
+        "triangles": {
+          "BowFar": 180,
+          "BowNear": 548,
+          "BowVillage": 356,
+          "DuelLance": 620,
+          "DuelShield": 2920,
+          "PikeFar": 70,
+          "PikeNear": 376,
+          "PikeVillage": 300,
+          "SaberFar": 130,
+          "SaberNear": 248,
+          "SaberVillage": 196,
+          "ShieldFar": 156,
+          "ShieldNear": 652,
+          "ShieldVillage": 260,
+          "StandardFar": 80,
+          "StandardNear": 320,
+          "StandardVillage": 240
+        },
+        "duel_parts": "DuelLance, DuelShield. Use in combat to be checked in duel pass."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/arms.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-troops.txt"
+      }
     }
   ]
 }
