@@ -86,14 +86,14 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 	return hit
 
 func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
-	var key:=[r.camp,r.packed,r.captive,r.buildings.size()]
+	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size()]
 	if camp_key==key: return
 	var node:=models[3]
 	var s: Dictionary=specs[3]
 	var start:=r.camp.distance_to(Homes.START)<.01
 	var k:=.85 if start else .61
 	var ground: float=1.85 if start else field.altitude(r.camp.x,r.camp.y)
-	var standing:=not r.packed and not r.captive
+	var standing:=not r.packed and not r.lost_camp
 	var rebuild: bool=camp_key.is_empty() or camp_key[3]!=r.buildings.size()
 	camp_key=key
 	if rebuild: node.mesh=Nomads.new().camp(true,2 in r.buildings,3 in r.buildings)

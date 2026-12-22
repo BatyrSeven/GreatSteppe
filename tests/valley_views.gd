@@ -12,7 +12,7 @@ func shot(id: String) -> void:
 	await create_timer(.79).timeout
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
-	var name:="res://builds/v331-"+id+("-4k" if four_k else "")
+	var name:="res://builds/v340-"+id+("-4k" if four_k else "")
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -129,12 +129,40 @@ func households() -> void:
 	await create_timer(.49).timeout
 	await RenderingServer.frame_post_draw
 
+func battle(id: String) -> bool:
+	var win=demo.battle_window
+	if not win.visible or not win.panel:
+		push_error("Missing pre-battle window "+id)
+		failed=true
+		return false
+	await shot(id)
+	if id=="battle":
+		button_in(win.panel,"Агрессивная")
+		await shot("aggressive")
+		button_in(win.panel,"Защитная")
+		await shot("defensive")
+		button_in(win.panel,"Сбалансированная")
+		await RenderingServer.frame_post_draw
+	button_in(win.panel,"Вступить в бой")
+	await shot(id+"-report")
+	if win.details or win.panel.size.y>=450:
+		push_error("Report must start compact")
+		failed=true
+	button_in(win.panel,"Подробнее")
+	await shot(id+"-details")
+	button_in(win.panel,"Свернуть")
+	await RenderingServer.frame_post_draw
+	button_in(win.panel,"К карте")
+	await RenderingServer.frame_post_draw
+	return true
+
 func occupation() -> void:
 	demo.orders.next_season()
 	await RenderingServer.frame_post_draw
 	var city: Vector2=demo.view.unproject_position(demo.places.center(6))
 	click(city,MOUSE_BUTTON_RIGHT)
 	await create_timer(1.4).timeout
+	if not await battle("siege"): return
 	var r=demo.march.realm
 	if not r.occupied or r.owned:
 		failed=true
@@ -168,6 +196,152 @@ func occupation() -> void:
 		failed=true
 		push_error("Recruitment in acquired city")
 
+func commanders() -> void:
+	await create_timer(.65).timeout
+	demo.orders.choose(1)
+	await shot("company")
+	button_in(demo.detail,"Полководцы")
+	await shot("leaders")
+	var win=demo.command_window
+	if not win.visible:
+		push_error("No commander selection")
+		failed=true
+		return
+	for id in [1,2,0]:
+		click(win.panel.get_node("Leader%d"%id).get_global_rect().get_center())
+		await RenderingServer.frame_post_draw
+		if win.candidate!=id:
+			push_error("Wrong candidate")
+			failed=true
+	button_in(win.panel,"Назначить")
+	await shot("appointed")
+	demo.march.treaty(true)
+	demo.orders.join(2)
+	await create_timer(1.55).timeout
+	if not await battle("leader"): return
+	if demo.march.leaders.people[0].xp!=60 or demo.march.forces[1].horse!=110:
+		push_error("Commander missing from battle")
+		failed=true
+	button_in(demo.detail,"Полководцы")
+	await shot("experienced")
+	demo.command_window.close()
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	demo.view.preset(1,true)
+
+func duels() -> void:
+	await create_timer(.66).timeout
+	demo.orders.choose(1)
+	button_in(demo.detail,"Полководцы")
+	await RenderingServer.frame_post_draw
+	button_in(demo.command_window.panel,"Назначить")
+	demo.march.treaty(true)
+	demo.march.duel_rng.seed=1465
+	demo.orders.join(2)
+	await create_timer(1.55).timeout
+	var win=demo.battle_window
+	if not win.panel:
+		failed=true
+		push_error("No battle on approach")
+		return
+	await shot("before")
+	button_in(win.panel,"Жекпе-жек")
+	await shot("challenge")
+	win.set_process(false)
+	button_in(win.panel,"Бросить вызов")
+	if not win.duels.stage:
+		failed=true
+		push_error("No animated field")
+		return
+	for sample in [[.78,"approach"],[1.5,"duel"],[2.87,"winner"]]:
+		win.duels.tick(sample[0]-win.duels.elapsed)
+		await shot(sample[1])
+	win.duels.tick(2.)
+	win.set_process(true)
+	await shot("morale")
+	button_in(win.panel,"Вступить в бой")
+	await shot("reckoning")
+	button_in(win.panel,"К карте")
+	await RenderingServer.frame_post_draw
+	button_in(demo.detail,"Полководцы")
+	await shot("condition")
+	demo.command_window.close()
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	demo.view.preset(1,true)
+
+func first_year() -> void:
+	var m=demo.march
+	await shot("spring")
+	click(demo.resources.cells[0].get_global_rect().get_center())
+	await shot("forecast")
+	button_in(demo.budget_window.panel,"Ярмарка")
+	await shot("fair")
+	if not demo.budget_window.visible: failed=true
+	demo.budget_window.close()
+	demo.orders.next_season()
+	demo.select(4)
+	await shot("grass")
+	demo.select(5)
+	await shot("locked")
+	demo.select(9)
+	demo.orders.center_card.relocate()
+	demo.view.goal=Vector2(0,-12)
+	demo.view.preset(2,true)
+	await shot("meadows")
+	if not demo.map_text.targets.has_all([3,4,5]):
+		push_error("Missing grazing labels at regional zoom")
+		failed=true
+	demo.diplomacy.open()
+	demo.diplomacy.agree(false)
+	await shot("lease")
+	demo.diplomacy.close()
+	await create_timer(1.).timeout
+	if not demo.map_text.targets.has(5):
+		failed=true
+		push_error("Winter pasture destination missing")
+		return
+	click(demo.map_text.targets[5].get_center(),MOUSE_BUTTON_RIGHT)
+	await create_timer(2.).timeout
+	demo.orders.next_season()
+	demo.diplomacy.open()
+	demo.diplomacy.rent()
+	demo.diplomacy.close()
+	await create_timer(1.).timeout
+	if not demo.map_text.targets.has(5):
+		failed=true
+		push_error("Winter pasture destination missing")
+		return
+	click(demo.map_text.targets[5].get_center(),MOUSE_BUTTON_RIGHT)
+	await create_timer(1.8).timeout
+	demo.orders.center_card.relocate()
+	demo.orders.next_season()
+	demo.select(9)
+	demo.view.preset(0,true)
+	await shot("winter-camp")
+	demo.orders.next_season()
+	demo.budget_window.open()
+	demo.budget_window.select_tab(true)
+	await shot("winter-report")
+	if m.season!=4 or not m.realm.packed or m.realm.livestock[9]!=5901:
+		failed=true
+		push_error("Winter route or automatic camp expiry")
+	demo.budget_window.close()
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	m.realm.owned=true
+	m.realm.garrison.clear()
+	m.realm.gold=0
+	m.realm.livestock[9]=70
+	demo.select(6)
+	demo.budget_window.open()
+	await shot("shortage")
+	button_in(demo.budget_window.panel,"Ярмарка")
+	await shot("city-fair")
+	demo.budget_window.close()
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -177,6 +351,42 @@ func capture() -> void:
 	root.mode=Window.MODE_WINDOWED
 	root.size=expected
 	await process_frame
+	if OS.get_cmdline_user_args().has("--economy"):
+		await first_year()
+		print("Economy captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--duels"):
+		await duels()
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--leaders"):
+		await commanders()
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--battles"):
+		await create_timer(.8).timeout
+		demo.march.treaty(true)
+		demo.orders.choose(1)
+		demo.orders.join(2)
+		await create_timer(1.5).timeout
+		if not await battle("defeat"):
+			quit(1)
+			return
+		demo.orders.book()
+		await shot("chronicle")
+		demo.orders.book()
+		demo.orders.confirm("reset")
+		demo.orders.accept()
+		demo.view.preset(1,true)
+		await create_timer(.6).timeout
+		await combine()
+		demo.march.treaty(true)
+		demo.orders.join(2)
+		await create_timer(1.5).timeout
+		if await battle("battle"): await occupation()
+		quit(1 if failed else 0)
+		return
 	if OS.get_cmdline_user_args().has("--layouts"):
 		for extent in [Vector2i(1280,720),Vector2i(1440,850),Vector2i(2560,1080)]:
 			expected=extent
@@ -192,6 +402,9 @@ func capture() -> void:
 		await measure()
 		return
 	await shot("start")
+	await duels()
+	await commanders()
+	await create_timer(.5).timeout
 	await households()
 	if OS.get_cmdline_user_args().has("--camp-only"):
 		print("Camp captures complete, failed ",failed)
@@ -300,6 +513,9 @@ func capture() -> void:
 	await create_timer(.92).timeout
 	demo.orders.join(2)
 	await create_timer(1.35).timeout
+	if not await battle("battle"):
+		quit(1)
+		return
 	if demo.march.forces[3].horse!=310:
 		push_error("Wrong battle survivors")
 		failed=true

@@ -31,13 +31,16 @@ func person(mounted: bool,foe: bool) -> void:
 
 func figure(mounted: bool,foe: bool,variant: int) -> ArrayMesh:
 	person(mounted,foe)
-	if not mounted: return mesh()
+	if mounted: horse(variant,COAT)
+	return mesh()
+
+func horse(variant: int,cloth: Color) -> void:
 	var hide_color: Color=[Color("934622"),Color("6b3926"),Color("cda86e")][variant%3]
 	oval(Vector3(0,1.02,0),Vector3(.814,.385,.315),hide_color,16,9)
 	for s: int in [-1,1]:
 		oval(Vector3(.531*s,.963,0),Vector3(.304,.37,.335),hide_color)
 		var cover:=Vector3(-.131,1.102,.274*s)
-		box(cover,Vector3(.799,.543,.134),COAT.darkened(.24))
+		box(cover,Vector3(.799,.543,.134),cloth.darkened(.24))
 		box(cover-Vector3.UP*.217,Vector3(.813,.048,.145),GOLD)
 		beam(Vector3(.341,1.604,.176*s),Vector3(1.205,1.57,.136*s),.029,BOOT)
 		oval(Vector3(.927,1.951,.104*s),Vector3(.072,.164,.038),hide_color,8,5,.21)
@@ -47,4 +50,3 @@ func figure(mounted: bool,foe: bool,variant: int) -> ArrayMesh:
 	oval(Vector3(1.105,1.694,0),Vector3(.343,.209,.182),hide_color,12,7,-.55)
 	oval(Vector3(1.323,1.529,0),Vector3(.129,.115,.137),BOOT)
 	oval(Vector3(-.883,.813,0),Vector3(.135,.485,.103),BOOT,10,7,-.41)
-	return mesh()

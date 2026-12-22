@@ -31,16 +31,3 @@ static func chosen(rows: Array,ids: Array,include: bool) -> Array:
 	for row: Dictionary in rows:
 		if ids.has(row.id)==include: result.append(row)
 	return result
-
-static func casualties(u: Dictionary,losses: int) -> void:
-	# Proportional losses, with rounding remainders carried to the next row.
-	var strength:=amount(u.rows)
-	var survivors: Array=[]
-	for row: Dictionary in u.rows:
-		var old: int=row.size_now
-		var fallen:=roundi(float(old)*losses/strength)
-		strength-=old
-		losses-=fallen
-		row.size_now-=fallen
-		if row.size_now>0: survivors.append(row)
-	assign_rows(u,survivors)

@@ -1,6 +1,19 @@
 extends RefCounted
-## V3.3.1 valley exercise.
+## Campaign state and turn resolution for the Shu valley.
+const Economy=preload("res://valley/economy.gd")
+const Surface=preload("res://valley/surface.gd")
+var road: Curve2D
+var forage: Array=Economy.CAPACITY.duplicate()
+var previous_budget: Dictionary={}
 const Homes=preload("res://valley/households.gd")
+const Battle=preload("res://valley/battle.gd")
+const Commanders=preload("res://valley/commanders.gd")
+var leaders:=Commanders.new()
+var duel_rng:=RandomNumberGenerator.new()
+var encounter: Battle
+var ending:=false
+var queue: Array=[]
+var focus:=-1
 var realm:=Homes.new()
 var station:=-1
 const Routes=preload("res://valley/routes.gd")
@@ -26,12 +39,20 @@ var logbook:=PackedStringArray()
 var message:=""
 var generation:=0
 
-func start(data: PackedByteArray) -> void:
+func start(data: PackedByteArray,commercial: Curve2D=null) -> void:
+	road=commercial if commercial else Surface.trade_route()
 	nav.prepare(data)
 	reset()
 
 func reset() -> void:
+	encounter=null
+	ending=false
+	queue.clear()
 	realm=Homes.new()
+	forage=Economy.CAPACITY.duplicate()
+	previous_budget={}
+	leaders=Commanders.new()
+	duel_rng.randomize()
 	rolls.serial=0
 	guard_share=1.
 	serial=0
@@ -57,9 +78,28 @@ func spawn(p: Vector2, horse: int, foot: int, foreign:=false, share:=1.) -> int:
 func deploy(p: Vector2,rows: Array,foreign: bool,share: float) -> int:
 	serial+=1
 	var unit:={"id":serial,"p":p,"foreign":foreign,"share":share,"plan":{},"source":Homes.CITY if foreign else Homes.CAMP}
+	unit.captain=Commanders.officer(serial,foreign)
+	unit.leader=Commanders.NONE
 	Squads.assign_rows(unit,rows)
 	forces[serial]=unit
 	return serial
+
+func appointment_error(id: int) -> String:
+	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Сначала завершите действие"
+	if selected<=0 or not own() or dispatching(): return "Выберите своё войско в поле"
+	if forces[selected].leader==id: return "Назначение уже действует"
+	return leaders.unavailable(forces,id,season)
+
+func appoint(id: int) -> bool:
+	if appointment_error(id): return false
+	var u: Dictionary=forces[selected]
+	var previous: Dictionary=leaders.leading(u)
+	u.leader=id
+	if id==Commanders.NONE:
+		note(previous.name+" вернулся в резерв. Войско ведёт "+u.captain.name+".")
+	else:
+		note(leaders.people[id].name+" возглавил войско. Бойцов в строю — %d."%number(u))
+	return true
 
 func partial() -> bool:
 	return selected>0 and own() and not marked.is_empty() and marked.size()<forces[selected].rows.size()
@@ -73,7 +113,7 @@ func movers() -> Dictionary:
 	return part
 
 func toggle_row(id: int) -> void:
-	if (not own() and not realm.controls(station)) or not meetings.is_empty(): return
+	if encounter or (not own() and not realm.controls(station)) or not meetings.is_empty(): return
 	if id<0: marked.clear()
 	elif marked.has(id): marked.erase(id)
 	else:
@@ -106,8 +146,77 @@ func separate() -> void:
 	forces[selected].source=original.source
 	marked.clear()
 
+static func calendar(turn: int) -> String:
+	return "%s %d"%[SEASONS[turn%4],1465+floori(turn/4.)]
+
 func date() -> String:
-	return "%s %d"%[SEASONS[season%4],1465+floori(season/4.)]
+	return calendar(season)
+
+func market_open() -> bool:
+	if realm.packed or realm.lost_camp or war or realm.occupied or not road: return false
+	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE
+
+func forecast() -> Dictionary:
+	return Economy.forecast(self)
+
+func exchange_error(site: int,buy: bool) -> String:
+	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"
+	if not realm.controls(site): return "Нужен собственный центр"
+	if realm.occupied: return "Рынок закрыт из-за оккупации"
+	if site==Homes.CAMP:
+		if realm.packed: return "Разбейте лагерь у торгового пути"
+		if war: return "Для торговли нужен мир с Аккалой"
+		if not market_open(): return "До торгового пути больше 10 единиц"
+	if realm.last_fair.get(site,{}).get("season",-1)==season: return "Сделка уже заключена"
+	if buy and realm.gold<Homes.BUY_PRICE: return "Недостаточно золота"
+	if not buy and realm.livestock[site]<Homes.LOT: return "В стаде меньше %d голов"%Homes.LOT
+	return ""
+
+func exchange(site: int,buy: bool) -> bool:
+	var why:=exchange_error(site,buy)
+	if why:
+		message=why
+		return false
+	var payment: int=-Homes.BUY_PRICE if buy else Homes.SELL_PRICE
+	realm.livestock[site]+=Homes.LOT if buy else -Homes.LOT
+	realm.gold+=payment
+	realm.exchange_gold+=payment
+	realm.last_fair[site]={"season":season,"buy":buy}
+	note("Ярмарка · %s. %s %d голов. Казна %+d."%["Ставка" if site==Homes.CAMP else "Аккала","Куплено" if buy else "Продано",Homes.LOT,payment])
+	measure()
+	return true
+
+func grazing_error() -> String:
+	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"
+	if realm.lost_camp: return "Некому пасти скот"
+	if realm.owned: return "Зимовка уже принадлежит ханству"
+	if war: return "Сначала заключите мир"
+	if not passage: return "Сначала договоритесь о проходе"
+	if realm.grazing_until>season: return "Выпас уже оплачен"
+	if realm.gold<Homes.GRAZING_FEE: return "Недостаточно золота"
+	return ""
+
+func rent_winter() -> bool:
+	var reason:=grazing_error()
+	if reason:
+		message=reason
+		return false
+	realm.gold-=Homes.GRAZING_FEE
+	realm.rent_paid+=Homes.GRAZING_FEE
+	realm.city_treasury+=Homes.GRAZING_FEE
+	realm.grazing_until=season+2
+	note("Зимовка оплачена. Последний сезон выпаса — %s. −%d золота."%[calendar(season+1).to_lower(),Homes.GRAZING_FEE])
+	measure()
+	return true
+
+func end_lease() -> void:
+	if realm.grazing_until<0: return
+	realm.grazing_until=-1
+	if not realm.owned and not realm.packed and not realm.lost_camp and realm.pasture(realm.camp)==2:
+		fold_camp()
+		note("Право выпаса истекло. Орда свернула лагерь на зимовке.")
+	else: note("Право выпаса на зимовке больше не действует.")
+
 
 func note(event: String) -> void:
 	message=event
@@ -131,7 +240,7 @@ func in_field() -> int:
 	return n
 
 func total() -> int:
-	return in_field()+(guard if not realm.captive else 0)+(Squads.amount(realm.garrison) if realm.owned else 0)
+	return in_field()+(guard if not realm.lost_camp else 0)+(Squads.amount(realm.garrison) if realm.owned else 0)
 
 func own() -> bool:
 	return not realm.defeated and (dispatching() or (selected in forces and not forces[selected].foreign))
@@ -143,20 +252,44 @@ func choose(which: int) -> void:
 	measure()
 
 func treaty(declare: bool) -> void:
-	if war or realm.owned or realm.defeated: return
+	if encounter or war or realm.owned or realm.defeated or not meetings.is_empty(): return
 	war=declare
 	passage=not war
+	if war: end_lease()
 	nav.access(true)
 	note("Объявлена война владениям Аккалы." if war else "Получено право прохода через владения Аккалы.")
 	measure()
 
 func end_season() -> Array:
-	if not meetings.is_empty() or realm.defeated: return []
+	if encounter or ending or not meetings.is_empty() or realm.defeated: return []
 	# Give the player the entire next season to redirect an army. Consume
 	# that season's remaining budget before restoring points for the new one.
-	var focus:=selected
+	focus=selected
+	ending=true
+	queue=forces.keys()
+	return continue_season()
+
+func dissolve_camp() -> void:
+	# A camp needs families. The remaining soldiers can still fight for a city.
+	var position:=realm.camp if realm.packed else realm.rally
+	realm.packed=false
+	realm.grazing_until=-1
+	forces.erase(0)
+	footprint()
+	if not reserve.is_empty():
+		deploy(position,reserve,false,0.)
+		reserve=[]
+	for unit: Dictionary in forces.values():
+		if unit.foreign: continue
+		if unit.plan.get("back",false): unit.plan={}
+		unit.source=Homes.CITY if realm.owned else -1
+	note("Орда распалась. Ханство сохраняет Аккалу." if realm.owned else "В Орде не осталось семей. Поход окончен.")
+
+func continue_season() -> Array:
+	if not ending or encounter: return []
 	var motions: Array=[]
-	for id: int in forces.keys():
+	while not queue.is_empty():
+		var id: int=queue.pop_front()
 		if not forces.has(id) or meetings.has(id) or meetings.values().has(id): continue
 		var plan: Dictionary=forces[id].plan
 		if plan.is_empty() or plan.due>season: continue
@@ -166,20 +299,39 @@ func end_season() -> Array:
 		var target: int=plan.join
 		while meetings.has(target): target=meetings[target]
 		var order:=commit(plan.p,target,plan.back,plan.get("site",-1),plan.get("supply",-1))
-		if realm.defeated: return [order]
 		if order.has("error"):
 			forces[id].plan={}
 			note("Переход отменён. "+order.error)
 		else:
 			motions.append(order)
+			if encounter: return motions
 			if focus==id and not forces.has(id): focus=selected
 	var result:=message
+	var had_camp:=not realm.lost_camp
+	previous_budget=Economy.settle(self)
+	var b:=previous_budget
+	var detail:="Казна %+d, скот %+d, жители %+d."%[b.gold_delta,b.herd_delta,b.people_delta]
+	if b.crisis:
+		detail+=" Кризис. Войска %d, авторитет %d."%[b.troops_delta,b.authority_delta]
+	note(detail)
+	if had_camp and realm.lost_camp: dissolve_camp()
+	ending=false
 	season+=1
-	for unit: Dictionary in forces.values(): unit.share=1.
+	for unit: Dictionary in forces.values():
+		unit.share=1.
+		if unit.has("recovering") and not Commanders.Duel.health(unit.recovering,season):
+			unit.captain=unit.recovering
+			unit.erase("recovering")
+			note(unit.captain.name+" вернулся к командованию дозором.")
 	guard_share=1.
 	realm.city_share=1.
 	note("Новый сезон. Движение стоит на 25 % дороже." if season%4==3 else "Новый сезон. Очки движения восстановлены.")
+	if season%4==0 and not realm.defeated:
+		note("Зима позади. В ханстве %d жителей и %d голов скота."%[b.people,b.herd])
+	if realm.grazing_until==season: end_lease()
 	if not motions.is_empty(): message=result
+	if b.crisis and not realm.defeated: message="Кризис снабжения. Потеряно бойцов — %d. Итоги сезона в F3."%(-b.troops_delta)
+	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	choose(focus)
 	return motions
 
@@ -196,6 +348,9 @@ func arrive(id: int,point: Vector2) -> bool:
 	combined.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.id<b.id)
 	Squads.assign_rows(unit,combined)
 	unit.share=minf(unit.share,other.share)
+	var released: String=""
+	if unit.leader==Commanders.NONE: unit.leader=other.leader
+	elif other.leader!=Commanders.NONE: released=leaders.leading(other).name
 	meetings.erase(id)
 	forces.erase(target)
 	# Other armies converging on this banner must find the surviving unit.
@@ -203,12 +358,18 @@ func arrive(id: int,point: Vector2) -> bool:
 		if meetings[key]==target: meetings[key]=id
 	for u: Dictionary in forces.values():
 		if u.plan.get("join",-1)==target: u.plan.join=id
+	if combined.is_empty() and not meetings.values().has(id):
+		forces.erase(id)
+		note("Оба войска рассеялись из-за нехватки припасов.")
+		choose(selected)
+		return true
 	note("Войска соединились. В строю %d."%number(unit))
+	if released: logbook[-1]+=" "+released+" вернулся в резерв."
 	choose(id if selected==target else selected)
 	return true
 
 func cancel_plan() -> void:
-	if selected<0 or not own() or forces[selected].plan.is_empty(): return
+	if encounter or selected<0 or not own() or forces[selected].plan.is_empty(): return
 	forces[selected].plan={}
 	note("Дальнейший переход отменён.")
 	generation+=1
@@ -244,6 +405,7 @@ func dispatch() -> void:
 
 func purchase(site: int,action: int) -> bool:
 	var why:=realm.unavailable(site,action,season)
+	if encounter: return false
 	if why or not meetings.is_empty():
 		message=why
 		return false
@@ -268,22 +430,27 @@ func purchase(site: int,action: int) -> bool:
 	return true
 
 func footprint() -> void:
-	nav.camp_at(realm.camp,not realm.packed,realm.camp.distance_to(Homes.START)<.01)
+	nav.camp_at(realm.camp,not realm.packed and not realm.lost_camp,realm.camp.distance_to(Homes.START)<.01)
 
 func pack() -> bool:
-	if realm.packed or realm.captive or not meetings.is_empty(): return false
+	if encounter or realm.packed or realm.lost_camp or not meetings.is_empty(): return false
 	if realm.lock_turn==season:
 		message="Свернуть ставку можно со следующего сезона."
 		return false
+	fold_camp()
+	choose(0)
+	note("Орда в пути. Для новой стоянки оставьте 10 ОД.")
+	return true
+
+func fold_camp() -> void:
 	realm.packed=true
 	footprint()
 	var wagon:={"id":0,"foreign":false,"share":minf(1.,guard_share),"p":realm.camp,
 		"source":Homes.CAMP,"plan":{},"wagon":true}
+	wagon.captain=Commanders.chief(Homes.CAMP)
+	wagon.leader=Commanders.NONE
 	Squads.assign_rows(wagon,reserve)
 	forces[0]=wagon
-	choose(0)
-	note("Орда в пути. Для новой стоянки оставьте 10 ОД.")
-	return true
 
 func pitch_reason() -> String:
 	if not realm.packed: return "Орда на стоянке"
@@ -291,6 +458,7 @@ func pitch_reason() -> String:
 
 func pitch() -> bool:
 	var why:=pitch_reason()
+	if encounter: return false
 	if why or not meetings.is_empty():
 		message=why
 		return false
@@ -303,12 +471,15 @@ func pitch() -> bool:
 	return true
 
 func peace(transfer: bool) -> bool:
-	if realm.defeated or not war or (transfer and not realm.occupied) or not meetings.is_empty(): return false
+	if encounter or realm.defeated or not war or (transfer and not realm.occupied) or not meetings.is_empty(): return false
 	war=false
 	realm.owned=transfer
 	realm.occupied=false
+	var opponents: Array=[]
+	for u: Dictionary in forces.values():
+		if u.foreign: opponents.append(u.id)
 	if transfer:
-		forces.erase(2)
+		for id: int in opponents: forces.erase(id)
 		realm.garrison.clear()
 		note("По мирному договору Аккала и обе деревни вошли в ханство.")
 	else:
@@ -316,40 +487,15 @@ func peace(transfer: bool) -> bool:
 	passage=not transfer
 	nav.access(true)
 	for u: Dictionary in forces.values():
-		if u.plan.get("assault",false) or u.plan.get("join",-1)==2: u.plan={}
+		if u.plan.get("assault",false) or u.plan.get("join",-1) in opponents: u.plan={}
 	choose(selected)
 	return true
-
-func report_battle(won: bool,event: String) -> void:
-	var delta:=realm.battle_authority(won)
-	note(event)
-	if delta:
-		logbook[-1]+=" Авторитет %+d."%delta
-
-func assault(u: Dictionary) -> void:
-	var defended:=Squads.amount(realm.garrison)
-	var result:=outcome(number(u),defended,false,true)
-	u.share=0.
-	if result.won:
-		Squads.casualties(u,result.ours)
-		realm.garrison.clear()
-		realm.occupied=true
-		report_battle(true,"Аккала занята. Потери %d. Для передачи округа откройте F2."%result.ours)
-		choose(u.id)
-	else:
-		var defenders: Dictionary={}
-		Squads.assign_rows(defenders,realm.garrison)
-		Squads.casualties(defenders,result.theirs)
-		realm.garrison=defenders.rows
-		forces.erase(u.id)
-		report_battle(false,"Штурм отбит. Наши потери %d, гарнизона %d."%[result.ours,result.theirs])
-		choose(-1)
 
 static func can_divide(u: Dictionary) -> bool:
 	return u.rows.size()>1
 
 func divide() -> void:
-	if not own() or selected<=0: return
+	if encounter or not own() or selected<=0: return
 	var u: Dictionary=forces[selected]
 	if not can_divide(u): return
 	if not partial():
@@ -384,6 +530,7 @@ func contact(a: Vector2,b: Vector2) -> Dictionary:
 	return {"id":id,"t":best/length}
 
 func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictionary:
+	if encounter: return {"error":"Сначала завершите сражение"}
 	if not own(): return {"error":"Сначала выберите своё знамя"}
 	if meetings.has(selected) or selected in meetings.values(): return {"error":"Войска соединяются"}
 	var u:=movers()
@@ -391,7 +538,7 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	if wagon and (back or join>=0): return {"error":"Для обоза выберите свободную землю"}
 	if dispatching() and (site==station or (back and station==Homes.CAMP)): return {"error":"Выберите другую цель"}
 	if back:
-		if realm.captive: return {"error":"Ставка утрачена"}
+		if realm.lost_camp: return {"error":"Ставка утрачена"}
 		dest=realm.camp if realm.packed else realm.rally
 	if site==Homes.CITY: dest=Homes.GATE
 	if join==0: return {"error":"Выберите ставку"}
@@ -421,7 +568,9 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 			if hit.is_empty(): continue
 			order.enemy=hit.id
 			order.action="Бой с дозором"
-			order.goal=path[i-1].lerp(path[i],hit.t)
+			# A river link can't be paused in midstream. Hold the near bank.
+			var bridge: bool=nav.links.get(Routes.cell(path[i-1]),-1)==Routes.cell(path[i])
+			order.goal=path[i-1] if bridge else path[i-1].lerp(path[i],hit.t)
 			order.path=path.slice(0,i)
 			order.path.append(order.goal)
 			order.cost=order.totals[i-1]+nav.line_cost(path[i-1],order.goal)*nav.season
@@ -434,7 +583,7 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 		order.after=maxf(0.,left(u)-order.cost)
 		if join>=0 and forces[join].foreign: order.action="К дозору"
 		return order
-	if order.assault and order.cost<.001 and left(u)<.001: return {"error":"Штурм доступен со следующего сезона"}
+	if (order.assault or order.enemy!=-1) and left(u)<.001: return {"error":"Бой доступен со следующего сезона"}
 	if order.enemy==-1 and join<0 and not back and not order.assault and not order.enter and order.cost<.001:
 		return {"error":"Отряд уже здесь"}
 	order.after=maxf(0.,left(u)-order.cost)
@@ -447,37 +596,174 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	if wagon and order.enemy<0: order.pitch=realm.pitch_error(order.goal,order.after,nav,forces)
 	return order
 
-static func outcome(attack: int, defence: int, mountain:=false, walls:=false) -> Dictionary:
-	var bonus:=1.35 if mountain else (1.25 if walls else 1.)
-	var won:=attack>defence*bonus
-	var lost_attack:=mini(attack-1,ceili(.45*defence*bonus)) if won else attack
-	var lost_defence:=defence if won else mini(defence-1,ceili(.45*attack/bonus))
-	return {"won":won,"ours":lost_attack,"theirs":lost_defence}
+func safe_ground(p: Vector2,foreign: bool) -> bool:
+	if nav.reason(p): return false
+	if foreign and p.distance_to(Homes.GATE)<CONTACT+2.: return false
+	for u: Dictionary in forces.values():
+		if u.foreign!=foreign and p.distance_to(u.p)<=CONTACT+.01: return false
+	return true
 
-func battle(attacker: Dictionary, defender: Dictionary) -> void:
-	var high: bool=(nav.terrain[nav.cell(defender.p)]&Routes.HIGH)!=0
-	var result:=outcome(number(attacker),number(defender),high)
-	var survivor: Dictionary=attacker if result.won else defender
-	var losses: int=result.ours if result.won else result.theirs
-	Squads.casualties(survivor,losses)
-	survivor.share=0.
-	survivor.plan={}
-	forces.erase(defender.id if result.won else attacker.id)
-	report_battle(result.won,"%s. Наши потери %d, дозора %d. У победителя осталось %d."%[
-		"Победа" if result.won else "Поражение",result.ours,result.theirs,number(survivor)])
-	if attacker.id==0:
-		if result.won:
-			reserve=survivor.rows
-			guard_share=0.
-		else:
-			reserve=[]
+func backtrack(path: PackedVector2Array) -> PackedVector2Array:
+	# Retrace only the approach, aiming for six units of separation. On a
+	# short approach take the last safe point. Never stop on a river link.
+	var route:=PackedVector2Array([path[-1]])
+	var safe:=PackedVector2Array()
+	var walked:=0.
+	for i in range(path.size()-1,0,-1):
+		var a:=path[i]
+		var b:=path[i-1]
+		var length:=a.distance_to(b)
+		if length<.001: continue
+		var crossing: bool=nav.links.get(Routes.cell(a),-1)==Routes.cell(b)
+		var steps:=1 if crossing else ceili(length*3.)
+		for k in range(1,steps+1):
+			var p:=a.lerp(b,float(k)/steps)
+			if not safe_ground(p,false): continue
+			safe=route.duplicate()
+			safe.append(p)
+			if walked+a.distance_to(p)>=6.: return safe
+		walked+=length
+		route.append(b)
+	return safe
+
+func rout_path(origin: Vector2,foreign: bool) -> PackedVector2Array:
+	# Find a clear flank without crossing a wall, a river or another enemy.
+	for distance: float in [9.,6.,4.]:
+		for step in 16:
+			var dest:=origin+Vector2.UP.rotated(step*TAU/16.)*distance
+			if not safe_ground(dest,foreign) or not is_finite(nav.line_cost(origin,dest)): continue
+			var clear:=true
+			for u: Dictionary in forces.values():
+				if u.foreign==foreign: continue
+				var nearest:=Geometry2D.get_closest_point_to_segment(u.p,origin,dest)
+				if nearest.distance_to(u.p)+.001<minf(CONTACT,origin.distance_to(u.p)):
+					clear=false
+					break
+			if clear: return PackedVector2Array([origin,dest])
+	return PackedVector2Array()
+
+func contact_halt(u: Dictionary,order: Dictionary) -> void:
+	var siege: bool=order.enemy<0
+	var rows: Array=realm.garrison if siege else forces[order.enemy].rows
+	var point: Vector2=Homes.GATE if siege else forces[order.enemy].p
+	var rival:=Commanders.chief(Homes.CITY) if siege else leaders.leading(forces[order.enemy])
+	encounter=Battle.new(u,order.enemy,rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,leaders.leading(u),rival)
+	if not siege and u.id>0 and not rows.is_empty():
+		encounter.duel=Commanders.Duel.new(leaders.leading(u),leaders.champions,rival,leaders.rival_champion,season,number(u)>3*encounter.theirs.count)
+	encounter.withdrawal=backtrack(order.path)
+	# The army may already be safe on the near bank of a blocked crossing.
+	if not siege and encounter.withdrawal.is_empty() and safe_ground(u.p,false):
+		encounter.withdrawal=PackedVector2Array([u.p])
+	# War can be declared after peaceful arrival at the gate. There is no
+	# approach to retrace in that case, but an open flank may still exist.
+	if siege and encounter.withdrawal.is_empty(): encounter.withdrawal=rout_path(point,false)
+	encounter.rout=rout_path(point,true)
+	u.share=0.
+	if u.id==0: guard_share=0.
+	choose(u.id)
+	message=encounter.title
+
+func decline_duel() -> void:
+	if not encounter or encounter.result or not encounter.duel: return
+	var duel:=encounter.duel
+	if duel.result or not duel.incoming: return
+	duel.decline()
+	note(duel.result.text)
+
+func challenge(index: int) -> bool:
+	if not encounter or encounter.result or not encounter.duel: return false
+	var duel:=encounter.duel
+	if not duel.commit(index,season,duel_rng): return false
+	var r:=duel.result
+	if r.get("unfit",false):
+		var u: Dictionary=forces[encounter.enemy if r.won else encounter.actor]
+		var officer:=leaders.leading(u)
+		var loser: Dictionary=duel.rival if r.won else duel.candidates[index]
+		if is_same(loser,officer):
+			if r.won:
+				if not officer.get("dead",false) and not u.has("recovering"): u.recovering=officer
+				u.captain=Commanders.officer(u.id+season+1,true)
+				if u.captain.name==officer.name: u.captain=Commanders.officer(u.id+season+2,true)
+				encounter.theirs.commander=u.captain.duplicate()
+			else:
+				u.leader=Commanders.NONE
+				encounter.ours.commander=u.captain.duplicate()
+				encounter.ours.title="Войско хана"
+			r.successor=u.captain.name
+	if duel.morale:
+		note("Жекпе-жек. %s и %s. "%[r.name,duel.rival.name]+r.text)
+		if r.has("successor"): logbook[-1]+=" Командование принял "+r.successor+"."
+	else: note(r.text)
+	return true
+
+func withdraw() -> Array:
+	if not encounter or not encounter.result.is_empty() or not encounter.can_leave: return []
+	var u: Dictionary=forces[encounter.actor]
+	var motions: Array=[]
+	var path:=encounter.withdrawal
+	if not path.is_empty():
+		u.p=path[-1]
+		if u.id==0: realm.camp=u.p
+		motions.append({"actor":u.id,"path":path,"mounted":u.horse>0})
+	note("Штурм отменён. Аккала осталась у владельца." if encounter.siege else "Отступление без боя. Приказ отменён.")
+	encounter=null
+	choose(u.id)
+	if ending: motions.append_array(continue_season())
+	return motions
+
+func apply_survivors(u: Dictionary,side: Dictionary,path: PackedVector2Array) -> void:
+	u.share=0.
+	u.plan={}
+	Squads.assign_rows(u,side.survivors)
+	if side.retreated: u.p=path[-1]
+	if u.rows.is_empty(): forces.erase(u.id)
+
+func resolve(tactic: int) -> bool:
+	if not encounter or not encounter.result.is_empty() or tactic<0 or tactic>=Battle.NAMES.size(): return false
+	var fight:=encounter
+	var u: Dictionary=forces[fight.actor]
+	var r:=fight.forecast(tactic)
+	fight.result=r
+	apply_survivors(u,r.ours,fight.withdrawal)
+	r.effect="Дозор отступил." if r.won else ("Войско отступило." if r.ours.retreated else "Войско разбито.")
+	if fight.siege:
+		realm.city_share=0.
+		realm.occupied=r.won
+		realm.garrison=[] if r.won else r.theirs.survivors
+		if r.theirs.retreated:
+			var remnant:=deploy(fight.rout[-1],r.theirs.survivors,true,0.)
+			forces[remnant].captain=fight.theirs.commander.duplicate()
+		r.effect="Аккала занята. Условия мира доступны в дипломатии." if r.won else "Гарнизон удержал Аккалу."
+	else:
+		apply_survivors(forces[fight.enemy],r.theirs,fight.rout)
+		if r.won and not r.theirs.retreated: r.effect="Дозор разбит."
+	if u.id==0:
+		reserve=u.rows
+		if not r.won:
 			realm.captive=true
 			realm.packed=false
 			if realm.owned:
 				for unit: Dictionary in forces.values():
 					if not unit.foreign: unit.source=Homes.CITY
-			note("Последняя Орда пленена. Поход окончен." if realm.defeated else "Орда пленена. Ханство сохраняет Аккалу.")
-	choose(survivor.id if result.won else -1)
+			r.effect="Последняя Орда пленена. Поход окончен." if realm.defeated else "Орда пленена. Ханство сохраняет Аккалу."
+	realm.prisoners+=r.theirs.captured
+	realm.missing+=r.ours.captured
+	realm.gold+=r.gold
+	realm.loot+=r.gold
+	r.authority=realm.battle_authority(r.won)
+	r.gain=leaders.record(u.leader,r.won,season)
+	note(fight.journal())
+	message=("Победа. " if r.won else "Поражение. ")+r.effect
+	choose(u.id)
+	return true
+
+func close_report() -> Array:
+	if not encounter or encounter.result.is_empty(): return []
+	encounter=null
+	if realm.defeated:
+		ending=false
+		queue.clear()
+	return continue_season() if ending else []
 
 func commit(dest: Vector2, join: int=-1, back:=false, site: int=-1,supply: int=-1) -> Dictionary:
 	# Never trust a stale hover preview. Re-evaluate against the active formation.
@@ -503,10 +789,8 @@ func commit(dest: Vector2, join: int=-1, back:=false, site: int=-1,supply: int=-
 		u.plan={"supply":supply,"site":site,"assault":order.assault,"p":order.destination,"join":join,"back":back,"due":season+1,"line":order.future}
 		note("Продолжение пути запланировано на конец следующего сезона.")
 		choose(u.id)
-	elif order.enemy!=-1:
-		battle(u,forces[order.enemy])
-	elif order.assault:
-		assault(u)
+	elif order.enemy!=-1 or order.assault:
+		contact_halt(u,order)
 	elif order.enter:
 		realm.city_share=minf(realm.city_share,u.share) if realm.garrison else float(u.share)
 		realm.garrison.append_array(u.rows)

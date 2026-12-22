@@ -161,7 +161,7 @@ func refresh() -> void:
 			columns.erase(u.id)
 		if u.id not in columns: make(u)
 		if active!=u.id and not waiting.has(u.id): pose(u.id,u.p,facing[u.id])
-	var enabled:=sim.own() and active<0
+	var enabled:=sim.own() and active<0 and not sim.encounter
 	ground.land.set_shader_parameter("show_march",enabled)
 	if enabled and sim.selected==0:
 		var pos: Vector2=sim.realm.camp

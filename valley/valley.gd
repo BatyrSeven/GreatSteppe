@@ -29,7 +29,7 @@ func _ready() -> void:
 	field.build($Landscape)
 	scenery.build($Scenery,field)
 	places.build(field,scenery)
-	march.start(field.navigation)
+	march.start(field.navigation,field.trail)
 	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.PASTURES))
 	add_child(columns)
 	columns.setup(field,march,places.clay)
@@ -37,13 +37,13 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
-	print("Shu valley loaded V3.3.1 ",field.steps," intervals")
+	print("Shu valley loaded V3.4 ",field.steps," intervals")
 
 func _process(dt: float) -> void:
 	var old_angle:=view.bearing
-	field.land.set_shader_parameter("moving_camp",march.selected==0 and not march.dispatching() and not diplomacy.visible)
+	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not help.visible and not orders.open_book and not diplomacy.visible:
+	if not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -68,6 +68,9 @@ func _process(dt: float) -> void:
 
 const MapText=preload("res://valley/captions.gd")
 var map_text:=MapText.new()
+var budget_window:=preload("res://valley/budget_window.gd").new()
+var command_window:=preload("res://valley/command_window.gd").new()
+var battle_window:=preload("res://valley/battle_window.gd").new()
 var diplomacy:=preload("res://valley/diplomacy.gd").new()
 var hud:=Control.new()
 var compass: Button
@@ -83,7 +86,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · Долина Шу · V3.3.1"
+		get_window().title="Великая степь · Долина Шу · V3.4"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -98,6 +101,12 @@ func setup() -> void:
 	hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	$HUD.add_child(diplomacy)
 	diplomacy.setup(self,march)
+	$HUD.add_child(budget_window)
+	budget_window.setup(self,march)
+	$HUD.add_child(command_window)
+	command_window.setup(self,march)
+	$HUD.add_child(battle_window)
+	battle_window.setup(self,march)
 	get_viewport().size_changed.connect(layout)
 	layout()
 
@@ -141,6 +150,9 @@ func layout() -> void:
 	help.visible=false
 	if keep_help: toggle_help()
 	if diplomacy.visible: diplomacy.layout()
+	if battle_window.panel: battle_window.draw_window()
+	if command_window.visible: command_window.layout()
+	if budget_window.visible: budget_window.layout()
 	sync()
 
 func mark(control: Button, active: bool) -> void:
@@ -173,11 +185,17 @@ func go(level: int) -> void:
 	else: view.goal=Vector2.ZERO
 	sync()
 
+func pastures_visible() -> bool:
+	return not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or map_text.selected in [3,4,5])
+
 func show_detail() -> void:
 	places.update_camp(march.realm,field,scenery)
 	field.land.set_shader_parameter("control_state",2 if march.realm.owned else (1 if march.realm.occupied else 0))
-	field.land.set_shader_parameter("moving_camp",march.selected==0 and not march.dispatching())
+	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	for old in detail.get_children(): old.queue_free()
+	if march.encounter:
+		detail.hide()
+		return
 	if orders.warning:
 		orders.action_prompt(detail)
 		return
@@ -185,7 +203,7 @@ func show_detail() -> void:
 		detail.visible=true
 		detail.size.y=145
 		label(detail,"Поход окончен",16,9,330,37,22,GOLD,bold)
-		label(detail,"Последняя Орда попала в плен.",16,48,330,31,16)
+		label(detail,"Последняя Орда попала в плен." if march.realm.captive else "В Орде не осталось семей.",16,48,330,31,16)
 		button(detail,"Начать заново",15,89,329,42,orders.confirm.bind("reset"),"load","active")
 		return
 	if march.selected==0:
@@ -197,6 +215,10 @@ func show_detail() -> void:
 	detail.visible=map_text.selected>=0
 	if not detail.visible: return
 	var id:=map_text.selected
+	if id==9 and march.realm.lost_camp:
+		map_text.selected=-1
+		detail.hide()
+		return
 	if id in [6,9,10]:
 		march.station=id
 		orders.center_card.display(detail,id)
@@ -211,12 +233,17 @@ func show_detail() -> void:
 		for i in 3:
 			var line: String=data.info[i]
 			if id in [7,8] and i==0 and march.realm.owned: line="Казахское ханство   ·   Аккала"
-			if id in [7,8] and i==2 and march.realm.occupied: line="Производство приостановлено"
+			if id in [7,8] and i==2:
+				if march.realm.occupied: line="Производство приостановлено"
+				elif march.realm.owned: line="До 80 ед. продовольствия за сезон" if id==7 else "+2 золота за сезон"
+			if id==Places.CARAVAN and i==2: line="Пробный рейс без вознаграждения"
 			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
 		if id==Places.CARAVAN:
 			var c:=places.caravan
 			var action: String="Приостановить" if c.playing else ("Показать заново" if c.distance>=c.finish else "Показать путь")
 			button(detail,action,16,166,326,40,preview,"trade","active","Пробный рейс до перевала · Пробел")
+	elif id in [3,4,5]:
+		map_text.pasture_detail(detail,id)
 	else:
 		var info: Array=MapText.Sites[id]
 		label(detail,info[0],16,8,280,30,20,GOLD,bold)
@@ -281,7 +308,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"УПРАВЛЕНИЕ ХАНСТВОМ    /    V3.3.1",27,64,400,24,14,GOLD,strong)
+	label(help,"ПЕРВЫЙ ГОД    /    V3.4",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
@@ -290,7 +317,7 @@ func toggle_help(is_menu:=false) -> void:
 		["Колесо","Масштаб к курсору"],
 		["Удерживать ПКМ","Путь  ·  отпустить для перехода"],
 		["ЛКМ по отрядам","Выбор для отправки  ·  Esc отмена"],
-		["Q   /   B   /   F2","Войска / летопись / дипломатия"],
+		["Q  /  B  /  F2  /  F3","Войска / Записи / Дипл. / Казна"],
 		["1  /  2  /  3  /  4","Высота обзора"],
 		["Home  /  N","Общий вид  /  Север вверх"],
 		["T  /  M","Конец сезона  /  Оформление"],
@@ -315,9 +342,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			var window:=get_window()
 			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 			return
+		if budget_window.visible:
+			if key in [KEY_ESCAPE,KEY_F3]: budget_window.close()
+			return
+		if command_window.visible:
+			if key==KEY_ESCAPE: command_window.close()
+			return
+		if march.encounter:
+			battle_window.shortcut(key)
+			return
 		if diplomacy.visible:
 			if key==KEY_ESCAPE: diplomacy.back()
 			elif key==KEY_F2: diplomacy.close()
+			return
+		if key==KEY_F3 and not hidden_ui:
+			budget_window.open()
 			return
 		if key==KEY_F2 and not hidden_ui:
 			diplomacy.open()
@@ -353,6 +392,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_G: option(0)
 			KEY_P: option(1)
 			KEY_L: option(2)
+	if march.encounter or command_window.visible or budget_window.visible: return
 	if diplomacy.visible:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			diplomacy.pick(event.position)
@@ -377,7 +417,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
-	if diplomacy.visible: return
+	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
 		if event is InputEventMouseMotion:
 			orders.pointer=event.position

@@ -1,0 +1,185 @@
+extends RefCounted
+## A season is quoted from one snapshot. The HUD, the journal and settlement
+## all use the same numbers. No reference to a live company goes into a report.
+const Homes=preload("res://valley/households.gd")
+const Squads=preload("res://valley/squads.gd")
+const CAPACITY:=[12000,16000,14000]
+const TRADE_DISTANCE:=10.
+
+static func coverage(demand: int,stock: int) -> float:
+	return minf(1.,float(stock)/demand) if demand>0 else 1.
+
+static func graze(herd: int,rate: int,demand: int,stock: int) -> int:
+	if demand<=0: return 0
+	# Divide only once so a half-head is never rounded down due to coverage drift.
+	var fed:=mini(demand,stock)
+	var effective:=mini(0,rate)*demand+maxi(0,rate)*fed-10*(demand-fed)
+	return roundi(herd*effective/(100.*demand))
+
+static func rate_at(season: int,index: int,pen: bool) -> int:
+	if season%4==3: return 0 if index==2 else -8
+	if index<0: return 0
+	var base: int=[8,12 if index==1 else 4,4][season%4]
+	return base+(2 if pen else 0)
+
+static func pastures(m: RefCounted,zone: int,herd: int) -> Array:
+	var r: Homes=m.realm
+	var pen: bool=r.buildings.get(Homes.PEN,m.season+1)<=m.season
+	var fields: Array=[]
+	for i in CAPACITY.size():
+		var stock: int=m.forage[i]
+		var capacity: int=CAPACITY[i]
+		var replenished:=0 if m.season%4==2 else floori(capacity*.25)
+		var demand:=herd if zone==i else 0
+		var left:=maxi(0,stock-demand)
+		var rate:=rate_at(m.season,i,pen)
+		fields.append({"title":Homes.NAMES[i],"stock":stock,"capacity":capacity,
+			"left":left,"next":mini(capacity,left+replenished),"demand":demand,
+			"coverage":coverage(demand,stock),"allowed":r.can_graze(i),"rate":rate,
+			"projected_coverage":coverage(herd,stock),"projected_growth":graze(herd,rate,herd,stock)})
+	return fields
+
+static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int) -> Dictionary:
+	var r: Homes=m.realm
+	var people: int=r.population[id]
+	var town:=id==Homes.CITY
+	var s:={"id":id,"title":"Аккала" if town else ("Обоз" if r.packed else "Ханская ставка"),
+		"people":people,"herd":herd,"growth":0,"rate":0,"food":ceili(people*36/1000.),
+		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
+	if town:
+		s.taxes=1+floori(people/600.)+r.level
+		s.market=2*r.level
+		if not r.craft_blocked: s.crafts=2
+		if not r.grain_blocked:
+			s.rate=2
+			s.growth=mini(maxi(0,1000*r.level-herd),roundi(herd*.02))
+	elif zone>=0:
+		s.pasture=zone
+		s.rate=fields[zone].rate
+		s.growth=fields[zone].projected_growth
+		s.crafts=floori(people/500.)
+		if r.buildings.get(Homes.TENT,m.season+1)<=m.season and m.market_open():
+			s.trade=3
+	else:
+		s.rate=rate_at(m.season,-1,false)
+		s.growth=roundi(herd*s.rate/100.)
+	return s
+
+static func formation(title: String,source: int,ids: Array,rows: Array) -> Dictionary:
+	var equivalents:=0
+	var exposed:=0
+	for row: Dictionary in rows:
+		equivalents+=row.size_now*(2 if row.mounted else 1)
+		exposed+=ceili(row.size_now/5.)
+	return {"title":title,"source":source,"members":ids,"size":Squads.amount(rows),
+		"gold":ceili(equivalents/200.),"food":ceili(equivalents*12/200.),"losses":exposed}
+
+static func armies(m: RefCounted,sites: Dictionary) -> Array:
+	var lines: Array=[]
+	for id: int in sites:
+		var rows: Array=m.stationed(id)
+		if not rows.is_empty():
+			lines.append(formation("Охрана Орды" if id==Homes.CAMP else "Гарнизон Аккалы",id,[],rows))
+	# Banners in the last moments of a rendezvous still have separate models.
+	# Charge their combined rolls to the chosen supplier, just as after arrival.
+	var groups: Dictionary={}
+	for u: Dictionary in m.forces.values():
+		if u.foreign or u.id==0: continue
+		var dest: int=u.id
+		while m.meetings.has(dest): dest=m.meetings[dest]
+		if not groups.has(dest): groups[dest]=[]
+		groups[dest].append(u.id)
+	for ids: Array in groups.values():
+		var rows: Array=[]
+		var owner: Dictionary=m.forces[ids[0]]
+		for id: int in ids:
+			rows.append_array(m.forces[id].rows)
+			if m.meetings.has(id): owner=m.forces[id]
+		var source: int=owner.get("pending_source",owner.source)
+		if not sites.has(source): source=sites.keys()[0] if sites else -1
+		var title: String="%s · №%d"%[m.leaders.leading(owner).name,owner.id]
+		lines.append(formation(title,source,ids,rows))
+	return lines
+
+# Optional lot quotes change only the inputs of this calculation.
+static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
+	var r: Homes=m.realm
+	var zone: int=-1 if r.packed or r.lost_camp else r.pasture(r.camp)
+	if not r.can_graze(zone): zone=-1
+	var stocks:=r.livestock.duplicate()
+	var treasury:=r.gold
+	if fair_site!=-1:
+		stocks[fair_site]+=Homes.LOT if buy else -Homes.LOT
+		treasury+=-Homes.BUY_PRICE if buy else Homes.SELL_PRICE
+	var fields:=pastures(m,zone,0 if r.lost_camp else stocks[Homes.CAMP])
+	var q:={"date":m.date(),"season":m.season,"income":0,"upkeep":0,"taxes":0,"crafts":0,"market":0,
+		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
+	var sites: Dictionary={}
+	for id: int in [Homes.CAMP,Homes.CITY]:
+		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
+		var s:=household(m,id,zone,fields,stocks[id])
+		sites[id]=s
+		for key: String in ["taxes","crafts","market","trade"]:
+			q[key]+=s[key]
+			q.income+=s[key]
+	q.sites=sites.values()
+	q.armies=armies(m,sites)
+	for army: Dictionary in q.armies:
+		q.upkeep+=army.gold
+		if sites.has(army.source): sites[army.source].upkeep+=army.food
+	var balance: int=treasury+q.income-q.upkeep
+	q.gold_gap=maxi(0,-balance)
+	q.gold=maxi(0,balance)
+	q.gold_delta=q.gold-r.gold
+	q.crisis=q.gold_gap>0
+	for s: Dictionary in q.sites:
+		if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
+		var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
+		s.shortage=maxi(0,-net)
+		s.herd_delta=maxi(0,net)-s.herd
+		s.herd+=s.herd_delta
+		s.crisis=q.gold_gap>0 or s.shortage>0
+		s.people_delta=-ceili(s.people*55/1000.) if s.crisis else ceili(s.people*9/1000.)
+		s.people+=s.people_delta
+		q.crisis=q.crisis or s.crisis
+		q.people+=s.people
+		q.herd+=s.herd
+	for army: Dictionary in q.armies:
+		if sites.has(army.source) and not sites[army.source].crisis: army.losses=0
+		if army.losses>0: q.crisis=true
+		q.troops_delta-=army.losses
+	q.troops+=q.troops_delta
+	q.people_delta=q.people-r.total(r.population)
+	q.herd_delta=q.herd-r.total(r.livestock)
+	q.authority=maxi(0,r.authority-8) if q.crisis else r.authority
+	q.authority_delta=q.authority-r.authority
+	return q
+
+static func attrition(rows: Array) -> void:
+	for i in range(rows.size()-1,-1,-1):
+		var row: Dictionary=rows[i]
+		row.size_now-=ceili(row.size_now/5.)
+		if row.size_now<=0: rows.remove_at(i)
+
+static func settle(m: RefCounted) -> Dictionary:
+	var r: Homes=m.realm
+	var report:=forecast(m)
+	r.gold=report.gold
+	r.seasonal_gold+=report.gold_delta
+	r.authority=report.authority
+	for i in report.pastures.size(): m.forage[i]=report.pastures[i].next
+	for s: Dictionary in report.sites:
+		r.population[s.id]=s.people
+		r.livestock[s.id]=s.herd
+	for army: Dictionary in report.armies:
+		if army.members.is_empty() and army.losses:
+			attrition(m.stationed(army.source))
+		for id: int in army.members:
+			var u: Dictionary=m.forces[id]
+			u.source=army.source
+			if army.losses:
+				attrition(u.rows)
+				Squads.assign_rows(u,u.rows)
+				if u.rows.is_empty() and army.members.size()==1: m.forces.erase(id)
+	if m.forces.has(0): Squads.assign_rows(m.forces[0],m.reserve)
+	return report
