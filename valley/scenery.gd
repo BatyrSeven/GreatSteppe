@@ -139,6 +139,20 @@ func bridge(root: Node3D) -> void:
 	node.material_override=timber
 	node.multimesh=beams
 	root.add_child(node)
+	for span: Dictionary in Surface.Routes.World.crossings:
+		if span.ford: continue
+		var other:=MultiMeshInstance3D.new()
+		other.multimesh=beams
+		other.material_override=timber
+		var centre: Vector2=(span.a+span.b)*.5
+		var delta: Vector2=span.b-span.a
+		other.name=span.title
+		other.position=Vector3(centre.x,0,centre.y)
+		other.rotation.y=-delta.angle()
+		other.scale.x=delta.length()/10.
+		root.add_child(other)
+		for side in [-1.,1.]:
+			pennant(root,other.transform*Vector3(side*4.61,.46,-1.35))
 
 func reserved(x: float,z: float) -> bool:
 	for s: Dictionary in field.sites:

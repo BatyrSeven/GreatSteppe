@@ -166,7 +166,7 @@ func movement() -> void:
 			else:
 				total+=nav.line_cost(a,b)
 		expect(absf(total-order.cost)<.001,"Water or cost shortcut")
-	for dest in [Vector2(0,0),Vector2(13,-7),Vector2(-24,6),Vector2(185,0)]:
+	for dest in [Vector2(0,0),Vector2(13,-7),Vector2(-24,6),Vector2(Routes.HALF+1,0)]:
 		expect(m.commit(dest).has("error") and m.forces[1].p==initial and March.left(m.forces[1])==100,"Blocked order moved")
 	expect(m.commit(Vector2.ZERO,2).has("error") and not m.war,"Neutral contact")
 	for p in [Vector2(-11.27,12.16),Vector2(-11.17,12.27)]:
@@ -483,6 +483,10 @@ func continuing_orders() -> void:
 	m.choose(1)
 	m.commit(Vector2(-142,125))
 	m.end_season()
+	# A clear route back can now fit into 100 points. Use a partly spent
+	# army so the replacement order necessarily spans the next season.
+	m.forces[1].share=.5
+	m.measure()
 	var redirected:=m.commit(start)
 	expect(not redirected.future.is_empty(),"Replacement has its own deadline")
 	expect(m.end_season().is_empty() and m.forces[1].p==redirected.goal,"Old command ran after changing the route")
@@ -1457,7 +1461,7 @@ func test() -> void:
 	var rect:=root.get_visible_rect()
 	var center:=rect.get_center()
 	expect(cam.current,"No 3D camera")
-	expect(demo.field.height.size()==2049*2049,"Terrain size")
+	expect(demo.field.height.size()==3073*3073,"Terrain size")
 	expect(demo.field.altitude(0,0)<-.5,"Bridge is not over the river")
 	expect(absf(demo.field.altitude(-3.7,26))<.2,"Ford is not shallow")
 	expect(demo.field.routes[demo.field.index(40.64,-47.)*4+2]<90,"Pass marker off road")

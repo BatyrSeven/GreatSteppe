@@ -1,6 +1,6 @@
 extends Camera3D
 
-const HEIGHTS := [25.0,80.0,124.0,222.0]
+const HEIGHTS := [25.0,80.0,183.0,476.0]
 const TILTS := [38.0,47.0,68.0,72.0]
 const Surface=preload("res://valley/surface.gd")
 const KEY_SPEED:=660.0
@@ -41,7 +41,7 @@ func limit_center(v: Vector2) -> Vector2:
 	# The near edge intersects elevated terrain sooner than a flat plane.
 	diagonal.y+=30.0/tan(deg_to_rad(tilt))
 	var bounds:=Vector2(ground.half-2,ground.half-2)-Vector2(ext.dot(diagonal),ext.dot(Vector2(diagonal.y,diagonal.x)))
-	bounds=bounds.max(Vector2.ZERO).min(Vector2(145,122))
+	bounds=bounds.max(Vector2.ZERO).min(Vector2(335,220))
 	return v.clamp(-bounds,bounds)
 
 func aim() -> void:
@@ -75,7 +75,7 @@ func home() -> void:
 	preset(1)
 
 func zoom(k: float, pos: Vector2) -> void:
-	var next:=clampf(zoom_goal*k,13.,240.)
+	var next:=clampf(zoom_goal*k,13.,510.)
 	if next==zoom_goal: return
 	velocity=Vector2.ZERO
 	anchor=at(pos)

@@ -37,7 +37,7 @@ void vertex(){
 	float east = textureLod(elevation,uv+a.xy,0.).r;
 	float north = textureLod(elevation,uv-a.yx,0.).r;
 	float south = textureLod(elevation,uv+a.yx,0.).r;
-	vec2 step_size = vec2(2.*extent*texel)*(1.+2.*step(vec2(extent*.25),abs(world.xz)));
+	vec2 step_size = mix(vec2(.3125),vec2(1.),step(vec2(80.),abs(world.xz)));
 	normal_w = normalize(vec3((west-east)/step_size.x,1.,(north-south)/step_size.y));
 	normal_w=normalize(mix(normal_w,vec3(0.,1.,0.),clearing));
 	NORMAL = normal_w;
@@ -113,7 +113,7 @@ void fragment(){
 	}
 	ground *= 1.-shade*mix(.44,.19,atlas);
 	if (show_march) {
-		vec2 reach_uv=p/289.+.5;
+		vec2 reach_uv=p/float(textureSize(reachable,0).x)+.5;
 		float mask=texture(reachable,reach_uv).r;
 		float line_width=.032+.49*fwidth(mask);
 		float rim=1.-smoothstep(line_width,line_width+.068,abs(mask-.5));

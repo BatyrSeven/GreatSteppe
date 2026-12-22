@@ -40,7 +40,7 @@ script = ExtResource("3")
 projection = 1
 size = 67.0
 near = 1.0
-far = 720.0
+far = 924.0
 current = true
 script = ExtResource("2")
 

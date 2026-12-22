@@ -15,7 +15,7 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
-    [ValidateSet('archive','court','rivals','clans','trade','economy','full')][string] $View,
+    [ValidateSet('world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
@@ -49,13 +49,14 @@ $suites = [ordered]@{
     saves   = '(?m)^Saves: [1-9]\d* checks, 0 failed\r?$'
     rivals  = '(?m)^Rivals: [1-9]\d* checks, 0 failed\r?$'
     court   = '(?m)^Court: [1-9]\d* checks, 0 failed\r?$'
+    world   = '(?m)^World: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'
 }
 if ($View) {
     $run = "$run-$View-$Resolution"
-    $suites = [ordered]@{ valley_views = '(?m)^(?:Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
+    $suites = [ordered]@{ valley_views = '(?m)^(?:World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
     $viewArgs = @()
     if ($View -ne 'full') { $viewArgs += "--$View" }
     $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]

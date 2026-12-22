@@ -1,8 +1,10 @@
 extends RefCounted
 ## Hidden routing mesh, continuous start and destination. The masks are baked
 ## with the rendered valley by tools/shu.py. A bank-to-bank link is indivisible.
-const N:=289
-const HALF:=144
+const Guide=preload("res://valley/route_guide.gd")
+const World=preload("res://valley/geography.gd")
+const HALF:=336
+const N:=2*HALF+1
 const COUNT:=N*N
 const WATER:=1
 const SITE:=2
@@ -12,6 +14,8 @@ const BRIDGE:=[Vector2(-5,0),Vector2(5,0)]
 const FORD:=[Vector2(-12,26),Vector2(4,26)]
 const STEPS:=[1,-1,N,-N,N+1,N-1,1-N,-1-N]
 
+var guide:=Guide.new()
+var accelerated:=false
 var terrain: PackedByteArray
 var fixed: PackedByteArray
 var weights:=PackedByteArray()
@@ -22,6 +26,7 @@ var parent:=PackedInt32Array()
 var price:=PackedFloat64Array()
 var reachable:=PackedByteArray()
 var links: Dictionary={}
+var fords: Dictionary={}
 var source:=Vector2.ZERO
 var allowed:=false
 var limit:=0.
@@ -29,15 +34,23 @@ var bins: Array[Array]=[]
 var next_bin:=0
 var season:=1.
 
+func add_link(a: Vector2,b: Vector2,ford: bool) -> void:
+	links[cell(a)]=cell(b)
+	links[cell(b)]=cell(a)
+	if ford:
+		fords[cell(a)]=true
+		fords[cell(b)]=true
+
 func prepare(data: PackedByteArray) -> void:
+	accelerated=Guide.load_tables(data,N)
 	terrain=data.duplicate()
 	for i in N:
 		for idx: int in [i,COUNT-i-1,i*N,(i+1)*N-1]:
 			terrain[idx]=0
 	fixed=terrain.duplicate()
-	for a: Array in [BRIDGE,FORD]:
-		links[cell(a[0])]=cell(a[1])
-		links[cell(a[1])]=cell(a[0])
+	add_link(BRIDGE[0],BRIDGE[1],false)
+	add_link(FORD[0],FORD[1],true)
+	for span: Dictionary in World.crossings: add_link(span.a,span.b,span.ford)
 	price.resize(COUNT)
 	parent.resize(COUNT)
 	open_weights.resize(COUNT)
@@ -85,7 +98,7 @@ func access(open: bool) -> void:
 
 func reason(p: Vector2) -> String:
 	var i:=cell(p)
-	if i==0: return "За пределами долины"
+	if i==0 or not World.inside(p): return "За пределами карты"
 	match terrain[i]&15:
 		0: return "Непроходимый склон"
 		WATER: return "Река · выберите мост или брод"
@@ -97,8 +110,8 @@ static func cost(road: float, plain: float, slope: float, pass_length: float, fo
 	return (.75*road+plain+1.5*slope+2.*pass_length+8.*fords)*(1.25 if winter else 1.)
 
 func crossing_cost(a: int,b: int) -> float:
-	var is_ford:=center(a).y>20
-	var length:=float(absi(b-a))
+	var is_ford:=fords.has(a)
+	var length:=center(a).distance_to(center(b))
 	return cost(0. if is_ford else length,length if is_ford else 0.,0.,0.,int(is_ford),false)
 
 var exit_cell:=-1
@@ -214,12 +227,17 @@ func plan(target: Vector2) -> Dictionary:
 	var explanation:=reason(target)
 	if not explanation.is_empty(): return {"error":explanation}
 	var cursor:=cell(target)
-	expand_to(cursor)
-	if price[cursor]==INF: return {"error":"Нет пути к этой точке"}
+	var root:=cell(source)
+	var directed:=accelerated and price[root]!=INF and price[cursor]*2.>=next_bin and source.distance_squared_to(target)>45.*45.
+	if directed: guide.search(self,root,cursor,price[root])
+	else: expand_to(cursor)
+	var prices:=guide.price if directed else price
+	var parents:=guide.parent if directed else parent
+	if prices[cursor]==INF: return {"error":"Нет пути к этой точке"}
 	var nodes: Array[int]=[]
 	while cursor!=-1:
 		nodes.append(cursor)
-		cursor=parent[cursor]
+		cursor=parents[cursor]
 	nodes.reverse()
 	var raw:=PackedVector2Array([source])
 	var costs:=PackedFloat64Array([0.])
@@ -228,11 +246,11 @@ func plan(target: Vector2) -> Dictionary:
 	for i in nodes:
 		var p:=center(i)
 		if raw[-1].is_equal_approx(p): continue
-		if parent[i]>=0 and links.get(parent[i],-1)==i:
-			kind="Брод  +8 ОД" if p.y>20 else "Мост"
+		if parents[i]>=0 and links.get(parents[i],-1)==i:
+			kind="Брод  +8 ОД" if fords.has(i) else "Мост"
 			portals[raw.size()-1]=kind
 		raw.append(p)
-		costs.append(price[i])
+		costs.append(prices[i])
 	if not raw[-1].is_equal_approx(target):
 		costs.append(costs[-1]+raw[-1].distance_to(target)*weights[cell(target)]*.25)
 		raw.append(target)
@@ -247,7 +265,7 @@ func plan(target: Vector2) -> Dictionary:
 			while last<raw.size()-1 and not portals.has(last): last+=1
 			# Prefer long straight stretches. Always retain the cheaper road if
 			# cutting across a slope would cost more than the graph route.
-			for j in range(last,i+1,-1):
+			for j in range(mini(last,i+32),i+1,-1):
 				var direct:=line_cost(raw[i],raw[j])
 				if direct<=costs[j]-costs[i]+.00002:
 					next=j

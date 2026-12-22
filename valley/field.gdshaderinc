@@ -7,6 +7,6 @@ varying vec3 world;
 
 vec2 grid_uv(vec2 p) {
 	float n = float(textureSize(elevation, 0).x);
-	vec2 core=clamp(p,vec2(-extent*.25),vec2(extent*.25));
-	return ((core+(p-core)/3.)/extent) * ((n-1.0)/n) + .5;
+	vec2 core=clamp(p,vec2(-80.),vec2(80.));
+	return (core*6.4+(p-core)*2.)/n + .5;
 }

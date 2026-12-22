@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Route profile {"max":18398,"median":7335,"p95":14467,"samples":200,"unit":"us","unrestricted_scan":[472965,482217]}
+Тараз seasons (horse, foot, carts) [[1, 1], [2, 2], [3, 3]]
+Сыгнак seasons (horse, foot, carts) [[3, 3], [5, 5], [7, 7]]
+Сауран seasons (horse, foot, carts) [[3, 3], [5, 4], [6, 6]]
+Отрар seasons (horse, foot, carts) [[2, 3], [4, 4], [6, 6]]
+Коксу seasons (horse, foot, carts) [[5, 5], [9, 9], [12, 12]]
+Шынар seasons (horse, foot, carts) [[5, 5], [8, 8], [12, 12]]
+Карагай seasons (horse, foot, carts) [[5, 5], [9, 9], [13, 13]]
+Буркит seasons (horse, foot, carts) [[3, 3], [4, 4], [6, 6]]
+Тулпар seasons (horse, foot, carts) [[4, 4], [7, 7], [10, 10]]
+Акбура seasons (horse, foot, carts) [[2, 3], [4, 4], [6, 6]]
+Кулан seasons (horse, foot, carts) [[3, 3], [5, 5], [7, 7]]
+World: 721 checks, 0 failed

@@ -1,6 +1,7 @@
 extends RefCounted
 ## The mesh, map cursor and scattering sample the same metre grid.
 const DATA := "res://valley/shu.bin"
+const Routes=preload("res://valley/routes.gd")
 const CHUNK := 128
 var steps: int
 var half: float
@@ -13,6 +14,9 @@ var routes: PackedByteArray
 var land := ShaderMaterial.new()
 var stream := ShaderMaterial.new()
 var detail: Texture2D
+var mesh_level:=0
+var variants: Dictionary={}
+var tiles: Dictionary={}
 
 static func _read(file: FileAccess) -> PackedByteArray:
 	var bytes := file.get_32()
@@ -29,7 +33,7 @@ static func trade_route(file: FileAccess=null) -> Curve2D:
 	var route:=Curve2D.new()
 	if not file:
 		file=FileAccess.open(DATA,FileAccess.READ)
-		if not file or file.get_buffer(4).get_string_from_ascii()!="SHU4": return route
+		if not file or file.get_buffer(4).get_string_from_ascii()!="SHU5": return route
 		file.seek(12)
 		for i in 5:
 			file.get_32()
@@ -42,7 +46,7 @@ static func trade_route(file: FileAccess=null) -> Curve2D:
 
 func load_fields() -> bool:
 	var file := FileAccess.open(DATA,FileAccess.READ)
-	if not file or file.get_buffer(4).get_string_from_ascii() != "SHU4": return false
+	if not file or file.get_buffer(4).get_string_from_ascii() != "SHU5": return false
 	steps=file.get_32()
 	half=file.get_float()
 	var raw := _read(file)
@@ -50,7 +54,7 @@ func load_fields() -> bool:
 	routes=_read(file)
 	var grain:=_read(file)
 	navigation=_read(file)
-	if navigation.size()!=289*289: return false
+	if steps!=3072 or half!=592. or navigation.size()!=Routes.COUNT: return false
 	var bytes: int=(steps+1)*(steps+1)*4
 	if raw.size()!=bytes or routes.size()!=bytes or biomes.size()!=bytes or grain.size()!=4194304: return false
 	height=raw.to_float32_array()
@@ -68,26 +72,45 @@ func load_fields() -> bool:
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
 	return true
 
+# Match both borders of every neighbouring patch. Even where a coarse outer
+# strip meets the fine grid, the shared edge always has identical vertices.
+func ground_mesh(span: Vector2,level: int) -> PlaneMesh:
+	var plane:=PlaneMesh.new()
+	plane.size=span
+	plane.subdivide_width=(CHUNK>>(level if span.x==20. else maxi(0,level-1)))-1
+	plane.subdivide_depth=(CHUNK>>(level if span.y==20. else maxi(0,level-1)))-1
+	plane.material=land
+	return plane
+
+func detail_for(size: float) -> void:
+	var next:=mesh_level
+	if size>352.: next=2
+	elif size<116.: next=0
+	elif size>128. and size<322.: next=1
+	elif size>322. and next==0: next=1
+	elif size<128. and next==2: next=1
+	if next==mesh_level: return
+	mesh_level=next
+	for span: Vector2 in tiles:
+		for tile: MeshInstance3D in tiles[span]:
+			tile.mesh=variants[span][next]
+
 func build(parent: Node3D) -> void:
-	var surfaces: Dictionary={}
 	for x in range(0,steps,CHUNK):
 		for z in range(0,steps,CHUNK):
 			var tile:=MeshInstance3D.new()
 			var corner:=Vector2(axis(x),axis(z))
 			var span:=Vector2(axis(x+CHUNK),axis(z+CHUNK))-corner
-			if not surfaces.has(span):
-				var ground:=PlaneMesh.new()
-				ground.size=span
-				ground.subdivide_width=CHUNK-1
-				ground.subdivide_depth=CHUNK-1
-				ground.material=land
-				surfaces[span]=ground
-			tile.mesh=surfaces[span]
+			if not variants.has(span):
+				variants[span]=[ground_mesh(span,0),ground_mesh(span,1),ground_mesh(span,2)]
+				tiles[span]=[]
+			tiles[span].append(tile)
+			tile.mesh=variants[span][mesh_level]
 			tile.position=Vector3(corner.x+span.x*.5,0,corner.y+span.y*.5)
 			tile.custom_aabb=AABB(Vector3(-span.x/2,-1,-span.y/2),Vector3(span.x,40,span.y))
 			parent.add_child(tile)
 	var channel:=PlaneMesh.new()
-	channel.size=Vector2(72,half*2)
+	channel.size=Vector2.ONE*half*2
 	channel.material=stream
 	var water:=MeshInstance3D.new()
 	water.name="Shu"
@@ -95,15 +118,15 @@ func build(parent: Node3D) -> void:
 	water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(water)
 
-# Mirror grid_uv in field.gdshaderinc. Middle half of each axis has 3x the sample density.
+# Mirror grid_uv in field.gdshaderinc. The valley keeps 6.4 samples per unit.
 func axis(i: int) -> float:
-	var a: float=(float(i)/steps-.5)*half
-	return a+signf(a)*2.*maxf(0,absf(a)-half*.25)
+	var q:=float(i)-steps*.5
+	var fine:=clampf(q,-512.,512.)
+	return fine*.15625+(q-fine)*.5
 
 func lattice(a: float) -> float:
-	var core:=half*.25
-	var linear:=clampf(a,-core,core)
-	return clampf((.5+(linear+(a-linear)/3.)/half)*steps,0.,steps)
+	var linear:=clampf(a,-80.,80.)
+	return clampf(steps*.5+linear*6.4+(a-linear)*2.,0.,steps)
 
 func index(x: float,z: float) -> int:
 	return roundi(lattice(x))+roundi(lattice(z))*(steps+1)

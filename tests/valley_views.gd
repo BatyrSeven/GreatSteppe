@@ -16,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v400-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v410-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -809,6 +809,23 @@ func run_archive(resume: bool) -> void:
 	if not verify(Archives.State.capture(m)==elected,"Repeated election reproduces result"): return
 	print("Council save, pause, load and election agree, ",m.court.title)
 
+func world_check() -> void:
+	demo.view.goal=Vector2.ZERO
+	demo.view.preset(3,true)
+	await shot("whole")
+	verify(demo.view.size>=395.,"Wide overview")
+	for place: Array in [["talas",Vector2(-148,-5),0],["syr",Vector2(-197,115),2],
+			["steppe",Vector2(-152,-131),1],["east",Vector2(214,-130),1],
+			["town",Vector2(-267,53),0],["delta",Vector2(-171,159),0]]:
+		demo.view.goal=place[1]
+		demo.view.preset(place[2],true)
+		await shot(place[0])
+		for corner in [Vector2.ZERO,root.get_visible_rect().size,Vector2(root.get_visible_rect().size.x,0)]:
+			var p: Vector3=demo.view.at(corner)
+			verify(absf(p.x)<demo.field.half and absf(p.z)<demo.field.half,"Off terrain "+place[0])
+	demo.home_view()
+	await shot("valley")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -837,6 +854,11 @@ func capture() -> void:
 	if archive:
 		await run_archive(OS.get_cmdline_user_args().has("--resume"))
 		print("Archive captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--world"):
+		await world_check()
+		print("World captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--court"):

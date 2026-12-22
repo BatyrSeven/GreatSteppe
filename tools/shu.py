@@ -1,22 +1,37 @@
-"""Bake scalar fields for the Shu valley. Requires Python 3 and NumPy only.
+"""Bake scalar fields for the Great Steppe. Requires Python 3 and NumPy only.
 All distances in this local projection are game units. The same fields drive
 rendering, surface queries, foliage placement and the cartographic overlay.
 """
 from pathlib import Path
 import json
+import sys
 import struct
 import zlib
 
 import numpy as np
 
 OUT = Path(__file__).resolve().parents[1] / "valley" / "shu.bin"
-N, R = 2048, 320.0
-STEP = 160./(N/2)
+N, R, NAV = 3072, 592., 336
+STEP = .15625
+world = json.loads(OUT.with_name('regions.json').read_text(encoding='utf8'))
+foundations = []
+ports = []
+for d in world['districts']:
+    for name,px,pz,h,w,depth in [(d['name'],d['x'],d['z'],d['h'],5.4,3.96),
+                                (*d['grain'],d['h']-.2,5.453,3.649),
+                                (*d['craft'],d['h']+.2,4.51,3.608)]:
+        foundations.append(dict(id='house',x=px,z=pz,y=h,w=w,d=depth))
+        ports.append((px,pz+6))
+for c in world['clans']:
+    for a,b in [('x','z'),('sx','sz')]:
+        foundations.append(dict(id='tribe',x=c[a],z=c[b],y=2.75,w=5.41,d=3.84))
+        ports.append((c[a],c[b]+6))
 sites = json.loads(OUT.with_name('sites.json').read_text(encoding='utf8'))
 rng = np.random.default_rng(1465)
 # Keep the full-resolution centre. The outer ring trades resolution for reach.
-axis = np.linspace(-160,160,N+1,dtype='f')
-axis += 2*np.sign(axis)*np.maximum(abs(axis)-80,0)
+samples = np.arange(-N//2,N//2+1,dtype='f')
+core = samples.clip(-512,512)
+axis = core*STEP+(samples-core)*.5
 x, z = axis[None, :], axis[:, None]
 
 
@@ -51,7 +66,7 @@ def field(scale):
     return noise(x/scale + 17.3, z/scale + 81.7)
 
 
-def path(points, commercial=False):
+def path(points, commercial=False, grade_route=False):
     """Unsigned distance to a Catmull-Rom trail. Work locally along each span."""
     result = np.full((N+1, N+1), 30, dtype='f')
     p = np.array([points[0],*points,points[-1]])
@@ -61,6 +76,7 @@ def path(points, commercial=False):
             samples.append(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))))
     if commercial:
         road.extend(samples)
+    if commercial or grade_route:
         grade = np.zeros_like(result)
         coords = np.array(samples)
         xx,zz = np.searchsorted(axis,coords.T).clip(0,N)
@@ -82,13 +98,14 @@ def path(points, commercial=False):
         f = sat((u*dx+v*dz)/(dx*dx+dz*dz))
         region = result[iz,ix]
         dist = np.hypot(u-f*dx,v-f*dz)
-        if commercial:
+        if commercial or grade_route:
             plane = grade[iz,ix]
             np.copyto(plane,mix(level[idx],level[idx+1],f),where=dist<region)
         np.minimum(region,dist,out=region)
         start=end
-    if commercial:
+    if commercial or grade_route:
         apron = smooth(3.45,.84,result+.18*warp)*smooth(5,11,abs(x))
+        apron *= smooth(0,1.5,wetlands)
         height[:] = mix(height,np.maximum(.59,grade)+.021*grit,apron)
     return result
 
@@ -109,8 +126,17 @@ bank = abs(x-rd) / np.sqrt(1+((river(z+.1)-rd)*10)**2)
 ford = smooth(2.6,.7,abs(z-26))
 margin = bank - (2.6+.33*np.sin(.28*z)+.18*small+.25*ford+.11*grit+
                  11*smooth(57,88,z)*smooth(120,94,z))
+# The Talas fades into a chain of shallow pools. The Syr lowlands form
+# a second route along the western edge of the mountain belt.
+talas = -148+12*np.sin(z*.055)-5*np.sin(.12*z)
+syr = 126+.57*(x+240)+5*np.sin(.061*(x+253))-3*np.sin(.105*(x+253))
+wetlands = np.minimum(np.hypot(x-talas,np.maximum(abs(z+53)-104,0))-2.64-.31*warp,
+                      abs(z-syr)-4.32-.47*warp+np.maximum(x+46,0))
+wetlands = np.minimum(wetlands, (np.hypot((x-216)/2.4,z+147)-17.+2.45*low+.44*warp))
+wetlands = np.minimum(wetlands, (np.hypot((x+142)/1.38,z+155)-7.+1.88*low+.32*warp))
+margin = np.minimum(margin, wetlands)
 height = (.55 + smooth(0,8,margin)*(.48+.24*mid+.32*low)+
-          smooth(6,25,bank)*(1.6+1.25*coarse+.70*low)+.12*small+.034*grit)
+          smooth(6,25,np.minimum(bank,wetlands+2.6))*(1.6+1.25*coarse+.70*low)+.12*small+.034*grit)
 # Broken alpine ranges. The cut of the river and two passes is made after
 # layering the ridges, so the valley floor stays continuous.
 print("Ridges",flush=True)
@@ -134,21 +160,51 @@ envelope *= 1.-.87*smooth(83,140,np.maximum(abs(x),abs(z))+coarse*16)
 envelope *= 1.-.79*smooth(18,1,abs(z+6+7*np.sin(x*.101))+warp)*smooth(47,69,-x)
 saddle = abs(x-gate(z))
 pass_zone = smooth(-20,-40,z)*smooth(14,2,saddle)*smooth(-123,-87,z)
+# Irregular eastern and southern foothills, a rain shadow in the west,
+# and open summer pasture to the north. Keep the original interior relief.
+outer = smooth(89,137,np.maximum(abs(x),abs(z)))
+crest = smooth(43,4,abs(z-146-16*np.sin(x*.063)+11*coarse))
+east = smooth(90,146,x)*smooth(54,1,abs(x-254-.42*z+14*coarse+8*low))
+gorge = smooth(100,142,-x)*smooth(25,3,abs(z+22+.62*(x+289)+6*coarse))
+ranges = .09+.83*east+.88*crest*smooth(-109,42,x)+.39*gorge
+ranges += smooth(231,301,abs(z)+12*coarse)*.45
+envelope = mix(envelope,ranges*smooth(1,16,wetlands),outer)
 peaks = (3.5 + 8.8*mass + 3.4*coarse)*envelope
 height += mix(peaks, 4.4+low+.3*mid, pass_zone)*smooth(2.5,16,bank)
+# Pastoral corridors follow a hollow between the seasonal benches. Prepare
+# them before roads so traders and herds use the same ground at crossings.
+for c in world['clans']:
+    a,b = c['x'],c['z']+6
+    u,w = c['sx']-a,c['sz']+6-b
+    t = sat(((x-a)*u+(z-b)*w)/(u*u+w*w))
+    offset = 2.5*np.sin(t*np.pi*2)
+    radius = np.hypot(x-a-t*u,z-b-t*w-offset)
+    meadow = 2.7+.28*mid+.38*low+.06*small+.5*np.sin(t*np.pi)
+    height = mix(height,meadow,smooth(20.,4.8,radius+.88*warp))
 height = np.maximum(height,.3+.04*mid)
+# Riparian terraces: join the low waterline gradually and ease into the
+# hillside beyond the floodplain. Suppress extreme spikes beyond the board.
+height = mix(.56+.084*small+.06*coarse+.03*grit,height,smooth(0.,12.,wetlands))
+height = np.minimum(height,32.+.7*low+2.*coarse)
 height *= 1-.65*smooth(14,6,np.hypot(x-26,z+5))
 # Ensure both ends of the boardwalk have a stable deck and embankment.
 height = mix(height,.65,smooth(9,4,abs(x))*smooth(4,1.2,abs(z)))
 height = mix(height, .19+.05*grit, ford*smooth(8,2,bank))
+for name,ax,az,bx,bz,ford_link in world['crossings']:
+    longitudinal,cross = ((abs(x-(ax+bx)*.5),abs(z-az)) if az==bz else
+                          (abs(z-(az+bz)*.5),abs(x-ax)))
+    apron = smooth((bx-ax+bz-az)*.5+6.,3.,longitudinal)*smooth(6.,1.35,cross)
+    height = mix(height, .32 if ford_link else .65, apron)
+    if ford_link:
+        ford = np.maximum(ford,apron)
 height = mix(-.9+.81*ford,height,smooth(-1.5,1.76,margin))
 height = np.maximum(height, -.98).astype('f')
-for site in sites[:-1]:
+for site in sites[:-1]+foundations:
     distance = np.maximum(abs(x-site["x"])-site["w"],abs(z-site["z"])-site["d"])
     height = mix(height,site["y"],smooth(4.5,.15,distance))
 print("Trails",flush=True)
 road = []
-main = path([(-332,-23),(-180,6),(-112,-14),(-85,2),(-67,-1),(-49,4),(-33,2),(-25,-.9),(-11,.6),(-4,0),
+main = path([(-350,74),(-305,69),(-267,58),(-233,33),(-198,10),(-166,-5),(-155,-5),(-141,-5),(-112,-14),(-85,2),(-67,-1),(-49,4),(-33,2),(-25,-.9),(-11,.6),(-4,0),
              (4,0),(13,-1.4),(22,.8),(31,.6),(39,-5),(39,-13),
              (33,-19),(36,-22),(41,-25),(38,-29),(34,-31),(37,-35)] +
             [(float(gate(t)),t) for t in range(-38,-89,-3)] +
@@ -158,6 +214,18 @@ links = [ [(23.6,1.0),(23.6,-2.65),(23.6,-4.84)], [(39,-5),(43,-4),(44,-4)], [(1
           [(-21,0),(-21,2.6)], [(-47,4),(-51,-3),(-50,-11.6)] ]
 for branch in links:
     spur = np.minimum(spur,path(branch))
+print("High roads",flush=True)
+for branch in world['roads']:
+    main = np.minimum(main,path(branch,grade_route=True))
+for d in world['districts']:
+    gate_x,gate_z = d["x"],d["z"]+6
+    for name,px,pz in [d['grain'],d['craft']]:
+        middle_x = gate_x+np.sign(px-gate_x)*9
+        branch = [(gate_x,gate_z),(middle_x,gate_z+1),
+                  (px-7*np.sign(px-gate_x),pz+6),(px,pz+6)]
+        spur = np.minimum(spur,path(branch))
+for px,pz in ports[:15]:
+    spur = np.minimum(spur,path([(px,pz+1),(px,pz-2.2)]))
 track = np.minimum(main,spur*1.56)
 for _ in range(4):
     avg = sum(np.roll(height,i,ax) for i in (-1,1) for ax in (0,1))*.25
@@ -174,10 +242,24 @@ edge = np.minimum(edge, x-5.8+np.maximum(0,abs(z-26)-2.0))
 for px,pz,level in [(-34,-20,3.35),(53,-20,3.45)]:
     radius = np.hypot((x-px)/1.4,z-pz)
     height = mix(height,level+.025*(x-px),smooth(10.,5.,radius)*smooth(1.,2.,track))
+# The deck and fords tie back to level shoulders on each bank.
+for name,ax,az,bx,bz,ford_link in world['crossings']:
+    along,cross = ((abs(x-(ax+bx)*.5),abs(z-az)) if az==bz else
+                   (abs(z-(az+bz)*.5),abs(x-ax)))
+    span = (bx-ax+bz-az)*.5
+    patch = smooth(span+5.,span-1.,along)*smooth(4.,1.22,cross)
+    if ford_link:
+        level = mix(-.09,.43,smooth(-.5,1.6,margin))
+    else:
+        level = mix(-1.,.65,smooth(-1.,1.15,margin))
+    height = mix(height,level,patch)
 # Re-seat the foundations after grading the approach roads.
-for s in sites[:-1]:
+for s in sites[:-1]+foundations:
     dist = np.maximum(abs(x-s["x"])-s["w"], abs(z-s["z"])-s["d"])
     height = mix(height,s["y"],smooth(.88,0.,dist))
+for s in foundations:
+    porch = np.hypot((x-s["x"])*.88,z-s["z"]-5.5)
+    height = mix(height,s["y"]+.028*grit,smooth(7.,2.7,porch)*smooth(0.,1.2,z-s["z"]-s["d"]))
 print("Biome and occlusion",flush=True)
 dz,dx = np.gradient(height,axis,axis)
 incline = np.hypot(dz,dx)
@@ -187,6 +269,8 @@ for r in (2,5,13,32,72):
     horizon = sum(np.roll(height,i,ax) for i in (-r,r) for ax in (0,1))*.25
     occlusion += sat((horizon-height)/(r*STEP))
 cover = sat(.50+.24*coarse+.24*low+.14*warp+.09*grit+.34*smooth(7,1,margin))
+dry = smooth(112,274,-x)*smooth(-120,75,z)*smooth(3.,19.,wetlands)
+cover = sat(cover-.29*dry+.12*smooth(119,257,x)+.09*smooth(-104,-182,z))
 rock = smooth(.28,.98,incline+.14*warp+.08*grit + smooth(3,9,height)*.45)
 rock = np.maximum(rock, smooth(.94,.25,margin+.32*warp))
 snow = smooth(6.6,10.7,height+1.9*warp+grit-.98*dz-1.1*incline)
@@ -212,7 +296,7 @@ detail = pack([.5+.35*tile(6)+.17*tile(13)+.07*tile(28),
                rng.random((1024,1024),dtype='f')])
 # Tactical surface. Each one-unit square conservatively samples the four
 # corners and its centre. The graph uses explicit bridge and ford links.
-q = np.arange(-144,145, dtype='f')
+q = np.arange(-NAV,NAV+1, dtype='f')
 ix = np.searchsorted(axis,q)
 sample = np.ix_(ix,ix)
 water = np.zeros((len(q),len(q)),dtype=bool)
@@ -228,17 +312,44 @@ surface = np.where(high,8,np.where(rise>.30,6,4)).astype('uint8')
 surface[road_cell] = 3
 surface[(rise>1.09) & ~road_cell] = 0
 surface[water] = 1
-for site in sites[:-1]:
+for site in sites[:-1]+foundations:
     if site["id"] in ("horde", "tribe"):  # Mobile obstacle placed by the simulation.
         continue
     occupied = ((abs(q[:,None]-site["z"]) <= site["d"]+.57) &
                 (abs(q[None,:]-site["x"]) <= site["w"]+.57))
     surface[occupied] = 2
+surface[abs(q)>220,:] = 0
+# A single isolated navigable cell in a rock basin must not accept an order.
+# All banks are checked for connectivity, including the southern road.
+from collections import deque
+seen = np.zeros_like(surface,dtype=bool)
+span_map = {}
+def pair(px,pz): return pz+NAV,px+NAV
+for _,ax,az,bx,bz,_ in world['crossings']+[['',-5,0,5,0,0],['',-12,26,4,26,1]]:
+    span_map[pair(ax,az)] = pair(bx,bz)
+    span_map[pair(bx,bz)] = pair(ax,az)
+queue = deque([pair(-11,10)])
+while queue:
+    j,i = pos = queue.popleft()
+    if seen[pos] or surface[pos]<3: continue
+    seen[pos]=True
+    if pos in span_map: queue.append(span_map[pos])
+    for p,q in [(j+1,i),(j-1,i),(j,i+1),(j,i-1)]:
+        if 0<=q<2*NAV+1 and not seen[p,q]: queue.append((p,q))
+isolated = (surface>=3)&~seen
+print('Inaccessible cells',np.count_nonzero(isolated),flush=True)
+surface[isolated] = 0
 navigation = surface | (foreign.astype('uint8')*16) | (high.astype('uint8')*32)
-for x0,z0 in [(-5,0),(5,0),(-12,26),(4,26),(-11,10),(-15,6),(13,-7),(24,-3)]:
-    assert (navigation[z0+144,x0+144]&15)>=3, (x0,z0)
+for _,ax,az,bx,bz,_ in world['crossings']:
+    ports.extend([(ax,az),(bx,bz)])
+invalid = []
+for x0,z0 in ports+[(-5,0),(5,0),(-12,26),(4,26),(-11,10),(-15,6),(13,-7),(24,-3)]:
+    if (navigation[z0+NAV,x0+NAV]&15)<3: invalid.append((x0,z0,navigation[z0+NAV,x0+NAV]&15))
+assert not invalid, invalid
+if len(sys.argv)>1: OUT=Path(sys.argv[1])
+print("Compressing",flush=True)
 with OUT.open('wb') as out:
-    out.write(struct.pack('<4sIf',b'SHU4',N,R))
+    out.write(struct.pack('<4sIf',b'SHU5',N,R))
     for a in (height.astype('<f4'),biome,paths,detail,navigation):
         raw = a.tobytes()
         blob = zlib.compress(raw, 4)

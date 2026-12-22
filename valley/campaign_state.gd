@@ -85,7 +85,7 @@ static func fraction(v: Variant) -> bool:
 	return v is float and is_finite(v) and v>=0. and v<=1.000001
 
 static func point(v: Variant) -> bool:
-	return v is Vector2 and v.is_finite() and v.abs().x<144. and v.abs().y<144.
+	return v is Vector2 and v.is_finite() and March.Routes.World.inside(v)
 
 static func entities(rows: Variant,seen: Dictionary,serial: int) -> bool:
 	if not rows is Array or rows.size()>4096: return false
@@ -223,7 +223,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 static func view_ok(v: Dictionary) -> bool:
 	if not v: return true
 	if not structure(v,{"goal":Vector2.ZERO,"zoom":0.,"yaw":0.,"tilt":0.,"site":-1,"layer":0,"borders":0,"trade":0,"labels":true}): return false
-	if not v.goal.is_finite() or v.goal.length()>400. or v.zoom<13. or v.zoom>240. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
+	if not v.goal.is_finite() or v.goal.length()>520. or v.zoom<13. or v.zoom>510. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
 	return v.site>=-1 and v.site<=11 and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
 
 static func government(d: Dictionary,sample: March) -> bool:

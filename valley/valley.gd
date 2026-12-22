@@ -61,6 +61,7 @@ func _process(dt: float) -> void:
 				view.goal=Vector2(p.x,p.z)-Vector2(0,p.y/tan(deg_to_rad(view.tilt_goal))).rotated(-view.yaw_goal)
 		view.keyboard(dir,Input.is_key_pressed(KEY_SHIFT),minf(dt,.08))
 	view.step(dt)
+	field.detail_for(view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
@@ -180,7 +181,7 @@ func route_visible() -> bool:
 	return route_mode==1 or (route_mode==0 and atlas>.5)
 
 func sync() -> void:
-	var level:=0 if view.zoom_goal<48 else (1 if view.zoom_goal<101 else (2 if view.zoom_goal<170 else 3))
+	var level:=0 if view.zoom_goal<48 else (1 if view.zoom_goal<126 else (2 if view.zoom_goal<305 else 3))
 	for i in 4: mark(buttons[i],level==i)
 	mark(options[0],borders_visible())
 	mark(options[1],route_visible())

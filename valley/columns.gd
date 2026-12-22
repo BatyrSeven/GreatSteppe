@@ -122,8 +122,9 @@ func legs(figure: MeshInstance3D,phase: float,pace: float,rise: float) -> void:
 
 func surface(p: Vector2) -> Vector3:
 	var v:=ground.point(p.x,p.y)
-	if absf(p.x)<4.65 and absf(p.y)<1.14:
-		v.y=maxf(v.y,1.256-.031*p.x*p.x)
+	var deck:=Surface.Routes.World.deck(p)
+	if absf(deck.x)<4.65 and absf(deck.y)<1.14:
+		v.y=maxf(v.y,1.256-.031*deck.x*deck.x)
 	return v
 
 func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
@@ -132,7 +133,7 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 	facing[id]=angle
 	var count:=group.get_child_count()-1
 	var turn:=Basis(Vector3.UP,angle)
-	var narrow:=absf(p.x)<6 and absf(p.y)<1.8
+	var narrow:=Surface.Routes.World.deck(p)!=Vector2.INF
 	for i in count:
 		var figure: MeshInstance3D=group.get_child(i)
 		var offset:=Vector3.ZERO
