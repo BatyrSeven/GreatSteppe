@@ -63,12 +63,13 @@ func _process(dt: float) -> void:
 		view.keyboard(dir,Input.is_key_pressed(KEY_SHIFT),minf(dt,.08))
 	view.step(dt)
 	field.detail_for(view.size)
+	places.detail_for(get_window().size.y/view.size)
 	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
-	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.timber,places.clay,columns.material]:
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.timber,places.clay,places.art.fabric,places.art.livestock,columns.material]:
 		mat.set_shader_parameter("atlas",atlas)
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))

@@ -10,6 +10,11 @@ var ink_key: Array=[]
 const FIRST:=6
 const CARAVAN:=11
 var caravan:=Caravan.new()
+const Workshop=preload("res://valley/workshop.gd")
+var art:=Workshop.new()
+var herd: MeshInstance3D
+var stall: MeshInstance3D
+var fold: MeshInstance3D
 var clay:=ShaderMaterial.new()
 var models: Array[MeshInstance3D]=[]
 var specs: Array
@@ -30,7 +35,13 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 			"grain","craft": node.mesh=Town.new().village(s.id=="grain")
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
-				node.mesh=Nomads.new().camp(s.id=="horde")
+				node.mesh=art.model("Royal" if s.id=="horde" else "Clan")
+				if s.id=="horde":
+					herd=art.part(node,"Flock",true)
+					stall=art.part(node,"Stall")
+					fold=art.part(node,"Fold")
+					stall.hide()
+					fold.hide()
 				if s.id=="tribe":
 					clan_tents=node.mesh
 					clan_cart=Nomads.new().cart(true,true)
@@ -39,7 +50,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 					wheels.position.y=.57
 					node.add_child(wheels)
 				node.scale=Vector3.ONE*k
-				standards[10 if s.id=="tribe" else 9]=scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,s.id=="tribe")
+				standards[10 if s.id=="tribe" else 9]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,s.id=="tribe")
 			"silk":
 				node.free()
 				var animal:=clay.duplicate() as ShaderMaterial
@@ -49,7 +60,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.scale*=float(s.scale)
 		node.name=s.id
 		node.position=Vector3(s.x,s.y,s.z)
-		node.material_override=clay
+		node.material_override=art.fabric if s.id in ["horde","tribe"] else clay
 		models.append(node)
 		add_child(node)
 
@@ -62,9 +73,9 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.mesh=base.mesh
 		node.position=Vector3(data.x,data.y,data.z)
 		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
-		node.material_override=clay
+		node.material_override=base.material_override
 		if id in World.KIN:
-			standards[id]=scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,true,World.KIN.find(id)+1)
+			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
 			var axle:=MeshInstance3D.new()
 			axle.mesh=wheels.mesh
 			axle.material_override=clay
@@ -84,6 +95,16 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 	field.land.set_shader_parameter("districts",boundaries)
 	field.land.set_shader_parameter("allegiances",colors)
 	occlusion(field.land)
+
+func detail_for(pixels: float) -> void:
+	if not art.choose(pixels): return
+	models[3].mesh=art.model("Royal")
+	clan_tents=art.model("Clan")
+	for child: MeshInstance3D in [stall,fold,herd]:
+		child.mesh=art.model(child.name)
+	if models[4].mesh!=clan_cart: models[4].mesh=clan_tents
+	for id: int in World.KIN:
+		if outposts[id].mesh!=clan_cart: outposts[id].mesh=clan_tents
 
 func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
 	# Soft contact under painted miniatures. Coordinates are local to the central valley.
@@ -123,7 +144,11 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 		var node: MeshInstance3D=models[id-FIRST] if id<CARAVAN else outposts[id]
 		if not node.visible: continue
 		var inverse:=node.transform.affine_inverse()
-		var local: Variant=node.get_aabb().intersects_ray(inverse*origin,inverse.basis*dir)
+		var bounds:=node.get_aabb()
+		if id==Homes.CAMP:
+			for part: MeshInstance3D in [herd,stall,fold]:
+				if part.visible: bounds=bounds.merge(part.get_aabb())
+		var local: Variant=bounds.intersects_ray(inverse*origin,inverse.basis*dir)
 		if local==null: continue
 		var dist:=origin.distance_to(node.transform*local)
 		if dist<nearest:
@@ -133,9 +158,11 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 
 func standard_at(id: int,moving: bool) -> void:
 	var flag: MeshInstance3D=standards[id]
-	flag.scale=Vector3.ONE*(.61 if moving else 1.)
-	var base:=Nomads.WAGON_POST if moving else Vector3(-1.8,0,-.67)
-	flag.position=base+flag.basis*Vector3(.905*1.72,4.56 if moving else 4.93,0.)
+	var model: MeshInstance3D=models[4] if id==10 else outposts[id]
+	model.material_override=clay if moving else art.fabric
+	flag.scale=Vector3.ONE*(1.05/Workshop.SIZE if moving else 1.)
+	var base:=Nomads.WAGON_POST if moving else Workshop.FLAGS_AT
+	flag.position=base+flag.basis*Vector3(.905*Workshop.SIZE,4.56 if moving else 4.93,0.)
 
 func update_regions(r: Homes,field: RefCounted) -> void:
 	var key: Array=[]
@@ -168,7 +195,7 @@ func update_regions(r: Homes,field: RefCounted) -> void:
 
 func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=false) -> void:
 	if r.lands.seats: update_regions(r,field)
-	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size(),r.clan.p,r.clan.zone,cart_moving]
+	var key:=[r.camp,r.packed,r.lost_camp,2 in r.buildings,3 in r.buildings,r.clan.p,r.clan.zone,cart_moving]
 	if camp_key==key: return
 	var node:=models[3]
 	var s: Dictionary=specs[3]
@@ -176,9 +203,9 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	var k:=.85 if start else .61
 	var ground: float=1.85 if start else field.altitude(r.camp.x,r.camp.y)
 	var standing:=not r.packed and not r.lost_camp
-	var rebuild: bool=camp_key.is_empty() or camp_key[3]!=r.buildings.size()
 	camp_key=key
-	if rebuild: node.mesh=Nomads.new().camp(true,2 in r.buildings,3 in r.buildings)
+	stall.visible=2 in r.buildings
+	fold.visible=3 in r.buildings
 	node.visible=standing
 	node.position=Vector3(r.camp.x,ground,r.camp.y)
 	node.scale=Vector3.ONE*k

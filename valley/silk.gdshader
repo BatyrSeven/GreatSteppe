@@ -1,14 +1,19 @@
 shader_type spatial;
-render_mode cull_disabled, specular_disabled;
+render_mode cull_disabled, specular_disabled, ambient_light_disabled;
 uniform float phase;
 uniform bool ochre=false;
 uniform bool boztau=false;
 uniform int crest=0;
+varying float light_fold;
 void vertex() {
-	float t = TIME*3.4+phase-UV.x*7.;
-	VERTEX.z+=UV.x*(sin(t)*.19+sin(t*1.64+UV.y*2.)*.055);
-	VERTEX.y+=UV.x*(sin(t+.5)*.065-.1);
-	VERTEX.x-=smoothstep(0.67,1.,UV.x)*(.40-abs(UV.y-.5)*.8);
+	float billow=.8+.2*sin(1.43*TIME+phase);
+	float t = TIME*3.9+phase-UV.x*9.2+UV.y*.66;
+	float ripple=sin(t*1.49+UV.y*2.32);
+	float hem=cos(12.5*UV.y+UV.x*4.+phase);
+	VERTEX.z+=UV.x*(sin(t)*.275+ripple*.071)*billow;
+	VERTEX.y+=UV.x*(sin(t+.5)*.103-.145+hem*.021);
+	VERTEX.x-=smoothstep(.56,1.,UV.x)*(.49-abs(UV.y-.5)*.938)+UV.x*(1.-cos(t))*.066;
+	light_fold=clamp(.96+.21*cos(t)*UV.x+.11*ripple+.066*hem,.61,1.2);
 }
 float line_distance(vec2 p,vec2 a,vec2 b) {
 	vec2 d=b-a;
@@ -17,10 +22,11 @@ float line_distance(vec2 p,vec2 a,vec2 b) {
 void fragment() {
 	vec2 p=abs((UV-vec2(.33,.50))*vec2(1.63,1.));
 	float band = min(UV.y,1.-UV.y);
-	float diamond = abs(p.x+p.y-.24);
-	float ink = max(1.-smoothstep(.018,.037,diamond),1.-smoothstep(.012,.036,abs(band-.08)));
-	ink = max(ink,1.-smoothstep(.068,.09,p.x+p.y));
-	vec3 field=ochre?vec3(.71,.22,.083):vec3(.03,.36,.382);
+	float aa=clamp(fwidth(p.x)+fwidth(p.y),.006,.081);
+	float lattice=abs(abs(p.x-.122)+abs(p.y-.122)-.124);
+	float ink=max(1.-smoothstep(.022-aa*.5,.022+aa*.5,lattice),1.-smoothstep(.005,.022,abs(band-.039)));
+	ink=max(ink,1.-smoothstep(.045,.066,p.x+p.y));
+	vec3 field=ochre?vec3(.71,.22,.083):vec3(.037,.403,.478);
 	if(boztau) {
 		// A forked clan mark, legible from either side of the cloth.
 		vec2 a=vec2(p.x,UV.y-.5);
@@ -63,6 +69,12 @@ void fragment() {
 		float edge=max(.008,.43*fwidth(mark));
 		ink=max(1.-smoothstep(.038-edge,.038+edge,mark),1.-smoothstep(.01,.035,abs(band-.08)));
 	}
-	ALBEDO=mix(field,vec3(.995,.82,.35),ink);
-	EMISSION=ALBEDO*.19;
+	vec2 thread=UV*vec2(213.,113.);
+	float clarity=1.-smoothstep(.21,.49,max(fwidth(thread.x),fwidth(thread.y)));
+	float weave=clarity*.046*sin(thread.x*6.283)*sin(thread.y*6.283);
+	ALBEDO=mix(field,vec3(1.,.8,.34),ink)*(light_fold+weave);
+}
+void light() {
+	float back=abs(dot(NORMAL,LIGHT));
+	DIFFUSE_LIGHT+=vec3(.671,.687,.703)+vec3(.44,.401,.35)*(.52+.48*back)*ATTENUATION;
 }

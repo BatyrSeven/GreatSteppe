@@ -34,50 +34,6 @@ func yurt(p: Vector3,k: float,royal:=false) -> void:
 	box(p+Vector3.BACK*1.526*k,Vector3(.714,.068,.95)*k,band)
 	for z in [1.44,1.62]: box(p+Vector3(0,.042,z)*k,Vector3(.66,.023,.04)*k,CREAM)
 
-func sheep(p: Vector3,facing: float) -> void:
-	var dir:=Vector3(cos(facing),0,sin(facing))
-	var sideways:=dir.cross(Vector3.UP)
-	var fleece:=FELT.lerp(CREAM,rng.randf())
-	oval(p+Vector3.UP*.36,Vector3(.401,.254,.30),fleece,8,6)
-	var skull:=p+dir*.341+Vector3.UP*.401
-	oval(skull,Vector3(.173,.195,.162),WOOD,7,5)
-	for i in [-1,1]:
-		oval(skull+sideways*i*.14+Vector3.UP*.091,Vector3(.091,.055,.078),BLACK,6,4)
-		for j in [-1,1]:
-			box(p+dir*i*.18+sideways*j*.119+Vector3.UP*.119,Vector3(.072,.30,.069),BLACK)
-
-func camp(player: bool,market:=false,pen:=false) -> ArrayMesh:
-	yurt(Vector3(0,0,-.36),1.93,player)
-	for i in 7:
-		var a:=TAU*(i-3)/8.
-		yurt(Vector3(sin(a)*5.88,0,-cos(a)*3.71),rng.randf_range(.923,1.254))
-	var pole:=Vector3(-1.8,0,-.67)
-	turn(pole,5.97,.094,.072,WOOD,10)
-	turn(pole+Vector3.UP*5.86,.18,.17,.16,GOLD)
-	oval(pole+Vector3.UP*6.12,Vector3(.13,.22,.13),GOLD)
-	if market:
-		for x in [-2.93,-.95]:
-			for z in [3.21,4.49]: turn(Vector3(x,0,z),1.71,.065,.065,WOOD,8)
-		for i in 8:
-			box(Vector3(-2.93+i*.281,1.72,3.85),Vector3(.281,.13,1.77),TEAL if i%2 else FELT)
-			box(Vector3(-2.93+i*.281,1.58,4.72),Vector3(.281,.24,.063),TEAL if i%2 else FELT)
-	if pen:
-		for z in [1.1,5.37]:
-			for x in [5.47,6.98,8.5]: turn(Vector3(x,0,z),.89,.06,.06,WOOD,7)
-			for h in [.26,.66]: box(Vector3(6.985,h,z),Vector3(3.11,.089,.06),WOOD)
-		for x in [5.47,8.5]:
-			for h in [.26,.66]: box(Vector3(x,h,3.24),Vector3(.08,.10,4.28),WOOD)
-	for i in 12:
-		var spot:=Vector3(5.98+(i%3)*.99,0.,1.96+floori(i/3.)*.94)
-		spot.x+=rng.randf_range(-.13,.13)
-		spot.z+=rng.randf_range(-.18,.22)
-		sheep(spot,rng.randf()*TAU)
-	for i in 4:
-		var p:=Vector3(-3.07+i*.63,0,1.96)
-		box(p+Vector3.UP*.29,Vector3(.54,.576,.78),RED if i%2==0 else TEAL)
-		box(p+Vector3.UP*.35,Vector3(.082,.53,.8),GOLD)
-	return mesh()
-
 func camel(variant: int) -> ArrayMesh:
 	var hair: Color=[Color("b47138"),Color("d7a35a"),Color("976039"),Color("cc884a")][variant%4]
 	var rug: Color=[TEAL,RED,Color("2e5574"),Color("873c29")][variant%4]
