@@ -175,7 +175,7 @@ func rented_winter() -> bool:
 	expect(settle() and balances()==[135,6071,3055,800,60],"One season of travel without grazing")
 	expect(m.commit(WINTER).goal==WINTER and not m.pitch(),"Transit is not permission to pitch")
 	expect(m.rent_winter() and r.grazing_until==4,"Autumn lease includes winter")
-	expect(not m.rent_winter() and r.gold==127 and r.rent_paid==8 and r.city_treasury==103,"One payment, both treasuries")
+	expect(not m.rent_winter() and r.gold==127 and r.rent_paid==8 and r.city_treasury==111,"Two deliveries plus one grazing payment")
 	expect(m.pitch() and settle(),"Pitch in autumn")
 	expect(r.livestock[CAMP]==6108 and m.forage[2]==7929 and not r.packed,"Winter lease still active")
 	expect(site(m.forecast(),CAMP).growth==0 and m.forecast().pastures[2].allowed,"Winter shelter")

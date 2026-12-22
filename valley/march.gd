@@ -25,6 +25,8 @@ var nav:=Routes.new()
 var transit:=Routes.new()
 const Treaties=preload("res://valley/treaties.gd")
 var accords:=Treaties.new()
+const SilkRoad=preload("res://valley/silk_road.gd")
+var freight:=SilkRoad.new()
 var forces: Dictionary={}
 var meetings: Dictionary={}
 const Squads=preload("res://valley/squads.gd")
@@ -56,6 +58,7 @@ func reset() -> void:
 	queue.clear()
 	realm=Homes.new()
 	accords=Treaties.new()
+	freight=SilkRoad.new()
 	forage=Economy.CAPACITY.duplicate()
 	previous_budget={}
 	leaders=Commanders.new()
@@ -93,6 +96,7 @@ func deploy(p: Vector2,rows: Array,foreign: bool,share: float) -> int:
 
 func appointment_error(id: int) -> String:
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Сначала завершите действие"
+	if freight.assigned(selected): return "Отзовите охрану каравана перед назначением"
 	if selected<=0 or not own() or dispatching(): return "Выберите своё войско в поле"
 	if forces[selected].leader==id: return "Назначение уже действует"
 	return leaders.unavailable(forces,id,season)
@@ -120,7 +124,7 @@ func movers() -> Dictionary:
 	return part
 
 func toggle_row(id: int) -> void:
-	if exit_only(selected): return
+	if exit_only(selected) or freight.assigned(selected): return
 	if encounter or (not own() and not realm.controls(station)) or not meetings.is_empty(): return
 	if id<0: marked.clear()
 	elif marked.has(id): marked.erase(id)
@@ -161,7 +165,10 @@ func date() -> String:
 	return calendar(season)
 
 func market_open() -> bool:
-	if realm.packed or realm.lost_camp or war or realm.occupied or not road: return false
+	return at_road() and not war and freight.checkpoint(self).is_empty()
+
+func at_road() -> bool:
+	if realm.packed or realm.lost_camp or not road: return false
 	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE
 
 func forecast() -> Dictionary:
@@ -174,7 +181,8 @@ func exchange_error(site: int,buy: bool) -> String:
 	if site==Homes.CAMP:
 		if realm.packed: return "Разбейте лагерь у торгового пути"
 		if war: return "Для торговли нужен мир с Аккалой"
-		if not market_open(): return "До торгового пути больше 10 единиц"
+		if not at_road(): return "До торгового пути больше 10 единиц"
+		if not market_open(): return freight.checkpoint(self)
 	if realm.last_fair.get(site,{}).get("season",-1)==season: return "Сделка уже заключена"
 	if buy and realm.gold<Homes.BUY_PRICE: return "Недостаточно золота"
 	if not buy and realm.livestock[site]<Homes.LOT: return "В стаде меньше %d голов"%Homes.LOT
@@ -275,6 +283,7 @@ func sync_access() -> void:
 	nav.access(open)
 	for u: Dictionary in forces.values():
 		if u.foreign: continue
+		if open: u.erase("caravan_return")
 		if exit_only(u.id):
 			u.plan={}
 			continue
@@ -285,7 +294,8 @@ func sync_access() -> void:
 func exit_order(id: int) -> Dictionary:
 	if not exit_only(id): return {"error":"Войску доступен обычный путь"}
 	var u: Dictionary=forces[id]
-	var order:=transit.escape(u.p,left(u),season%4==3)
+	var order:=freight.return_order(self,u) if u.get("caravan_return",false) else {}
+	if order.is_empty() or order.has("error"): order=transit.escape(u.p,left(u),season%4==3)
 	if order.has("error"): return order
 	order.actor=id
 	order.mounted=u.horse>0
@@ -302,6 +312,7 @@ func leave_district(id: int) -> Dictionary:
 	if order.cost<.0001: return {"error":"Выход продолжится в следующем сезоне"}
 	u.p=order.goal
 	u.share=maxf(0.,u.share-order.cost/speed(u))
+	if not exit_only(id): u.erase("caravan_return")
 	u.plan={}
 	if id==0:
 		realm.camp=u.p
@@ -366,6 +377,8 @@ func continue_season() -> Array:
 	var had_camp:=not realm.lost_camp
 	previous_budget=Economy.settle(self)
 	var b:=previous_budget
+	var dispatch_order:=freight.deliver(self,b.freight)
+	if not dispatch_order.is_empty(): motions.append(dispatch_order)
 	var detail:="Казна %+d, скот %+d, жители %+d."%[b.gold_delta,b.herd_delta,b.people_delta]
 	if b.crisis:
 		detail+=" Кризис. Войска %d, авторитет %d."%[b.troops_delta,b.authority_delta]
@@ -537,7 +550,7 @@ static func can_divide(u: Dictionary) -> bool:
 	return u.rows.size()>1
 
 func divide() -> void:
-	if encounter or not own() or selected<=0 or exit_only(selected): return
+	if encounter or not own() or selected<=0 or exit_only(selected) or freight.assigned(selected): return
 	var u: Dictionary=forces[selected]
 	if not can_divide(u): return
 	if not partial():
@@ -574,6 +587,7 @@ func contact(a: Vector2,b: Vector2) -> Dictionary:
 func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictionary:
 	if encounter: return {"error":"Сначала завершите сражение"}
 	if not own(): return {"error":"Сначала выберите своё знамя"}
+	if freight.assigned(selected) or freight.assigned(join): return {"error":"Сначала отмените сопровождение каравана"}
 	if exit_only(selected) or exit_only(join): return {"error":"Сначала выйдите из округа или продлите проход"}
 	if meetings.has(selected) or selected in meetings.values(): return {"error":"Войска соединяются"}
 	var u:=movers()

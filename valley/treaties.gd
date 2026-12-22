@@ -104,6 +104,7 @@ func act(m: RefCounted,action: String) -> bool:
 			m.note("Проход и союз прекращены. Войска могут выйти из округа.")
 		"war":
 			status=WHITE
+			m.freight.cancel(m,true)
 			trade=false
 			deliveries=0
 			relation(-40)

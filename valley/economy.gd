@@ -114,16 +114,20 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
 	var fields:=pastures(m,zone,0 if r.lost_camp else stocks[Homes.CAMP])
 	var q:={"date":m.date(),"season":m.season,"income":0,"upkeep":0,"taxes":0,"crafts":0,"market":0,
 		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
+	q.freight=m.freight.quote(m)
 	var sites: Dictionary={}
 	for id: int in [Homes.CAMP,Homes.CITY]:
 		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
 		var s:=household(m,id,zone,fields,stocks[id])
+		if id==Homes.CITY: s.trade+=q.freight.toll
+		elif id==Homes.CAMP: s.trade+=q.freight.share
 		sites[id]=s
 		for key: String in ["taxes","crafts","market","trade"]:
 			q[key]+=s[key]
 			q.income+=s[key]
 	q.tribute=mini(m.accords.PAYMENTS[m.accords.status],r.city_treasury) if not r.occupied and not r.owned and not m.war else 0
-	q.income+=q.tribute
+	q.trade+=q.freight.fee
+	q.income+=q.tribute+q.freight.fee
 	q.sites=sites.values()
 	q.armies=armies(m,sites)
 	for army: Dictionary in q.armies:
@@ -167,7 +171,7 @@ static func settle(m: RefCounted) -> Dictionary:
 	var r: Homes=m.realm
 	var report:=forecast(m)
 	r.gold=report.gold
-	r.city_treasury-=report.tribute
+	r.city_treasury+=report.freight.city-report.tribute
 	r.seasonal_gold+=report.gold_delta
 	r.authority=report.authority
 	for i in report.pastures.size(): m.forage[i]=report.pastures[i].next
