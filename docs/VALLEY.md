@@ -1,4 +1,4 @@
-# V5.0 · Угодья и караваны
+# V6.0 · Живой мир
 
 Сцена по [GDD 3.0](GREAT_STEPPE_GDD_3.0.md). Ставки и города долины Шу связаны путями со степью, Семиречьем и Сырдарьёй. Пользователь выбрал [вариант A](concepts/a-steppe.png) с упрощёнными силуэтами B, атласом C и общим планом D. Снимки ниже сделаны в Godot.
 
@@ -6,7 +6,7 @@
 
 ## Запуск
 
-Запустите `builds/GreatSteppe-Valley-5.0.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-5.0-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+Запустите `builds/GreatSteppe-Valley-6.0.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-6.0-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
 
 ## Новый поход и продолжение
 
@@ -260,10 +260,10 @@ pwsh -File .\tools\verify_valley.ps1 -View court -Resolution 3840x2160
 & $godot --path . --script res://tests/valley_views.gd -- --battles
 & $godot --path . --script res://tests/valley_views.gd -- --4k
 & $godot --path . --script res://tests/valley_views.gd -- --4k --measure
-& $godot --headless --path . --export-release 'Valley x64' builds/GreatSteppe-Valley-5.0.exe
-pwsh -File .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-5.0.exe
+& $godot --headless --path . --export-release 'Valley x64' builds/GreatSteppe-Valley-6.0.exe
+pwsh -File .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-6.0.exe
 & $godot --headless --path . --script res://tools/notices.gd
-Compress-Archive -LiteralPath 'builds/GreatSteppe-Valley-5.0.exe','docs/VALLEY.txt','builds/Godot-licenses.txt' -DestinationPath 'builds/GreatSteppe-Valley-5.0-Windows-x64.zip' -Force
+Compress-Archive -LiteralPath 'builds/GreatSteppe-Valley-6.0.exe','docs/VALLEY.txt','builds/Godot-licenses.txt' -DestinationPath 'builds/GreatSteppe-Valley-6.0-Windows-x64.zip' -Force
 ```
 
 [Автоматические проверки](../tests/valley.gd) проверяют счётчики, сезонный лимит, расходы, авторитет, работу вкладок, маршруты, цены переправ, сезонные изменения, разделение и возврат охраны, боевые исходы, путь каравана, выбор моделей при скрытых подписях, входные события, ориентацию, выбор, границы обзора, сглаживание и переключатели. [Графический прогон](../tests/valley_views.gd) проверяет движение к воротам через брод, размеры буфера и видимость подписей, сохраняет PNG в builds. Режим измерения отдельно отсчитывает по 120 кадров после прогрева каждого статичного ракурса и проверяет выбор перевала в дальнем обзоре. Эти измерения ограничены одним компьютером и не предсказывают производительность кампании с армиями и поселениями.
