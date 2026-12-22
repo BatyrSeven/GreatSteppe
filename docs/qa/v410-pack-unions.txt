@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+councils (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 708
+founding (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 709
+elders (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 730
+muster (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 717
+banners (1920, 1080) labels [27, 28] draws 925
+combined (1920, 1080) labels [27] draws 571
+breakaway (1920, 1080) labels [27] draws 659
+mediation (1920, 1080) labels [27] draws 659
+Founded from a new campaign in season 4, joined both banners and prevented a split
+Unions captures complete, failed false
