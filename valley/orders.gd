@@ -239,7 +239,8 @@ func accept() -> void:
 	match warning:
 		"last": execute(pending_action,true)
 		"reset":
-			sim.reset()
+			if sim.rivals.active: sim.campaign(randi())
+			else: sim.reset()
 			game.session.saves.last_turn=-1
 			game.session.pending_auto=false
 			figures.finish()

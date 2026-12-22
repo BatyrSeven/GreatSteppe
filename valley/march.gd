@@ -17,6 +17,8 @@ var queue: Array=[]
 var focus:=-1
 const Migration=preload("res://valley/migration.gd")
 var migration:=Migration.new()
+const Neighbours=preload("res://valley/neighbours.gd")
+var rivals:=Neighbours.new()
 var realm:=Homes.new()
 var station:=-1
 const Routes=preload("res://valley/routes.gd")
@@ -56,7 +58,16 @@ func start(data: PackedByteArray,commercial: Curve2D=null) -> void:
 	transit.access(true)
 	reset()
 
+func campaign(world_seed: int) -> void:
+	reset()
+	var gen:=RandomNumberGenerator.new()
+	gen.seed=world_seed
+	duel_rng.seed=gen.randi()
+	council_rng.seed=gen.randi()
+	rivals.start(gen.randi_range(0,3),gen.randi_range(0,3))
+
 func reset() -> void:
+	rivals=Neighbours.new()
 	encounter=null
 	ending=false
 	queue.clear()
@@ -330,17 +341,23 @@ func leave_district(id: int) -> Dictionary:
 	choose(selected)
 	return order
 
-func end_season() -> Array:
+func end_season(observe:=false) -> Array:
 	if encounter or ending or not meetings.is_empty() or realm.defeated: return []
 	# Give the player the entire next season to redirect an army. Consume
 	# that season's remaining budget before restoring points for the new one.
 	realm.clan.leave(self)
 	focus=selected
+	rivals.begin(observe)
 	ending=true
 	queue=forces.keys()
 	# Resolve compulsory exits before voluntary rendezvous can lock a formation.
 	queue.sort_custom(func(a: int,b: int) -> bool: return exit_only(a) and not exit_only(b))
 	return continue_season()
+
+func finish_meetings() -> void:
+	while not meetings.is_empty():
+		var id: int=meetings.keys()[0]
+		if not arrive(id,forces[meetings[id]].p): return
 
 func dissolve_camp() -> void:
 	# A camp needs families. The remaining soldiers can still fight for a city.
@@ -383,7 +400,12 @@ func continue_season() -> Array:
 			motions.append(order)
 			if encounter: return motions
 			if focus==id and not forces.has(id): focus=selected
-	migration.advance(self)
+	if rivals.active and not meetings.is_empty():
+		if rivals.observing and motions:
+			rivals.scene={"site":Homes.CAMP,"title":"Ханство","motive":"Переход","reason":"Войска идут на соединение.","point":forces[meetings.values()[0]].p}
+			return motions
+		finish_meetings()
+	if rivals.advance(self,motions): return motions
 	var result:=message
 	var had_camp:=not realm.lost_camp
 	previous_budget=Economy.settle(self)
@@ -419,6 +441,7 @@ func continue_season() -> Array:
 	if b.crisis and not realm.defeated: message="Кризис снабжения. Потеряно бойцов — %d. Итоги сезона в F3."%(-b.troops_delta)
 	if realm.clan.leaving(self): message="Бозтау готовы уйти. "+realm.clan.grievance+". До конца сезона ответьте в F2."
 	elif realm.clan.offers(self): message="Арыстан предлагает присягу рода Бозтау. Условия осеннего совета в F2."
+	if rivals.warning>=0: message=rivals.city_news
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	choose(focus)
 	return motions
@@ -585,14 +608,17 @@ func divide() -> void:
 	note("Отделено %d. Обе части сохранили долю хода."%number(forces[selected]))
 	choose(selected)
 
-func contact(a: Vector2,b: Vector2) -> Dictionary:
+func contact(a: Vector2,b: Vector2,invader:=false) -> Dictionary:
 	var best:=INF
 	var id:=-1
 	var ab:=b-a
 	var length:=ab.length()
 	if not war or length<.00001: return {}
-	for u: Dictionary in forces.values():
-		if not u.foreign: continue
+	var candidates:=forces.values()
+	if invader and not realm.lost_camp and not realm.packed:
+		candidates.append({"p":realm.rally,"foreign":false,"id":0})
+	for u: Dictionary in candidates:
+		if u.foreign==invader: continue
 		var offset: Vector2=u.p-a
 		var projection:=offset.dot(ab/length)
 		var det:=CONTACT*CONTACT-(offset.length_squared()-projection*projection)
@@ -644,22 +670,7 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 		if path.size()==1 and join>=0 and forces[join].foreign and order.future.is_empty():
 			order.enemy=join
 			order.action="Бой с дозором"
-		for i in range(1,path.size()):
-			var hit:=contact(path[i-1],path[i])
-			if hit.is_empty(): continue
-			order.enemy=hit.id
-			order.action="Бой с дозором"
-			# A river link can't be paused in midstream. Hold the near bank.
-			var bridge: bool=nav.links.get(Routes.cell(path[i-1]),-1)==Routes.cell(path[i])
-			order.goal=path[i-1] if bridge else path[i-1].lerp(path[i],hit.t)
-			order.path=path.slice(0,i)
-			order.path.append(order.goal)
-			order.cost=order.totals[i-1]+nav.line_cost(path[i-1],order.goal)*nav.season
-			order.totals=order.totals.slice(0,i)
-			order.totals.append(order.cost)
-			order.future=PackedVector2Array()
-			order.full_cost=order.cost
-			break
+		intercept(order,nav,false)
 	if not order.future.is_empty():
 		order.after=maxf(0.,left(u)-order.cost)
 		if join>=0 and forces[join].foreign: order.action="К дозору"
@@ -678,6 +689,26 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	elif back and guard: order.after=minf(order.after,guard_share*speed(u))
 	if wagon and order.enemy<0: order.pitch=realm.pitch_error(order.goal,order.after,nav,forces)
 	return order
+
+# Use the same first contact and intact river links for either side.
+func intercept(order: Dictionary,grid: Routes,invader: bool) -> void:
+	var path: PackedVector2Array=order.path
+	for i in range(1,path.size()):
+		var hit:=contact(path[i-1],path[i],invader)
+		if hit.is_empty(): continue
+		order.enemy=hit.id
+		order.action="Бой с дозором"
+		# A river link can't be paused in midstream. Hold the near bank.
+		var bridge: bool=grid.links.get(Routes.cell(path[i-1]),-1)==Routes.cell(path[i])
+		order.goal=path[i-1] if bridge else path[i-1].lerp(path[i],hit.t)
+		order.path=path.slice(0,i)
+		order.path.append(order.goal)
+		order.cost=order.totals[i-1]+grid.line_cost(path[i-1],order.goal)*grid.season
+		order.totals=order.totals.slice(0,i)
+		order.totals.append(order.cost)
+		order.future=PackedVector2Array()
+		order.full_cost=order.cost
+		break
 
 func safe_ground(p: Vector2,foreign: bool) -> bool:
 	if nav.reason(p): return false
@@ -724,6 +755,33 @@ func rout_path(origin: Vector2,foreign: bool) -> PackedVector2Array:
 					break
 			if clear: return PackedVector2Array([origin,dest])
 	return PackedVector2Array()
+
+func home_force() -> Dictionary:
+	var unit:={"id":0,"foreign":false,"p":realm.rally,"leader":Commanders.NONE,"captain":Commanders.chief(Homes.CAMP)}
+	Squads.assign_rows(unit,reserve)
+	return unit
+
+func defend(id: int,invader: Dictionary) -> void:
+	var at_home:=id==0 and not realm.packed
+	var u: Dictionary=home_force() if at_home else forces[id]
+	var point: Vector2=u.p
+	var ours:=leaders.leading(u)
+	var theirs:=leaders.leading(invader)
+	encounter=Battle.new(u,invader.id,invader.rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,ours,theirs)
+	encounter.incoming=true
+	encounter.at_home=at_home
+	if id>0:
+		encounter.duel=Commanders.Duel.new(ours,leaders.champions,theirs,leaders.rival_champion,season,number(u)>3*number(invader))
+		encounter.withdrawal=rout_path(point,false)
+	elif not at_home:
+		encounter.withdrawal=rout_path(point,false)
+	guard_share=0. if id==0 else guard_share
+	u.share=0.
+	u.plan={}
+	invader.share=0.
+	encounter.rout=rout_path(invader.p,true)
+	choose(id)
+	message=encounter.title
 
 func contact_halt(u: Dictionary,order: Dictionary) -> void:
 	var settlement: bool=order.enemy<0
@@ -806,7 +864,7 @@ func apply_survivors(u: Dictionary,side: Dictionary,path: PackedVector2Array) ->
 func resolve(tactic: int) -> bool:
 	if not encounter or not encounter.result.is_empty() or tactic<0 or tactic>=Battle.NAMES.size(): return false
 	var fight:=encounter
-	var u: Dictionary=forces[fight.actor]
+	var u: Dictionary=home_force() if fight.at_home else forces[fight.actor]
 	var r:=fight.forecast(tactic)
 	fight.result=r
 	apply_survivors(u,r.ours,fight.withdrawal)
@@ -832,6 +890,7 @@ func resolve(tactic: int) -> bool:
 		if not r.won:
 			realm.captive=true
 			realm.packed=false
+			footprint()
 			if not realm.defeated:
 				for unit: Dictionary in forces.values():
 					if not unit.foreign and unit.source==Homes.CAMP: unit.source=Homes.CITY if realm.owned else Homes.TRIBE

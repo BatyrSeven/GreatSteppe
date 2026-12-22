@@ -130,6 +130,17 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 		lines.append(formation(title,source,ids,rows))
 	return lines
 
+# Food, population and starvation use the same ledger for every ruler.
+static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
+	if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
+	var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
+	s.shortage=maxi(0,-net)
+	s.herd_delta=maxi(0,net)-s.herd
+	s.herd+=s.herd_delta
+	s.crisis=unpaid or s.shortage>0
+	s.people_delta=-ceili(s.people*55/1000.) if s.crisis else ceili(s.people*9/1000.)
+	s.people+=s.people_delta
+
 # Optional lot quotes change only the inputs of this calculation.
 static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2,fee: int=0) -> Dictionary:
 	var r: Homes=m.realm
@@ -168,14 +179,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 	q.gold_delta=q.gold-r.gold
 	q.crisis=q.gold_gap>0
 	for s: Dictionary in q.sites:
-		if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
-		var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
-		s.shortage=maxi(0,-net)
-		s.herd_delta=maxi(0,net)-s.herd
-		s.herd+=s.herd_delta
-		s.crisis=q.gold_gap>0 or s.shortage>0
-		s.people_delta=-ceili(s.people*55/1000.) if s.crisis else ceili(s.people*9/1000.)
-		s.people+=s.people_delta
+		feed(s,r,q.gold_gap>0)
 		q.crisis=q.crisis or s.crisis
 		q.people+=s.people
 		q.herd+=s.herd
@@ -202,6 +206,7 @@ static func settle(m: RefCounted) -> Dictionary:
 	var report:=forecast(m)
 	r.gold=report.gold
 	r.city_treasury+=report.freight.city-report.tribute
+	m.rivals.settle(m)
 	r.seasonal_gold+=report.gold_delta
 	r.authority=report.authority
 	for i in report.pastures.size(): m.forage[i]=report.pastures[i].next

@@ -13,13 +13,17 @@ const KIN:=-2
 var kin: bool
 var siege: bool
 var high: bool
+var incoming:=false
+var at_home:=false
 var ours: Dictionary
 var theirs: Dictionary
 var withdrawal:=PackedVector2Array()
 var rout:=PackedVector2Array()
 var result: Dictionary={}
 var title: String:
-	get: return "Бой за кочевье Бозтау" if kin else "Штурм Аккалы" if siege else ("Защита обоза" if actor==0 else "Встреча с дозором")
+	get:
+		if incoming: return "Оборона ставки" if at_home else ("Защита обоза" if actor==0 else "Нападение дозора")
+		return "Бой за кочевье Бозтау" if kin else "Штурм Аккалы" if siege else ("Защита обоза" if actor==0 else "Встреча с дозором")
 var can_leave: bool:
 	get: return kin or siege or not withdrawal.is_empty()
 
@@ -44,15 +48,17 @@ static func defence(highland: bool,walls: bool) -> int:
 func forecast(tactic: int) -> Dictionary:
 	# Compare in hundredths. A rounding tie in the UI cannot decide the battle.
 	var attack:=Commanders.strength(ours,POWER[tactic],siege)
-	var defend: int=theirs.count*defence(high,siege)
+	var multiplier:=defence(high,siege)
+	var defend: int=theirs.count*(100 if incoming else multiplier)
+	if incoming: attack=roundi(attack*multiplier/100.)
 	if duel and duel.morale:
 		attack=roundi(attack*(100+duel.morale)/100.)
 		defend=roundi(defend*(100-duel.morale)/100.)
-	var won:=attack>defend
+	var won: bool=attack>defend or (incoming and attack==defend and ours.count>0)
 	var risk: int=RISK[tactic]
 	var exposure: int=risk*(100-Commanders.saved(ours.commander))
-	var own_loss:=ceili(defend*45*exposure/100000000.) if won else ceili(ours.count*60*exposure/1000000.)
-	var enemy_loss:=ceili(theirs.count*.60) if won else ceili(attack*.45/defence(high,siege))
+	var own_loss:=ceili(defend*45*exposure/100000000.*(100./multiplier if incoming else 1.)) if won else ceili(ours.count*60*exposure/1000000.)
+	var enemy_loss:=ceili(theirs.count*.60) if won else ceili(attack*.45/(100 if incoming else multiplier))
 	var a:=account(ours,own_loss,won,actor!=0 and not withdrawal.is_empty())
 	var b:=account(theirs,enemy_loss,not won,not rout.is_empty())
 	return {"won":won,"tactic":tactic,"attack":attack,"defence":defend,"ours":a,"theirs":b,

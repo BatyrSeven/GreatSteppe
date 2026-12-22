@@ -79,6 +79,18 @@ func revoke(m: RefCounted) -> void:
 	pass_until=-1
 	m.end_lease()
 
+func declare(m: RefCounted) -> void:
+	if m.realm.owned or m.war: return
+	status=WHITE
+	m.freight.cancel(m,true)
+	trade=false
+	deliveries=0
+	relation(-40)
+	revoke(m)
+	m.war=true
+	m.note("Война с Аккалой. Договоры отменены.")
+	m.sync_access()
+
 func act(m: RefCounted,action: String) -> bool:
 	var reason:=error(m,action)
 	if reason:
@@ -103,14 +115,7 @@ func act(m: RefCounted,action: String) -> bool:
 			revoke(m)
 			m.note("Проход и союз прекращены. Войска могут выйти из округа.")
 		"war":
-			status=WHITE
-			m.freight.cancel(m,true)
-			trade=false
-			deliveries=0
-			relation(-40)
-			revoke(m)
-			m.war=true
-			m.note("Война с Аккалой. Договоры отменены.")
+			declare(m)
 		"trade":
 			trade=true
 			m.note("Торговый договор. За доставку каждая сторона получит 3 золота, если Орда стоит у дороги.")

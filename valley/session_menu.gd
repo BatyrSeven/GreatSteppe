@@ -182,7 +182,7 @@ func new_campaign() -> void:
 	else: ask("new")
 
 func begin() -> void:
-	sim.reset()
+	sim.campaign(randi())
 	saves.last_turn=-1
 	return_to_map({},"Весна 1465 года   ·   У берегов Шу")
 

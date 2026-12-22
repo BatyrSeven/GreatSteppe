@@ -236,9 +236,15 @@ func fixture() -> bool:
 		path=OS.get_environment("GREAT_STEPPE_FIXTURES").path_join("valley-v1.json")
 	var entry:=Archive.read_one(path)
 	expect(not entry.has("error") and State.restore(m,entry.state),"Real v1 fixture")
+	expect(m.rivals.active and m.rivals.city==March.Neighbours.TRADER,"Old saves acquire predictable rulers")
 	expect(m.season==2 and m.realm.clan.zone==1 and m.realm.clan.joined and m.freight.guard==1,"Fixture game state")
 	m.end_season()
 	expect(m.season==3 and m.freight.escorted==1,"Fixture can advance")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v2.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v2 fixture")
+	expect(m.rivals.city==March.Neighbours.PROTECTOR and m.rivals.last_muster==0 and m.realm.clan.contact,"Retain diplomatic contact and paid levies")
+	m.end_season()
+	expect(m.season==3 and m.accords.deliveries==3,"Existing trade survives conversion")
 	return true
 
 func cleanup() -> void:

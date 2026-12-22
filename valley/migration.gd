@@ -34,7 +34,7 @@ func order(m: RefCounted,index: int,automatic:=false) -> Dictionary:
 	var r: RefCounted=m.realm
 	var c: Clan=r.clan
 	if not automatic and m.accords.busy(m): return {"error":"Завершите действие"}
-	if not c.contact or (not automatic and (c.hostile or c.other_lord)): return {"error":"Сначала договоритесь с предводителем"}
+	if not automatic and (not c.contact or c.hostile or c.other_lord): return {"error":"Сначала договоритесь с предводителем"}
 	if not automatic and not c.joined and c.protection<=m.season: return {"error":"Сначала предложите защиту или присягу"}
 	if index<0 or index>=Clan.PITCHES.size(): return {"error":"Нет такой стоянки"}
 	if c.motion_turn==m.season or c.share<.001: return {"error":"Обоз исчерпал ход"}
@@ -70,7 +70,7 @@ func set_out(m: RefCounted,index: int,automatic:=false) -> bool:
 			m.note("Переезд Бозтау прерван. "+route.error+".")
 		return false
 	if route.get("fee",0)>0: lease(m)
-	if not c.joined and c.zone==Clan.FOOTHILLS and index!=c.zone and not c.grazing_gift:
+	if not automatic and not c.joined and c.zone==Clan.FOOTHILLS and index!=c.zone and not c.grazing_gift:
 		c.grazing_gift=true
 		c.standing=mini(100,c.standing+10)
 	c.travel=route

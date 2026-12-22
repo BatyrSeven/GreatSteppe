@@ -231,7 +231,7 @@ func outlook(m: RefCounted,q: Dictionary,index: int=-2) -> Dictionary:
 	var reason:=""
 	var local:=local_stock
 	var reclaim:=0 if m.season%4==2 else floori(LOCAL_CAP*.25)
-	if index==FOOTHILLS and joined: local=maxi(0,local-m.realm.livestock[ID])
+	if index==FOOTHILLS and (joined or m.rivals.active): local=maxi(0,local-m.realm.livestock[ID])
 	local=mini(LOCAL_CAP,local+reclaim)
 	if joined:
 		shift=1 if q.authority>=60 else 0

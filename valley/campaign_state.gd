@@ -12,6 +12,7 @@ const CORE:="season serial forage reserve guard_share forces selected station ma
 const ECONOMY:="last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
+const NEIGHBOURS:="active city clan warning last_muster last_petition city_news clan_news offer"
 const FREIGHT:="guard reserved last_delivery total_deliveries escorted blocked"
 const PEOPLE:="people champions rival_champion"
 const MAP:="shu"
@@ -40,7 +41,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
-		"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
+		"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
 		"duels":[m.duel_rng.seed,m.duel_rng.state],"councils":[m.council_rng.seed,m.council_rng.state]}
 
@@ -49,6 +50,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	var d:=snapshot.duplicate(true)
 	m.reset()
 	put(m,CORE,d.core)
+	put(m.rivals,NEIGHBOURS,d.rivals)
 	put(m.realm,ECONOMY,d.centres)
 	put(m.realm.clan,CLAN,d.clan)
 	put(m.accords,ACCORDS,d.accords)
@@ -230,6 +232,9 @@ static func valid(d: Dictionary) -> bool:
 	for entry: Variant in d.chronicle:
 		if not entry is String: return false
 	var base:=March.new()
+	if not structure(d.get("rivals"),take(base.rivals,NEIGHBOURS)): return false
+	if d.rivals.city not in range(4) or d.rivals.clan not in range(4): return false
+	if d.rivals.offer not in ["","pass","escort","alliance","trade"]: return false
 	if not structure(d.get("core"),take(base,CORE)) or d.core.season<0 or d.core.season>MAX_TURN: return false
 	if not structure(d.get("centres"),take(base.realm,ECONOMY)) or not structure(d.get("clan"),take(base.realm.clan,CLAN)): return false
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
