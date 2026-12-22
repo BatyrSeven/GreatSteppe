@@ -4,7 +4,7 @@ extends RefCounted
 const State=preload("res://valley/campaign_state.gd")
 const Codec=preload("res://valley/save_codec.gd")
 const March=State.March
-const VERSION:=5
+const VERSION:=6
 const LIMIT:=8*1024*1024
 const QUICK:=0
 const AUTO_FIRST:=4
@@ -73,6 +73,7 @@ static func read_one(file: String) -> Dictionary:
 	if version<=3:
 		if not State.add_regions(snapshot): return bad
 	if version<=4 and not State.add_meadows(snapshot): return bad
+	if version<=5 and not State.add_patrols(snapshot): return bad
 	if not State.valid(snapshot): return bad
 	return {"state":snapshot,"time":time,"version":version,"backup":false}
 

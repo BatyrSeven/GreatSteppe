@@ -13,6 +13,7 @@ const BREAK:=25
 const SERVICE:=45
 const THRESHOLD:=50
 const Grazing=preload("res://valley/grazing.gd")
+const Patrols=preload("res://valley/patrols.gd")
 const Unions=preload("res://valley/unions.gd")
 var seats: Dictionary={}
 var unions: Dictionary={}
@@ -41,7 +42,7 @@ func seed_households(rolls: Squads,people: Dictionary,herds: Dictionary) -> void
 		seats[id]={"id":id,"level":level,"rows":rows,"share":1.,"treasury":40+12*level,
 			"standing":10+(i*13)%25,"loyalty":0,"known":id==12,"attached":false,"summer":false,
 			"war":false,"occupied":false,"coerced":false,"trade":false,"deliveries":0,"gift":-1,"lease":-1,
-			"visits":0,"envoy":-1,"pledged":-1,"patron":-1,"escort":-1,"muster":-1,"last_build":-1,"battle_turn":-1,
+			"visits":0,"envoy":-1,"protect_due":-1,"calm":-1,"pledged":-1,"patron":-1,"escort":-1,"muster":-1,"last_build":-1,"battle_turn":-1,
 			"pasture":9800,"winter":11200,"leaving":-1,"pressure":0,"motive":i%4,"losses":0,"news":""}
 
 func center(id: int) -> Vector2:
@@ -80,7 +81,8 @@ func status(id: int) -> String:
 	if s.envoy>=0: return "Послы в пути"
 	if s.trade: return "Торговля"
 	if not s.known: return "Нет связи"
-	if s.patron>=0: return "Под защитой"
+	if s.pressure>0: return "Угроза набега"
+	if s.patron>=0: return "Ждёт защиты" if s.protect_due>=0 else "Под защитой"
 	return "Мир"
 
 func service(id: int) -> bool:
@@ -159,7 +161,7 @@ func error(m: RefCounted,id: int,action: String) -> String:
 		"oath":
 			if not kin: return "К присяге призывают роды"
 			if not has_consent(m,id): return "Нужны отношения 55 и авторитет 50"
-			if s.patron>=0 and not nearby(m,id,32.): return "Пришлите защиту к ставке рода"
+			if s.protect_due>=0 and not Patrols.protection(m,id): return "Пришлите 100 бойцов к ставке рода"
 		"war":
 			if s.war: return "Уже в состоянии войны"
 		"peace":
@@ -243,10 +245,12 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			announce(m,id,"Торговый договор расторгнут.")
 		"protect":
 			s.patron=9
+			s.protect_due=Patrols.deadline(m,id)
 			s.standing=mini(100,s.standing+14)
-			announce(m,id,"Род ждёт вашего войска у кочевья.")
+			announce(m,id,"Пришлите не менее 100 бойцов в радиусе 32 от кочевья. Последний сезон — "+m.calendar(s.protect_due).to_lower()+".")
 		"oath","annex","submit":
 			m.cancel_attacks(id)
+			Patrols.transfer(m,id)
 			if action=="annex":
 				# Defenders return to their households. The invader must leave a guard.
 				r.population[id]+=Squads.amount(s.rows)
@@ -259,6 +263,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.occupied=false
 			s.trade=false
 			s.patron=-1
+			s.protect_due=-1
 			s.pledged=now
 			s.leaving=-1
 			s.standing=maxi(s.standing,20)
@@ -270,6 +275,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.trade=false
 			s.standing=-60
 			s.patron=-1
+			s.protect_due=-1
 			r.authority=maxi(0,r.authority-5)
 			announce(m,id,"Война объявлена. Выберите войско и укажите цель ПКМ.")
 		"peace":
@@ -278,6 +284,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.occupied=false
 			s.treasury+=price
 			s.standing=0
+			s.calm=now+Patrols.PEACE
 			announce(m,id,"Заключён мир. Независимость сохранена.")
 		"build":
 			s.last_build=now
@@ -300,6 +307,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			announce(m,id,"На год освобождены от выплат. Преданность +8.")
 		"release":
 			release(m,id,true)
+	Patrols.relieve(m,s)
 	m.measure()
 	return true
 
@@ -402,7 +410,12 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 	var herd: int=r.livestock[id]
 	var summary:={"people":mouths,"taxes":0,"market":0,"crafts":0,"growth":0,"trade":0}
 	quote(m,id,herd,summary)
+	var patrol:=Patrols.field(m,id)
 	var guard: Dictionary=m.Economy.formation("",id,[],s.rows)
+	if patrol:
+		var cost: Dictionary=m.Economy.formation("",id,[],patrol.rows)
+		guard.gold+=cost.gold
+		guard.food+=cost.food
 	var gain: int=3+summary.market if not kin else 4
 	var harvest: int=0 if kin else 80+s.level*8
 	var left: int=herd+summary.growth+harvest-ceili(mouths*.036)-guard.food
@@ -413,8 +426,13 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 	r.livestock[id]=clampi(left,0,7000 if kin else 1400*s.level)
 	var growth:=ceili(mouths*.004) if mouths<1900+300*s.level else 0
 	r.population[id]=maxi(100,mouths+growth if left>=0 else floori(mouths*.96))
-	if left<0: m.Economy.attrition(s.rows)
-	var size:=Squads.amount(s.rows)
+	if left<0:
+		m.Economy.attrition(s.rows)
+		if patrol:
+			m.Economy.attrition(patrol.rows)
+			Squads.assign_rows(patrol,patrol.rows)
+			if not patrol.rows: m.forces.erase(patrol.id)
+	var size:=Squads.amount(s.rows)+(Squads.amount(patrol.rows) if patrol else 0)
 	var goal:=300 if kin else (1+floori(s.level*.5))*200
 	var group_size:=100 if kin else 200
 	if s.occupied or size+group_size>goal or m.season<=maxi(s.muster,s.battle_turn)+2: return

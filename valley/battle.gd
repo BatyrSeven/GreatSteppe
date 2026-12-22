@@ -8,6 +8,8 @@ const POWER:=[100,120,85]
 const RISK:=[100,125,75]
 var duel: Commanders.Duel
 var region:=-1
+var ward:=-1
+var stronghold:=false
 var actor: int
 var enemy: int
 const KIN:=-2
@@ -23,6 +25,7 @@ var rout:=PackedVector2Array()
 var result: Dictionary={}
 var title: String:
 	get:
+		if ward>=0: return "Оборона. "+ours.title
 		if region>=0:
 			var place: String=preload("res://valley/geography.gd").info[region].title
 			return ("Бой за кочевье. " if kin else "Штурм. ")+place
@@ -52,7 +55,7 @@ static func defence(highland: bool,walls: bool) -> int:
 func forecast(tactic: int) -> Dictionary:
 	# Compare in hundredths. A rounding tie in the UI cannot decide the battle.
 	var attack:=Commanders.strength(ours,POWER[tactic],siege)
-	var multiplier:=defence(high,siege)
+	var multiplier:=defence(high,siege or stronghold)
 	var defend: int=theirs.count*(100 if incoming else multiplier)
 	if incoming: attack=roundi(attack*multiplier/100.)
 	if duel and duel.morale:

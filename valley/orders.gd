@@ -28,6 +28,7 @@ var warning:=""
 var exit_line:=PackedVector2Array()
 var delivering:=false
 var border_warning:=false
+var raid_alert:=-1
 var lease_alert:=-1
 var land_alert:=-1
 var council_warning:=false
@@ -99,6 +100,8 @@ func refresh_text() -> void:
 func open_alert() -> void:
 	if land_alert>=0:
 		game.land_window.open(land_alert)
+	elif raid_alert>=0:
+		game.land_window.open(raid_alert)
 	elif lease_alert>=0:
 		game.land_window.open(lease_alert)
 	elif council_warning:
@@ -139,13 +142,16 @@ func refresh_alert(q: Dictionary) -> void:
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
 	if lease_alert>=0: risks.insert(0,"Истекает выпас · F6")
+	raid_alert=March.Patrols.warning(sim)
+	if raid_alert>=0:
+		risks.insert(0,"Угроза набега · F6" if r.lands.seats[raid_alert].pressure else "Ждут защиты · F6")
 	land_alert=r.lands.danger(sim)
 	if land_alert>=0: risks.insert(0,"Риск раскола · F6" if March.Frontier.Unions.danger(sim)>=0 else March.Frontier.name_of(land_alert)+" уходит · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
-		alert.add_theme_color_override("font_color",game.RED if q.crisis or land_alert>=0 else game.GOLD)
+		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
+		alert.add_theme_color_override("font_color",game.RED if q.crisis or land_alert>=0 or raid_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
 	prompt.text=message

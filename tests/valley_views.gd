@@ -1115,6 +1115,53 @@ func grazing_check() -> void:
 	key(KEY_ESCAPE)
 	print("Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu")
 
+func patrol_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.land_window
+	var show: Control=demo.turn_show
+	m.campaign(1465)
+	m.season=3
+	m.rivals.start(0,1)
+	m.realm.pitch(m.Homes.Grazing.centers[4],1)
+	m.footprint()
+	m.reserve.resize(1)
+	m.realm.lands.seats[12].motive=m.Patrols.CONQUEROR
+	demo.columns.refresh()
+	demo.home_view()
+	demo.orders.updated()
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not verify(demo.orders.raid_alert==12 and m.season==4 and m.realm.lands.seats[12].pressure==4,"Player gets a full turn to act"): return
+	var snapshot:=Archives.State.capture(m)
+	await shot("risk")
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(win.visible and win.active==12,"Open threat by clicking warning"): return
+	await shot("threat")
+	if not tagged(win.panel,"patrol",12): return
+	if not verify(m.selected>0 and m.forces[m.selected].source==12 and not m.own(),"Follow Taraz patrol"): return
+	await shot("taraz-patrol")
+	button_in(demo.detail,"Переговоры   ·   F6")
+	if not tagged(win.panel,"treaty","gift"): return
+	key(KEY_ESCAPE)
+	if not verify(demo.orders.raid_alert<0 and not m.realm.lands.seats[12].war,"Gift avoids escalation"): return
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not verify(not m.encounter and m.season==5 and m.selected==-1,"Peaceful demobilization clears selection"): return
+	if not verify(Archives.State.restore(m,snapshot),"Recreate threat with the same seed"): return
+	demo.columns.refresh()
+	demo.home_view()
+	demo.orders.updated()
+	key(KEY_T)
+	if not await until(func(): return m.encounter and show.visible and show.card.site==12,"Wait for a regional attack"): return
+	await shot("pursuit")
+	key(KEY_SPACE)
+	if not await until(func(): return demo.battle_window.visible and demo.battle_window.panel!=null,"Face actual attackers"): return
+	if not verify(m.encounter.at_home and not m.war and m.encounter.theirs.title.contains("Тараз"),"Taraz, not Akkala"): return
+	if not await battle("raid"): return
+	verify(m.realm.defeated and not m.ending and not m.encounter,"Horde loss finishes enemy turn")
+	await shot("fallen")
+	print("Evasion by gift and defeat after ignoring a warning from the same save")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1158,6 +1205,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--grazing"):
 		await grazing_check()
 		print("Grazing captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--patrol"):
+		await patrol_check()
+		print("Patrol captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

@@ -61,7 +61,10 @@ func advance(m: RefCounted,motions: Array) -> bool:
 			if active and not c.joined and m.realm.population[TRIBE]>0:
 				clan_turn(m)
 			else: m.migration.advance(m)
-		else: scene=m.realm.lands.advance(m,Homes.Frontier.SEATS[stage-3])
+		else:
+			var id: int=Homes.Frontier.SEATS[stage-3]
+			var news: Dictionary=m.realm.lands.advance(m,id)
+			scene=Homes.Frontier.Patrols.advance(m,id,motions,news)
 		if m.encounter or (observing and scene): return true
 		scene={}
 	return false

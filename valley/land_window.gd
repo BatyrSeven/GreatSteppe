@@ -48,7 +48,9 @@ func open(site: int=-1) -> void:
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
 	if site<0 and sim.selected>0 and sim.forces.has(sim.selected) and sim.forces[sim.selected].foreign and sim.forces[sim.selected].source in Frontier.SEATS:
 		site=sim.forces[sim.selected].source
-	if site<0: site=land.danger(sim) if land.danger(sim)>=0 else game.map_text.selected
+	if site<0: site=land.danger(sim)
+	if site<0: site=March.Patrols.warning(sim)
+	if site<0: site=game.map_text.selected
 	if March.Homes.Grazing.index(site)>=3:
 		var id: int=March.Homes.Grazing.owners[March.Homes.Grazing.index(site)]
 		if id>=0: site=id
@@ -81,6 +83,12 @@ func back() -> void:
 func locate() -> void:
 	close()
 	game.select(active)
+
+func find_patrol() -> void:
+	var u:=March.Patrols.field(sim,active)
+	if not u: return
+	close()
+	game.orders.choose(u.id,true)
 
 func pick(site: int) -> void:
 	active=site
@@ -117,7 +125,7 @@ func run(action: String,confirmed:=false) -> void:
 
 func tint(site: int) -> Color:
 	var s: Dictionary=land.seats[site]
-	if s.war or s.leaving>=0: return game.RED
+	if s.war or s.pressure or s.leaving>=0: return game.RED
 	if s.attached or s.trade: return game.GREEN
 	return game.GOLD if s.known else game.MUTED
 
@@ -163,6 +171,11 @@ func layout() -> void:
 	if pending: confirmation()
 	else: decisions()
 	var line: String=last if last else land.seats[active].news
+	var seat: Dictionary=land.seats[active]
+	if seat.pressure:
+		line="Готовится набег. Усильте охрану, отойдите или добейтесь отношений 25 до конца сезона."
+	elif seat.protect_due>=0:
+		line="Нужно 100 бойцов в радиусе 32 от кочевья по сезон «%s». Срыв обещания — отношения −22, авторитет −3."%sim.calendar(seat.protect_due)
 	if not line: line="Связь можно установить с послами или отрядом в пределах 18 единиц от ворот."
 	paragraph(panel,line,385,694,741,57,17,game.RED if failed else game.TEXT)
 	chosen.grab_focus()
@@ -181,7 +194,9 @@ func draw_seat() -> void:
 	var note: String=World.REGIONS[d.zone] if kin else d.land
 	game.label(panel,note+"   /   "+land.status(active),389,156,388,27,16,tint(active),game.strong)
 	var head_name: String=("Бий   " if kin else "Наместник   ")+Frontier.leader(active)
-	game.label(panel,head_name,389,187,355,31,19,game.TEXT,game.strong)
+	game.label(panel,head_name,389,187,249,31,18,game.TEXT,game.strong)
+	if not s.attached and s.known:
+		game.label(panel,March.Neighbours.MOTIVES[s.motive],614,189,130,28,16,tint(active),game.strong,END)
 	var meter: int=land.relation(active)
 	var caption:="Преданность" if s.attached and kin else "Отношения"
 	if s.attached and not kin:
@@ -196,7 +211,11 @@ func draw_seat() -> void:
 		var stock: int=s.pasture if s.summer else s.winter
 		detail+="   ·   Корм "+game.num(stock)
 	else: detail=World.info[active+1].title+" и "+World.info[active+2].title
-	game.label(panel,detail,389,278,376,29,16,game.TEXT)
+	var u:=March.Patrols.field(sim,active)
+	if u:
+		if kin: detail="Корм   ·   "+game.num(s.pasture if s.summer else s.winter)
+		game.button(panel,"Дозор   ·   %d"%sim.number(u),606,276,143,38,find_patrol,"","active","К отряду на карте").set_meta("patrol",active)
+	game.label(panel,detail,389,278,212 if u else 376,29,16,game.TEXT)
 	var map_background: Panel=game.panel(panel,775,108,358,210,game.DARK,game.GOLD,4)
 	var map:=ColorRect.new()
 	map.position=Vector2(4,4)
@@ -232,6 +251,12 @@ func draw_map(pins: Control) -> void:
 		pins.draw_dashed_line(start,focus,Color("253c37"),1.8,5.)
 		pins.draw_circle(start,5.,game.DEEP)
 		pins.draw_circle(start,3.,game.GREEN)
+	var patrol:=March.Patrols.field(sim,active)
+	if patrol:
+		var at:=map_point(pins,patrol.p)
+		pins.draw_line(focus,at,game.DEEP,1.6,true)
+		pins.draw_rect(Rect2(at-Vector2.ONE*4.,Vector2.ONE*8.),game.DEEP)
+		pins.draw_rect(Rect2(at-Vector2.ONE*2.5,Vector2.ONE*5.),tint(active))
 	pins.draw_arc(focus,10.,0,TAU,40,game.DEEP,3.,true)
 	pins.draw_arc(focus,10.,0,TAU,40,game.MILK,1.4,true)
 	pins.draw_circle(focus,4.,game.DEEP)
@@ -253,9 +278,9 @@ func hint(action: String) -> String:
 		"trade": return "По открытому пути до +%d за сезон"%(2 if active in World.KIN else 2+floori(s.level*.5))
 		"stop": return "Отношения −8  ·  Доход будет потерян"
 		"oath": return "Преданность %d  ·  Авторитет +2"%land.oath_value(active)
-		"protect": return "Отношения +14  ·  Нужна армия рядом"
+		"protect": return "100 бойцов к сезону «%s»"%sim.calendar(March.Patrols.deadline(sim,active))
 		"war": return "Авторитет −5  ·  Договоры отменятся"
-		"peace": return "Сохранить независимость соседа"
+		"peace": return "Передышка от набегов на шесть сезонов"
 		"annex": return "Город с деревнями  ·  Авторитет −2"
 		"submit": return "Преданность 32  ·  Восемь трудных сезонов"
 		"relief": return "Скот +500   ·   Преданность +12"

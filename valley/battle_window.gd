@@ -66,7 +66,7 @@ func draw_window() -> void:
 	if report and fight.duel and fight.duel.morale: height+=32
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
 	var title:=fight.title
-	var caption: String=sim.date()+"    /    "+("Ход Аккалы" if fight.incoming else "Дальний переход" if sim.ending else "Великая степь")
+	var caption: String=sim.date()+"    /    "+("Ход соперника" if fight.incoming else "Дальний переход" if sim.ending else "Великая степь")
 	if duels.mode!=DuelPanel.CLOSED:
 		title="Жекпе-жек"
 		caption=sim.date()+"    /    "+("Вызов соперника" if fight.duel.incoming else "Поединок перед боем")
@@ -74,7 +74,7 @@ func draw_window() -> void:
 		title="Победа" if fight.result.won else "Поражение"
 		caption=sim.date()+"    /    "+fight.title
 	# The panorama corresponds to the actual defensive bonus.
-	var scene: int=2 if fight.high else (1 if fight.siege else 0)
+	var scene: int=2 if fight.high else (1 if fight.siege or fight.stronghold else 0)
 	game.art(panel,game.SCENES[scene],W-423,2,421,94)
 	var fade:=GradientTexture1D.new()
 	fade.gradient=Gradient.new()
@@ -134,7 +134,7 @@ func draw_decision() -> void:
 	formation(fight.theirs,464,OCHRE)
 	var terrain:="Равнина   ·   без бонуса к защите"
 	if fight.high: terrain="Перевал   ·   защита +35 %"
-	elif fight.siege: terrain="Городские стены   ·   защита +25 %"
+	elif fight.siege or fight.stronghold: terrain="Городские стены   ·   защита +25 %"
 	game.label(panel,"Сила   "+strength(f.attack),25,334,229,32,19,TEAL,game.strong)
 	game.label(panel,terrain,255,334,402,32,16,game.TEXT,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.label(panel,"Сила   "+strength(f.defence),660,334,227,32,19,OCHRE,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -157,6 +157,7 @@ func draw_decision() -> void:
 	var advice: String=["При равной силе побеждает защитник.","Натиск увеличивает силу и риск потерь.","Осторожная атака бережёт бойцов, но снижает силу."][tactic]
 	if tactic==Battle.BALANCED and f.attack!=f.defence:
 		advice="Потери включают погибших и попавших в плен. Оба войска закончат движение."
+	if fight.ward>=0: advice="При поражении налётчики уведут до 420 голов и заберут до 12 золота."
 	if fight.actor==0: advice="При поражении Орда попадёт в плен вместе с жителями и стадами."
 	elif not f.won and fight.withdrawal.is_empty(): advice="Пути назад нет. При поражении уцелевшие попадут в плен."
 	var tint: Color=game.TEXT

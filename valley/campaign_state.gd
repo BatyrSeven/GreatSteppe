@@ -155,7 +155,7 @@ static func troops(d: Dictionary) -> bool:
 			if u.source==CITY and r.owned: return false
 			if u.source!=CITY and d.lands.seats[u.source].attached: return false
 		if u.has("recovering") and (not character(u.recovering) or u.recovering.id!=-1): return false
-		for opt in ["caravan_return","wagon","raider"]:
+		for opt in ["caravan_return","wagon","raider","returning"]:
 			if not u.get(opt,false) is bool: return false
 		if u.get("wagon",false)!=(key==0): return false
 		if key==0:
@@ -325,6 +325,15 @@ static func add_meadows(d: Dictionary) -> bool:
 		s.lease=-1
 	return true
 
+static func add_patrols(d: Dictionary) -> bool:
+	if not d.get("lands") is Dictionary or not d.lands.get("seats") is Dictionary: return false
+	for s: Variant in d.lands.seats.values():
+		if not s is Dictionary: return false
+		s.protect_due=-1
+		s.calm=-1
+		s.pressure=0
+	return true
+
 static func regions(d: Dictionary) -> bool:
 	var ref:=Frontier.new()
 	ref.seed_households(Squads.new(),{},{})
@@ -339,6 +348,10 @@ static func regions(d: Dictionary) -> bool:
 		if s.motive not in range(4) or s.level not in range(1,11) or s.treasury<0: return false
 		if absi(s.standing)>100 or s.loyalty<0 or s.loyalty>100: return false
 		if s.patron not in [-1,CAMP] or s.losses<0 or s.visits<0 or s.deliveries<0: return false
+		if s.pressure<0 or s.pressure>d.core.season+1: return false
+		if s.pressure and (s.war or s.trade or s.attached or not s.known): return false
+		if s.calm< -1 or s.calm>d.core.season+Frontier.Patrols.PEACE: return false
+		if s.protect_due!=-1 and (not kin or s.patron!=CAMP or s.protect_due<d.core.season or s.protect_due>d.core.season+10): return false
 		if s.lease!=-1 and (s.war or s.attached or not s.known or s.lease<=d.core.season or s.lease>d.core.season+5): return false
 		if s.occupied and not s.war: return false
 		if s.trade and (not s.known or s.war or s.attached): return false

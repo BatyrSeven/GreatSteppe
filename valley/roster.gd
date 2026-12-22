@@ -90,5 +90,10 @@ func draw_list(host: Panel) -> int:
 		elif sim.partial(): hint="ПКМ  ·  отделить и отправить %d"%March.number(move)
 		game.label(host,hint,15,y,328,31,16,game.GOLD if sim.partial() else game.MUTED,game.strong)
 	else:
-		game.label(host,"Зона встречи  ·  3 ед." if sim.hostile(unit) else "Дозор охраняет свои земли",16,y,324,31,16)
+		var source: Dictionary=sim.realm.lands.seats.get(unit.source,{})
+		var threat: bool=source.get("pressure",0)>0 or (unit.source==March.Homes.CITY and sim.rivals.warning>=0)
+		var hint: String="Зона встречи  ·  3 ед." if sim.hostile(unit) else "Дозор охраняет свои земли"
+		if threat: hint="Дозор готовится к набегу"
+		if unit.get("returning",false): hint="Дозор возвращается с добычей"
+		game.label(host,hint,16,y,324,31,16,game.RED if threat else game.TEXT)
 	return y+37

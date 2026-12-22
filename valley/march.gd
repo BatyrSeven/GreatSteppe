@@ -2,6 +2,7 @@ extends RefCounted
 ## Campaign state and turn resolution for the Shu valley.
 const Frontier=preload("res://valley/frontier.gd")
 const World=Frontier.World
+const Patrols=Frontier.Patrols
 const Economy=preload("res://valley/economy.gd")
 const Surface=preload("res://valley/surface.gd")
 var road: Curve2D
@@ -69,6 +70,7 @@ func campaign(world_seed: int) -> void:
 	duel_rng.seed=gen.randi()
 	council_rng.seed=gen.randi()
 	rivals.start(gen.randi_range(0,3),gen.randi_range(0,3))
+	for id: int in Frontier.SEATS: realm.lands.seats[id].motive=gen.randi_range(0,3)
 
 func reset() -> void:
 	rivals=Neighbours.new()
@@ -813,6 +815,29 @@ func home_force() -> Dictionary:
 	Squads.assign_rows(unit,reserve)
 	return unit
 
+func post_force(id: int) -> Dictionary:
+	var unit:={"id":-id,"foreign":false,"p":realm.place(id),"leader":Commanders.NONE}
+	unit.captain=Commanders.chief(id) if id in [Homes.CITY,Homes.TRIBE] else Commanders.Duel.fighter(Frontier.leader(id),3,(id*2+1)%9)
+	Squads.assign_rows(unit,stationed(id))
+	return unit
+
+func defend_seat(id: int,invader: Dictionary) -> void:
+	var u:=post_force(id)
+	var point: Vector2=u.p
+	encounter=Battle.new(u,invader.id,invader.rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,leaders.leading(u),leaders.leading(invader))
+	encounter.ward=id
+	encounter.incoming=true
+	encounter.stronghold=id==Homes.CITY or id in World.CAPITALS
+	encounter.ours.title=Patrols.title(id)
+	encounter.theirs.title=patrol_title(invader)
+	invader.share=0.
+	encounter.rout=rout_path(invader.p,true)
+	message=encounter.title
+	if not u.rows:
+		# No tactical decision to make at a completely undefended town.
+		resolve(Battle.BALANCED)
+		encounter=null
+
 func defend(id: int,invader: Dictionary) -> void:
 	var at_home:=id==0 and not realm.packed
 	var u: Dictionary=home_force() if at_home else forces[id]
@@ -926,7 +951,7 @@ func apply_survivors(u: Dictionary,side: Dictionary,path: PackedVector2Array) ->
 func resolve(tactic: int) -> bool:
 	if not encounter or not encounter.result.is_empty() or tactic<0 or tactic>=Battle.NAMES.size(): return false
 	var fight:=encounter
-	var u: Dictionary=home_force() if fight.at_home else forces[fight.actor]
+	var u: Dictionary=post_force(fight.ward) if fight.ward>=0 else (home_force() if fight.at_home else forces[fight.actor])
 	var r:=fight.forecast(tactic)
 	fight.result=r
 	apply_survivors(u,r.ours,fight.withdrawal)
@@ -947,8 +972,17 @@ func resolve(tactic: int) -> bool:
 			forces[remnant].captain=fight.theirs.commander.duplicate()
 		r.effect="Аккала занята. Условия мира доступны в дипломатии." if r.won else "Гарнизон удержал Аккалу."
 	else:
-		apply_survivors(forces[fight.enemy],r.theirs,fight.rout)
+		var invader: Dictionary=forces[fight.enemy]
+		Patrols.casualties(self,invader.source,r.theirs)
+		apply_survivors(invader,r.theirs,fight.rout)
 		if r.won and not r.theirs.retreated: r.effect="Дозор разбит."
+		if fight.ward>=0:
+			var rows: Array=stationed(fight.ward)
+			rows.assign(u.rows)
+			if fight.ward==Homes.CITY: realm.city_share=0.
+			elif fight.ward==Homes.TRIBE: realm.clan.share=0.
+			else: realm.lands.seats[fight.ward].share=0.
+			r.effect="Набег отбит." if r.won else Patrols.plunder(self,fight.ward,invader)
 	if u.id==0:
 		reserve=u.rows
 		if not r.won:

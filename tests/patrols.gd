@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[allegiance,disengage,border,duelling,provisions]
+	var scenarios: Array[Callable]=[allegiance,disengage,border,duelling,provisions,threat,garrison,patrol_life,charges,relief]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -114,4 +114,194 @@ func provisions() -> bool:
 	expect(m.realm.livestock[6]==city and m.realm.city_treasury==treasury,"Identical city accounts")
 	m.rivals.settle(m)
 	expect(m.realm.livestock[6]==after and m.realm.city_treasury==paid,"Only Akkala's troops draw on its purse")
+	return true
+
+const Patrol=March.Patrols
+const World=March.World
+const Squads=March.Squads
+
+func weak_camp() -> void:
+	m.campaign(1465)
+	m.season=3
+	m.rivals.start(0,1)
+	m.realm.pitch(Homes.Grazing.centers[4],1)
+	m.footprint()
+	m.reserve.resize(1)
+	m.realm.lands.seats[12].motive=Patrol.CONQUEROR
+
+func threat() -> bool:
+	weak_camp()
+	var land:=m.realm.lands
+	var s: Dictionary=land.seats[12]
+	expect(Patrol.can_raid(m,s) and m.guard==100,"Weak camp near ambitious ruler")
+	m.end_season()
+	var u:=Patrol.field(m,12)
+	if not u: return false
+	expect(m.season==4 and Patrol.warning(m)==12 and not s.war,"One full season before attack")
+	expect(u.foot==200 and u.p==land.gate(12) and m.realm.population[12]<1000,"Patrol hired from local population")
+	var before:=State.capture(m)
+	expect(State.valid(before) and u.source==12,"Save during warning")
+	expect(land.act(m,12,"gift") and Patrol.warning(m)<0,"Gift staves off the raid")
+	m.end_season()
+	expect(not m.encounter and not s.war and not Patrol.field(m,12) and Squads.amount(s.rows)==400,"Demobilisation without casualties")
+	if not State.restore(m,before): return false
+	m.reserve.append_array(m.rolls.muster(100,0))
+	m.end_season()
+	expect(not m.encounter and not m.realm.lands.seats[12].war and Patrol.warning(m)<0,"Reinforce the camp instead")
+	if not State.restore(m,before): return false
+	var motions:=m.end_season()
+	if not m.encounter: return false
+	expect(m.ending and m.encounter.at_home and m.encounter.incoming and m.encounter.enemy==u.id,"Unopposed raid arrives")
+	expect(not m.war and m.realm.lands.seats[12].war and m.encounter.theirs.count==200,"Regional attacker alone")
+	expect(motions.any(func(order: Dictionary)->bool: return order.actor==u.id and order.cost<=60.),"Enemy follows real path")
+	var first:=m.encounter.forecast(Battle.BALANCED)
+	expect(m.resolve(Battle.BALANCED) and not first.won and m.realm.captive,"Weak Horde captured")
+	m.close_report()
+	expect(not m.ending and m.realm.defeated,"Defeat ends foreign turns")
+	if not State.restore(m,before): return false
+	m.end_season(true)
+	var scenes: Array=[]
+	while m.ending and not m.encounter:
+		scenes.append(m.rivals.scene.site)
+		m.continue_season()
+	expect(m.encounter!=null and m.rivals.scene.site==12 and scenes.has(6),"Watch until Taraz initiates battle")
+	expect(m.encounter.forecast(Battle.BALANCED)==first,"Skip cannot change the outcome")
+	return true
+
+func garrison() -> bool:
+	m.campaign(2018)
+	m.season=8
+	var land:=m.realm.lands
+	var target: Dictionary=land.seats[12]
+	var s: Dictionary=land.seats[15]
+	s.known=true
+	s.war=true
+	s.motive=Patrol.CONQUEROR
+	target.attached=true
+	target.pledged=0
+	target.loyalty=100
+	# A pair of veteran companies has reached the gate of an owned city.
+	var u:=post(15,land.gate(12),400)
+	var gold:=m.realm.gold
+	var loot: int=s.treasury
+	var herd: int=m.realm.livestock[12]
+	var raised: int=m.realm.livestock[15]
+	var response:=Patrol.move(m,s,u,[])
+	if not m.encounter: return false
+	var f:=m.encounter
+	expect(response.contains("Тараз") and f.ward==12 and f.stronghold and not f.can_leave,"Garrison holds the gate")
+	expect(f.ours.count==200 and f.forecast(Battle.BALANCED).attack==25000,"Walls protect defenders")
+	expect(m.resolve(Battle.BALANCED) and not f.result.won and not target.rows,"Loss removes the actual garrison")
+	expect(u.returning and s.losses==f.result.theirs.dead+f.result.theirs.captured,"Battle accounts and order to return")
+	expect(m.realm.gold==gold-12 and s.treasury==loot+12,"Treasure transferred once")
+	expect(m.realm.livestock[12]==herd-420 and m.realm.livestock[15]==raised+420,"Herd transferred once")
+	m.close_report()
+	expect(State.valid(State.capture(m)),"Archive after a raid")
+	m.realm.gold=4
+	m.realm.livestock[12]=73
+	u.returning=false
+	u.share=1.
+	Patrol.move(m,s,u,[])
+	expect(not m.encounter and m.realm.gold==0 and m.realm.livestock[12]==0,"Empty gate is resolved without a fake decision")
+	u.share=1.
+	expect(Patrol.target(m,s,u).recall,"Raiders must return before another raid")
+	m.reset()
+	m.realm.owned=true
+	m.sync_access()
+	u=post(15,Homes.GATE,200)
+	land=m.realm.lands
+	land.seats[15].known=true
+	land.seats[15].war=true
+	m.defend_seat(6,u)
+	expect(m.resolve(Battle.BALANCED) and m.encounter.result.won,"Wall defence defeats equal force")
+	expect(Squads.amount(m.realm.garrison)==m.encounter.result.ours.held and not m.realm.captive,"Use survivors only")
+	return true
+
+func patrol_life() -> bool:
+	for id: int in Seat.SEATS:
+		m.campaign(341+id)
+		m.season=4
+		var land:=m.realm.lands
+		var s: Dictionary=land.seats[id]
+		s.known=true
+		s.standing=70
+		if not land.act(m,id,"trade"): return false
+		var men: int=m.realm.population[id]+Squads.amount(s.rows)
+		var pocket: int=s.treasury
+		var u:=Patrol.deploy(m,s)
+		if not u: return false
+		var position: Vector2=u.p
+		expect(m.realm.population[id]+Squads.amount(s.rows)+m.number(u)==men,"No free troops at "+Seat.name_of(id))
+		expect(s.rows and m.number(u)>0 and u.foreign and u.source==id,"Reserve and patrol coexist")
+		expect((u.share==0. and s.treasury==pocket-24) or (u.share>0. and s.treasury==pocket),"Paid recruitment or draw existing guard")
+		if not u.share:
+			Patrol.move(m,s,u,[])
+			expect(u.p==position,"Recruits cannot march on the turn they were raised")
+		u.share=1.
+		Patrol.move(m,s,u,[])
+		expect(u.p!=position and u.share<1. and m.transit.allowed,"Reach assigned watch "+Seat.name_of(id))
+		expect(not m.transit.reason(u.p) and State.valid(State.capture(m)),"Legal position and usable save")
+		if id in World.KIN:
+			var unit_id: int=u.id
+			expect(land.act(m,id,"oath") and not u.foreign and u.share==0. and u.source==id,"Joining family brings its field banner")
+			expect(land.act(m,id,"release") and not m.forces.has(unit_id),"Withdraw sworn patrol on secession")
+			expect(m.realm.population[id]+Squads.amount(s.rows)==men,"Men return to the independent family")
+		else:
+			s.trade=false
+			s.war=true
+			s.occupied=true
+			m.forces[1].p=land.gate(id)
+			expect(land.act(m,id,"annex") and not m.forces.has(u.id),"Disarm local patrol on annexation")
+			expect(m.realm.population[id]==men and not s.rows,"Patrol and defenders both return to civilian life")
+	return true
+
+func charges() -> bool:
+	m.campaign(2533)
+	m.season=4
+	var land:=m.realm.lands
+	var s: Dictionary=land.seats[12]
+	var snap:=State.capture(m)
+	land.feed_reserve(m,12)
+	var gold: int=s.treasury
+	var herd: int=m.realm.livestock[12]
+	if not State.restore(m,snap): return false
+	land=m.realm.lands
+	s=land.seats[12]
+	var u:=post(12,land.gate(12),300)
+	land.feed_reserve(m,12)
+	expect(s.treasury==gold-3 and m.realm.livestock[12]==herd-36,"Three cavalry companies cost three gold and 36 food")
+	m.realm.livestock[12]=0
+	m.realm.population[12]=4000
+	s.treasury=0
+	land.feed_reserve(m,12)
+	expect(m.number(u)==240 and Squads.amount(s.rows)==160,"Shortage affects both field and reserve")
+	return true
+
+func relief() -> bool:
+	m.campaign(2102)
+	m.rivals.start(0,1)
+	var id:=27
+	var land:=m.realm.lands
+	var s: Dictionary=land.seats[id]
+	s.known=true
+	s.standing=43
+	expect(land.act(m,id,"protect") and s.protect_due<=m.season+10 and s.protect_due>=m.season+3,"Finite guard obligation")
+	expect(not land.act(m,id,"oath") and not land.act(m,id,"protect"),"No oath or repeated gift without protection")
+	var saved:=State.capture(m)
+	var before: int=m.realm.authority
+	var due: int=s.protect_due
+	while m.season<due:
+		m.end_season()
+		if m.ending or m.realm.defeated or m.court.pending: return false
+	expect(Patrol.warning(m)==id and s.patron==Homes.CAMP and State.valid(State.capture(m)),"Final chance before obligation expires")
+	m.end_season()
+	expect(s.patron<0 and s.protect_due<0 and s.standing==35 and m.realm.authority==before-3,"Broken promise costs authority")
+	if not State.restore(m,saved): return false
+	land=m.realm.lands
+	s=land.seats[id]
+	m.forces[1].p=World.approach(id,true)
+	m.end_season()
+	expect(s.standing==69 and s.patron==Homes.CAMP and s.protect_due<0,"Provide protection at summer quarters")
+	m.forces[1].p=Homes.START
+	expect(land.act(m,id,"oath"),"Fulfilled obligation persists")
 	return true
