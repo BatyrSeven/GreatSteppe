@@ -81,7 +81,8 @@ func populate(field: Surface) -> bool:
 		counts[name]+=count
 		var material:=stone if id>=ROCK else shader
 		for tier in [0,1]:
-			block(sets[tier][name],templates[name+GRADES[tier]],section,material,name not in FINE)
+			var casts: bool=name not in FINE or (tier==0 and name in ["Rush","Pebble","Shrub"])
+			block(sets[tier][name],templates[name+GRADES[tier]],section,material,casts)
 		if name not in FINE:
 			if name not in horizon: horizon[name]=PackedFloat32Array()
 			horizon[name].append_array(section)

@@ -1,59 +1,25 @@
 """Bake reproducible groves, floodplain vegetation and talus into spatial cells.
 
-Uses only Python and NumPy. Run after tools/shu.py. No random work is done at
+Uses only Python and NumPy. Run after tools/shu.py, woods.py and outcrops.py. No random work is done at
 game start. Axes and interpolation must match valley/surface.gd.
 """
 from pathlib import Path
 import hashlib
-import json
 import struct
 import zlib
 import sys
 import numpy as np
 
-VALLEY=Path(__file__).resolve().parents[2]/"valley"
-TERRAIN=VALLEY/"shu.bin"
-TARGET=VALLEY/"groves.bin"
-WORLD=json.loads((VALLEY/"regions.json").read_text(encoding="utf-8"))
-SITES=json.loads((VALLEY/"sites.json").read_text(encoding="utf-8"))[:-1]
+sys.dont_write_bytecode=True
+from valley_data import (TERRAIN, VALLEY, WORLD, SITES, TARGET, terrain, indices, lattice,
+                         altitude, BANDS, PINE, POPLAR, WILLOW, APPLE, SHRUB, RUSH,
+                         FLOWERS, GRASS, CRAG, PEBBLE)
+from roots import fit
+
 EXTENT=(380,265)
-BANDS=("Pine","Poplar","Willow","Apple","Shrub","Rush","Flowers","Grass","Crag","Pebble")
-PINE,POPLAR,WILLOW,APPLE,SHRUB,RUSH,FLOWERS,GRASS,CRAG,PEBBLE=range(len(BANDS))
 WIDTH=(52,52,52,52,56,56,56,40,52,44)
 SHADE=2048
 SEED=701465
-
-
-def packet(f):
-    size,count=struct.unpack("<II",f.read(8))
-    data=zlib.decompress(f.read(count))
-    assert len(data)==size
-    return data
-
-
-def terrain(source=TERRAIN):
-    with source.open("rb") as f:
-        assert struct.unpack("<4sIf",f.read(12))==(b"SHU5",3072,592.)
-        height=np.frombuffer(packet(f),"<f4").reshape((3073,3073))
-        bio=np.frombuffer(packet(f),"u1").reshape((3073,3073,4))
-        paths=np.frombuffer(packet(f),"u1").reshape((3073,3073,4))
-    return height,bio,paths
-
-
-def lattice(coord):
-    linear=np.clip(coord,-80.,80.)
-    return 1536.+linear*6.4+(coord-linear)*2.
-
-
-def indices(x,z):
-    return np.floor(lattice(z)+.5).astype(int),np.floor(lattice(x)+.5).astype(int)
-
-
-def altitude(h,x,z):
-    u,v=lattice(x),lattice(z)
-    i,j=u.astype(int),v.astype(int)
-    a,b=u-i,v-j
-    return ((1.-b)*((1.-a)*h[j,i]+a*h[j,i+1])+b*((1.-a)*h[j+1,i]+a*h[j+1,i+1]))
 
 
 def plots():
@@ -240,7 +206,20 @@ class Scatter:
         data[:,8]=-data[:,2]
         data[:,5]=height
         data[:,3],data[:,7],data[:,11]=x,y,z
+        fit(self.height,kind,data,self.busy,self.paths)
         assert np.isfinite(data).all()
+        # A rounded cobble can be in contact with a cliff and still appear
+        # suspended. Leave the steep cuts bare, with visible stone bedding.
+        x,z=data[:,3].astype(float),data[:,11].astype(float)
+        lo=(kind==RUSH)|(kind==PEBBLE)
+        keep=np.ones(n,dtype=bool)
+        u,v=x[lo],z[lo]
+        dx=altitude(self.height,u+.18,v)-altitude(self.height,u-.18,v)
+        dz=altitude(self.height,u,v+.18)-altitude(self.height,u,v-.18)
+        keep[lo]=np.hypot(dx,dz)<.36*np.where(kind[lo]==RUSH,.96,.779)
+        print("Excluded from steep banks",n-int(keep.sum()))
+        x,z,kind,k,data=(a[keep] for a in (x,z,kind,k,data))
+        n=len(data)
         dimensions=np.asarray(WIDTH)[kind]
         cells=(np.floor(x/dimensions).astype(int)+16+(np.floor(z/dimensions).astype(int)+16)*32)
         group=cells+kind*1024

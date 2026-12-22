@@ -138,9 +138,10 @@ class Plant(Sculpt):
         for i in range(5):
             arm=direction(i*2.4)
             foot=Vector((x,0,z))
+            reach=arm*radius*self.rand(1.9,3.3)
             self.pipe([foot+UP*radius*1.21,foot+arm*radius*1.251+UP*.043,
-                       foot+arm*radius*self.rand(1.9,3.3)-UP*.112],
-                      [radius*.66,radius*.56,radius*.213],BARK,.75,5)
+                       foot+reach-UP*.112,foot+reach*1.07-UP*.378],
+                      [radius*.66,radius*.56,radius*.273,radius*.117],BARK,.75,5)
 
 
 def pine(m):

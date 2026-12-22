@@ -6,7 +6,7 @@ import hashlib
 import sys
 sys.dont_write_bytecode=True
 import numpy as np
-from groves import terrain, packet, SITES, VALLEY, indices, altitude
+from valley_data import terrain, packet, SITES, VALLEY, indices, altitude
 
 parser=argparse.ArgumentParser()
 parser.add_argument("--terrain",type=Path,default=VALLEY/"shu.bin")

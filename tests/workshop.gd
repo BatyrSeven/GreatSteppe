@@ -1001,12 +1001,18 @@ func groves() -> void:
 	var tips:=0
 	var exposed:=0
 	var offset_max:=-INF
+	var steep_banks:=0
 	for i in cells:
 		var kind:=table[2*i]>>10
 		for j in table[i*2+1]:
 			var x:=buf[placed*12+3]
 			var y:=buf[placed*12+7]
 			var z:=buf[placed*12+11]
+			if forest.SPECIES[kind] in ["Rush","Pebble"]:
+				var dx: float=field.altitude(x+.18,z)-field.altitude(x-.18,z)
+				var dz: float=field.altitude(x,z+.18)-field.altitude(x,z-.18)
+				var slope:=Vector2(dx,dz).length()/.36
+				if slope>(.9601 if forest.SPECIES[kind]=="Rush" else .7791): steep_banks+=1
 			if forest.SPECIES[kind]=="Rush":
 				var a:=buf[placed*12]
 				var b:=buf[placed*12+2]
@@ -1020,6 +1026,7 @@ func groves() -> void:
 			max_error=maxf(max_error,absf(y-field.altitude(x,z)))
 			if field.routes[4*field.index(x,z)+1]<62: in_road+=1
 			placed+=1
+	expect(steep_banks==0,"No steep bank planting")
 	print("Rush anchors ",tips," exposed ",exposed," max delta ",offset_max)
 	expect(tips>0 and exposed==0,"Rush roots meet the bank")
 	print("Vegetation and stones ",placed,", occupied forest zones ",zones.size(),", max elevation error ",max_error,", in road ",in_road)

@@ -623,14 +623,14 @@
       "path": "valley/art/workshop/woods.glb",
       "role": "Schrenk-like spruce, poplar, willow, apple, bulrush and steppe herbs",
       "status": "tested in Godot",
-      "sha256": "EEE732481D35C96C2265986D894FC56AF638350843AC8BD73AD0F161FD3D738B",
-      "bytes": 880436,
+      "sha256": "CA7A4D245CA5BA01EE64D8575B7A0290E4D4439958974FA563A74B187C3E823E",
+      "bytes": 888356,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
           "AppleFar": 14,
-          "AppleNear": 2622,
+          "AppleNear": 2672,
           "AppleVillage": 506,
           "FlowersFar": 4,
           "FlowersNear": 8,
@@ -639,10 +639,10 @@
           "GrassNear": 8,
           "GrassVillage": 6,
           "PineFar": 14,
-          "PineNear": 2900,
+          "PineNear": 2950,
           "PineVillage": 358,
           "PoplarFar": 14,
-          "PoplarNear": 2508,
+          "PoplarNear": 2558,
           "PoplarVillage": 208,
           "RushFar": 4,
           "RushNear": 96,
@@ -651,10 +651,10 @@
           "ShrubNear": 104,
           "ShrubVillage": 16,
           "WillowFar": 14,
-          "WillowNear": 3198,
+          "WillowNear": 3248,
           "WillowVillage": 550
         },
-        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and main branches. Tapered bulrush roots."
+        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and five roots. Tapered bulrush roots."
       },
       "visual_locks": [
         "scale",
@@ -676,7 +676,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-bulrush.txt"
+        "evidence": "docs/qa/v700-support.txt"
       }
     },
     {
@@ -806,13 +806,13 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "13DF6580943278C4C725B99544B2CFE528B1DAA41B508CE0C3C1F8BA61C0D441",
-      "bytes": 6756492,
+      "sha256": "0193A09DD4CD389628CD100A45596B0A24A6948B0EAA05347C5BA240FBAEB980",
+      "bytes": 6742557,
       "technical": {
         "format": "GSF1",
         "seed": 701465,
-        "instances": 219723,
-        "groups": 1369
+        "instances": 219300,
+        "groups": 1367
       },
       "visual_locks": [
         "scale",
@@ -827,14 +827,14 @@
         "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
         "attribution": "No external asset credits",
-        "prompt_or_source_record": "tools/art/groves.py"
+        "prompt_or_source_record": "tools/art/groves.py, tools/art/roots.py, tools/art/valley_data.py, woods.glb, outcrops.glb"
       },
       "verification": {
         "native_scale_reviewed": true,
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-yards.txt"
+        "evidence": "docs/qa/v700-support.txt"
       }
     },
     {
