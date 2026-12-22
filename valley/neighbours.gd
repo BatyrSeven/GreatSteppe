@@ -271,6 +271,16 @@ func settle(m: RefCounted) -> void:
 		if id==TRIBE and r.clan.zone==0 and not m.freight.checkpoint(m): net+=2
 		if id==CITY: r.city_treasury=maxi(0,net-cost)
 		else: r.clan.treasury=maxi(0,net-cost)
+		Economy.harvest(site,r)
+		var shortage: bool=Economy.Provisions.demand(site)>site.herd+site.growth
+		var money: int=r.city_treasury if id==CITY else r.clan.treasury
+		# The independent rulers pay for a real market lot from their own
+		# treasuries. A blocked route or exhausted funds still causes hunger.
+		if shortage and money>=Homes.BUY_PRICE+24 and not r.grain_blocked and not m.freight.checkpoint(m):
+			if id==CITY: r.city_treasury-=Homes.BUY_PRICE
+			else: r.clan.treasury-=Homes.BUY_PRICE
+			site.herd+=Homes.LOT
+			m.note(TITLES[id]+". На ярмарке куплено 500 голов за 12 золота.")
 		Economy.feed(site,r,net<cost)
 		r.population[id]=site.people
 		r.livestock[id]=site.herd

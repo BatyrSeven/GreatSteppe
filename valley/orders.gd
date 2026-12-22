@@ -141,6 +141,7 @@ func refresh_alert(q: Dictionary) -> void:
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
 		if s.shortage: risks.append("Нет еды · "+s.title)
+		elif r.provision<0 and March.Economy.Provisions.near_shortage(s) and not risks.has("Мало еды · F3"): risks.append("Мало еды · F3")
 		if s.pasture>=0 and s.pasture<q.pastures.size() and q.pastures[s.pasture].coverage<1. and not risks.has("Мало корма на выпасе"): risks.append("Мало корма на выпасе")
 	if not r.lost_camp:
 		if r.grazing_until==sim.season+1: risks.append("Истекает право выпаса")

@@ -1,6 +1,7 @@
 extends Control
 ## The historical page reads its own snapshot, including the old army roster.
 const March=preload("res://valley/march.gd")
+const Provisions=March.Economy.Provisions
 const Bar=preload("res://valley/resources.gd")
 const W:=1088
 const H:=740
@@ -211,9 +212,24 @@ func open_diplomacy() -> void:
 	game.diplomacy.open()
 	game.diplomacy.choose(1)
 
+func cycle_provision() -> void:
+	if not fair or not visible or not Provisions.cycle(sim): return
+	game.sync()
+	select_tab(false,true)
+	panel.get_node("Provision").grab_focus()
+
 func show_fair(height: int) -> void:
-	game.label(panel,"Торговля скотом",25,192,315,38,22,game.MILK,game.bold)
-	game.label(panel,"Одна сделка за сезон для каждого хозяйства. Расчёт сразу.",366,193,695,36,17,game.MUTED,game.sans,END)
+	var mode:=sim.realm.provision
+	var hint:="Сменить правило для всех хозяйств. Для ставки нужны мир и стоянка у тракта. После выплаты жалованья при нехватке еды покупают по 500 голов за 12 золота. Сначала помогают тем, кому не хватает больше всего."
+	game.label(panel,"При нехватке еды",25,192,225,38,21,game.MILK,game.bold)
+	var option: Button=game.button(panel,Provisions.title(mode),254,190,268,42,cycle_provision,"herd","flat" if mode<0 else "active",hint)
+	option.name="Provision"
+	option.set_meta("supply",true)
+	var decision: String="Смените правило для автоматической закупки."
+	if mode>=0:
+		decision="После жалованья   ·   500 голов за 12 золота"
+		if report.has("purchase_cost"): decision="К концу сезона закупки обойдутся в %d золота."%report.purchase_cost
+	game.label(panel,decision,530,193,533,36,17,game.GREEN if mode>=0 else game.MUTED,game.sans,END)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var box: Panel=game.panel(panel,24,242+166*i,W-48,151,game.DARK,game.DIM,6)
@@ -221,7 +237,10 @@ func show_fair(height: int) -> void:
 		game.label(box,site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
 		game.label(box,"Сейчас   "+game.num(herd)+" голов",21,59,302,32,18,game.TEXT,game.strong)
-		game.label(box,"К концу сезона   "+game.num(site.herd),21,96,302,31,16,game.RED if site.shortage else game.MUTED)
+		var end_text: String="К концу сезона   "+game.num(site.herd)
+		if site.has("purchase"): end_text+="   ·   закупка +500"
+		if site.has("no_purchase"): end_text=site.no_purchase
+		game.label(box,end_text,21,96,312,31,16,game.RED if site.shortage else game.GREEN if site.has("purchase") else game.MUTED)
 		game.stripe(box,337,16,1,119,game.DIM)
 		var last: Dictionary=sim.realm.last_fair.get(site.id,{})
 		if site.id==March.Homes.TRIBE or site.id in March.World.KIN:
@@ -234,7 +253,7 @@ func show_fair(height: int) -> void:
 		else:
 			for j in 2: offer(box,site.id,j==0,356+342*j)
 	game.ornament(panel,24,height-80,W-48)
-	game.label(panel,"Для ставки нужен мир и стоянка в пределах 10 единиц от Шёлкового пути.",25,height-66,803,47,17,game.TEXT)
+	game.label(panel,"Ручная сделка проходит до выпаса и отменяет закупку в конце сезона.",25,height-66,797,47,16,game.TEXT)
 	pager(height-67)
 
 func offer(box: Panel,site: int,buy: bool,x: int) -> void:
@@ -290,7 +309,8 @@ func account(x: int,w: int,title: String,lines: Array) -> Panel:
 		var name_text: String=short_name(shown[i])
 		game.label(box,name_text,w-16-cell_width()*(shown.size()-i),6,cell_width(),33,15,game.TEXT,game.strong,END)
 	game.stripe(box,16,43,w-32,1,game.DIM)
-	for i in lines.size(): game.label(box,lines[i],16,47+28*i,w-32-cell_width()*shown.size(),28,16,game.TEXT)
+	var pitch:=24 if lines.size()==6 else 28
+	for i in lines.size(): game.label(box,lines[i],16,46+pitch*i,w-32-cell_width()*shown.size(),pitch,16,game.TEXT)
 	game.stripe(box,16,193,w-32,1,game.LINE)
 	return box
 
@@ -299,28 +319,40 @@ func short_name(site: Dictionary) -> String:
 
 func column(box: Panel,index: int,entries: Array) -> void:
 	var x: int=int(box.size.x)-16-cell_width()*(shown.size()-index)
+	var pitch:=24 if entries.size()==6 else 28
 	for i in entries.size():
 		var item: int=entries[i]
-		game.label(box,signed_amount(item),x,47+28*i,cell_width(),28,17,ink(item),game.strong,END)
+		game.label(box,signed_amount(item),x,46+pitch*i,cell_width(),pitch,17,ink(item),game.strong,END)
 
 func gold_account() -> void:
-	var box:=account(24,LEFT,"Золото",["Налоги и сбор с рода" if report.council.dues else "Налоги с провинций","Ремесло","Рынок","Торговля и дань" if report.tribute else "Торговля","Содержание войск"])
+	var total: int=report.upkeep+report.get("purchase_cost",0)
+	var lines:=["Налоги и сбор с рода" if report.council.dues else "Налоги с провинций","Ремесло","Рынок","Торговля и дань" if report.tribute else "Торговля","Содержание войск"]
+	if report.has("purchase_cost"): lines.append("Закупка скота")
+	var box:=account(24,LEFT,"Золото",lines)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var cost:=0
 		for army: Dictionary in report.armies:
 			if army.source==site.id: cost+=army.gold
 		var outside: int=report.freight.fee+report.tribute+report.get("regional_trade",0) if i==0 and sheet==0 else 0
-		column(box,i,[site.taxes,site.crafts,site.market,site.trade+outside,-cost])
-	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(report.upkeep),16,196,278,37,16,game.MILK,game.strong)
-	var balance: int=report.income-report.upkeep
+		var entries:=[site.taxes,site.crafts,site.market,site.trade+outside,-cost]
+		if report.has("purchase_cost"): entries.append(-March.Homes.BUY_PRICE if site.has("purchase") else 0)
+		column(box,i,entries)
+	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total),16,196,278,37,16,game.MILK,game.strong)
+	var balance: int=report.income-total
 	game.label(box,signed_amount(balance),316,196,112,37,19,ink(balance),game.strong,END)
 
 func herd_account() -> void:
-	var box:=account(484,RIGHT,"Скот, голов",["Прирост стада","Питание жителей","Продукты из деревни","Снабжение войск","Прирост за вычетом расходов"])
+	var lines:=["Прирост стада","Питание жителей","Продукты из деревни","Снабжение войск"]
+	if report.has("purchase_cost"): lines.append("Закупка на ярмарке")
+	lines.append("Изменение за сезон")
+	var box:=account(484,RIGHT,"Скот, голов",lines)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
-		column(box,i,[site.growth,-site.food,site.village,-site.upkeep,site.herd_delta-site.shortage])
+		var entries:=[site.growth,-site.food,site.village,-site.upkeep]
+		if report.has("purchase_cost"): entries.append(site.get("purchase",0))
+		entries.append(site.herd_delta-site.shortage)
+		column(box,i,entries)
 		var x: int=RIGHT-16-cell_width()*(shown.size()-i)
 		game.label(box,game.num(site.herd),x,196,cell_width(),37,19,game.MILK,game.strong,END)
 	game.label(box,"К концу сезона",16,196,230,37,16,game.MILK,game.strong)
@@ -417,6 +449,16 @@ func guidance() -> void:
 		elif report.season%4==3: advice+="Укрытие защищает стадо от потерь из-за мороза."
 		elif report.season%4==2: advice+="До весны трава не отрастёт."
 		else: advice+="К новому сезону отрастёт до четверти запаса."
+	if not report.crisis and not report.council.warning:
+		if report.has("purchase_cost"):
+			title="Закупка скота   ·   %d золота"%report.purchase_cost
+			advice="Скот поступает после выпаса и до кормления. Изменить правило можно на ярмарке."
+		elif not previous:
+			for line: Dictionary in report.sites:
+				if Provisions.near_shortage(line):
+					title=short_name(line)+"   ·   Запас меньше сезонного расхода"
+					advice="К концу сезона останется %d голов при расходе %d. Проверьте ярмарку."%[line.herd,Provisions.demand(line)]
+					break
 	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
 	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.tooltip_text=title

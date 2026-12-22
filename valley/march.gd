@@ -228,7 +228,7 @@ func exchange(site: int,buy: bool) -> bool:
 	realm.gold+=payment
 	realm.exchange_gold+=payment
 	realm.last_fair[site]={"season":season,"buy":buy}
-	note("Ярмарка · %s. %s %d голов. Казна %+d."%["Ставка" if site==Homes.CAMP else "Аккала","Куплено" if buy else "Продано",Homes.LOT,payment])
+	note("Ярмарка · %s. %s %d голов. Казна %+d."%["Ставка" if site==Homes.CAMP else Patrols.title(site),"Куплено" if buy else "Продано",Homes.LOT,payment])
 	measure()
 	return true
 

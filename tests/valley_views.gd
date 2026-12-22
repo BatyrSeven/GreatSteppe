@@ -16,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v500-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v600-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -1247,6 +1247,52 @@ func markets_check() -> void:
 	if not verify(not seat.war and m.forecast().regional_trade==9,"Peace via the council ends the blockade"): return
 	print("Autonomous regional interdiction and recovery by treaty")
 
+func provisions_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.budget_window
+	m.reset()
+	m.realm.livestock[9]=0
+	demo.orders.updated()
+	key(KEY_T)
+	if not verify(m.total()==640 and m.previous_budget.crisis,"One hunger season"): return
+	key(KEY_F3)
+	await shot("famine")
+	button_in(win.panel,"Ярмарка")
+	if not tagged(win.panel,"supply",true): return
+	if not verify(m.realm.provision==24 and not win.report.crisis and win.report.purchase_cost==12,"Allow relief after salaries"): return
+	await shot("provision")
+	button_in(win.panel,"Прогноз")
+	await shot("planned")
+	var expected_gold: int=win.report.gold
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if not verify(m.realm.gold==expected_gold and m.total()==640 and m.realm.population[9]>2835,"Recovery and retained losses"): return
+	key(KEY_F3)
+	button_in(win.panel,"Итоги сезона")
+	await shot("receipt")
+	key(KEY_ESCAPE)
+	m.reset()
+	m.realm.clan.joined=true
+	m.realm.clan.contact=true
+	m.realm.clan.loyalty=65
+	m.realm.owned=true
+	m.forces.erase(2)
+	m.realm.livestock[9]=0
+	m.realm.livestock[6]=0
+	m.realm.livestock[10]=0
+	m.realm.provision=0
+	demo.columns.refresh()
+	demo.orders.updated()
+	key(KEY_F3)
+	await shot("stock")
+	if not verify(win.report.sites.size()==3 and win.report.purchase_cost==36,"One charged lot per hungry site"): return
+	button_in(win.panel,"Ярмарка")
+	await shot("three")
+	if not tagged(win.panel,"supply",true): return
+	if not verify(m.realm.provision==-1 and win.report.crisis,"Cancel standing order before the season ends"): return
+	key(KEY_ESCAPE)
+	print("Starvation, standing order, recovery and settlement across three households")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1300,6 +1346,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--markets"):
 		await markets_check()
 		print("Markets captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--provisions"):
+		await provisions_check()
+		print("Provisions captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

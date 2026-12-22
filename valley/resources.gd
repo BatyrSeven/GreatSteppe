@@ -89,10 +89,12 @@ func refresh() -> Dictionary:
 	if r.clan.spent: cells[0].tooltip_text+="\nПослы и дары Бозтау   "+game.num(-r.clan.spent)
 	if r.rent_paid: cells[0].tooltip_text+="\nПраво выпаса   "+game.num(-r.rent_paid)
 	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
+	if plan.has("purchase_cost"): cells[0].tooltip_text+="\nЗакупки в конце сезона   −"+game.num(plan.purchase_cost)
 	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)
 	cells[1].tooltip_text=by_site(r.population,"Мирные жители")
 	cells[2].tooltip_text=by_site(r.livestock,"Скот")
 	for site: Dictionary in plan.sites:
+		if site.has("purchase"): cells[2].tooltip_text+="\n"+site.title+"   ·   закупка +500"
 		if site.shortage: cells[2].tooltip_text+="\n"+site.title+"   ·   не хватает скота   "+game.num(site.shortage)
 	var troops:=PackedStringArray(["В поле   ·   "+game.num(sim.in_field())])
 	if not r.lost_camp: troops.append("Охрана Орды   ·   "+game.num(sim.guard))

@@ -2,6 +2,7 @@ extends RefCounted
 ## A season is quoted from one snapshot. The HUD, the journal and settlement
 ## all use the same numbers. No reference to a live company goes into a report.
 const Homes=preload("res://valley/households.gd")
+const Provisions=preload("res://valley/provisions.gd")
 const Squads=preload("res://valley/squads.gd")
 static var CAPACITY: Array=Homes.Grazing.capacity
 const TRADE_DISTANCE:=10.
@@ -134,16 +135,33 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 	return lines
 
 # Food, population and starvation use the same ledger for every ruler.
-static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
+static func harvest(s: Dictionary,r: Homes) -> void:
 	if s.id in Homes.Frontier.World.CAPITALS:
 		s.village=mini(80+r.lands.seats[s.id].level*8,s.food+s.upkeep)
 	if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
+
+# The model includes households arriving from outside the map. A settlement
+# can attract only as many families as it has room for. Existing populations
+# above a new limit (including old saves) are retained.
+static func room(r: Homes,id: int) -> int:
+	if id==Homes.CAMP: return 4500+750*r.buildings.size()
+	if id==Homes.TRIBE or id in Homes.Frontier.World.KIN: return 2500
+	return 2000+500*(r.level if id==Homes.CITY else r.lands.seats[id].level)
+
+static func growth(people: int,capacity: int) -> int:
+	var places:=maxi(0,capacity-people)
+	if places==0: return 0
+	return mini(places,ceili(people*.009*minf(1.,places*4./capacity)))
+
+static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
+	harvest(s,r)
 	var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
 	s.shortage=maxi(0,-net)
 	s.herd_delta=maxi(0,net)-s.herd
 	s.herd+=s.herd_delta
+	s.herd_delta+=s.get("purchase",0)
 	s.crisis=unpaid or s.shortage>0
-	s.people_delta=-ceili(s.people*55/1000.) if s.crisis else ceili(s.people*9/1000.)
+	s.people_delta=-ceili(s.people*55/1000.) if s.crisis else growth(s.people,room(r,s.id))
 	s.people+=s.people_delta
 
 # Optional lot quotes change only the inputs of this calculation.
@@ -186,6 +204,8 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 		q.upkeep+=army.gold
 		if sites.has(army.source): sites[army.source].upkeep+=army.food
 	var balance: int=treasury+q.income-q.upkeep
+	for site: Dictionary in q.sites: harvest(site,r)
+	balance=Provisions.arrange(m,q,fair_site,balance)
 	q.gold_gap=maxi(0,-balance)
 	q.gold=maxi(0,balance)
 	q.gold_delta=q.gold-r.gold
@@ -220,6 +240,11 @@ static func settle(m: RefCounted) -> Dictionary:
 	r.city_treasury+=report.freight.city-report.tribute
 	m.rivals.settle(m)
 	r.seasonal_gold+=report.gold_delta
+	if report.has("purchase_cost"):
+		var helped:=PackedStringArray()
+		for site: Dictionary in report.sites:
+			if site.has("purchase"): helped.append(site.title)
+		m.note("Поставки за счёт казны. "+" · ".join(helped)+". Потрачено %d золота."%report.purchase_cost)
 	r.authority=report.authority
 	for i in report.pastures.size(): m.forage[i]=report.pastures[i].next
 	for s: Dictionary in report.sites:

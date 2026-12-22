@@ -12,7 +12,7 @@ const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
 const LANDS:="seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
-const ECONOMY:="last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
+const ECONOMY:="provision last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
 const COURT:="princes ruler candidates accession next_spring pending senior last_office last_feast last_betrothal nominee pledged supporters alliances marriages ties history decisions disputed spent news"
@@ -190,6 +190,7 @@ static func troops(d: Dictionary) -> bool:
 static func assets(d: Dictionary) -> bool:
 	var r: Dictionary=d.centres
 	if not point(r.camp) or not point(r.rally) or not fraction(r.city_share) or not fraction(d.core.guard_share): return false
+	if r.provision not in March.Economy.Provisions.MODES: return false
 	if r.gold<0 or r.authority<0 or r.authority>100 or r.city_treasury<0 or r.level<1 or r.level>10: return false
 	if r.occupied and (r.owned or not d.core.war): return false
 	if r.owned and d.core.war: return false
@@ -255,14 +256,20 @@ static func report(q: Dictionary,sample: March) -> bool:
 	if q.pastures.size() not in [3,Homes.Grazing.COUNT] or q.sites.size()>CENTRES.size() or q.armies.size()>MAX_FORCES+CENTRES.size(): return false
 	for field: Variant in q.pastures:
 		if not structure(field,example.pastures[0]) or not fraction(field.coverage) or not fraction(field.projected_coverage): return false
+	var spend:=0
 	for site: Variant in q.sites:
 		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>=Homes.Grazing.COUNT: return false
+		if site.has("purchase"):
+			if not site.purchase is int or site.purchase!=Homes.LOT or site.has("no_purchase"): return false
+			spend+=Homes.BUY_PRICE
+		if not site.get("no_purchase","") is String: return false
 		if site.id==CAMP and site.pasture>=0:
 			if site.pasture>=q.pastures.size(): return false
 			var plot: Dictionary=q.pastures[site.pasture]
 			if not plot.allowed or plot.projected_growth!=site.growth: return false
-			if plot.demand<=plot.clan and site.herd>0: return false
+			if plot.demand<=plot.clan and site.herd>site.get("purchase",0): return false
 		elif site.id!=CAMP and site.pasture>3: return false
+	if not q.get("purchase_cost",0) is int or q.get("purchase_cost",0)!=spend: return false
 	for unit: Variant in q.armies:
 		if not structure(unit,March.Economy.formation("",0,[],[])): return false
 	return true
@@ -348,6 +355,11 @@ static func add_patrols(d: Dictionary) -> bool:
 		s.protect_due=-1
 		s.calm=-1
 		s.pressure=0
+	return true
+
+static func add_steward(d: Dictionary) -> bool:
+	if not d.get("centres") is Dictionary: return false
+	d.centres.provision=-1
 	return true
 
 static func regions(d: Dictionary) -> bool:
