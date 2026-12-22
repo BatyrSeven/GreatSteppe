@@ -199,7 +199,9 @@ func play_motions(motions: Array) -> void:
 	updated("Охрана сопровождает караван через Шу" if delivering and changed else sim.message)
 	if delivering and changed: game.detail.hide()
 	if sim.encounter: game.battle_window.begin()
-	elif changed: game.sounds.play("season")
+	elif changed:
+		game.sounds.play("season")
+		game.session.checkpoint()
 
 func confirm(action: String) -> void:
 	if open_book: book()
@@ -238,6 +240,8 @@ func accept() -> void:
 		"last": execute(pending_action,true)
 		"reset":
 			sim.reset()
+			game.session.saves.last_turn=-1
+			game.session.pending_auto=false
 			figures.finish()
 			game.winter=false
 			delivering=false
@@ -533,6 +537,7 @@ func preview_at(pos: Vector2) -> void:
 		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
 
 func _process(dt: float) -> void:
+	if game.session.visible: return
 	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
 		figures.tick(dt)
 		if delivering:

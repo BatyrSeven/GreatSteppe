@@ -1,0 +1,84 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+start-menu (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 350
+pause (1280, 720) labels [0, 2] draws 275
+write (1280, 720) labels [0, 2] draws 271
+Saved in process 7940 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+continue (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 353
+slots (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 384
+loaded (1280, 720) labels [9, 0, 2] draws 358
+restore (1280, 720) labels [9, 0, 2] draws 262
+quick (1280, 720) labels [0, 2] draws 394
+recovered (1280, 720) labels [0, 2] draws 394
+Restored in process 17948 from Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+start-menu (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 350
+pause (1920, 1080) labels [0, 2] draws 275
+write (1920, 1080) labels [0, 2] draws 271
+Saved in process 7488 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+continue (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 353
+slots (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 384
+loaded (1920, 1080) labels [9, 0, 2] draws 358
+restore (1920, 1080) labels [9, 0, 2] draws 262
+quick (1920, 1080) labels [0, 2] draws 394
+recovered (1920, 1080) labels [0, 2] draws 394
+Restored in process 11884 from Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+start-menu (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 380
+pause (2560, 1080) labels [9, 0, 2] draws 302
+write (2560, 1080) labels [9, 0, 2] draws 298
+Saved in process 10016 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+continue (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+slots (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 414
+loaded (2560, 1080) labels [9, 0, 2] draws 385
+restore (2560, 1080) labels [9, 0, 2] draws 289
+quick (2560, 1080) labels [9, 0, 2] draws 424
+recovered (2560, 1080) labels [9, 0, 2] draws 424
+Restored in process 8624 from Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+start-menu (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 350
+pause (3840, 2160) labels [0, 2] draws 275
+write (3840, 2160) labels [0, 2] draws 271
+Saved in process 12892 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+continue (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 353
+slots (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 384
+loaded (3840, 2160) labels [9, 0, 2] draws 358
+restore (3840, 2160) labels [9, 0, 2] draws 262
+quick (3840, 2160) labels [0, 2] draws 394
+recovered (3840, 2160) labels [0, 2] draws 394
+Restored in process 4592 from Осень 1465
+Archive captures complete, failed false

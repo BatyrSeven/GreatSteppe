@@ -5,6 +5,7 @@ const Orbit=preload("res://valley/orbit.gd")
 var scenery:=preload("res://valley/scenery.gd").new()
 const Places=preload("res://valley/places.gd")
 @onready var places: Places=$Settlements
+var session:=preload("res://valley/session_menu.gd").new()
 var march:=preload("res://valley/march.gd").new()
 var columns:=preload("res://valley/columns.gd").new()
 var orders:=preload("res://valley/orders.gd").new()
@@ -40,12 +41,13 @@ func _ready() -> void:
 	print("Shu valley loaded V3.6 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
+	else: session.call_deferred("start")
 
 func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -109,6 +111,8 @@ func setup() -> void:
 	command_window.setup(self,march)
 	$HUD.add_child(battle_window)
 	battle_window.setup(self,march)
+	$HUD.add_child(session)
+	session.setup(self,march)
 	get_viewport().size_changed.connect(layout)
 	layout()
 
@@ -155,6 +159,7 @@ func layout() -> void:
 	if battle_window.panel: battle_window.draw_window()
 	if command_window.visible: command_window.layout()
 	if budget_window.visible: budget_window.layout()
+	if session.visible: session.call_deferred("layout")
 	sync()
 
 func mark(control: Button, active: bool) -> void:
@@ -188,7 +193,7 @@ func go(level: int) -> void:
 	sync()
 
 func pastures_visible() -> bool:
-	return not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or map_text.selected in [3,4,5])
+	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or map_text.selected in [3,4,5])
 
 func show_detail() -> void:
 	places.update_camp(march.realm,field,scenery)
@@ -341,12 +346,16 @@ func toggle_help(is_menu:=false) -> void:
 		label(help,rows[j][0],26,113+j*30,188,28,16,GOLD,strong)
 		label(help,rows[j][1],212,113+j*30,288,28,16)
 	button(help,"Вернуться к карте",25,455,263,42,toggle_help,"","active")
-	button(help,"Выйти из игры",304,455,190,42,get_tree().quit,"","flat")
+	button(help,"Меню похода",304,455,190,42,menu,"","flat")
 
 func menu() -> void:
-	toggle_help(true)
+	session.open()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if session.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			session.shortcut(event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key=event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode
 		if orders.aiming and key not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
@@ -369,6 +378,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key==KEY_ESCAPE: diplomacy.back()
 			elif key==KEY_F2: diplomacy.close()
 			return
+		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_F5:
+				session.quick_save()
+				return
+			if key==KEY_F9:
+				session.quick_load()
+				return
 		if key==KEY_F3 and not hidden_ui:
 			budget_window.open()
 			return
@@ -431,6 +447,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
+	if session.visible: return
 	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
 		if event is InputEventMouseMotion:

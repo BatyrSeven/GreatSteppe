@@ -7,6 +7,8 @@ var suffix:=""
 var failed:=false
 
 func _initialize() -> void:
+	# Avoid hover popups at the desktop pointer intercepting synthetic clicks.
+	ProjectSettings.set_setting("gui/timers/tooltip_delay_sec",600.)
 	call_deferred("capture")
 
 func shot(id: String) -> void:
@@ -14,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v360-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v370-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -527,6 +529,101 @@ func clan_council() -> void:
 		push_error("Clan banner or origin missing")
 		failed=true
 
+const Archives=preload("res://valley/archives.gd")
+
+func key(k: Key) -> void:
+	for down in [true,false]:
+		var press:=InputEventKey.new()
+		press.keycode=k
+		press.physical_keycode=k
+		press.pressed=down
+		root.push_input(press,true)
+
+func verify(ok: bool,reason: String) -> bool:
+	if not ok:
+		push_error(reason)
+		failed=true
+	return ok
+
+func run_archive(resume: bool) -> void:
+	var menu: Control=demo.session
+	var m=demo.march
+	var folder: String=OS.get_environment("GREAT_STEPPE_QA_PROFILE")
+	if not verify(not folder.is_empty() and menu.saves.folder==folder,"Isolated profile required"): return
+	await shot("continue" if resume else "start-menu")
+	if not verify(menu.front and menu.visible and menu.enabled,"Title screen missing"): return
+	var expected_file:=folder.path_join("expected.json")
+	var codec:=Archives.Codec.new()
+	if not resume:
+		if not verify(menu.recent==-1,"First run saw a previous slot"): return
+		button_in(menu,"Новый поход")
+		if not verify(not menu.visible and demo.hud.visible,"New campaign button"): return
+		await process_frame
+		key(KEY_F2)
+		button_in(demo.diplomacy.panel,"Торговля  +3")
+		key(KEY_ESCAPE)
+		key(KEY_Q)
+		if not verify(m.selected==1,"Cycle after title"): return
+		key(KEY_ESCAPE)
+		key(KEY_T)
+		if not verify(m.season==1 and menu.saves.find(5).has("state"),"Summer automatic slot"): return
+		key(KEY_T)
+		if not verify(m.season==2 and menu.saves.find(6).has("state"),"Autumn automatic slot"): return
+		key(KEY_Q)
+		key(KEY_1)
+		await create_timer(.6).timeout
+		key(KEY_F5)
+		if not verify(menu.saves.find(0).has("state"),"Quick slot by hotkey"): return
+		key(KEY_ESCAPE)
+		key(KEY_ESCAPE)
+		await shot("pause")
+		if not verify(menu.visible and menu.panel,"Pause from map"): return
+		button_in(menu.panel,"Сохранить поход")
+		await shot("write")
+		var slot: Button=menu.panel.get_node_or_null("Slot1")
+		if not verify(slot!=null,"Manual slot not available"): return
+		click(slot.get_global_rect().get_center())
+		if not verify(not menu.visible and menu.saves.find(1).has("state"),"Manual save"): return
+		var state:=Archives.State.capture(m,menu.view_state())
+		var forecast: Dictionary=m.forecast()
+		var copy:=Archives.March.new()
+		copy.start(demo.field.navigation,demo.field.trail)
+		if not verify(Archives.State.restore(copy,state),"Independent reload"): return
+		copy.end_season()
+		var reference:={"autumn":state,"winter":Archives.State.capture(copy),"forecast":forecast}
+		verify(Archives.write_file(expected_file,codec.write(reference)),"Write replay reference")
+		print("Saved in process ",OS.get_process_id()," at ",m.date())
+		return
+	if not verify(menu.recent==1,"Most recent slot in new process"): return
+	button_in(menu,"Загрузить поход")
+	await shot("slots")
+	key(KEY_ESCAPE)
+	button_in(menu,"Продолжить")
+	await shot("loaded")
+	var reference:=codec.read(FileAccess.get_file_as_string(expected_file))
+	if not verify(not menu.visible and not menu.front and reference.has("autumn"),"Save failed to load"): return
+	if not verify(Archives.State.capture(m,menu.view_state())==reference.autumn,"State differs after restarting process"): return
+	verify(m.forecast()==reference.forecast,"Economic prediction after restart")
+	key(KEY_T)
+	verify(Archives.State.capture(m)==reference.winter,"Winter after restart")
+	key(KEY_F9)
+	await shot("restore")
+	if not verify(menu.visible and menu.question=="load" and m.season==3,"Quick load asks before replacing winter"): return
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	verify(not menu.visible and m.season==3,"Quick load cancelled without changes")
+	key(KEY_F9)
+	button_in(menu.panel,"Загрузить")
+	await shot("quick")
+	verify(m.selected==1 and m.season==2,"Quick slot restored selected army")
+	key(KEY_F5)
+	verify(Archives.write_file(menu.saves.path(0),'{"version":1'),"Truncate only QA quick save")
+	key(KEY_F9)
+	button_in(menu.panel,"Загрузить")
+	await shot("recovered")
+	verify(menu.saves.last_notice.contains("копии") and m.season==2,"Backup used with visible notice")
+	print("Restored in process ",OS.get_process_id()," from ",m.date())
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -538,11 +635,25 @@ func capture() -> void:
 		expected=Vector2i(2560,1080)
 		suffix="-wide"
 	demo=load("res://valley/valley.tscn").instantiate()
+	var archive:=OS.get_cmdline_user_args().has("--archive") or OS.get_cmdline_user_args().has("--resume")
+	if archive:
+		var profile:=OS.get_environment("GREAT_STEPPE_QA_PROFILE")
+		if profile.is_empty():
+			push_error("Separate QA profile required")
+			quit(1)
+			return
+		demo.session.saves=Archives.new(profile)
 	root.add_child(demo)
+	if archive: current_scene=demo
 	await process_frame
 	root.mode=Window.MODE_WINDOWED
 	root.size=expected
 	await process_frame
+	if archive:
+		await run_archive(OS.get_cmdline_user_args().has("--resume"))
+		print("Archive captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
 	if OS.get_cmdline_user_args().has("--clans"):
 		await clan_council()
 		print("Clan captures complete, failed ",failed)
