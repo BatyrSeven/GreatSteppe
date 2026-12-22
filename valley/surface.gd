@@ -90,6 +90,26 @@ static func water_span(a: Vector2,b: Vector2) -> Vector4:
 	var axis:=(b-a)*.1
 	return Vector4(centre.x,centre.y,axis.x,axis.y)
 
+## Purely visual and audio contacts. The strategic move already has its cost.
+signal stepped(point: Vector3,forward: Vector3,walker: StringName,material: int)
+enum Terrain { GRASS, ROAD, ROCK, WATER, TIMBER }
+
+func footfall(point_on_ground: Vector3,forward: Vector3,walker: StringName) -> void:
+	var p:=Vector2(point_on_ground.x,point_on_ground.z)
+	var y:=support(p).y
+	var kind:=Terrain.GRASS
+	if y<-.012:
+		kind=Terrain.WATER
+	elif y<1.3:
+		var frame:=Routes.World.deck(p)
+		if absf(frame.x)<4.69 and absf(frame.y)<1.19: kind=Terrain.TIMBER
+	if kind==Terrain.GRASS:
+		var cell:=navigation[Routes.cell(p)]&15
+		if cell==3: kind=Terrain.ROAD
+		elif cell>=6: kind=Terrain.ROCK
+	var flat:=Vector3(forward.x,0.,forward.z).normalized()
+	stepped.emit(Vector3(p.x,y,p.y),flat,walker,kind)
+
 # Match both borders of every neighbouring patch. Even where a coarse outer
 # strip meets the fine grid, the shared edge always has identical vertices.
 func ground_mesh(span: Vector2,level: int,block: int) -> PlaneMesh:

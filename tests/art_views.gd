@@ -72,6 +72,11 @@ var shots: Dictionary={
 	"winter-valley":[Vector2(0,-6),1.5,64.,44.,0.],
 	"autumn-valley":[Vector2(0,-6),1.5,64.,44.,0.],
 	"gorge":[Vector2(3,-39),4.,32.,37.,-.08],
+	"canter":[Vector2(-11,10),2.52,13.,34.,-.61],
+	"winter-ride":[Vector2(-11,10),2.59,13.,34.,-.61],
+	"on-foot":[Vector2(13,-7),1.75,13.,34.,.65],
+	"camels-dust":[Vector2(-15.,0.),1.55,13.,34.,-.252],
+	"wake":[Vector2(-6.34,26.),1.13,13.,39.,.614],
 	"riders":[Vector2(-11,10),2.98,13.,34.,.611],
 	"mixed":[Vector2(-11,10),2.53,13.,34.,.27],
 	"leader":[Vector2(-11,10),2.73,13.,34.,-.81],
@@ -90,6 +95,31 @@ var shots: Dictionary={
 }
 func _initialize() -> void:
 	call_deferred("shoot")
+
+func footfalls(label: String,s: Array) -> void:
+	var army: Node=game.columns
+	var caravan: Node=game.places.caravan
+	var creek:=label in ["wading","winter-ford","river-foot","wake"]
+	var guard:=label in ["river-foot","on-foot"]
+	var drag:=label=="camels-dust"
+	if not creek and not drag and label not in ["canter","winter-ride","on-foot"]: return
+	var centre: Vector2=Vector2(-4.,26.) if creek else s[0]
+	var distance: float=caravan.distance
+	var angle:=PI if guard else .0
+	var actor:=2 if guard else 1
+	var speed:=16. if creek else 14.
+	var dt:=1./60.
+	var phase:=.373 if label=="wake" else 1.31
+	for i in range(-36,1):
+		if drag:
+			caravan.distance=distance+i*dt*caravan.SPEED
+			caravan.pose(true)
+		else:
+			var p:=centre+Vector2.from_angle(-angle)*i*dt*speed
+			army.progress=phase+i*dt*(1.364*2.38 if guard else 2.08*2.84)
+			army.pose(actor,p,angle,true)
+		game.traces.advance(dt,s[0],s[2],game.frost,game.march.season)
+	print("STEP ",label," instances ",game.traces.used)
 
 func shoot() -> void:
 	var args:=OS.get_cmdline_user_args()
@@ -189,7 +219,10 @@ func shoot() -> void:
 		cam.focus=focus
 		cam.aim()
 		game.sync()
-		for i in 5: await RenderingServer.frame_post_draw
+		game.traces.clear()
+		for i in 4: await RenderingServer.frame_post_draw
+		footfalls(label,s)
+		await RenderingServer.frame_post_draw
 		var img:=root.get_texture().get_image()
 		if img.get_size()!=viewport or img.save_png(output+"/"+label+".png")!=OK:
 			push_error("Image capture "+label)

@@ -2,6 +2,7 @@ extends "res://ui/kit.gd"
 
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
+var traces:=preload("res://valley/tread.gd").new()
 var scenery:=preload("res://valley/scenery.gd").new()
 const Places=preload("res://valley/places.gd")
 @onready var places: Places=$Settlements
@@ -38,6 +39,8 @@ func _ready() -> void:
 	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.Grazing.spots))
 	add_child(columns)
 	columns.setup(field,march,places.art)
+	add_child(traces)
+	traces.prepare(field)
 	view.ground=field
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
@@ -90,6 +93,7 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
+	traces.advance(dt,view.focus,view.size,frost,march.season)
 	daylight()
 	places.caravan.palette(atlas)
 	columns.palette(atlas)

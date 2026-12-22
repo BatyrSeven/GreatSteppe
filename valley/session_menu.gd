@@ -195,6 +195,8 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	game.orders.delivering=false
 	game.columns.finish()
 	game.places.caravan.restart()
+	game.traces.clear()
+	game.scenery.weather(-1.,sim.season)
 	game.winter=sim.season%4==3
 	game.frost=float(game.winter)
 	game.layer=v.get("layer",0)

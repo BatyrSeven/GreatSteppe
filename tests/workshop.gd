@@ -378,6 +378,89 @@ func troops() -> void:
 	army.refresh()
 
 
+func footsteps() -> void:
+	const S=preload("res://valley/surface.gd")
+	var f: RefCounted=demo.field
+	var fx: MultiMeshInstance3D=demo.traces
+	var army: Node=demo.columns
+	var camel: Node=demo.places.caravan
+	var events: Array[Array]=[]
+	var on_step:=func(p: Vector3,d: Vector3,w: StringName,k: int) -> void: events.append([p,d,w,k])
+	f.stepped.connect(on_step)
+	demo.places.detail_for(65.)
+	army.detail_for()
+	fx.clear()
+	var samples: Dictionary={}
+	# Exact cycles of the imported clips, including duplicate seeks and stopping.
+	expect(demo.march.pack(),"Assemble the wagons for the contact test")
+	army.refresh()
+	for tuple in [[army.columns[1].get_child(0),"Rider",4],[army.columns[2].get_child(0),"Guard",2],
+			[camel.animals[0],"Camel",4],[army.columns[0].get_child(1),"Draught",4]]:
+		var figure: Node3D=tuple[0]
+		var at:=figure.global_transform
+		figure.global_transform=Transform3D(Basis.IDENTITY,f.support(Vector2(-11.,10.)))
+		figure.detail_for(0)
+		figure.walk(0.)
+		events.clear()
+		for i in range(1,121):
+			figure.walk(figure.step*i/60.)
+			figure.walk(figure.step*i/60.)
+		samples[tuple[1]]=events.size()
+		expect(events.size()==2*tuple[2],"One landing per leg per gait "+tuple[1]+" got "+str(events.size()))
+		for e in events:
+			expect(e[1].is_equal_approx(Vector3.RIGHT) and e[2]==tuple[1],"Correct stride and heading")
+			expect(absf(f.support(Vector2(e[0].x,e[0].z)).y-e[0].y)<.001,"Impact on terrain")
+		events.clear()
+		figure.rest()
+		for i in 30: figure._process(.04)
+		figure.detail_for(2)
+		for i in 16: figure.walk(figure.step*i/7.)
+		expect(events.is_empty(),"Rest and distant animation are quiet "+tuple[1])
+		figure.rest()
+		figure.detail_for(0)
+		figure.global_transform=at
+	demo.march.campaign(1465)
+	army.refresh()
+	var types: Dictionary={}
+	for id in [1,2]:
+		for start in [Vector2(-6.,0.),Vector2(-12.,26.),Vector2(-27.,0.),Vector2(-14.,10.)]:
+			var end: Vector2=start+Vector2(16.,0.)
+			events.clear()
+			fx.clear()
+			fx.advance(.1,(start+end)*.5,20.,.0,0)
+			demo.march.forces[id].p=end
+			army.play_orders([{"actor":id,"path":PackedVector2Array([start,end])}])
+			var maximum:=0
+			for frame in 103:
+				if army.active<0: break
+				army.tick(.01)
+				fx.advance(.01,(start+end)*.5,20.,.0,0)
+				maximum=maxi(maximum,fx.used)
+			expect(army.active<0 and events.size()>8 and maximum>2,"React to an ordinary move")
+			expect(fx.multimesh.visible_instance_count==fx.used and maximum<=fx.LIMIT,"Instance budget")
+			fx.advance(1.01,(start+end)*.5,20.,.0,0)
+			expect(fx.used==0 and not fx.visible and fx.multimesh.visible_instance_count==0,"Expire all effects")
+			for event in events:
+				var kind: int=event[3]
+				types[kind]=types.get(kind,0)+1
+				if kind==S.Terrain.WATER: expect(event[0].y<-.01,"Splash just at river")
+				if kind==S.Terrain.TIMBER: expect(event[0].y>.5,"Wood impact on deck")
+	for key in [S.Terrain.WATER,S.Terrain.TIMBER,S.Terrain.GRASS,S.Terrain.ROAD]:
+		expect(types.get(key,0)>6,"Audible surface "+str(key))
+	print("Foot strikes over two cycles ",samples,". Surfaces over eight orders ",types)
+	fx.advance(.1,Vector2.ZERO,15.,.0,0)
+	fx.touch(Vector3(64.,1.,5.),Vector3.RIGHT,&"Guard",S.Terrain.GRASS)
+	fx.touch(Vector3.ZERO,Vector3.RIGHT,&"Rider",S.Terrain.TIMBER)
+	expect(fx.used==0,"Cull distant effects and avoid dust on wood")
+	for i in 120: fx.touch(Vector3.ZERO,Vector3.RIGHT,&"Rider",S.Terrain.WATER)
+	fx.advance(.05,Vector2.ZERO,15.,.9,3)
+	expect(fx.used==fx.LIMIT and fx.visible,"Bounded wakes")
+	fx.advance(.01,Vector2.ZERO,120.,.9,3)
+	expect(fx.used==0 and not fx.visible,"Clear wakes in atlas")
+	f.stepped.disconnect(on_step)
+	demo.march.campaign(1465)
+	army.refresh()
+
 func crossing_water() -> void:
 	var army: Node=demo.columns
 	var field: RefCounted=demo.field
@@ -705,6 +788,7 @@ func test() -> void:
 	wagons()
 	troops()
 	crossing_water()
+	footsteps()
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	load_old_city()

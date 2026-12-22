@@ -5,6 +5,8 @@ var ground: Surface
 var rig: Skeleton3D
 var legs: Array[PackedInt32Array]=[]
 var sole: Array[Vector3]=[]
+# Treat feet already on the ground when the clip starts as planted.
+var planted:=-1
 var chest: int
 var chest_offset:=Vector3.ZERO
 var lengths:=PackedFloat32Array()
@@ -50,13 +52,21 @@ static func joint(a: Vector3,b: Vector3,elbow: Vector3,d1: float,d2: float) -> V
 	if across.length_squared()<.000001: across=direction.cross(Vector3.BACK)
 	return a+direction*forward+across.normalized()*height
 
-func adjust(frame: Transform3D) -> void:
+func adjust(frame: Transform3D,walker: StringName=&"") -> void:
+	var contacts:=0
 	var up:=frame.basis.inverse()*Vector3.UP
 	var down:=0.
 	for k in legs.size():
 		var ids:=legs[k]
 		var ankle:=rig.get_bone_global_pose(ids[-1])
 		var foot:=ankle*sole[k]
+		# Measure the strike on the flat clip, then emit the corrected position.
+		if not walker.is_empty():
+			var bit:=1<<k
+			if foot.y>.031: planted&=~bit
+			elif foot.y<.009 and (planted&bit)==0:
+				contacts|=bit
+				planted|=bit
 		var expected:=frame*Vector3(foot.x,0.,foot.z)
 		var p:=Vector2(expected.x,expected.z)
 		targets[k]=clampf(ground.support(p).y-expected.y,-.184,.204)
@@ -96,6 +106,12 @@ func adjust(frame: Transform3D) -> void:
 		var u:=joint(a.origin,goal,b.origin,ab,middle)
 		var v:=joint(u,goal,c.origin,bc,cd)
 		orient(ids,[a,b,c,ankle],[a.origin,u,v,goal])
+
+	if contacts:
+		for k in legs.size():
+			if contacts&(1<<k):
+				var pos:=frame*rig.get_bone_global_pose(legs[k][-1])*sole[k]
+				ground.footfall(pos,frame.basis.x,walker)
 
 func orient(ids: PackedInt32Array,rest: Array[Transform3D],next: Array[Vector3]) -> void:
 	var parent:=rig.get_bone_global_pose(rig.get_bone_parent(ids[0])).basis.get_rotation_quaternion()

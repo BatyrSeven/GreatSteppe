@@ -11,8 +11,10 @@ var rate:=1.
 var timer:=0.
 var step:=1.
 var moving:=false
+var walker: StringName
 
 func dress(source: PackedScene,kind: String,fabric: ShaderMaterial,seed_id: int,stride: float,lod: int) -> void:
+	walker=kind
 	var scene:=source.instantiate()
 	add_child(scene)
 	player=scene.get_node("AnimationPlayer")
@@ -52,16 +54,18 @@ func walk(distance: float) -> void:
 		player.play(&"Pace",0.)
 		moving=true
 	if level==2:
+		if feet: feet.planted=-1
 		gear()
 		return
 	if feet: feet.clear()
 	player.seek(fposmod(distance/step,1.)*player.current_animation_length,true)
-	if feet: feet.adjust(global_transform)
+	if feet: feet.adjust(global_transform,walker)
 	gear()
 
 func rest() -> void:
 	gear()
 	if not moving: return
+	if feet: feet.planted=-1
 	moving=false
 	player.play(&"Rest",.19)
 	timer=0.
