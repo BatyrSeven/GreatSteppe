@@ -218,6 +218,39 @@ class Garden:
             self.needles(blend(root,tip,.72),tip,hue)
         self.needles(main[-3],(.524,.963),c)
 
+    def bulrush(self):
+        # Separate waxy green blades, upright fruit spikes and old bent straw.
+        # Gaps remain between shoots when viewed in front of darker water.
+        rnd=self.rng
+        stalks=[(.248,.149,.78),(.359,.306,.922),(.586,.694,.839),(.681,.824,.734)]
+        for start,tip,h in stalks:
+            low=(start,.009)
+            top=(tip,h)
+            self.stroke(low,top,.0095,tone((169,164,65),rnd.uniform(.694,1.134)),end=.0045)
+            d=tip-start
+            head=along(top,-d*.18,-.128)
+            self.stroke(head,top,.019,(125,69,41),end=.015)
+            self.stroke(top,along(top,d*.073,.048),.0045,(134,103,61),end=.001)
+            self.stroke(along(head,.009,.0),along(top,.006,.0),.004,(194,138,72),end=.001)
+        for i in range(32):
+            foot=(rnd.uniform(.152,.848),.012)
+            angle=(foot[0]-.5)*.56+rnd.uniform(-.128,.128)
+            span=rnd.uniform(.373,.81)
+            bend=rnd.uniform(.025,.215)*(1. if angle>0. else -1.)
+            green=(199,164,82) if i%5==0 else (117,156,55)
+            hue=tone(green,rnd.uniform(.375,1.08))
+            width=rnd.uniform(.008,.021)
+            a=foot
+            for j in range(1,7):
+                u=j/6.
+                x=foot[0]+u*angle*(.61+.27*u)+bend*u*u
+                x=min(.973,max(.024,x))
+                b=(x,foot[1]+span*u-.66*abs(bend)*u**4)
+                w=width*(1.-u**2.54)
+                self.stroke(a,b,width*(1.-((j-1)/6.)**2.54)*1.045,
+                            tone(hue,.633+.436*u),end=max(.00035,w))
+                a=blend(a,b,.928)
+
     def grass(self):
         rnd=self.rng
         for i in range(85 if self.kind!=POPPY else 48):
@@ -234,8 +267,6 @@ class Garden:
                 self.petals(high,rnd.uniform(.038,.061),(203,54,31) if i%3 else (245,207,81))
             if i%3==0 and self.kind==PLUME:
                 self.blade(high,pi*.5+(x-high[0])*2.73,rnd.uniform(.046,.151),.011,tone(STRAW,rnd.uniform(.919,1.327)))
-            if i%4==2 and self.kind==REED:
-                self.blade(high,pi*.5+x-high[0],rnd.uniform(.051,.126),.014,(123,73,33))
 
     def distant(self):
         # More coherent masses for sub-pixel twigs on the atlas. The bole
@@ -265,7 +296,8 @@ class Garden:
         if self.kind in (UPRIGHT,TWIG,BLOSSOM,SCRUB): self.deciduous()
         elif self.kind in (CASCADE,WISP): self.willow()
         elif self.kind in (BOUGH,BRUSH): self.spruce()
-        elif self.kind in (POPPY,PLUME,REED): self.grass()
+        elif self.kind in (POPPY,PLUME): self.grass()
+        elif self.kind==REED: self.bulrush()
         elif self.kind in (SPIRE,SPRUCE,CURTAIN,ORCHARD): self.distant()
         else:
             loops=noise(u,v,8,4,61)*.013+noise(u,v,27,17,7)*.004

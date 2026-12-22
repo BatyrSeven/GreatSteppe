@@ -621,10 +621,10 @@
     {
       "id": "woods-glb",
       "path": "valley/art/workshop/woods.glb",
-      "role": "Schrenk-like spruce, poplar, willow, apple and four understorey types",
+      "role": "Schrenk-like spruce, poplar, willow, apple, bulrush and steppe herbs",
       "status": "tested in Godot",
-      "sha256": "287FBD8A057571A92538593D396AD86FDC6194D92087A44B27E3EFA990B465D1",
-      "bytes": 875792,
+      "sha256": "EEE732481D35C96C2265986D894FC56AF638350843AC8BD73AD0F161FD3D738B",
+      "bytes": 880436,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
@@ -645,8 +645,8 @@
           "PoplarNear": 2508,
           "PoplarVillage": 208,
           "RushFar": 4,
-          "RushNear": 24,
-          "RushVillage": 8,
+          "RushNear": 96,
+          "RushVillage": 24,
           "ShrubFar": 6,
           "ShrubNear": 104,
           "ShrubVillage": 16,
@@ -654,7 +654,7 @@
           "WillowNear": 3198,
           "WillowVillage": 550
         },
-        "cutouts": "Two-sided leaf clusters with separate winter branch masks. Closed trunks and main branches, cubic Hermite interpolation near camera."
+        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and main branches. Tapered bulrush roots."
       },
       "visual_locks": [
         "scale",
@@ -676,7 +676,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-twigs.txt"
+        "evidence": "docs/qa/v700-bulrush.txt"
       }
     },
     {
@@ -726,8 +726,8 @@
       "path": "valley/art/workshop/thicket.png",
       "role": "Bark and foliage cutouts, albedo with coverage in A",
       "status": "tested in Godot",
-      "sha256": "414C26919F6EC037247CE40197E990DE87E995F85EA04866715CEB85BF2D8FD0",
-      "bytes": 3460688,
+      "sha256": "A26F920E0E801F57297D6A2A1DB57E5D384573B9251DC05AB121DB7EE4F14DAB",
+      "bytes": 3462339,
       "technical": {
         "format": "RGBA8",
         "pixels": [
@@ -758,7 +758,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-groves.txt"
+        "evidence": "docs/qa/v700-bulrush.txt"
       }
     },
     {
@@ -766,8 +766,8 @@
       "path": "valley/art/workshop/veins.png",
       "role": "Leaf relief. RG tangent slopes, B roughness, A winter branches",
       "status": "tested in Godot",
-      "sha256": "7C8EAC6BF83FA48EFAE282168BFFDFC10F649DC775A17C069C84E77E191CAC7A",
-      "bytes": 5382998,
+      "sha256": "2F9096F09DFFA3B0C51D7F7121C1E24082BB2F26F2582591B24EBFF6411C5FB2",
+      "bytes": 5368376,
       "technical": {
         "format": "RGBA8",
         "pixels": [
@@ -798,7 +798,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-twigs.txt"
+        "evidence": "docs/qa/v700-bulrush.txt"
       }
     },
     {

@@ -68,7 +68,9 @@ class Plant(Sculpt):
             line=[]
             for i in range(columns+1):
                 k=2.*i/columns-1.
-                p=mid+side*k-UP*(fold*k*k*(.27+.73*t))
+                spread=.067+.933*(1.-(1.-t)**3.) if tile==REED else 1.
+                p=mid+side*k*spread-UP*(fold*k*k*(.27+.73*t))
+                if tile==REED: p-=axis.cross(side)*(.317*k*k*t)
                 line.append((p,uv(tile,(k+1.)*.5,t),scale_tint(tone,.574+.48*t)))
             grid.append(line)
         self.sheets.append(grid)
@@ -273,12 +275,13 @@ def tuft(m,tile):
     rush=tile==REED
     for i in range(([6,4,2] if rush else [4,3,2])[m.level]):
         arm=direction(i*2.402)
-        base=-UP*(.255 if rush else .108)+arm*(.003+i*.023)
-        high=m.rand(.946,1.424) if rush else m.rand(.389,.653)
-        axis=UP*high+arm*high*.466
+        base=-UP*(.372 if rush else .108)+arm*(.003+i*(.005 if rush else .023))
+        high=m.rand(1.162,1.572) if rush else m.rand(.389,.653)
+        axis=UP*high+arm*high*(m.rand(.096,.353) if rush else .466)
         span=m.rand(.64,1.09) if rush else .788
-        m.spray(tile,base,axis,arm.cross(UP),span,UP*.092,0.,m.rand(.858,1.079),
-                (1,2) if not m.level and rush else (1,1))
+        bow=-arm*.063 if rush else UP*.092
+        m.spray(tile,base,axis,arm.cross(UP),span,bow,.082 if rush else 0.,m.rand(.858,1.079),
+                ((2,4),(1,3),(1,1))[m.level] if rush else (1,1))
 
 
 def author():

@@ -38,6 +38,11 @@ void vertex() {
 		VERTEX.xz*=1.-.24*frost;
 		flex*=1.-.56*frost;
 	}
+	if (tile==9) {
+		// In the wind only the upper, exposed parts of water plants bend.
+		flex*=smoothstep(.0,.76,VERTEX.y)*.684;
+		VERTEX.y-=.078*frost;
+	}
 	if (tile==8) VERTEX.y=(VERTEX.y-.19*frost)*meadow*(1.-.77*atlas);
 	// A leafless crown catches less wind, the smaller branch stays attached.
 	if (tile<9) flex*=1.-.538*frost*float(tile>=3);
@@ -75,6 +80,10 @@ void fragment() {
 	threshold*=1.-distance_loss*.51*drop;
 	// Projected hanging twigs need a little extra width below one pixel.
 	if (tile==4 || tile==5) threshold*=1.-.39*drop*smoothstep(1.9,8.4,span);
+	if (tile==9) {
+		float thin=1.-smoothstep(.19,.72,fract(UV.y*4.));
+		threshold=mix(.422,.221,thin)*mix(1.,.672,smoothstep(3.,14.,span));
+	}
 	float stipple=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
 	if(cover<threshold || stipple<smoothstep(.11,.731,screen)) discard;
 	if (!FRONT_FACING && tile!=0) NORMAL=-NORMAL;
@@ -101,7 +110,19 @@ void fragment() {
 	} else if (tile==10) {
 		ALBEDO=mix(mix(ALBEDO,grass,.681),leaf.rgb,pink*bloom);
 	}
-	if (tile>=9 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
+	if (tile==9) {
+		float height=1.-fract(UV.y*4.);
+		float head=smoothstep(.013,.096,leaf.r-leaf.g)*smoothstep(.57,.71,height);
+		float strand=clamp(dot(leaf.rgb,vec3(.431,.497,.072)),.0,.835);
+		vec3 wax=mix(vec3(.157,.245,.086),vec3(.597,.649,.226),strand*1.419);
+		vec3 dried=mix(vec3(.246,.154,.081),vec3(.711,.634,.492),strand*1.358);
+		vec3 reed=mix(wax,dried,clamp(.133+autumn*.638+frost+.217*dye+.23*summer,.0,1.));
+		reed=mix(reed,vec3(.268,.143,.071)*(.873+.248*dye),head);
+		float ice=smoothstep(.731,.883,height+.077*(leaf.g-.5));
+		reed=mix(reed,vec3(.813,.834,.87),frost*ice*(.19+.283*top));
+		ALBEDO=reed*mix(.434,1.079,smoothstep(.19,.756,height))*(.819+.172*dye);
+		EMISSION=ALBEDO*.041;
+	} else if (tile==10 || tile==11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
 	float cartography=smoothstep(.25,.95,atlas)*mix(.114,.957,small*small);
 	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),
 		vec3(.57,.506,.314)*(.899+.338*brightness),cartography);

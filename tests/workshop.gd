@@ -993,16 +993,35 @@ func groves() -> void:
 	var max_error:=.0
 	var in_road:=0
 	var zones:={}
+	var roots:=PackedVector3Array()
+	var rush: ArrayMesh=forest.templates["RushNear"]
+	var vertices: PackedVector3Array=rush.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for point: Vector3 in vertices:
+		if point.y<-.245: roots.append(point)
+	var tips:=0
+	var exposed:=0
+	var offset_max:=-INF
 	for i in cells:
 		var kind:=table[2*i]>>10
 		for j in table[i*2+1]:
 			var x:=buf[placed*12+3]
 			var y:=buf[placed*12+7]
 			var z:=buf[placed*12+11]
+			if forest.SPECIES[kind]=="Rush":
+				var a:=buf[placed*12]
+				var b:=buf[placed*12+2]
+				for root_pos in roots:
+					var pos:=Vector3(x+a*root_pos.x+b*root_pos.z,y+buf[placed*12+5]*root_pos.y,z-b*root_pos.x+a*root_pos.z)
+					var diff:=pos.y-maxf(0.,field.altitude(pos.x,pos.z))
+					if diff>0.: exposed+=1
+					offset_max=maxf(offset_max,diff)
+					tips+=1
 			if kind<4: zones[Vector2i(int(floor(x/143.)),int(floor(z/124.)))]=true
 			max_error=maxf(max_error,absf(y-field.altitude(x,z)))
 			if field.routes[4*field.index(x,z)+1]<62: in_road+=1
 			placed+=1
+	print("Rush anchors ",tips," exposed ",exposed," max delta ",offset_max)
+	expect(tips>0 and exposed==0,"Rush roots meet the bank")
 	print("Vegetation and stones ",placed,", occupied forest zones ",zones.size(),", max elevation error ",max_error,", in road ",in_road)
 	expect(placed==count and placed>100000 and zones.size()>=21,"Living regions")
 	expect(max_error<.001,"Heights after float conversion")
