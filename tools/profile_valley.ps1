@@ -28,7 +28,7 @@ $trials = @()
 foreach ($i in 1..$Repeats) {
     $log = "$base-$i.log"
     $arguments = @('--windowed','--resolution',$Resolution,'--disable-vsync','--max-fps','0',
-        '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark')
+        '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark',"--measure-size=$Resolution")
     if ($Motion) { $arguments += '--motion' }
     $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
     try {
@@ -53,6 +53,9 @@ foreach ($i in 1..$Repeats) {
         }
         if (($samples.view -join ',') -ne $expected -or ($samples | Where-Object { $_.frames -ne 240 -or $_.p95 -le 0 -or $_.draws -le 0 })) {
             throw "Missing frames, draws or views. See $log"
+        }
+        if ($null -ne $device.render_scale -and ($device.render_scale -ne 1 -or ($samples | Where-Object { "$($_.width)x$($_.height)" -ne $Resolution -or $_.render_scale -ne 1 }))) {
+            throw "Unexpected scaling or resize during measurement. See $log"
         }
         if ($Motion -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
             throw "Missing motion diagnostics. See $log"

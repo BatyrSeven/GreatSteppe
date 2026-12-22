@@ -44,13 +44,33 @@ static func run(demo: Node) -> void:
 		push_error("The benchmark needs a rendering device")
 		tree.quit(2)
 		return
+	# The OS can clamp the initial window to the work area. Apply the requested
+	# size once the window exists and verify actual rendered pixels below.
+	var initial:=root.size
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--measure-size="): continue
+		var dims:=arg.trim_prefix("--measure-size=").split("x")
+		if dims.size()!=2 or not dims[0].is_valid_int() or not dims[1].is_valid_int():
+			push_error("Invalid benchmark size")
+			tree.quit(2)
+			return
+		var desired:=Vector2i(dims[0].to_int(),dims[1].to_int())
+		if desired.x<640 or desired.y<360 or desired.x>7680 or desired.y>4320:
+			push_error("Benchmark size outside the supported range")
+			tree.quit(2)
+			return
+		if desired!=root.size:
+			await tree.process_frame
+			root.size=desired
+			await tree.process_frame
 	await RenderingServer.frame_post_draw
 	var viewport := root.get_texture().get_image().get_size()
 	print("BENCH ", JSON.stringify({"version":Engine.get_version_info().string,
 		"debug":OS.is_debug_build(), "device":RenderingServer.get_video_adapter_name(),
 		"cpu":OS.get_processor_name(), "vsync":DisplayServer.window_get_vsync_mode(),
 		"fps_limit":Engine.max_fps, "width":viewport.x, "height":viewport.y,
-		"first_frame_ms":Time.get_ticks_msec()}))
+		"first_frame_ms":Time.get_ticks_msec(),"initial_width":initial.x,"initial_height":initial.y,
+		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d}))
 	var motion:=OS.get_cmdline_user_args().has("--motion")
 	var stage:=-1
 	for level: int in VIEWS:
@@ -93,6 +113,11 @@ static func run(demo: Node) -> void:
 			result.peaks=peaks
 			result.peak_draws=max_draws
 			result.peak_primitives=max_primitives
+		# Keep the GPU readback outside the timed interval.
+		var size:=root.get_texture().get_image().get_size()
+		result.width=size.x
+		result.height=size.y
+		result.render_scale=root.scaling_3d_scale
 		print("FRAME ", JSON.stringify(result))
 	print("BENCH_DONE")
 	tree.quit(0)

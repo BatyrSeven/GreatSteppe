@@ -1,0 +1,3 @@
+23.12.2026. Отклонено. Окно 3840×2160 до уточнения фактического размера в benchmark.gd.
+Сценарий profile_valley.ps1 остановил повтор после первого запуска.
+BENCH {"cpu":"Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz","debug":false,"device":"NVIDIA GeForce RTX 3060","first_frame_ms":3065,"fps_limit":0,"height":1369,"version":"4.7.2-stable (official)","vsync":0,"width":3440}
