@@ -331,6 +331,106 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-caravan.txt"
       }
+    },
+    {
+      "id": "wagons-glb",
+      "path": "valley/art/workshop/wagons.glb",
+      "role": "Royal and clan carts, supply cart and shared axle",
+      "status": "tested in Godot",
+      "sha256": "E62DB9F36BDB9736DD5833FB62C626BA7EC9F2A062D994E42B96209D33850EA9",
+      "bytes": 3751080,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "AxleFar": 676,
+          "AxleNear": 4144,
+          "AxleVillage": 1352,
+          "ClanCartFar": 752,
+          "ClanCartNear": 12224,
+          "ClanCartVillage": 4060,
+          "RoyalCartFar": 752,
+          "RoyalCartNear": 12224,
+          "RoyalCartVillage": 4060,
+          "SupplyFar": 820,
+          "SupplyNear": 5472,
+          "SupplyVillage": 3160
+        },
+        "axle_pivot": [
+          0,
+          0.57,
+          0
+        ],
+        "tire_radius": 0.57,
+        "half_track": 0.854
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/wagons.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-wagons.txt"
+      }
+    },
+    {
+      "id": "draught-glb",
+      "path": "valley/art/workshop/draught.glb",
+      "role": "Draught camel in a fitted leather harness",
+      "status": "tested in Godot",
+      "sha256": "5E87E96DC00D86B0B9CBF18CEFCAE4CA074F1F713D3B062E5F07DAC7926FA5A3",
+      "bytes": 1502336,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "DraughtFar": 1814,
+          "DraughtNear": 11982,
+          "DraughtVillage": 5400
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py and tools/art/caravan.py, 22 bones, 30 fps",
+        "units_per_stride": 1.48
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/wagons.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-wagons.txt"
+      }
     }
   ]
 }

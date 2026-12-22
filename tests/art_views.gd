@@ -17,6 +17,10 @@ var shots: Dictionary={
 	"otyrar":[Vector2(-136,139),4.2,13.,37.,.51],
 	"koksu":[Vector2(170,-87),4.21,13.,35.,-.33],
 	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
+	"wagon":[Vector2(-24.98,6.4),3.15,13.,34.,-.41],
+	"wagon-front":[Vector2(-24.98,6.4),3.15,13.,34.,.507],
+	"wagon-road":[Vector2(-14.,0.),2.43,13.,36.,-.21],
+	"wagon-span":[Vector2(.221,.0),2.61,13.,34.,.231],
 	"camels":[Vector2(-15.,0.),1.55,13.,34.,-.252],
 	"camels-close":[Vector2(-15.,0.),1.55,13.,34.,.581],
 	"camels-pass":[Vector2(39.,-32.),1.55,13.,36.,-.41],
@@ -68,6 +72,22 @@ func shoot() -> void:
 			quit(1)
 			return
 		var s: Array=shots[label].duplicate()
+		if label.begins_with("wagon"):
+			if not game.march.realm.packed:
+				if not game.march.pack():
+					push_error(game.march.message)
+					quit(1)
+					return
+				game.columns.refresh()
+				game.places.update_camp(game.march.realm,game.field,game.scenery)
+			var moving:=label in ["wagon-road","wagon-span"]
+			var path: Vector2=(s[0]+Vector2(1.24,0.)) if moving else game.march.realm.camp
+			game.columns.progress=9.3 if moving else 0.
+			game.columns.pose(0,path,0.,moving)
+		elif game.march.realm.packed:
+			game.march.campaign(950)
+			game.columns.refresh()
+			game.places.update_camp(game.march.realm,game.field,game.scenery)
 		if label.begins_with("camels"):
 			var caravan: Node=game.places.caravan
 			caravan.playing=false

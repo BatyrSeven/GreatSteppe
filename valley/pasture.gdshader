@@ -168,8 +168,8 @@ void fragment(){
 	}
 	if (show_march && moving_camp && dot(convoy_frame.zw,convoy_frame.zw)>.5) {
 		vec2 delta=p-convoy_frame.xy;
-		vec2 local=vec2(dot(delta,convoy_frame.zw)+1.18,dot(delta,vec2(-convoy_frame.w,convoy_frame.z)));
-		float dist=abs(length(local/vec2(5.59,1.86))-1.);
+		vec2 local=vec2(dot(delta,convoy_frame.zw)+1.29,dot(delta,vec2(-convoy_frame.w,convoy_frame.z)));
+		float dist=abs(length(local/vec2(5.92,1.96))-1.);
 		float pixel=max(.006,fwidth(dist));
 		ground=mix(ground,vec3(.035,.055,.052),1.-smoothstep(1.48*pixel,2.38*pixel,dist));
 		ground=mix(ground,vec3(1.,.73,.26),1.-smoothstep(.53*pixel,1.28*pixel,dist));

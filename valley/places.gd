@@ -1,5 +1,7 @@
 extends Node3D
-const Nomads=preload("res://valley/nomads.gd")
+const Wagon=preload("res://valley/wagon.gd")
+var teams: Dictionary={}
+var terrain: RefCounted
 const Caravan=preload("res://valley/caravan.gd")
 const World=preload("res://valley/geography.gd")
 var outposts: Dictionary={}
@@ -24,6 +26,7 @@ var wheels:=MeshInstance3D.new()
 const Homes=preload("res://valley/households.gd")
 
 func build(field: RefCounted,scenery: RefCounted) -> void:
+	terrain=field
 	specs=field.sites
 	art.steam.set_shader_parameter("eddies",field.detail)
 	art.hearth.set_shader_parameter("eddies",field.detail)
@@ -46,10 +49,11 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 					fold.hide()
 				if s.id=="tribe":
 					clan_tents=node.mesh
-					clan_cart=Nomads.new().cart(true,true)
-					wheels.mesh=Nomads.new().axle()
-					wheels.material_override=clay
-					wheels.position.y=.57
+					clan_cart=art.model("ClanCart")
+					wheels.mesh=art.model("Axle")
+					wheels.material_override=art.fabric
+					wheels.position.y=Wagon.RADIUS
+					wheels.hide()
 					node.add_child(wheels)
 				node.scale=Vector3.ONE*k
 				standards[10 if s.id=="tribe" else 9]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,s.id=="tribe")
@@ -80,8 +84,8 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
 			var axle:=MeshInstance3D.new()
 			axle.mesh=wheels.mesh
-			axle.material_override=clay
-			axle.position.y=.57
+			axle.material_override=art.fabric
+			axle.position.y=Wagon.RADIUS
 			axle.visible=false
 			node.add_child(axle)
 			travel_wheels[id]=axle
@@ -105,9 +109,13 @@ func detail_for(pixels: float) -> void:
 	clan_tents=art.model("Clan")
 	for child: MeshInstance3D in [stall,fold,herd]:
 		child.mesh=art.model(child.name)
-	if models[4].mesh!=clan_cart: models[4].mesh=clan_tents
+	clan_cart=art.model("ClanCart")
+	wheels.mesh=art.model("Axle")
+	models[4].mesh=clan_cart if wheels.visible else clan_tents
 	for id: int in World.KIN:
-		if outposts[id].mesh!=clan_cart: outposts[id].mesh=clan_tents
+		travel_wheels[id].mesh=wheels.mesh
+		outposts[id].mesh=clan_cart if travel_wheels[id].visible else clan_tents
+	for camel: Node3D in teams.values(): camel.detail_for(art.level)
 
 func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
 	# Soft contact under painted miniatures. Coordinates are local to the central valley.
@@ -148,6 +156,8 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 		if not node.visible: continue
 		var inverse:=node.transform.affine_inverse()
 		var bounds:=node.get_aabb()
+		if id in teams and teams[id].visible:
+			bounds=bounds.merge(inverse*teams[id].transform*AABB(Vector3(-1.1,-.055,-.48),Vector3(2.625,2.381,.96)))
 		if art.palaces.has(id): bounds=bounds.merge(art.palaces[id].get_aabb())
 		if id==Homes.CAMP:
 			for part: MeshInstance3D in [herd,stall,fold]:
@@ -163,10 +173,15 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 func standard_at(id: int,moving: bool) -> void:
 	var flag: MeshInstance3D=standards[id]
 	var model: MeshInstance3D=models[4] if id==10 else outposts[id]
-	model.material_override=clay if moving else art.fabric
+	model.material_override=art.fabric
+	if moving and not teams.has(id):
+		teams[id]=Wagon.puller(self,terrain,art,id)
+	if teams.has(id):
+		teams[id].visible=moving
+		if not moving: teams[id].rest()
 	# The cloth scales with its carrier, but mast height is in local model units.
 	flag.scale=Vector3.ONE*(.66 if moving else 1.)
-	var base:=Nomads.WAGON_POST if moving else Workshop.FLAGS_AT
+	var base:=Wagon.POST if moving else Workshop.FLAGS_AT
 	flag.position=base+Vector3.UP*(2.78 if moving else 4.93)+flag.basis.x*(.905*Workshop.SIZE)
 
 func update_regions(r: Homes,field: RefCounted) -> void:
@@ -177,7 +192,7 @@ func update_regions(r: Homes,field: RefCounted) -> void:
 		var data: Dictionary=specs[id-FIRST]
 		tents.position=Vector3(pos.x,World.info[id].h,pos.y)
 		tents.mesh=clan_tents
-		tents.rotation.y=0.
+		tents.rotation=Vector3.ZERO
 		tents.scale=Vector3.ONE*.561
 		travel_wheels[id].visible=false
 		standard_at(id,false)
@@ -228,11 +243,14 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	standard_at(10,moving)
 	other.scale=Vector3.ONE*(1. if moving else (.561 if home else .406))
 	var altitude: float=2.85 if home else field.altitude(c.p.x,c.p.y)
+	other.rotation=Vector3.ZERO
 	other.position=Vector3(c.p.x,altitude,c.p.y)
+	if moving:
+		Wagon.position(field,other,wheels,teams[10],c.p,0.,0.,false)
 	var data: Dictionary=specs[4]
 	data.title="Обоз Бозтау" if moving else c.TITLE
 	data.x=c.p.x
-	data.y=altitude
+	data.y=other.position.y
 	data.z=c.p.y
 	data.top=4. if moving else (3.655 if home else 2.65)
 	data.approach=[c.gate.x,c.gate.y]

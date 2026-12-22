@@ -13,7 +13,7 @@ func expect(ok: bool,why: String) -> void:
 		failures+=1
 		push_error(why)
 
-func group(key: String,budget: int) -> void:
+func group(key: String,budget: int,base:=.12) -> void:
 	var library: Dictionary=demo.places.art.library
 	var near_bounds:=AABB()
 	var previous:=budget*3+1
@@ -29,7 +29,7 @@ func group(key: String,budget: int) -> void:
 		var bounds:=mesh.get_aabb()
 		if level=="Near": near_bounds=bounds
 		expect((near_bounds.size-bounds.size).abs().length()<near_bounds.size.length()*.24,key+" silhouette in "+level)
-		expect(bounds.position.y<=.12 and bounds.end.y>.27,key+" touches ground in "+level)
+		expect(bounds.position.y<=base and bounds.end.y>.27,key+" base in "+level)
 
 func sites() -> void:
 	var places: Node=demo.places
@@ -50,10 +50,10 @@ func sites() -> void:
 	# A clan on the winter road must not revert to tents as the camera withdraws.
 	places.update_camp(realm,demo.field,demo.scenery,true)
 	places.detail_for(4.)
-	expect(tribe.mesh==places.clan_cart and places.wheels.visible and tribe.material_override==places.clay,"Cart during zoom")
+	expect(tribe.mesh==places.clan_cart and places.wheels.visible and tribe.material_override==places.art.fabric,"Cart during zoom")
 	var flag: MeshInstance3D=places.standards[10]
 	var fastener:=flag.transform*Vector3(-flag.mesh.size.x*.5,0.,0.)
-	var post: Vector3=places.Nomads.WAGON_POST
+	var post: Vector3=places.Wagon.POST
 	expect(Vector2(fastener.x,fastener.z).distance_to(Vector2(post.x,post.z))<.005,"Cloth meets the post")
 	expect(fastener.y+flag.mesh.size.y*flag.scale.y*.5<post.y+3.52,"Cloth fastened below the finial")
 	places.update_camp(realm,demo.field,demo.scenery)
@@ -213,6 +213,64 @@ func caravans() -> void:
 	expect(lead.skins[0].transparency==0. and not lead.moving,"Return to starting point")
 
 
+func wagons() -> void:
+	group("RoyalCart",21000,.54)
+	group("ClanCart",21000,.54)
+	group("Supply",9500,.54)
+	group("Axle",5800)
+	var places: Node=demo.places
+	var army: Node=demo.columns
+	var m: RefCounted=demo.march
+	m.campaign(1465)
+	expect(m.pack(),"Camp before a river crossing")
+	army.refresh()
+	var caravan: Node3D=army.columns[0]
+	character(caravan.get_child(1),17400)
+	var turn:=PackedVector2Array([Vector2(-11,5),Vector2(-7,0),Vector2(-5,0),
+		Vector2(5,0),Vector2(7,0),Vector2(9,-3)])
+	m.forces[0].p=turn[-1]
+	m.realm.camp=turn[-1]
+	army.play_orders([{"path":turn,"actor":0}])
+	var mount_error:=0.
+	var wheel_error:=0.
+	var samples:=0
+	var on_trail:=false
+	var post: Vector3=places.Wagon.POST
+	var hub_radius: float=places.Wagon.RADIUS
+	var spacing: float=places.Wagon.SPACING
+	for frame in 100:
+		places.detail_for([43.,16.,4.,21.][floori(frame/17.)%4])
+		army.detail_for()
+		army.tick(.015)
+		var royal: MeshInstance3D=caravan.get_child(0)
+		var trailer: MeshInstance3D=caravan.get_child(2)
+		var flag: MeshInstance3D=caravan.get_child(4).get_child(0)
+		for dy: float in [-.5465,.5465]:
+			var tip:=flag.global_transform*Vector3(-1.015,dy,0.)
+			var expected:=royal.global_transform*(post+Vector3.UP*(2.78+dy))
+			mount_error=maxf(mount_error,expected.distance_to(tip))
+		for body: MeshInstance3D in [royal,trailer]:
+			var axle: MeshInstance3D=body.get_child(0)
+			if body.mesh!=places.art.model(body.name) or axle.mesh!=places.art.model("Axle"):
+				expect(false,"LOD during relocation")
+			if army.active==0:
+				var travelled: float=army.progress-(spacing if body==trailer else 0.)
+				wheel_error=maxf(wheel_error,absf(angle_difference(axle.rotation.z,-travelled/hub_radius)))
+			if absf(body.global_position.x)<4.36:
+				samples+=1
+				var p:=body.global_position
+				expect(absf(p.z)<.005 and absf(p.y-1.256+.031*p.x*p.x)<.009,"Wheels on the deck")
+				expect(axle.get_aabb().size.z*.5<.94,"Hub clearance")
+		if royal.global_position.z<-.5 and trailer.global_position.x>0. and absf(trailer.global_position.z)<.001:
+			on_trail=true
+	expect(army.active<0 and samples>40 and on_trail,"Rear wheels follow the route around the bend")
+	expect(mount_error<.0001 and wheel_error<.001,"Pennant and rim speed")
+	print("Wagon samples ",samples," flag offset ",mount_error," wheel angle error ",wheel_error)
+	m.campaign(1465)
+	army.refresh()
+	expect(not army.columns.has(0),"No leftover convoy")
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -251,6 +309,7 @@ func test() -> void:
 	cities()
 	rural()
 	caravans()
+	wagons()
 	load_old_city()
 	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")

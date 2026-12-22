@@ -1,6 +1,8 @@
 extends Node3D
 signal joined
-const Nomads=preload("res://valley/nomads.gd")
+const Wagon=preload("res://valley/wagon.gd")
+var art: RefCounted
+var level:=-1
 const Company=preload("res://valley/company.gd")
 const March=preload("res://valley/march.gd")
 const Surface=preload("res://valley/surface.gd")
@@ -16,23 +18,21 @@ var delivery:=-1
 var progress:=0.
 var distance:=0.
 var route:=PackedVector2Array()
+var path_distances:=PackedFloat32Array()
+var parked: Dictionary={}
 var wood:=StandardMaterial3D.new()
 var hide_mat:=StandardMaterial3D.new()
 var leg_mesh:=BoxMesh.new()
 var reach: ImageTexture
 
-func setup(map: Surface, march: March, clay: ShaderMaterial) -> void:
+func setup(map: Surface, march: March, clay: ShaderMaterial,workshop: RefCounted) -> void:
+	art=workshop
 	ground=map
 	sim=march
 	material=clay.duplicate() as ShaderMaterial
 	material.set_shader_parameter("livestock",true)
 	for i in 3: models.append(Company.new().figure(true,false,i))
 	models.append(Company.new().figure(false,true,0))
-	models.append(Nomads.new().cart(true))
-	models.append(Nomads.new().camel(0))
-	models.append(Nomads.new().cart(false))
-	models.append(Nomads.new().camel(3))
-	models.append(Nomads.new().axle())
 	models.append(Company.new().figure(false,false,0))
 	wood.albedo_color=Color("5a3720")
 	hide_mat.albedo_color=Color("633a29")
@@ -56,38 +56,21 @@ static func banner_id(u: Dictionary) -> int:
 func make(u: Dictionary) -> Node3D:
 	var group:=Node3D.new()
 	group.name="Company%d"%u.id
-	var count:=group_size(u)
-	for i in count:
-		var mounted:=count==3 or (count==5 and i<2)
-		var figure:=MeshInstance3D.new()
-		figure.mesh=models[4+i if u.id==0 else (i if mounted else (3 if u.foreign else 9))]
-		figure.material_override=material
-		group.add_child(figure)
-		if u.id==0 and i%2==0:
-			var wheels:=MeshInstance3D.new()
-			wheels.mesh=models[8]
-			wheels.material_override=material
-			wheels.position.y=.57
-			figure.add_child(wheels)
-		elif mounted or u.id==0:
-			var parts:=MultiMesh.new()
-			parts.mesh=leg_mesh
-			parts.transform_format=MultiMesh.TRANSFORM_3D
-			parts.instance_count=12
-			var limbs:=MultiMeshInstance3D.new()
-			limbs.multimesh=parts
-			figure.add_child(limbs)
+	add_child(group)
+	if u.id==0: Wagon.pair(group,ground,art)
+	else: soldiers(group,u)
 	var standard:=Node3D.new()
 	group.add_child(standard)
-	var pole:=MeshInstance3D.new()
-	var mast:=CylinderMesh.new()
-	mast.top_radius=.045
-	mast.bottom_radius=.061
-	mast.height=3.34
-	pole.mesh=mast
-	pole.position.y=2.49
-	pole.material_override=wood
-	standard.add_child(pole)
+	if u.id!=0:
+		var pole:=MeshInstance3D.new()
+		var mast:=CylinderMesh.new()
+		mast.top_radius=.045
+		mast.bottom_radius=.061
+		mast.height=3.34
+		pole.mesh=mast
+		pole.position.y=2.49
+		pole.material_override=wood
+		standard.add_child(pole)
 	var cloth:=MeshInstance3D.new()
 	var fabric:=PlaneMesh.new()
 	fabric.orientation=PlaneMesh.FACE_Z
@@ -103,12 +86,74 @@ func make(u: Dictionary) -> Node3D:
 	group.set_meta("standard",[u.foreign,banner_id(u)])
 	silk.set_shader_parameter("phase",float(u.id))
 	cloth.material_override=silk
-	cloth.position=Vector3(1.013,3.52,0)
+	cloth.position=Vector3(fabric.size.x*.5,3.52,0)
 	standard.add_child(cloth)
-	add_child(group)
 	columns[u.id]=group
 	facing[u.id]=PI if u.foreign else 0.
 	return group
+
+func soldiers(group: Node3D,u: Dictionary) -> void:
+	var count:=group_size(u)
+	for i in count:
+		var mounted:=count==3 or (count==5 and i<2)
+		var figure:=MeshInstance3D.new()
+		figure.mesh=models[i if mounted else (3 if u.foreign else 4)]
+		figure.material_override=material
+		group.add_child(figure)
+		if mounted:
+			var parts:=MultiMesh.new()
+			parts.mesh=leg_mesh
+			parts.transform_format=MultiMesh.TRANSFORM_3D
+			parts.instance_count=12
+			var limbs:=MultiMeshInstance3D.new()
+			limbs.multimesh=parts
+			figure.add_child(limbs)
+
+func detail_for() -> void:
+	if level==art.level: return
+	level=art.level
+	if columns.has(0): Wagon.detail_for(columns[0],art)
+
+func sample_route(at: float) -> Vector2:
+	if route.size()<2: return Vector2.ZERO
+	var last:=clampi(path_distances.bsearch(at),1,route.size()-1)
+	var dir:=route[last-1].direction_to(route[last])
+	return route[last-1]+dir*(at-path_distances[last-1])
+
+func heading_at(at: float,width:=.916) -> float:
+	# Once over a crossing both wheels must remain between the rails.
+	var i:=clampi(path_distances.bsearch(at),1,route.size()-1)
+	var axis:=route[i]-route[i-1]
+	var pt:=sample_route(at)
+	if Surface.Routes.World.deck(pt)==Vector2.INF:
+		axis=sample_route(at+width)-sample_route(at-width)
+	else:
+		var entry:=Surface.Routes.World.deck(route[i-1])
+		var exit:=Surface.Routes.World.deck(route[i])
+		if not entry.is_finite() or not exit.is_finite():
+			axis=sample_route(at+width)-sample_route(at-width)
+	return atan2(-axis.y,axis.x)
+
+func haul(group: Node3D,p: Vector2,angle: float,moving: bool) -> void:
+	var active_path:=moving and active==0 and path_distances.size()>=2
+	for i in 2:
+		var wagon: MeshInstance3D=group.get_child(i*2)
+		var camel: Node3D=group.get_child(i*2+1)
+		var back:=Wagon.SPACING*i
+		var origin:=p-Vector2.from_angle(-angle)*back
+		var bearing:=angle
+		if active_path:
+			if i>0: origin=sample_route(progress-back)
+			bearing=heading_at(progress-back)
+		elif not moving and parked.get("goal",Vector2.INF).is_equal_approx(p):
+			if i>0: origin=parked.trailer
+			bearing=parked.tail if i>0 else parked.nose
+		var along:=progress-back if moving else 0.
+		Wagon.position(ground,wagon,wagon.get_child(0),camel,origin,bearing,along,moving)
+	var royal: MeshInstance3D=group.get_child(0)
+	var banner: Node3D=group.get_child(4)
+	banner.basis=Basis(Quaternion(Vector3.UP,royal.basis.y.normalized()))
+	banner.position=royal.transform*(Wagon.POST+Vector3.UP*2.78)-banner.basis.y*3.52
 
 static func bone(m: MultiMesh,id: int,a: Vector3,b: Vector3,d: float) -> void:
 	var basis:=Basis.looking_at(b-a,Vector3.BACK)
@@ -134,16 +179,16 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 	var group: Node3D=columns[id]
 	group.position=surface(p)
 	facing[id]=angle
+	if id==0:
+		haul(group,p,angle,moving)
+		return
 	var count:=group.get_child_count()-1
 	var turn:=Basis(Vector3.UP,angle)
 	var narrow:=Surface.Routes.World.deck(p)!=Vector2.INF
 	for i in count:
 		var figure: MeshInstance3D=group.get_child(i)
 		var offset:=Vector3.ZERO
-		if id==0:
-			offset.x=[0.,2.32,-4.92,-2.6][i]
-			if i%2==0: figure.get_child(0).rotation.z=-progress/.525
-		elif count==5:
+		if count==5:
 			offset=Vector3(.42,0.,i-.5) if i<2 else Vector3(-1.1,0,(i-3)*.72)
 			if narrow: offset=Vector3(-i*1.32,0,0)
 		elif count==3:
@@ -156,12 +201,13 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 		var phase:=progress*TAU/2.05+i*.41
 		var rise:=.052*absf(sin(phase)) if moving else 0.
 		figure.transform=Transform3D(turn,actual-group.position+Vector3.UP*rise)
-		if count==3 or (count==5 and i<2) or (id==0 and i%2==1): legs(figure,phase,float(moving),rise)
+		if count==3 or (count==5 and i<2): legs(figure,phase,float(moving),rise)
 	group.get_child(count).position=turn*Vector3(.27,0,-.21)
 
 func refresh() -> void:
 	for id: int in columns.keys():
 		if id not in sim.forces and id!=active and not waiting.has(id):
+			if id==0: parked.clear()
 			columns[id].queue_free()
 			columns.erase(id)
 			facing.erase(id)
@@ -204,7 +250,13 @@ func advance_order() -> void:
 	waiting.erase(active)
 	distance=0.
 	progress=0.
-	for i in range(1,route.size()): distance+=route[i-1].distance_to(route[i])
+	path_distances=PackedFloat32Array([0.])
+	for i in range(1,route.size()):
+		distance+=route[i-1].distance_to(route[i])
+		path_distances.append(distance)
+	if active==0:
+		parked={"goal":route[-1],"trailer":sample_route(distance-Wagon.SPACING),
+			"nose":heading_at(distance),"tail":heading_at(distance-Wagon.SPACING)}
 	refresh()
 
 func finish() -> void:

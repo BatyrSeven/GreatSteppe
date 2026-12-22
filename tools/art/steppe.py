@@ -16,7 +16,7 @@ WALNUT = "cf9969"
 FLAG = (-2.15, 0., -1.35)
 
 
-def threshold(m, blue, level, open_door, fine):
+def threshold(m, blue, level, open_door, fine, mobile=False):
     # Cased opening, jambs outside the belt, shadow box and a carved wing.
     m.block((0,.376,1.087), (.496,.74,.042), CEDAR, (.234,.209,.167,0.) if open_door else .26)
     cut = .009 if fine else 0.
@@ -40,6 +40,7 @@ def threshold(m, blue, level, open_door, fine):
                 m.egg((-.195,-.059,.023),(.014,.021,.016),STEEL,BRASS,6,4)
         else:
             m.block((0,.37,1.123),(.451,.655,.04),GATE,.81)
+    if mobile: return
     # At the doorstep geometric medallions and a short woven fringe.
     m.block((0,.012,1.548), (.693,.045,.91), MADDER, (.93,.93,.93,.23), top=RUG)
     if fine:
@@ -49,7 +50,7 @@ def threshold(m, blue, level, open_door, fine):
                    .007,CLOTH,"d3b897",4,end=.011)
 
 
-def yurt(m, pos, k, level, blue=False, yaw=0., tint=1., royal=False, seed=1):
+def yurt(m, pos, k, level, blue=False, yaw=0., tint=1., royal=False, seed=1, mobile=False):
     fine = level==0 and royal
     ropes = level==0 or (royal and level==1)
     segments = (72,36,18)[level] if royal else (36,18,12)[level]
@@ -130,7 +131,7 @@ def yurt(m, pos, k, level, blue=False, yaw=0., tint=1., royal=False, seed=1):
                     m.egg((0,.65,1.132),(.011,.012,.008),STEEL,BRASS,6,3)
                     if i%2:
                         m.pole((0,.632,1.12),(.023,.49,1.146),.008,CLOTH,"d2b383",6)
-        threshold(m,blue,level,royal or seed%3==0,fine)
+        threshold(m,blue,level,(royal or seed%3==0) and not mobile,fine,mobile)
 
 
 def standard(m, level):

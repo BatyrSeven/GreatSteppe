@@ -36,7 +36,7 @@ func _ready() -> void:
 	march.start(field.navigation,field.trail)
 	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.Grazing.spots))
 	add_child(columns)
-	columns.setup(field,march,places.clay)
+	columns.setup(field,march,places.clay,places.art)
 	view.ground=field
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
@@ -64,6 +64,7 @@ func _process(dt: float) -> void:
 	view.step(dt)
 	field.detail_for(view.size)
 	places.detail_for(get_window().size.y/view.size)
+	columns.detail_for()
 	places.art.guard(dt,march.realm,march.war)
 	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()

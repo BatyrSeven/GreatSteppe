@@ -84,15 +84,13 @@ func animate_cart(t: float) -> void:
 	game.places.standard_at(card.site,true)
 	model.scale=Vector3.ONE
 	wheels.visible=true
-	wheels.rotation.z=-at/.525
 	for i in range(1,path.size()):
 		var delta:=path[i]-path[i-1]
 		var length:=delta.length()
 		if at<=length or i==path.size()-1:
 			var p:=path[i-1]+delta.normalized()*at
-			var pos: Vector3=game.columns.surface(p)
-			model.position=pos
-			model.rotation.y=atan2(-delta.y,delta.x)
+			game.places.Wagon.position(game.field,model,wheels,game.places.teams[card.site],p,atan2(-delta.y,delta.x),t*distance,t>.0 and t<1.)
+			var pos:=model.position
 			var data: Dictionary=game.places.specs[card.site-6]
 			data.x=pos.x
 			data.y=pos.y

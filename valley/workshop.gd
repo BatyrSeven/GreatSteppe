@@ -5,6 +5,7 @@ const ORDA=preload("res://valley/art/workshop/ordas.glb")
 const TOWNS=preload("res://valley/art/workshop/towns.glb")
 const COURT:={6:"Akkala",12:"Taraz",15:"Sygnak",18:"Sauran",21:"Otyrar",24:"Koksu"}
 const SWING:=1.28
+const WHEELS=preload("res://valley/art/workshop/wagons.glb")
 const FARMS=preload("res://valley/art/workshop/villages.glb")
 const COAT=preload("res://valley/workshop.gdshader")
 const FLAGS_AT:=Vector3(-2.15,0.,-1.35)
@@ -51,6 +52,7 @@ func _init() -> void:
 	register(ORDA)
 	register(TOWNS)
 	register(FARMS)
+	register(WHEELS)
 	ears.shader=preload("res://valley/crops.gdshader")
 	steam.shader=preload("res://valley/smoke.gdshader")
 	hearth.shader=steam.shader
@@ -67,6 +69,7 @@ func _init() -> void:
 	fewer.remove_at(1)
 	for lod: String in LEVELS:
 		library["Royal"+lod].set_meta("footprints",GROUND)
+		library["ClanCart"+lod].set_meta("footprints",[Vector4(.0,.0,1.124,.843),Vector4(2.47,.0,.775,.447)])
 		library["Clan"+lod].set_meta("footprints",fewer)
 		library["Pottery"+lod].set_meta("footprints",[Vector4(-3.226,.009,1.181,1.043),
 			Vector4(-.466,1.289,1.312,1.226),Vector4(3.039,1.384,1.533,1.376),

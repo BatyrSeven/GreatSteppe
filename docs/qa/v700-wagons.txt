@@ -1,0 +1,145 @@
+23.12.2026. Both GLBs repeated with identical hashes, single-threaded. Flag distance in map units and wheel angle in radians. Two turns on either side of a crossing. Godot desktop GPU runs at 1080p.
+E62DB9F36BDB9736DD5833FB62C626BA7EC9F2A062D994E42B96209D33850EA9 wagons.glb
+5E87E96DC00D86B0B9CBF18CEFCAE4CA074F1F713D3B062E5F07DAC7926FA5A3 draught.glb
+Mesh AxleNear vertices 2226 triangles 4144 closed pieces 81
+Mesh SupplyNear vertices 2880 triangles 5472 closed pieces 84
+Mesh RoyalCartNear vertices 6352 triangles 12224 closed pieces 136
+Mesh ClanCartNear vertices 6352 triangles 12224 closed pieces 136
+Mesh AxleVillage vertices 726 triangles 1352 closed pieces 29
+Mesh SupplyVillage vertices 1696 triangles 3160 closed pieces 64
+Mesh RoyalCartVillage vertices 2172 triangles 4060 closed pieces 80
+Mesh ClanCartVillage vertices 2172 triangles 4060 closed pieces 80
+Mesh AxleFar vertices 372 triangles 676 closed pieces 19
+Mesh SupplyFar vertices 486 triangles 820 closed pieces 38
+Mesh RoyalCartFar vertices 416 triangles 752 closed pieces 21
+Mesh ClanCartFar vertices 416 triangles 752 closed pieces 21
+
+wagons 3751080 bytes 12 meshes verified
+Mesh DraughtNear vertices 6363 triangles 11982 closed pieces 192
+Mesh DraughtVillage vertices 2854 triangles 5400 closed pieces 83
+Mesh DraughtFar vertices 975 triangles 1814 closed pieces 38
+Action Rest 108 intervals 22 joints, closed loop
+Action Pace 30 intervals 22 joints, closed loop
+
+draught 1502336 bytes 3 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Wagon samples 65 flag offset 0.00000135395726 wheel angle error 0.00000159131629
+Workshop: 964 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK wagon (1920, 1080) draws 72 primitives 3342478
+LOOK wagon-front (1920, 1080) draws 87 primitives 3329954
+LOOK wagon-span (1920, 1080) draws 78 primitives 3272922
+LOOK wagon-road (1920, 1080) draws 86 primitives 3233158
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 521
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 510
+enemy-town (1920, 1080) labels [12, 13, 14] draws 172
+talas-battle (1920, 1080) labels [12, 13] draws 242
+accept (1920, 1080) labels [12, 13, 14] draws 326
+own-town (1920, 1080) labels [12, 13, 14] draws 208
+five (1920, 1080) labels [27] draws 350
+ledger (1920, 1080) labels [27] draws 337
+fairs (1920, 1080) labels [27] draws 268
+journey (1920, 1080) labels [27] draws 48
+highland (1920, 1080) labels [27] draws 163
+Regional contracts, siege, separate garrisons, ledger, migration and clan alert checked
+Lands captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+fields (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 473
+lease (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 522
+pasture-order (1920, 1080) labels [40, 3, 39, 11, 10, 13] draws 360
+shelter (1920, 1080) labels [3, 39, 40, 11, 10, 13] draws 360
+wintering (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 259
+regional-herd (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 408
+winter-feed (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 354
+eastern-hollow (1920, 1080) labels [51, 52, 53, 57, 25] draws 266
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+start (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 380
+before (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 455
+challenge (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 436
+approach (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 534
+duel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 510
+winner (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 540
+morale (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 452
+reckoning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 432
+condition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 476
+company (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 416
+leaders (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 471
+appointed (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 418
+leader (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 455
+leader-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 431
+leader-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 458
+experienced (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 476
+guard (1920, 1080) labels [9, 11] draws 258
+recruit (1920, 1080) labels [9, 11] draws 237
+build (1920, 1080) labels [9, 11] draws 236
+built (1920, 1080) labels [9, 11] draws 238
+pastures (1920, 1080) labels [3, 4, 5, 6, 11, 7, 8, 0, 1, 2] draws 478
+wagon (1920, 1080) labels [] draws 267
+arrival (1920, 1080) labels [3, 39, 40, 6, 11, 7, 10, 0, 2] draws 471
+pasture-camp (1920, 1080) labels [9] draws 243
+composition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 416
+march (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 467
+diplomacy (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1] draws 910
+riders (1920, 1080) labels [6] draws 245
+journal (1920, 1080) labels [6] draws 271
+long (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 18, 13, 19, 1] draws 729
+planned (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 18, 13, 19, 20, 1] draws 667
+war (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 902
+battle (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 461
+aggressive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 461
+defensive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 461
+battle-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 430
+battle-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 473
+survivors (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 433
+siege (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 458
+siege-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 456
+siege-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 499
+occupied (1920, 1080) labels [6] draws 262
+terms (1920, 1080) labels [6] draws 917
+annex (1920, 1080) labels [6] draws 912
+city-upgrade (1920, 1080) labels [6] draws 219
+city-recruit (1920, 1080) labels [6] draws 220
+city-training (1920, 1080) labels [6] draws 222
+recruits (1920, 1080) labels [6] draws 219
+owned (1920, 1080) labels [6] draws 224
+city (1920, 1080) labels [6] draws 208
+horde (1920, 1080) labels [9, 11] draws 258
+grain (1920, 1080) labels [7] draws 208
+craft (1920, 1080) labels [8] draws 180
+tribe (1920, 1080) labels [10] draws 188
+silk (1920, 1080) labels [11, 9] draws 216
+crossing (1920, 1080) labels [11, 9, 0] draws 230
+far (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 1067
+bridge (1920, 1080) labels [0] draws 196
+atlas (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 510
+pass (1920, 1080) labels [1] draws 167
+winter (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 512
+help (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 549
+Valley captures complete, failed false

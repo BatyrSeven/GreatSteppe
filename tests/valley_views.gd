@@ -957,7 +957,7 @@ func frontier_check() -> void:
 	await shot("journey")
 	var scarf: MeshInstance3D=demo.places.standards[27]
 	verify(scarf.scale.x<.7 and scarf.position.y<3.7 and scarf.position.y>3.2,"Pennant fastened to cart")
-	verify(demo.places.travel_wheels[27].visible and not demo.places.wheels.visible,"Unique wagon")
+	verify(demo.places.travel_wheels[27].visible and demo.places.teams[27].visible and not demo.places.wheels.visible,"Unique wagon and draught animal")
 	key(KEY_SPACE)
 	# A skipped presentation must immediately restore every moving camp.
 	await RenderingServer.frame_post_draw
@@ -965,7 +965,7 @@ func frontier_check() -> void:
 		var pos: Vector3=demo.places.outposts[id].position
 		var flag: MeshInstance3D=demo.places.standards[id]
 		verify(flag.scale==Vector3.ONE and flag.mesh.material.get_shader_parameter("crest")==id-26,"Unique insignia "+str(id))
-		verify(Vector2(pos.x,pos.z)==World.point(id,true) and not demo.places.travel_wheels[id].visible and demo.places.outposts[id].mesh==demo.places.clan_tents,"Unpack "+str(id))
+		verify(Vector2(pos.x,pos.z)==World.point(id,true) and not demo.places.travel_wheels[id].visible and (id not in demo.places.teams or not demo.places.teams[id].visible) and demo.places.outposts[id].mesh==demo.places.clan_tents,"Unpack "+str(id))
 	verify(m.season==1 and not m.ending and not show.visible,"Closed turns")
 	demo.select(27)
 	demo.view.preset(0,true)
