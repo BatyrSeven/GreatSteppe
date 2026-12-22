@@ -75,7 +75,7 @@ func layout() -> void:
 	elif why: hint=why+"."
 	elif unit.leader!=Officers.NONE: hint=current.name+" вернётся в резерв с накопленным опытом."
 	game.label(panel,hint,24,487,563,32,17,game.MILK,game.strong)
-	game.label(panel,"При разделении полководец остаётся с исходным знаменем.",24,520,565,31,15,game.MUTED)
+	game.button(panel,"В совете   ·   "+sim.court.princes[sim.court.supporters[candidate]].name,24,521,277,38,game.court_window.open.bind(candidate),"authority","flat","Родство, должности и союзники")
 	game.button(panel,"В резерв" if active else "Назначить",610,497,261,56,appoint.bind(Officers.NONE if active else candidate),"flag","active" if active else "gold","" if active else why,not active and not why.is_empty())
 
 func choice(person: Dictionary) -> void:

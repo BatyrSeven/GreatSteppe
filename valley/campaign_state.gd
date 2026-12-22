@@ -12,6 +12,7 @@ const CORE:="season serial forage reserve guard_share forces selected station ma
 const ECONOMY:="last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
+const COURT:="princes ruler candidates accession next_spring pending senior last_office last_feast last_betrothal nominee pledged supporters alliances marriages ties history decisions disputed spent news"
 const NEIGHBOURS:="active city clan warning last_muster last_petition city_news clan_news offer"
 const FREIGHT:="guard reserved last_delivery total_deliveries escorted blocked"
 const PEOPLE:="people champions rival_champion"
@@ -41,7 +42,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
-		"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
+		"court":take(m.court,COURT),"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
 		"duels":[m.duel_rng.seed,m.duel_rng.state],"councils":[m.council_rng.seed,m.council_rng.state]}
 
@@ -51,6 +52,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	m.reset()
 	put(m,CORE,d.core)
 	put(m.rivals,NEIGHBOURS,d.rivals)
+	put(m.court,COURT,d.court)
 	put(m.realm,ECONOMY,d.centres)
 	put(m.realm.clan,CLAN,d.clan)
 	put(m.accords,ACCORDS,d.accords)
@@ -224,6 +226,50 @@ static func view_ok(v: Dictionary) -> bool:
 	if not v.goal.is_finite() or v.goal.length()>400. or v.zoom<13. or v.zoom>240. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
 	return v.site>=-1 and v.site<=11 and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
 
+static func government(d: Dictionary,sample: March) -> bool:
+	if not structure(d.get("court"),take(sample.court,COURT)): return false
+	var c: Dictionary=d.court
+	var n: int=c.princes.size()
+	if c.decisions<0 or n!=4+c.decisions or n>MAX_TURN or c.history.size()!=c.decisions: return false
+	if c.disputed<0 or c.disputed>c.decisions or c.spent<0: return false
+	if c.ruler<0 or c.ruler>=n or c.candidates.size()!=3 or c.senior not in [-1,0,1,2]: return false
+	if c.accession<0 or c.accession>d.core.season or c.next_spring<=c.accession: return false
+	for who: Variant in c.marriages:
+		if not who is int or who not in range(3): return false
+	if c.supporters.size()!=3 or c.alliances.size()!=3 or c.ties.size()!=3: return false
+	for i in n:
+		var prince: Variant=c.princes[i]
+		if not structure(prince,March.Court.DEFAULTS[0]) or prince.id!=i: return false
+		if prince.branch not in [0,1] or prince.father< -1 or prince.father>=i or prince.seniority not in [1,2,3]: return false
+		if prince.name.is_empty() or prince.name.length()>64: return false
+	var seen: Array=[c.ruler]
+	for id: Variant in c.candidates:
+		if not id is int or id<0 or id>=n or seen.has(id): return false
+		seen.append(id)
+	if c.nominee!=-1 and c.nominee not in c.candidates: return false
+	for i in 3:
+		if not c.supporters[i] is int or c.supporters[i] not in c.candidates: return false
+		if not c.alliances[i] is int or c.alliances[i] not in [-1,0,1]: return false
+		if c.alliances[i]>=0:
+			if c.princes[c.supporters[i]].branch!=c.alliances[i]: return false
+			var union: Variant=c.marriages.get(i)
+			if not structure(union,{"bride":"","prince":0,"turn":0}): return false
+			if union.prince<1 or union.prince>=n or union.bride!=March.Court.SPOUSES[i]: return false
+			if union.turn<0 or union.turn>d.core.season or c.princes[union.prince].branch!=c.alliances[i]: return false
+		elif c.marriages.has(i): return false
+		if not c.ties[i] is int or absi(c.ties[i])>100: return false
+		var pledge: Variant=d.leaders.people[i].get("last_pledge",-4)
+		if not pledge is int or pledge< -4 or pledge>d.core.season: return false
+	var current:=0
+	var turn:=0
+	for h: Variant in c.history:
+		if not structure(h,{"from":0,"to":0,"season":0,"dispute":false,"paid":0}): return false
+		if h.from!=current or h.to<0 or h.to>=n or h.paid not in [0,March.Court.COST_PEACE]: return false
+		if h.season<turn or h.season>d.core.season: return false
+		current=h.to
+		turn=h.season
+	return c.ruler==current and c.accession==turn
+
 static func valid(d: Dictionary) -> bool:
 	if d.get("map")!=MAP or not pair(d.get("duels")) or not pair(d.get("councils")): return false
 	if not d.get("squad_serial") is int or d.squad_serial<1 or d.squad_serial>MAX_COUNT: return false
@@ -239,5 +285,5 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("centres"),take(base.realm,ECONOMY)) or not structure(d.get("clan"),take(base.realm.clan,CLAN)): return false
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
-	if not assets(d) or not troops(d): return false
+	if not assets(d) or not troops(d) or not government(d,base): return false
 	return report(d.core.previous_budget,base)

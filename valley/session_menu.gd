@@ -61,12 +61,13 @@ func _process(dt: float) -> void:
 		if not game.places.caravan.playing: game.places.caravan.toggle()
 	if pending_auto and not sim.ending and not sim.encounter and sim.meetings.is_empty(): checkpoint()
 
-func checkpoint() -> void:
+func checkpoint(force:=false) -> void:
 	if not enabled or front or sim.realm.defeated or sim.season<=0:
 		pending_auto=false
 		return
 	pending_auto=not Archives.State.safe(sim)
 	if pending_auto: return
+	if force: saves.last_turn=-1
 	if not saves.automatic(sim,view_state()):
 		game.orders.tell("Автосохранение не удалось. "+saves.last_notice,true)
 		game.orders.age=7.
@@ -108,6 +109,7 @@ func close() -> void:
 	game.columns.refresh()
 	game.sync()
 	game.show_detail()
+	if sim.court.pending: game.court_window.open()
 
 func page(destination: int) -> void:
 	mode=destination

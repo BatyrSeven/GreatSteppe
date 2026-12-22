@@ -245,6 +245,11 @@ func fixture() -> bool:
 	expect(m.rivals.city==March.Neighbours.PROTECTOR and m.rivals.last_muster==0 and m.realm.clan.contact,"Retain diplomatic contact and paid levies")
 	m.end_season()
 	expect(m.season==3 and m.accords.deliveries==3,"Existing trade survives conversion")
+	expect(m.court.title=="Керей" and m.court.next_spring==20,"Earlier reign introduced without an instant interruption")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v3.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v3 fixture")
+	expect(m.court.pending and m.court.senior==1 and m.court.alliances[1]==1,"Retain pending vote and marriage")
+	expect(m.court.elect(m,1) and m.court.title=="Жанибек","Conclude a pending vote after loading")
 	return true
 
 func cleanup() -> void:

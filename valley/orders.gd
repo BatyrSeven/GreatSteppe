@@ -182,6 +182,10 @@ func cycle() -> void:
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
+	if game.court_window.visible: return
+	if sim.court.pending:
+		game.court_window.open()
+		return
 	if sim.ending or game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
 	figures.finish()
 	play_motions(sim.end_season(true))
@@ -211,6 +215,7 @@ func play_motions(motions: Array) -> void:
 	elif changed:
 		game.sounds.play("season")
 		game.session.checkpoint()
+		if sim.court.pending: game.court_window.open()
 
 func confirm(action: String) -> void:
 	if open_book: book()
@@ -547,7 +552,7 @@ func preview_at(pos: Vector2) -> void:
 		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
 
 func _process(dt: float) -> void:
-	if game.session.visible: return
+	if game.court_window.visible or game.session.visible: return
 	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
 		figures.tick(dt)
 		if delivering:

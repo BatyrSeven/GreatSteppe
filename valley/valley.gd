@@ -5,6 +5,7 @@ const Orbit=preload("res://valley/orbit.gd")
 var scenery:=preload("res://valley/scenery.gd").new()
 const Places=preload("res://valley/places.gd")
 @onready var places: Places=$Settlements
+var court_window:=preload("res://valley/court_window.gd").new()
 var turn_show:=preload("res://valley/turn_show.gd").new()
 var session:=preload("res://valley/session_menu.gd").new()
 var march:=preload("res://valley/march.gd").new()
@@ -39,7 +40,7 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
-	print("Shu valley loaded V3.7 ",field.steps," intervals")
+	print("Shu valley loaded V4.0 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
@@ -48,7 +49,7 @@ func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -91,7 +92,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · Долина Шу · V3.7"
+		get_window().title="Великая степь · Долина Шу · V4.0"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -110,6 +111,8 @@ func setup() -> void:
 	budget_window.setup(self,march)
 	$HUD.add_child(command_window)
 	command_window.setup(self,march)
+	$HUD.add_child(court_window)
+	court_window.setup(self,march)
 	$HUD.add_child(turn_show)
 	turn_show.setup(self,march)
 	$HUD.add_child(battle_window)
@@ -161,6 +164,7 @@ func layout() -> void:
 	if diplomacy.visible: diplomacy.layout()
 	if battle_window.panel: battle_window.draw_window()
 	if command_window.visible: command_window.layout()
+	if court_window.visible: court_window.layout()
 	if budget_window.visible: budget_window.layout()
 	if session.visible: session.call_deferred("layout")
 	sync()
@@ -330,7 +334,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"КАМПАНИЯ    /    V3.7",27,64,400,24,14,GOLD,strong)
+	label(help,"ВЛАСТЬ ХАНА    /    V4.0",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
@@ -345,7 +349,7 @@ func toggle_help(is_menu:=false) -> void:
 		["T  /  M","Конец сезона  /  Оформление"],
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
-		["F5  /  F9","Запись  /  Загрузка похода"],
+		["F4  /  F5  /  F9","Совет  /  Запись  /  Загрузка"],
 		["Пробел","Пропустить ходы соседей"]]
 	for j in rows.size():
 		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
@@ -375,6 +379,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			var window:=get_window()
 			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 			return
+		if court_window.visible:
+			if key in [KEY_ESCAPE,KEY_F4]: court_window.close()
+			return
 		if budget_window.visible:
 			if key in [KEY_ESCAPE,KEY_F3]: budget_window.close()
 			return
@@ -389,6 +396,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F2: diplomacy.close()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_F4:
+				court_window.open()
+				return
 			if key==KEY_F5:
 				session.quick_save()
 				return
@@ -432,7 +442,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_G: option(0)
 			KEY_P: option(1)
 			KEY_L: option(2)
-	if march.encounter or command_window.visible or budget_window.visible: return
+	if court_window.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if diplomacy.visible:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			diplomacy.pick(event.position)
@@ -457,7 +467,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
-	if turn_show.visible or session.visible: return
+	if court_window.visible or turn_show.visible or session.visible: return
 	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
 		if event is InputEventMouseMotion:

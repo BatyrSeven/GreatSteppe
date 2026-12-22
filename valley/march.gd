@@ -8,6 +8,8 @@ var previous_budget: Dictionary={}
 const Homes=preload("res://valley/households.gd")
 const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
+const Court=preload("res://valley/court.gd")
+var court:=Court.new()
 var leaders:=Commanders.new()
 var council_rng:=RandomNumberGenerator.new()
 var duel_rng:=RandomNumberGenerator.new()
@@ -68,6 +70,7 @@ func campaign(world_seed: int) -> void:
 
 func reset() -> void:
 	rivals=Neighbours.new()
+	court=Court.new()
 	encounter=null
 	ending=false
 	queue.clear()
@@ -342,7 +345,7 @@ func leave_district(id: int) -> Dictionary:
 	return order
 
 func end_season(observe:=false) -> Array:
-	if encounter or ending or not meetings.is_empty() or realm.defeated: return []
+	if court.pending or encounter or ending or not meetings.is_empty() or realm.defeated: return []
 	# Give the player the entire next season to redirect an army. Consume
 	# that season's remaining budget before restoring points for the new one.
 	realm.clan.leave(self)
@@ -443,6 +446,7 @@ func continue_season() -> Array:
 	elif realm.clan.offers(self): message="Арыстан предлагает присягу рода Бозтау. Условия осеннего совета в F2."
 	if rivals.warning>=0: message=rivals.city_news
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
+	if rivals.active: court.season(self)
 	choose(focus)
 	return motions
 
@@ -901,6 +905,7 @@ func resolve(tactic: int) -> bool:
 	realm.loot+=r.gold
 	r.authority=realm.battle_authority(r.won)
 	r.gain=leaders.record(u.leader,r.won,season)
+	if rivals.active: court.battle(self,u.leader,r.won)
 	note(fight.journal())
 	message=("Победа. " if r.won else "Поражение. ")+r.effect
 	choose(u.id)

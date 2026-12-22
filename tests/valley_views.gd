@@ -16,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v370-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v400-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -551,6 +551,80 @@ func until(check: Callable,why: String) -> bool:
 		await process_frame
 	return verify(check.call(),why)
 
+func court_check() -> void:
+	var m: Archives.March=demo.march
+	var council: Control=demo.court_window
+	m.campaign(771)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	demo.sync()
+	demo.orders.choose(1)
+	await process_frame
+	button_in(demo.detail,"Полководцы")
+	await process_frame
+	button_in(demo.command_window.panel,"Назначить")
+	if not verify(m.forces[1].leader==0 and m.treaty(true),"Banner under Aybar"): return
+	demo.orders.join(2)
+	if not await until(func(): return demo.battle_window.panel!=null,"First battle"): return
+	button_in(demo.battle_window.panel,"Вступить в бой")
+	await process_frame
+	button_in(demo.battle_window.panel,"К карте")
+	if not verify(m.leaders.people[0].wins==1 and m.accords.sign(m,0),"The same hero returns from battle"): return
+	await process_frame
+	button_in(demo.detail,"Полководцы")
+	await process_frame
+	button_in(demo.command_window.panel,"В совете   ·   Бурундук")
+	if not verify(council.visible and council.hero==0,"From field command into council"): return
+	await shot("advisers")
+	button_in(council.panel,"Устроить пир   ·   12 золота")
+	button_in(council.panel,"Назначить старшим")
+	button_in(council.panel,"Брачный союз   ·   20 золота")
+	if not verify(m.court.spent==32 and m.court.senior==0 and m.court.alliances[0]==0,"Office, feast and kinship"): return
+	await shot("families")
+	button_in(council.panel,"Султаны")
+	button_in(council.panel,"Назвать преемником")
+	if not verify(m.court.nominee==2,"Endorse son of Kerei"): return
+	await shot("heirs")
+	key(KEY_ESCAPE)
+	demo.select(-1)
+	for i in 20:
+		key(KEY_T)
+		if demo.turn_show.visible: key(KEY_SPACE)
+		if not verify(m.season==i+1,"Advance spring "+str(i)): return
+		await process_frame
+	if not verify(council.visible and m.court.pending and not m.court.forecast(m,2).dispute,"Clear majority after fifth winter"): return
+	await shot("election")
+	button_in(council.panel,"Провозгласить ханом")
+	if not verify(not council.visible and m.court.ruler==2,"Chosen ruler takes office"): return
+	key(KEY_T)
+	if demo.turn_show.visible: key(KEY_SPACE)
+	if not verify(m.season==21 and m.forces[1].leader==0,"Army and campaign continue"): return
+	click(demo.resources.cells[4].get_global_rect().get_center())
+	if not verify(council.visible,"Authority opens council"): return
+	button_in(council.panel,"Правление")
+	await shot("history")
+	key(KEY_ESCAPE)
+	print("Hero led one battle and retained his army after ",m.court.title," took office, ",m.date())
+	m.campaign(771)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	for i in 12: m.end_season()
+	demo.columns.refresh()
+	demo.sync()
+	demo.show_detail()
+	key(KEY_F4)
+	if not verify(council.visible and not m.court.pending,"Second council"): return
+	button_in(council.panel,"Передать власть")
+	await shot("retire")
+	if not verify(council.retiring,"Retirement needs a decision"): return
+	var fog: Panel=council.panel.get_child(-1)
+	button_in(fog.get_child(0),"Начать выборы")
+	if not verify(m.court.pending and m.court.forecast(m,2).dispute,"Contested accession"): return
+	await shot("disputed")
+	var funds:=m.realm.gold
+	button_in(council.panel,"Примирить дома   ·   24")
+	if not verify(not m.court.pending and m.court.disputed==1 and m.realm.gold==funds-24 and m.realm.authority==58,"Paid compromise"): return
+	await shot("settled")
+	print("Contested succession resolved once, ",m.date()," authority ",m.realm.authority)
+
 func rival_turns() -> void:
 	var m: Archives.March=demo.march
 	var show: Control=demo.turn_show
@@ -710,6 +784,28 @@ func run_archive(resume: bool) -> void:
 	await shot("recovered")
 	verify(menu.saves.last_notice.contains("копии") and m.season==2,"Backup used with visible notice")
 	print("Restored in process ",OS.get_process_id()," from ",m.date())
+	m.campaign(771)
+	m.rivals.start(0,1)
+	m.court.act(m,"marry",2,0)
+	for turn in 19: m.end_season()
+	demo.orders.deselect()
+	demo.sync()
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not verify(demo.court_window.visible and m.court.pending and menu.saves.find(6).state.court.pending,"Pending council automatically saved"): return
+	key(KEY_ESCAPE)
+	if not verify(menu.visible and not demo.court_window.visible,"Can pause on a mandatory decision"): return
+	key(KEY_F5)
+	if not verify(demo.court_window.visible and menu.saves.find(0).state.court.pending,"Save and return to council"): return
+	button_in(demo.court_window.panel,"Провозгласить ханом")
+	if not verify(not m.court.pending and menu.saves.find(6).state.court.ruler==2,"Replace automatic slot with decision"): return
+	var elected:=Archives.State.capture(m)
+	key(KEY_F9)
+	button_in(menu.panel,"Загрузить")
+	if not verify(demo.court_window.visible and m.court.pending and m.court.marriages[0].bride=="Айганым","Loading reopens mandatory decision"): return
+	button_in(demo.court_window.panel,"Провозгласить ханом")
+	if not verify(Archives.State.capture(m)==elected,"Repeated election reproduces result"): return
+	print("Council save, pause, load and election agree, ",m.court.title)
 
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
@@ -739,6 +835,11 @@ func capture() -> void:
 	if archive:
 		await run_archive(OS.get_cmdline_user_args().has("--resume"))
 		print("Archive captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--court"):
+		await court_check()
+		print("Court captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--rivals"):
