@@ -3,6 +3,14 @@ extends SceneTree
 # args after -- are directory name under builds, width, height and one or more views.
 var game: Node
 var shots: Dictionary={
+	"cranes":[Vector2.ZERO,0.,13.,48.,-.017,28.97,0],
+	"low-cranes":[Vector2.ZERO,0.,13.,34.,1.146,29.28,0],
+	"autumn-cranes":[Vector2.ZERO,0.,13.,52.,.76,29.22,0],
+	"autumn-talas":[Vector2.ZERO,0.,24.,57.,1.284,66.33,1],
+	"flyway":[Vector2.ZERO,0.,44.,44.,.078,29.51,0],
+	"eagle":[Vector2.ZERO,0.,13.,52.,.46,3.14,-1],
+	"soaring":[Vector2.ZERO,0.,13.,67.,.175,8.49,-2],
+	"winter-eagle":[Vector2.ZERO,0.,13.,34.,-1.179,4.92,-1],
 	"camp":[Vector2(-24,6.4),3.,13.,36.,-.33],
 	"ruins-free":[Vector2(-24,6.4),3.,13.,34.,.52],
 	"far-camp":[Vector2(-85,13),3.,13.,34.,.52],
@@ -279,6 +287,18 @@ func shoot() -> void:
 		game.layer=2 if label in ["vellum","ink"] else 0
 		game.route_mode=1 if label=="silk-road" else 0
 		game.atlas=1. if game.layer==2 else smoothstep(84.,120.,s[2])
+		var sky: Node=game.flight
+		sky.locked=s.size()>5
+		if sky.locked:
+			sky.seconds=s[5]
+			sky.north=game.march.season==0
+			sky.migration=float(game.march.season in [0,2])
+			var pose: Transform3D=sky.soar(-s[6]-1,s[5]) if s[6]<0 else sky.passage(s[6],0,s[5],sky.north)
+			var anchor: Vector3=pose.origin if s[6]<0 else pose.origin-pose.basis.x*1.69
+			s[0]=Vector2(anchor.x,anchor.z)
+			s[1]=anchor.y
+		else:
+			sky.seconds=0.
 		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])
 		cam.tilt=s[3]
 		cam.tilt_goal=s[3]

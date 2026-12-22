@@ -2,6 +2,7 @@ extends "res://ui/kit.gd"
 
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
+var flight:=preload("res://valley/flight.gd").new()
 var air:=preload("res://valley/air.gd").new()
 var traces:=preload("res://valley/tread.gd").new()
 var scenery:=preload("res://valley/scenery.gd").new()
@@ -45,6 +46,8 @@ func _ready() -> void:
 	traces.prepare(field)
 	add_child(air)
 	air.prepare(field)
+	add_child(flight)
+	flight.prepare(field,places.art.fabric)
 	view.ground=field
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
@@ -106,6 +109,7 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
+	flight.advance(dt,view,march.season,atlas)
 	air.advance(dt,view,frost,atlas)
 	traces.advance(dt,view.focus,view.size,frost,march.season)
 	daylight()

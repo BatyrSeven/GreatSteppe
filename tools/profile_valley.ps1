@@ -12,6 +12,7 @@ param(
     [ValidateRange(1,12)][int] $Repeats = 3,
     [switch] $Motion,
     [switch] $Winter,
+    [switch] $Flight,
     [ValidateRange(1,200)][double] $BudgetMs = 16.67
 )
 $ErrorActionPreference='Stop'
@@ -26,11 +27,17 @@ if ($Motion) {
     $base += '-motion'
     $expected='orbit,ascend,survey,descend'
 }
+if ($Flight) {
+    if ($Motion -or $Winter) { throw 'Select the spring flight test on its own' }
+    $base += '-flight'
+    $expected='river,eagle,talas,pass'
+}
 $trials = @()
 foreach ($i in 1..$Repeats) {
     $log = "$base-$i.log"
     $arguments = @('--windowed','--resolution',$Resolution,'--disable-vsync','--max-fps','0',
         '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark',"--measure-size=$Resolution")
+    if ($Flight) { $arguments += '--flight' }
     if ($Motion) { $arguments += '--motion' }
     if ($Winter) { $arguments += '--winter' }
     $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
@@ -63,7 +70,10 @@ foreach ($i in 1..$Repeats) {
         if ($Winter -and (!$device.winter -or ($samples | Where-Object { $_.frost -ne 1 }))) {
             throw "Missing winter conditions. See $log"
         }
-        if ($Motion -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
+        if ($Flight -and ($samples | Where-Object { $_.tracked -ne $_.frames })) {
+            throw "Subject left the frame. See $log"
+        }
+        if (($Motion -or $Flight) -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
             throw "Missing motion diagnostics. See $log"
         }
         $trials += @{ run=$i; device=$device; samples=$samples; peak_working_set=$peak }

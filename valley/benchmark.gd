@@ -5,14 +5,27 @@ const VIEWS := {1:"valley", 0:"near", 2:"atlas", 3:"region"}
 
 const MOTION := ["orbit","ascend","survey","descend"]
 
-static func camera_path(cam: Camera3D,stage: int,t: float) -> void:
+const FLIGHTS:=["river","eagle","talas","pass"]
+
+static func camera_path(demo: Node,stage: int,t: float,fly: bool) -> void:
 	# A deterministic viewpoint per rendered frame. Exercise every LOD handoff,
 	# the occupied valley, busy market road and the entire atlas on every run.
+	var cam: Camera3D=demo.view
 	var h:=22.
 	var tilt:=36.
 	var yaw:=.0
 	var pos:=Vector2(0.,-4.)
-	if stage==0:
+	if fly:
+		var sky: Node3D=demo.flight
+		sky.locked=true
+		sky.seconds=[26.8,.21,64.2,101.83][stage]+4.*t
+		var point: Transform3D=sky.soar(0,sky.seconds) if stage==1 else sky.passage(maxi(0,stage-1),0,sky.seconds,true)
+		var target:=point.origin-point.basis.x*(.0 if stage==1 else 1.65)
+		h=[13.,15.,33.,55.][stage]
+		tilt=46.+11.*sin(t*PI)
+		yaw=.712*sin((t+stage)*PI)
+		pos=Vector2(target.x,target.z)-Vector2(0.,target.y/tan(deg_to_rad(tilt))).rotated(-yaw)
+	elif stage==0:
 		yaw=t*TAU
 		pos.x=sin(t*TAU)*24.
 		pos.y+=7.*cos(t*TAU)
@@ -78,26 +91,32 @@ static func run(demo: Node) -> void:
 		"fps_limit":Engine.max_fps, "width":viewport.x, "height":viewport.y,
 		"first_frame_ms":Time.get_ticks_msec(),"initial_width":initial.x,"initial_height":initial.y,
 		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"winter":demo.winter}))
-	var motion:=OS.get_cmdline_user_args().has("--motion")
+	var fly:=OS.get_cmdline_user_args().has("--flight")
+	var motion:=OS.get_cmdline_user_args().has("--motion") or fly
+	var scenes:=FLIGHTS if fly else MOTION
 	var stage:=-1
 	for level: int in VIEWS:
 		stage+=1
-		if motion: camera_path(demo.view,stage,0.)
+		if motion: camera_path(demo,stage,0.,fly)
 		else: demo.go(level)
 		await tree.create_timer(1.5).timeout
 		await RenderingServer.frame_post_draw
 		var peaks: Array[Dictionary]=[]
 		var times := PackedFloat64Array()
+		var tracked:=0
 		var max_draws:=0
 		var max_primitives:=0
 		var start := Time.get_ticks_usec()
 		var last := start
 		for i in FRAMES:
-			if motion: camera_path(demo.view,stage,float(i)/(FRAMES-1))
+			if motion: camera_path(demo,stage,float(i)/(FRAMES-1),fly)
 			await RenderingServer.frame_post_draw
 			var now := Time.get_ticks_usec()
 			times.append(float(now - last) / 1000.0)
 			last = now
+			if fly:
+				var subject: Node3D=demo.flight.eagles[0] if stage==1 else demo.flight.cranes[maxi(0,stage-1)*demo.flight.GROUP]
+				if subject.is_visible_in_tree() and demo.view.is_position_in_frustum(subject.position): tracked+=1
 			if motion:
 				var triangles:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 				var calls:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
@@ -108,7 +127,7 @@ static func run(demo: Node) -> void:
 					peaks.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.ms>b.ms)
 					if peaks.size()>6: peaks.pop_back()
 		times.sort()
-		var result := {"view":MOTION[stage] if motion else VIEWS[level], "frames":FRAMES,
+		var result := {"view":scenes[stage] if motion else VIEWS[level], "frames":FRAMES,
 			"avg":snappedf(float(last-start)/FRAMES/1000.0, .001),
 			"p95":times[ceili(FRAMES * .95)-1], "p99":times[ceili(FRAMES * .99)-1],
 			"worst":times[-1], "over_60":FRAMES-times.bsearch(1000.0/60.0, false),
@@ -116,6 +135,7 @@ static func run(demo: Node) -> void:
 			"draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)}
+		if fly: result.tracked=tracked
 		if motion:
 			result.peaks=peaks
 			result.peak_draws=max_draws

@@ -1044,6 +1044,95 @@ func groves() -> void:
 	expect(forest.centres.is_empty(),"Distant map excludes individual openings")
 
 
+func wingpoints(bird: Node3D) -> PackedVector3Array:
+	var mesh: ArrayMesh=bird.skins[0].mesh
+	var vertices: PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var ends:=PackedVector3Array([Vector3.ZERO,Vector3.ZERO])
+	for v in vertices:
+		if v.z<ends[0].z: ends[0]=v
+		if v.z>ends[1].z: ends[1]=v
+	var spread:=Vector2(INF,0.)
+	var altitude:=Vector2(INF,-INF)
+	var symmetry:=0.
+	for i in 451:
+		bird.pose(Transform3D.IDENTITY,i*bird.player.current_animation_length/450./bird.speed,true)
+		var l:=held(bird,"LeftHand",ends[0])
+		var r:=held(bird,"RightHand",ends[1])
+		symmetry=maxf(symmetry,l.distance_to(r*Vector3(1.,1.,-1.)))
+		var w:=r.distance_to(l)
+		spread=Vector2(minf(spread.x,w),maxf(spread.y,w))
+		altitude=Vector2(minf(altitude.x,r.y),maxf(altitude.y,r.y))
+	print(bird.player.current_animation," spread ",spread,", vertical motion ",altitude,", asymmetry ",symmetry)
+	expect(symmetry<.004 and spread.x>.72 and spread.y<1.79 and spread.y>1.19,"Opposed wingtips")
+	expect(altitude.x<-.15 and altitude.y>.301,"Downstroke and recovery")
+	return ends
+
+func height_margin(bird: Node3D,tips: PackedVector3Array,pose: Transform3D,t: float) -> float:
+	bird.pose(pose,t,true)
+	var l:=held(bird,"LeftHand",tips[0])
+	var r:=held(bird,"RightHand",tips[1])
+	return minf(l.y-demo.field.altitude(l.x,l.z),r.y-demo.field.altitude(r.x,r.z))
+
+func birds() -> void:
+	var sky: Node3D=demo.flight
+	expect(sky.eagles.size()==6 and sky.cranes.size()==21,"Three migrating flocks and six thermals")
+	character(sky.cranes[0],5800,["Passage"])
+	character(sky.eagles[0],5800,["Soar"])
+	var wings:=wingpoints(sky.cranes[0])
+	var fan:=wingpoints(sky.eagles[0])
+	var spacing:=INF
+	var clearance:=INF
+	var altitude:=0.
+	var drift:=0.
+	var n:=0
+	for i in sky.eagles.size():
+		for tick in 522:
+			var t:=tick*.05
+			var eagle: Transform3D=sky.soar(i,t)
+			clearance=minf(clearance,height_margin(sky.eagles[i],fan,eagle,t))
+			altitude=maxf(altitude,eagle.origin.y)
+			n+=1
+	for north in [true,false]:
+		for lane in sky.TRACKS.size():
+			for tick in 1120:
+				var t:=tick*.1
+				var flock:=PackedVector3Array()
+				for i in sky.GROUP:
+					var p: Transform3D=sky.passage(lane,i,t,north)
+					for other in flock: spacing=minf(spacing,other.distance_to(p.origin))
+					flock.append(p.origin)
+					var bird: Node3D=sky.cranes[lane*sky.GROUP+i]
+					clearance=minf(clearance,height_margin(bird,wings,p,t))
+					altitude=maxf(altitude,p.origin.y)
+					drift=maxf(drift,p.basis.x.angle_to(Vector3.FORWARD if north else Vector3.BACK))
+					n+=1
+	print("Flight poses ",n,", min wing clearance ",clearance,", flock spacing ",spacing,", highest body ",altitude,", heading delta ",rad_to_deg(drift))
+	expect(clearance>3.9 and altitude<38.1,"Room between terrain and near plane")
+	expect(spacing>1.42 and drift<deg_to_rad(30.),"No collisions or accidental change of course")
+	var cam: Camera3D=demo.view
+	sky.locked=true
+	sky.seconds=29.
+	sky.north=true
+	sky.migration=1.
+	cam.preset(0,true)
+	var p: Vector3=sky.passage(0,0,sky.seconds,true).origin
+	cam.focus=Vector2(p.x,p.z)-Vector2(0.,p.y/tan(deg_to_rad(cam.tilt))).rotated(-cam.bearing)
+	cam.aim()
+	sky.advance(.6,cam,0,0.)
+	expect(sky.cranes[0].is_visible_in_tree() and not sky.cranes[7].visible,"Spring, cull distant flyways")
+	sky.advance(.6,cam,1,0.)
+	expect(sky.migration==.0 and not sky.cranes[0].visible,"Summer departure")
+	sky.advance(.6,cam,2,0.)
+	expect(sky.cranes[0].visible and not sky.north,"Autumn return")
+	sky.advance(.6,cam,2,1.)
+	expect(not sky.visible,"Hide over the atlas")
+	sky.enabled=false
+	sky.advance(.6,cam,2,0.)
+	expect(not sky.visible,"Hide on request")
+	sky.enabled=true
+	sky.locked=false
+	sky.seconds=0.
+
 func winter_air() -> void:
 	var cam: Camera3D=demo.view
 	var air: MultiMeshInstance3D=demo.air
@@ -1117,6 +1206,7 @@ func test() -> void:
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	winter_air()
+	birds()
 	load_old_city()
 	await demo.sounds.drain()
 	print("Workshop: ",checks," checks, ",failures," failed")
