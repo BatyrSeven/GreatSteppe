@@ -7,6 +7,7 @@ const NAMES:=["Сбалансированная","Агрессивная","За�
 const POWER:=[100,120,85]
 const RISK:=[100,125,75]
 var duel: Commanders.Duel
+var region:=-1
 var actor: int
 var enemy: int
 const KIN:=-2
@@ -22,6 +23,9 @@ var rout:=PackedVector2Array()
 var result: Dictionary={}
 var title: String:
 	get:
+		if region>=0:
+			var place: String=preload("res://valley/geography.gd").info[region].title
+			return ("Бой за кочевье. " if kin else "Штурм. ")+place
 		if incoming: return "Оборона ставки" if at_home else ("Защита обоза" if actor==0 else "Нападение дозора")
 		return "Бой за кочевье Бозтау" if kin else "Штурм Аккалы" if siege else ("Защита обоза" if actor==0 else "Встреча с дозором")
 var can_leave: bool:

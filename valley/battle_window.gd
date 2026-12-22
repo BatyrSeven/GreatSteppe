@@ -66,7 +66,7 @@ func draw_window() -> void:
 	if report and fight.duel and fight.duel.morale: height+=32
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
 	var title:=fight.title
-	var caption: String=sim.date()+"    /    "+("Ход Аккалы" if fight.incoming else "Дальний переход" if sim.ending else "Долина Шу")
+	var caption: String=sim.date()+"    /    "+("Ход Аккалы" if fight.incoming else "Дальний переход" if sim.ending else "Великая степь")
 	if duels.mode!=DuelPanel.CLOSED:
 		title="Жекпе-жек"
 		caption=sim.date()+"    /    "+("Вызов соперника" if fight.duel.incoming else "Поединок перед боем")
@@ -134,7 +134,7 @@ func draw_decision() -> void:
 	formation(fight.theirs,464,OCHRE)
 	var terrain:="Равнина   ·   без бонуса к защите"
 	if fight.high: terrain="Перевал   ·   защита +35 %"
-	elif fight.siege: terrain="Стены Аккалы   ·   защита +25 %"
+	elif fight.siege: terrain="Городские стены   ·   защита +25 %"
 	game.label(panel,"Сила   "+strength(f.attack),25,334,229,32,19,TEAL,game.strong)
 	game.label(panel,terrain,255,334,402,32,16,game.TEXT,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.label(panel,"Сила   "+strength(f.defence),660,334,227,32,19,OCHRE,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)

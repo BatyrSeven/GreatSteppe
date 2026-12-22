@@ -2,6 +2,8 @@ extends RefCounted
 ## Households and allegiances. Neither the view nor the moving token owns people.
 const Routes=preload("res://valley/routes.gd")
 const Clan=preload("res://valley/clan.gd")
+const Frontier=preload("res://valley/frontier.gd")
+var lands:=Frontier.new()
 var clan:=Clan.new()
 const CITY:=6
 const CAMP:=9
@@ -45,7 +47,7 @@ var captive:=false
 var lost_camp: bool:
 	get: return captive or population[CAMP]<=0
 var defeated: bool:
-	get: return lost_camp and not owned and not controls(TRIBE)
+	get: return support()<0
 var lock_turn:=-1
 var occupied:=false
 var owned:=false
@@ -57,12 +59,31 @@ var kin: Array=[]
 var population:={CAMP:3000,CITY:2000,TRIBE:1500}
 var livestock:={CAMP:6000,CITY:2000,TRIBE:3000}
 
+func centres() -> Array:
+	return [CAMP,CITY,TRIBE]+lands.seats.keys()
+
+func support(exclude: int=-1) -> int:
+	for id: int in centres():
+		if id!=exclude and controls(id): return id
+	return -1
+
+func place(site: int) -> Vector2:
+	if site==CAMP: return camp if packed else rally
+	if site==TRIBE: return clan.gate
+	if site==CITY: return GATE
+	return lands.gate(site)
+
+func service(site: int) -> bool:
+	if site in lands.seats: return lands.service(site)
+	return controls(site) and (site!=TRIBE or clan.service)
+
 func controls(site: int) -> bool:
+	if site in lands.seats: return lands.hands(site) and (site in Frontier.World.CAPITALS or population[site]>0)
 	return (site==TRIBE and clan.joined and population[site]>0) or (site==CAMP and not lost_camp) or (site==CITY and owned)
 
 func total(stock: Dictionary) -> int:
 	var amount:=0
-	for site in [CAMP,CITY,TRIBE]:
+	for site: int in centres():
 		if controls(site): amount+=stock[site]
 	return amount
 
@@ -73,6 +94,7 @@ func unavailable(site: int,action: int,season: int) -> String:
 	if action<0 or action>=ACTIONS.size(): return "Неизвестное действие"
 	if occupied and site==CITY: return "До мира найм и стройка закрыты"
 	if not controls(site): return "Чужое владение"
+	if site in lands.seats: return "Откройте совет земель в F6"
 	if site==TRIBE: return "Сотню своего рода собирает Арыстан на совете"
 	if site==CAMP and packed: return "Сначала разбейте лагерь"
 	if action in [HORSE,FOOT]:

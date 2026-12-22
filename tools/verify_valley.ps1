@@ -50,6 +50,7 @@ $suites = [ordered]@{
     rivals  = '(?m)^Rivals: [1-9]\d* checks, 0 failed\r?$'
     court   = '(?m)^Court: [1-9]\d* checks, 0 failed\r?$'
     world   = '(?m)^World: [1-9]\d* checks, 0 failed\r?$'
+    frontier= '(?m)^Frontier: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'

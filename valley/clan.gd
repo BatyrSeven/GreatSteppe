@@ -261,7 +261,7 @@ func outlook(m: RefCounted,q: Dictionary,index: int=-2) -> Dictionary:
 	var value:=clampi(loyalty+shift,0,100)
 	if not reason and value<BREAK: reason="Совет не доверяет хану"
 	return {"value":value,"change":value-loyalty,"reason":reason,"stock":local,"dues":dues,
-		"warning":joined and value<BREAK and (not m.realm.lost_camp or m.realm.owned)}
+		"warning":joined and value<BREAK and m.realm.support(ID)>=0}
 
 func settle(m: RefCounted,q: Dictionary) -> void:
 	var forecast: Dictionary=q.council
@@ -281,7 +281,7 @@ func settle(m: RefCounted,q: Dictionary) -> void:
 	else: clear_warning()
 
 func leaving(m: RefCounted) -> bool:
-	return joined and ultimatum>=0 and ultimatum<=m.season and loyalty<BREAK and (not m.realm.lost_camp or m.realm.owned)
+	return joined and ultimatum>=0 and ultimatum<=m.season and loyalty<BREAK and m.realm.support(ID)>=0
 
 # A cohort keeps its home mark even in a mixed field army or garrison.
 func separate(rows: Array,home: Array) -> Array:
@@ -297,17 +297,18 @@ func leave(m: RefCounted) -> void:
 	var home: Array=[]
 	var guests:=separate(r.kin,home)
 	r.garrison=separate(r.garrison,home)
+	for seat: Dictionary in r.lands.seats.values(): seat.rows=separate(seat.rows,home)
 	m.reserve=separate(m.reserve,home)
 	if guests:
 		# Foreign companies assigned to the departing camp stay on the map.
 		var id: int=m.deploy(gate,guests,false,0.)
-		m.forces[id].source=9 if not r.lost_camp else 6
+		m.forces[id].source=r.support(ID)
 	if m.forces.has(0): Squads.assign_rows(m.forces[0],m.reserve)
 	for id: int in m.forces.keys():
 		var u: Dictionary=m.forces[id]
 		if id==0 or u.foreign: continue
 		Squads.assign_rows(u,separate(u.rows,home))
-		if u.source==ID: u.source=9 if not r.lost_camp else 6
+		if u.source==ID: u.source=r.support(ID)
 		if u.plan.get("site",-1)==ID: u.plan={}
 		if u.rows.is_empty():
 			if m.freight.assigned(id): m.freight.cancel(m,true)

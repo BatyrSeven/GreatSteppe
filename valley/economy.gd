@@ -66,7 +66,9 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 	var s:={"id":id,"title":"Аккала" if town else ("Обоз" if r.packed else "Ханская ставка"),
 		"people":people,"herd":herd,"growth":0,"rate":0,"food":ceili(people*36/1000.),
 		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
-	if id==Homes.TRIBE:
+	if id in r.lands.seats:
+		r.lands.quote(m,id,herd,s)
+	elif id==Homes.TRIBE:
 		var clan:=r.clan
 		if clan_zone==-2: clan_zone=clan.zone
 		var estimate:=proposal(m,clan_zone)
@@ -108,7 +110,8 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 	for id: int in sites:
 		var rows: Array=m.stationed(id)
 		if not rows.is_empty():
-			lines.append(formation({Homes.CAMP:"Охрана Орды",Homes.CITY:"Гарнизон Аккалы",Homes.TRIBE:"Охрана Бозтау"}[id],id,[],rows))
+			var title: String="Охрана "+sites[id].title if id in Homes.Frontier.SEATS else {Homes.CAMP:"Охрана Орды",Homes.CITY:"Гарнизон Аккалы",Homes.TRIBE:"Охрана Бозтау"}[id]
+			lines.append(formation(title,id,[],rows))
 	# Banners in the last moments of a rendezvous still have separate models.
 	# Charge their combined rolls to the chosen supplier, just as after arrival.
 	var groups: Dictionary={}
@@ -132,6 +135,8 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 
 # Food, population and starvation use the same ledger for every ruler.
 static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
+	if s.id in Homes.Frontier.World.CAPITALS:
+		s.village=mini(80+r.lands.seats[s.id].level*8,s.food+s.upkeep)
 	if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
 	var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
 	s.shortage=maxi(0,-net)
@@ -156,7 +161,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
 	q.freight=m.freight.quote(m)
 	var sites: Dictionary={}
-	for id: int in [Homes.CAMP,Homes.CITY,Homes.TRIBE]:
+	for id: int in r.centres():
 		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
 		var s:=household(m,id,zone,fields,stocks[id],clan_zone)
 		if id==Homes.CITY: s.trade+=q.freight.toll
@@ -166,7 +171,10 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 			q[key]+=s[key]
 			q.income+=s[key]
 	q.tribute=mini(m.accords.PAYMENTS[m.accords.status],r.city_treasury) if not r.occupied and not r.owned and not m.war else 0
-	q.trade+=q.freight.fee
+	var external:=r.lands.trade_income(m)
+	if external: q.regional_trade=external
+	q.income+=external
+	q.trade+=q.freight.fee+external
 	q.income+=q.tribute+q.freight.fee
 	q.sites=sites.values()
 	q.armies=armies(m,sites)
@@ -225,4 +233,5 @@ static func settle(m: RefCounted) -> Dictionary:
 				if u.rows.is_empty() and army.members.size()==1: m.forces.erase(id)
 	if m.forces.has(0): Squads.assign_rows(m.forces[0],m.reserve)
 	r.clan.settle(m,report)
+	r.lands.settle(m,report)
 	return report

@@ -7,7 +7,10 @@ const Squads=March.Squads
 const CITY=Homes.CITY
 const CAMP=Homes.CAMP
 const TRIBE=Homes.TRIBE
-const CENTRES:=[CAMP,CITY,TRIBE]
+const Frontier=Homes.Frontier
+const World=Frontier.World
+const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
+const LANDS:="seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
 const ECONOMY:="last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
@@ -42,6 +45,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
+		"lands":take(m.realm.lands,LANDS),
 		"court":take(m.court,COURT),"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
 		"duels":[m.duel_rng.seed,m.duel_rng.state],"councils":[m.council_rng.seed,m.council_rng.state]}
@@ -54,6 +58,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	put(m.rivals,NEIGHBOURS,d.rivals)
 	put(m.court,COURT,d.court)
 	put(m.realm,ECONOMY,d.centres)
+	put(m.realm.lands,LANDS,d.lands)
 	put(m.realm.clan,CLAN,d.clan)
 	put(m.accords,ACCORDS,d.accords)
 	put(m.freight,FREIGHT,d.silk)
@@ -94,7 +99,7 @@ static func entities(rows: Variant,seen: Dictionary,serial: int) -> bool:
 		if row.id<1 or row.id>serial or seen.has(row.id): return false
 		if row.full!=(100 if row.mounted else 200) or row.size_now<=0 or row.size_now>row.full: return false
 		if not row.get("ready",0) is int or row.get("ready",0)<0 or row.get("ready",0)>MAX_TURN: return false
-		if row.get("clan",-1) not in [-1,TRIBE]: return false
+		if row.get("clan",-1) not in [-1,TRIBE] and row.get("clan",-1) not in World.KIN: return false
 		seen[row.id]=true
 	return true
 
@@ -133,6 +138,8 @@ static func troops(d: Dictionary) -> bool:
 	var seen: Dictionary={}
 	var leading: Dictionary={}
 	var serial: int=d.squad_serial
+	for seat: Dictionary in d.lands.seats.values():
+		if not entities(seat.rows,seen,serial): return false
 	for rows: Variant in [base.reserve,r.garrison,r.kin]:
 		if not entities(rows,seen,serial): return false
 	if base.forces.size()>MAX_FORCES or base.serial<=0 or base.serial>MAX_COUNT: return false
@@ -162,7 +169,9 @@ static func troops(d: Dictionary) -> bool:
 	var remaining: Array=base.marked.duplicate()
 	if remaining:
 		var selected_rows: Array=[]
-		if base.station in CENTRES:
+		if base.station in Frontier.SEATS:
+			selected_rows=d.lands.seats[base.station].rows
+		elif base.station in CENTRES:
 			selected_rows={CAMP:base.reserve,CITY:r.garrison,TRIBE:r.kin}[base.station]
 		elif base.selected>0: selected_rows=base.forces[base.selected].rows
 		for row: Dictionary in selected_rows:
@@ -194,7 +203,11 @@ static func assets(d: Dictionary) -> bool:
 	if c.zone>=0 and c.p!=Homes.Clan.PITCHES[c.zone]: return false
 	if c.joined and (c.hostile or c.other_lord or c.defeated or not c.contact): return false
 	if c.local_stock<0 or c.local_stock>Homes.Clan.LOCAL_CAP or c.treasury<0: return false
-	if (r.captive or r.population[CAMP]==0) and not r.owned and not (c.joined and r.population[TRIBE]>0): return false
+	if (r.captive or r.population[CAMP]==0) and not r.owned and not (c.joined and r.population[TRIBE]>0):
+		var valid_seat:=false
+		for id: int in Frontier.SEATS:
+			if d.lands.seats[id].attached and (id in World.CAPITALS or r.population[id]>0): valid_seat=true
+		if not valid_seat: return false
 	var a: Dictionary=d.accords
 	if a.status not in range(March.Treaties.TERMS.size()) or a.standing< -100 or a.standing>100: return false
 	var active: bool=a.status==March.Treaties.VASSAL or maxi(a.pass_until,a.alliance_until)>d.core.season
@@ -210,7 +223,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 	var example:=sample.forecast()
 	if not structure(q,example) or not structure(q.freight,example.freight) or not structure(q.council,example.council): return false
 	if q.freight.status not in range(March.Treaties.TERMS.size()): return false
-	if q.pastures.size()!=3 or q.sites.size()>3 or q.armies.size()>MAX_FORCES+3: return false
+	if q.pastures.size()!=3 or q.sites.size()>CENTRES.size() or q.armies.size()>MAX_FORCES+CENTRES.size(): return false
 	for field: Variant in q.pastures:
 		if not structure(field,example.pastures[0]) or not fraction(field.coverage) or not fraction(field.projected_coverage): return false
 	for site: Variant in q.sites:
@@ -270,6 +283,45 @@ static func government(d: Dictionary,sample: March) -> bool:
 		turn=h.season
 	return c.ruler==current and c.accession==turn
 
+# Migrate at the original end of the squad serial, so no identity from a
+# previous campaign is reused. No new household joins without consent.
+static func add_regions(d: Dictionary) -> bool:
+	if not d.get("centres") is Dictionary or not d.get("squad_serial") is int: return false
+	if d.squad_serial<1 or d.squad_serial>MAX_COUNT-100: return false
+	if not d.centres.get("population") is Dictionary or not d.centres.get("livestock") is Dictionary: return false
+	var lands:=Frontier.new()
+	var rolls:=Squads.new()
+	rolls.serial=d.squad_serial
+	lands.seed_households(rolls,d.centres.population,d.centres.livestock)
+	d.squad_serial=rolls.serial
+	d.lands=take(lands,LANDS)
+	return true
+
+static func regions(d: Dictionary) -> bool:
+	var ref:=Frontier.new()
+	ref.seed_households(Squads.new(),{},{})
+	if not structure(d.get("lands"),take(ref,LANDS)): return false
+	var lands: Dictionary=d.lands
+	if lands.seats.size()!=Frontier.SEATS.size() or lands.unions.size()>3: return false
+	if lands.season_paid<0 or lands.bulletin.length()>600: return false
+	for id: int in Frontier.SEATS:
+		var s: Variant=lands.seats.get(id)
+		if not structure(s,ref.seats[id]) or s.id!=id or not fraction(s.share): return false
+		var kin:=id in World.KIN
+		if s.motive not in range(4) or s.level not in range(1,11) or s.treasury<0: return false
+		if absi(s.standing)>100 or s.loyalty<0 or s.loyalty>100: return false
+		if s.patron not in [-1,CAMP] or s.losses<0 or s.visits<0 or s.deliveries<0: return false
+		if s.occupied and not s.war: return false
+		if s.trade and (not s.known or s.war or s.attached): return false
+		if s.attached and (s.war or not s.known or s.pledged<0): return false
+		if not s.attached and s.pledged!=-1: return false
+		if not kin and (s.summer or s.coerced or s.leaving!=-1): return false
+		if s.pasture<0 or s.pasture>9800 or s.winter<0 or s.winter>11200: return false
+		for key in ["gift","envoy","pledged","escort","muster","last_build","battle_turn","leaving"]:
+			if s[key]< -1 or s[key]>d.core.season+5: return false
+		if s.news.length()>600: return false
+	return lands.unions.is_empty()
+
 static func valid(d: Dictionary) -> bool:
 	if d.get("map")!=MAP or not pair(d.get("duels")) or not pair(d.get("councils")): return false
 	if not d.get("squad_serial") is int or d.squad_serial<1 or d.squad_serial>MAX_COUNT: return false
@@ -285,5 +337,5 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("centres"),take(base.realm,ECONOMY)) or not structure(d.get("clan"),take(base.realm.clan,CLAN)): return false
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
-	if not assets(d) or not troops(d) or not government(d,base): return false
+	if not regions(d) or not assets(d) or not troops(d) or not government(d,base): return false
 	return report(d.core.previous_budget,base)

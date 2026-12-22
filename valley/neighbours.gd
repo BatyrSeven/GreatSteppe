@@ -47,7 +47,7 @@ func begin(show: bool) -> void:
 
 func advance(m: RefCounted,motions: Array) -> bool:
 	scene={}
-	while stage<2:
+	while stage<2+Homes.Frontier.SEATS.size():
 		stage+=1
 		if stage==1:
 			if active and not m.realm.owned and not m.realm.occupied:
@@ -56,11 +56,12 @@ func advance(m: RefCounted,motions: Array) -> bool:
 				m.realm.under_attack=false
 				warning=-1
 				offer=""
-		else:
+		elif stage==2:
 			var c: Clan=m.realm.clan
 			if active and not c.joined and m.realm.population[TRIBE]>0:
 				clan_turn(m)
 			else: m.migration.advance(m)
+		else: scene=m.realm.lands.advance(m,Homes.Frontier.SEATS[stage-3])
 		if m.encounter or (observing and scene): return true
 		scene={}
 	return false
