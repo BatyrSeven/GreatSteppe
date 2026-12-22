@@ -906,6 +906,234 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-roads.txt"
       }
+    },
+    {
+      "id": "strata-png",
+      "path": "valley/art/workshop/strata.png",
+      "role": "Folded rock and quartz",
+      "status": "tested in Godot",
+      "sha256": "E0A231FCF162BDC008F9A4C0ECF758332091CA02B767D011CB06152041484020",
+      "bytes": 3661504,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "cleavage-png",
+      "path": "valley/art/workshop/cleavage.png",
+      "role": "Rock relief",
+      "status": "tested in Godot",
+      "sha256": "F650D8CEEAEAEDE98D67DF1E9FBB017649BC1F2F24A6938AB838F2ABA6C852BE",
+      "bytes": 3966008,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "sward-png",
+      "path": "valley/art/workshop/sward.png",
+      "role": "Tufted grass and dry stalks",
+      "status": "tested in Godot",
+      "sha256": "29773943326EA151AE63EC4A8284DF47FC14A882280F5D6289C3BBAB2E44D82A",
+      "bytes": 3688061,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "litter-png",
+      "path": "valley/art/workshop/litter.png",
+      "role": "Grass relief",
+      "status": "tested in Godot",
+      "sha256": "D3467BDCF68A2B1DA06C645028D2CE2960CBB7EF9AA570DD3540EE84770F845E",
+      "bytes": 3787701,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "shingle-png",
+      "path": "valley/art/workshop/shingle.png",
+      "role": "Shore gravel and worn track",
+      "status": "tested in Godot",
+      "sha256": "61998B08A8F1A2C78DD231C2CCCF87E6467C318AE485859CBA2D4408B5441E82",
+      "bytes": 3396556,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "gravel-png",
+      "path": "valley/art/workshop/gravel.png",
+      "role": "Gravel relief",
+      "status": "tested in Godot",
+      "sha256": "2D66A30220735669ED06689FA12D8FC289BF44ED87EC3F730FE3CA616D206AB1",
+      "bytes": 3714590,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
     }
   ]
 }

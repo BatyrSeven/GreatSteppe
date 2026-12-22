@@ -1,0 +1,122 @@
+23.12.2026. Поверхности и четыре сезона. Две сборки в Blender 5.3.0 дали идентичные SHA-256. Текстуры 1024 RGBA. Скриншоты без интерфейса в art_views, интерфейс в valley_views. Проверка экспозиции служит сигналом потери деталей.
+strata RGBA 1024 mean [130.9 124.4 117.3 215.7] edge ratios [0.604 0.63 ]
+cleavage RGBA 1024 mean [128.1 128.1 241.3 207.3] edge ratios [0.793 0.766]
+sward RGBA 1024 mean [132.  137.1  61.  236.3] edge ratios [0.804 0.583]
+litter RGBA 1024 mean [127.5 127.5 248.9 211.7] edge ratios [0.95  0.832]
+shingle RGBA 1024 mean [164.4 140.3 105.7 226.1] edge ratios [0.513 0.548]
+gravel RGBA 1024 mean [127.6 127.6 248.1 214.8] edge ratios [0.761 0.879]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+strata RGBA 1024 mean [130.9 124.4 117.3 215.7] edge ratios [0.604 0.63 ]
+cleavage RGBA 1024 mean [128.1 128.1 241.3 207.3] edge ratios [0.793 0.766]
+sward RGBA 1024 mean [132.  137.1  61.  236.3] edge ratios [0.804 0.583]
+litter RGBA 1024 mean [127.5 127.5 248.9 211.7] edge ratios [0.95  0.832]
+shingle RGBA 1024 mean [164.4 140.3 105.7 226.1] edge ratios [0.513 0.548]
+gravel RGBA 1024 mean [127.6 127.6 248.1 214.8] edge ratios [0.761 0.879]
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK northern-pass (1920, 1080) draws 114 primitives 3494566
+LOOK valley (1920, 1080) draws 315 primitives 4618048
+LOOK winter-valley (1920, 1080) draws 324 primitives 4795512
+LOOK vellum (1920, 1080) draws 315 primitives 4618048
+LOOK ink (1920, 1080) draws 180 primitives 4272874
+LOOK atlas (1920, 1080) draws 257 primitives 5115102
+LOOK range (1920, 1080) draws 411 primitives 5765320
+LOOK moraine (1920, 1080) draws 152 primitives 2838656
+LOOK autumn-valley (1920, 1080) draws 317 primitives 4683584
+LOOK summer-valley (1920, 1080) draws 312 primitives 4592340
+LOOK camels (1920, 1080) draws 111 primitives 3064538
+LOOK winter-city (1920, 1080) draws 125 primitives 2858380
+LOOK winter-farm (1920, 1080) draws 108 primitives 3660184
+LOOK bracken (1920, 1080) draws 91 primitives 3083162
+LOOK bluff (1920, 1080) draws 59 primitives 1899698
+LOOK grass (1920, 1080) draws 114 primitives 3171358
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK camels (3840, 2160) draws 111 primitives 3064538
+LOOK northern-pass (3840, 2160) draws 114 primitives 3494566
+LOOK summer-farm (3840, 2160) draws 97 primitives 3309756
+LOOK winter-city (3840, 2160) draws 125 primitives 2858380
+LOOK grass (3840, 2160) draws 114 primitives 3171358
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 219723, occupied forest zones 36, max elevation error 0.00002035230136, in road 0
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Duel win false unfit false ms 29.728 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 25.051 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 25.123 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 25.507 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1623 checks, 0 failed
+Studio landscape PNG                    Resolution  White % Black % Median RGB   Luma 5/50/95
+builds\strata6\northern-pass.png                     1920x1080   0.000   0.000 [100 104  83] [ 43 101 169]
+builds\strata6\valley.png                            1920x1080   0.002   0.000 [125 123  61] [ 46 120 164]
+builds\strata6\winter-valley.png                     1920x1080   0.020   0.000 [144 124 121] [ 54 128 193]
+builds\strata6\vellum.png                            1920x1080   0.014   0.000 [194 138  88] [ 85 144 181]
+builds\strata6\ink.png                               1920x1080   0.001   0.000 [173 133  82] [ 66 135 176]
+builds\strata6\atlas.png                             1920x1080   0.000   0.000 [198 166 113] [123 169 181]
+builds\strata6\range.png                             1920x1080   0.002   0.000 [186 145 105] [ 92 149 187]
+builds\strata6\moraine.png                           1920x1080   0.000   0.000 [61 71 78] [ 38  70 145]
+builds\strata6\autumn-valley.png                     1920x1080   0.001   0.000 [149 119  63] [ 44 121 168]
+builds\strata6\summer-valley.png                     1920x1080   0.001   0.000 [133 127  66] [ 48 124 168]
+builds\strata6\camels.png                            1920x1080   0.036   0.002 [140 130  60] [ 45 127 195]
+builds\strata6\winter-city.png                       1920x1080   0.001   0.001 [136 116 114] [ 61 120 190]
+builds\strata6\winter-farm.png                       1920x1080   0.000   0.000 [163 141 135] [ 69 145 202]
+builds\strata6\bracken.png                           1920x1080   0.003   0.000 [119 119  72] [ 47 117 172]
+builds\strata6\bluff.png                             1920x1080   0.000   0.000 [82 86 71] [ 33  85 174]
+builds\strata6\grass.png                             1920x1080   0.008   0.001 [132 126  62] [ 44 123 180]
+builds\strataUHD\camels.png                          3840x2160   0.051   0.003 [140 130  60] [ 44 127 206]
+builds\strataUHD\northern-pass.png                   3840x2160   0.002   0.000 [ 99 104  83] [ 42 101 171]
+builds\strataUHD\summer-farm.png                     3840x2160   0.001   0.001 [148 139  61] [ 54 136 188]
+builds\strataUHD\winter-city.png                     3840x2160   0.001   0.002 [135 116 114] [ 61 119 190]
+builds\strataUHD\grass.png                           3840x2160   0.015   0.001 [132 126  62] [ 43 123 183]
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 515
+range (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 545
+planned (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 686
+talas (3840, 2160) labels [33] draws 178
+syr (3840, 2160) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 220
+steppe (3840, 2160) labels [34] draws 272
+east (3840, 2160) labels [24, 26] draws 313
+town (3840, 2160) labels [15, 16] draws 180
+delta (3840, 2160) labels [22, 38] draws 171
+valley (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 522
+World captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+fields (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 615
+lease (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 664
+pasture-order (1280, 720) labels [40, 3, 39, 11, 10, 13] draws 491
+shelter (1280, 720) labels [3, 39, 40, 11, 10, 13] draws 499
+wintering (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 398
+regional-herd (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 552
+winter-feed (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 498
+eastern-hollow (1280, 720) labels [51, 52, 53, 57, 25] draws 400
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false

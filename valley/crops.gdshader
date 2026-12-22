@@ -19,7 +19,7 @@ void fragment() {
 	vec3 seedling=vec3(.36,.504,.116)+COLOR.rgb*vec3(.166,.211,.078);
 	vec3 straw=mix(COLOR.rgb,vec3(.841,.635,.297),.338);
 	vec3 color=mix(seedling,straw,maturity)*mix(.706,1.083,smoothstep(.012,.365,h));
-	color=mix(color, vec3(.89,.915,.933),frost*.891);
+	color=mix(color, vec3(.615,.681,.778),frost*.821);
 	ALBEDO=mix(color,color*.64+vec3(.33,.242,.202),atlas*.6);
 }
 void light() {

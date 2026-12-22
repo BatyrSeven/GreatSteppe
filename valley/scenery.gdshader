@@ -31,7 +31,7 @@ void vertex() {
 	float sweep=sin(phase*1.6+TIME*2.79+VERTEX.x*.37);
 	vec2 tangent=vec2(MODEL_MATRIX[0].x,MODEL_MATRIX[2].x);
 	float flex=max(0.,VERTEX.y)*breeze*.012+leaf*tip*(.021+tuft*.049)*sweep;
-	if (tile==10 || tile==11 || tile==8) VERTEX.y*=mix(1.,.175,frost)*meadow;
+	if (tile==10 || tile==11 || tile==8) VERTEX.y*=mix(1.,.175,frost)*meadow*(1.-.896*atlas);
 	VERTEX.xz+=tangent*flex*(1.-.81*atlas);
 	if (tile!=0) {
 		vec3 axis=vec3(VERTEX.x, mix(.456+.22*VERTEX.y,.492,tuft), VERTEX.z);
@@ -70,7 +70,7 @@ void fragment() {
 	color=mix(color,brightness*ochre,autumn*deciduous*.954);
 	float snow=clamp(frost*(.221+.554*top-.216*stem+.286*(map.g-.5)),0.,1.);
 	color=mix(color,vec3(.343,.287,.212)*(.482+brightness),winter*.984);
-	color=mix(color,vec3(.759,.798,.822)*(.583+brightness*.775),snow);
+	color=mix(color,vec3(.613,.643,.687)*(.687+brightness*.63),snow);
 	ALBEDO=mix(color*.945,color*vec3(.571,.556,.531)+vec3(.235,.196,.143),atlas*.83);
 	vec3 grass=mix(vec3(.454,.443,.213),vec3(.631,.623,.272),dye);
 	vec3 dry=mix(grass,vec3(.767,.68,.342),smoothstep(.38,.795,leaf.r));
@@ -80,8 +80,11 @@ void fragment() {
 	} else if (tile==10) {
 		ALBEDO=mix(mix(ALBEDO,grass,.681),leaf.rgb,pink*bloom);
 	}
-	if (tile>=8 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.543,.495,.397),frost*.772);
-	EMISSION=ALBEDO*(mix(.078,.041,herb)+small*.05);
+	if (tile>=8 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
+	float cartography=smoothstep(.25,.95,atlas)*mix(.114,.957,small*small);
+	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),
+		vec3(.57,.506,.314)*(.899+.338*brightness),cartography);
+	ALBEDO*=1.-cartography;
 	NORMAL_MAP=map.rgb;
 	NORMAL_MAP_DEPTH=.39*(1.-.63*small);
 	ROUGHNESS=mix(map.a,.902,snow);

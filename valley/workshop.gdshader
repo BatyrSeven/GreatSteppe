@@ -42,8 +42,11 @@ void fragment() {
 	float snow=0.;
 	if (!sheltered) {
 		float wear=clamp(.5+relief.y-.5*surface.g,0.,1.);
-		snow=smoothstep(.32,.91,up+wear*.14)*frost*COLOR.a*(1.-surface.b*.78);
-		color=mix(color,vec3(.875,.891,.939),snow*.91);
+		vec3 q=local_point*4.8;
+		float drifts=sin(q.x+.79*q.z)+sin(2.18*q.z+q.y-.72*q.x);
+		float edge=up+(wear-.65)*.77+drifts*.151+surface.r*.47;
+		snow=smoothstep(.872,1.48,edge)*frost*COLOR.a*(1.-surface.b*.78);
+		color=mix(color,vec3(.719,.749,.841),snow*.929);
 		color*=mix(.735,1.,smoothstep(.03,.37,local_point.y));
 	}
 	ALBEDO=mix(color*.816,color*vec3(.74,.72,.71)+vec3(.22,.196,.163),atlas*.55);

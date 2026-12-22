@@ -67,6 +67,12 @@ func load_fields() -> bool:
 		mat.set_shader_parameter("elevation",elevation)
 		mat.set_shader_parameter("grain",detail)
 		mat.set_shader_parameter("extent",half)
+	land.set_shader_parameter("strata",preload("res://valley/art/workshop/strata.png"))
+	land.set_shader_parameter("cleavage",preload("res://valley/art/workshop/cleavage.png"))
+	land.set_shader_parameter("sward",preload("res://valley/art/workshop/sward.png"))
+	land.set_shader_parameter("litter",preload("res://valley/art/workshop/litter.png"))
+	land.set_shader_parameter("shingle",preload("res://valley/art/workshop/shingle.png"))
+	land.set_shader_parameter("gravel",preload("res://valley/art/workshop/gravel.png"))
 	land.set_shader_parameter("biome",_texture(biomes,steps+1,Image.FORMAT_RGBA8,true))
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
 	return true

@@ -30,9 +30,10 @@ void fragment() {
 	vec3 map=texture(weave,UV).rgb;
 	float wet=1.-smoothstep(.028,.149,altitude+(map.g-.5)*.053);
 	float snow=smoothstep(.344,.869,top+(surface.r-.872)*.36)*frost;
-	vec3 col=base*mix(vec3(.624,.642,.71),vec3(1.091,1.02,.976),dye);
+	float tone=dot(base,vec3(.21,.67,.12));
+	vec3 col=mix(vec3(tone),base,.419)*mix(vec3(.49,.594,.716),vec3(.977,.941,.919),dye);
 	col*=1.-.459*wet;
-	col=mix(col,vec3(.859,.892,.945)*surface.r,snow);
+	col=mix(col,vec3(.591,.629,.674)*surface.r,snow);
 	ALBEDO=mix(col,col*.68+vec3(.221,.169,.127),atlas*.692);
 	AO=surface.r;
 	ROUGHNESS=mix(surface.g,.218,wet*(1.-frost));

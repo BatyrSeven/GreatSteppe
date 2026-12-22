@@ -493,6 +493,32 @@ func tiled_ground() -> void:
 			expect(field.layers[i].visible==(i==entry[1]),"Continuous ground "+str(entry))
 
 
+func materials() -> void:
+	var field: RefCounted=demo.field
+	var sun: DirectionalLight3D=demo.get_node("Sun")
+	var sky: Environment=demo.get_node("World").environment
+	for slot in ["strata","cleavage","sward","litter","shingle","gravel"]:
+		var tile: Texture2D=field.land.get_shader_parameter(slot)
+		expect(tile.get_size()==Vector2(1024,1024),"Full terrain channels "+slot)
+	var m: RefCounted=demo.march
+	var season: int=m.season
+	var original: bool=demo.winter
+	for step in [0,1,2,3,4]:
+		m.season=step
+		demo.winter=step%4==3
+		demo.scenery.weather(-1.,step)
+		demo._process(.82)
+		expect(is_equal_approx(sun.rotation_degrees.x,[-44.,-49.,-38.,-33.][step%4]),"Sun pitch "+str(step))
+		expect(is_equal_approx(sky.ambient_light_energy,.808 if step==3 else .681),"Skylight "+str(step))
+		for mat: ShaderMaterial in [field.land,field.stream,demo.scenery.shader,demo.scenery.stone,demo.places.art.fabric]:
+			expect(mat.get_shader_parameter("frost")==float(step==3),"Shared snow transition "+str(step))
+		expect(field.land.get_shader_parameter("summer")==float(step==1) and field.land.get_shader_parameter("autumn")==float(step==2),"Seasons wrap around")
+	m.season=season
+	demo.winter=original
+	demo.scenery.weather(-1.,season)
+	demo._process(.82)
+
+
 func groves() -> void:
 	var forest: RefCounted=demo.scenery
 	var art: RefCounted=demo.places.art
@@ -598,6 +624,7 @@ func test() -> void:
 	group("Stall",8000)
 	group("Fold",8000)
 	tiled_ground()
+	materials()
 	groves()
 	sites()
 	cities()

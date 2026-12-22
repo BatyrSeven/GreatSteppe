@@ -20,6 +20,7 @@ var field:=Surface.new()
 var atlas:=0.0
 var winter:=false
 var frost:=0.0
+var solar_cycle:=Vector3.INF
 var layer:=0
 var route_mode:=0
 
@@ -46,6 +47,19 @@ func _ready() -> void:
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
 
+func daylight() -> void:
+	var current:=Vector3(scenery.summer,scenery.autumn,frost)
+	if current==solar_cycle: return
+	solar_cycle=current
+	var sun: DirectionalLight3D=$Sun
+	sun.rotation_degrees.x=-44.-5.*scenery.summer+6.*scenery.autumn+11.*frost
+	var evening:=.74*scenery.autumn+.94*frost
+	sun.light_color=Color(1.,.905,.741).lerp(Color(1.,.826,.684),evening)
+	sun.light_energy=1.02+.162*evening-.063*scenery.summer
+	var env: Environment=$World.environment
+	env.ambient_light_color=Color(.78,.811,.895).lerp(Color(.771,.804,.978),frost)
+	env.ambient_light_energy=.681+.127*frost
+
 func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
@@ -65,6 +79,8 @@ func _process(dt: float) -> void:
 	field.detail_for(view.size)
 	scenery.detail_for(view.size,get_window().size.y/view.size)
 	scenery.weather(dt,march.season)
+	field.land.set_shader_parameter("autumn",scenery.autumn)
+	field.land.set_shader_parameter("summer",scenery.summer)
 	places.detail_for(get_window().size.y/view.size)
 	columns.detail_for()
 	scenery.sightlines(view,columns)
@@ -74,6 +90,7 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
+	daylight()
 	places.caravan.palette(atlas)
 	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)

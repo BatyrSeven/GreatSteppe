@@ -52,6 +52,13 @@ var shots: Dictionary={
 	"ford":[Vector2(0,2),.9,22.,37.,-.28],
 	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
 	"grass":[Vector2(-10,5),1.2,13.,37.,.5],
+	"bluff":[Vector2(33.,-41.),6.8,13.,34.,.317],
+	"moraine":[Vector2(-5.,-57.),8.1,41.,39.,.24],
+	"shallows":[Vector2(-4.,26.),.71,13.,41.,.164],
+	"estuary":[Vector2(-4.,26.),1.,29.,44.,-.611],
+	"summer-valley":[Vector2(0,-6),1.5,64.,44.,0.],
+	"winter-valley":[Vector2(0,-6),1.5,64.,44.,0.],
+	"autumn-valley":[Vector2(0,-6),1.5,64.,44.,0.],
 	"gorge":[Vector2(3,-39),4.,32.,37.,-.08],
 	"riders":[Vector2(-11,10),2.98,13.,34.,.611],
 	"mixed":[Vector2(-11,10),2.53,13.,34.,.27],
@@ -64,6 +71,9 @@ var shots: Dictionary={
 	"guards":[Vector2(13,-7),1.3,13.,34.,.67],
 	"valley":[Vector2(0,-6),1.5,64.,44.,0.],
 	"range":[Vector2(2,-21),2.7,124.,58.,.13],
+	"vellum":[Vector2(0,-6),1.5,64.,44.,0.],
+	"ink":[Vector2(12,-4),1.4,24.,38.,-.14],
+	"silk-road":[Vector2(-123.,-23.),3.21,47.,48.,-.34],
 	"atlas":[Vector2(-52,-3),2.7,495.,72.,0.]
 }
 func _initialize() -> void:
@@ -151,7 +161,9 @@ func shoot() -> void:
 		game.march.season={"summer":1,"autumn":2,"winter":3}.get(label.get_slice("-",0),0)
 		game.scenery.weather(-1.,game.march.season)
 		game.places.art.weather(-1.,game.march.season,game.frost,0.,s[2])
-		game.atlas=smoothstep(84.,120.,s[2])
+		game.layer=2 if label in ["vellum","ink"] else 0
+		game.route_mode=1 if label=="silk-road" else 0
+		game.atlas=1. if game.layer==2 else smoothstep(84.,120.,s[2])
 		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])
 		cam.tilt=s[3]
 		cam.tilt_goal=s[3]
