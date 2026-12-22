@@ -257,7 +257,13 @@ func duels() -> void:
 		failed=true
 		push_error("No animated field")
 		return
-	for sample in [[.78,"approach"],[1.5,"duel"],[2.87,"winner"]]:
+	var duel_size: Vector2i=win.duels.stage.size
+	var screen:=root.size
+	print("Duel render ",duel_size," in ",screen)
+	if duel_size.y*27!=duel_size.x*11 or duel_size.x<minf(screen.y*1.05,2500.):
+		failed=true
+		push_error("Duel viewport undersampled")
+	for sample in [[.78,"approach"],[1.53,"duel"],[2.87,"winner"]]:
 		win.duels.tick(sample[0]-win.duels.elapsed)
 		await shot(sample[1])
 	win.duels.tick(2.)
@@ -1716,6 +1722,7 @@ func capture() -> void:
 		return
 	if OS.get_cmdline_user_args().has("--duels"):
 		await duels()
+		print("Duels captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--leaders"):

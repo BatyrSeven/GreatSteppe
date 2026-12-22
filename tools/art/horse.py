@@ -35,11 +35,14 @@ CORE = SEAT+Vector((0.,.138,0.))
 GAZE = SEAT+Vector((.017,.619,0.))
 LOOSE = SEAT+Vector((-.196,.323,0.))
 GRIP = SEAT+Vector((.352,.29,.408))
+SHOULDER = SEAT+Vector((0.,.45,.209))
+ELBOW = SEAT+Vector((-.061,.591,.433))
+HIGH_HAND = SEAT+Vector((.141,.887,.395))
 REINS = SEAT+Vector((.344,.264,-.175))
 FEATHER = GAZE+Vector((-.048,.385,0.))
 
 
-def skeleton():
+def skeleton(duel=False):
     rig=Rig()
     rig.add("Trunk",(0,1.114,0),(.527,1.17,0))
     rig.add("Neck",WITHERS,POLL,"Trunk")
@@ -52,7 +55,11 @@ def skeleton():
     rig.add("Rider",GAZE,FEATHER,"Chest")
     rig.add("Plume",FEATHER,FEATHER+Vector((-.38,.073,0.)),"Rider")
     rig.add("Cloak",LOOSE,LOOSE+Vector((-.296,-.143,0.)),"Chest")
-    rig.add("Grip",GRIP,GRIP+Vector((.019,.189,0.)),"Chest")
+    grip = HIGH_HAND if duel else GRIP
+    if duel:
+        rig.add("UpperArm",SHOULDER,ELBOW,"Chest")
+        rig.add("Forearm",ELBOW,HIGH_HAND,"UpperArm")
+    rig.add("Grip",grip,grip+Vector((.019,.189,0.)),"Forearm" if duel else "Chest")
     rig.add("Rein",REINS,REINS+Vector((.117,.015,0.)),"Chest")
     rig.build("Horseman")
     return rig
@@ -115,7 +122,7 @@ def motion(t,gait):
     out["Rider"] = out["Chest"] @ bend(GAZE,rz(-.711*lean-sway*.409) @ ry(look))
     out["Plume"] = out["Rider"] @ bend(FEATHER,rz(.13*sin(a+.354)) @ ry(.169*cos(2.*a)))
     out["Cloak"] = out["Chest"] @ bend(LOOSE,rz(sway-.135*(gait!="rest")) @ ry(.093*cos(a-.451)))
-    out["Grip"] = out["Chest"] @ bend(GRIP,rz(-lean-.612*sway))
+    out["Grip"] = out["Chest"] @ bend(HIGH_HAND if gait=="gallop" else GRIP,rz(-lean-.612*sway))
     out["Rein"] = out["Chest"] @ bend(REINS,rz(-lean-.511*sway))
     return out
 
@@ -177,8 +184,8 @@ def limb(m,k,leg):
         indices=((0,1,2,4,5,7,8,9,11,13,15,16,17,19,20),(0,2,5,8,11,13,15,17,19),
                  (0,3,8,13,16,18),tuple(range(len(profile))))[k]
         profile=[profile[i] for i in indices]
-        m.lathe(ORIGIN,profile,COAT,BAY,n,
-                tones=[scale_tint(BAY,min(1.,max(.229,(p[0]-.26)*1.801))) for p in profile])
+        shades=[scale_tint(BAY,min(1.,max(.229,(p[0]-.26)*1.801))) for p in profile]
+        m.lathe(ORIGIN,profile,COAT,BAY,n,tones=shades,grade=k<0)
         if k<=0:
             # Fetlock and a rounded knee covering the moving transition.
             m.egg(c+Vector((-.006 if fore else -.024,0.,.0)),(.072,.066,.059),

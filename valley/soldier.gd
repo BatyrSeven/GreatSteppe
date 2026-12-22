@@ -37,7 +37,7 @@ func enlist(art: RefCounted,field: RefCounted,cloth: ShaderMaterial,index: int,h
 	offset=fposmod(index*.2735,1.)
 	dress(HORSE if horse else GUARD,"Rider" if horse else "Guard",cloth,index,
 			2.08 if horse else 1.364,art.level)
-	stand(field)
+	if field: stand(field)
 	grip=bones.find_bone("Grip")
 	rein=bones.find_bone("Rein")
 	wrist=bones.get_bone_global_rest(grip).basis.inverse()

@@ -95,7 +95,7 @@ func pick_list(panel: Panel) -> void:
 	var box: Panel=game.panel(panel,465,148,423,271,game.DARK,game.DIM,6)
 	game.art(box,Faces.get_face(enemy.portrait),12,10,105,105)
 	game.label(box,enemy.name,130,10,280,35,22,window.OCHRE,game.bold)
-	var role: String="Батыр Аккалы" if enemy==game.march.leaders.rival_champion else "Дозор Аккалы"
+	var role: String="Батыр Аккалы" if enemy==game.march.leaders.rival_champion else game.march.encounter.theirs.title
 	game.label(box,role,130,45,283,27,16,game.MILK)
 	game.label(box,"Мастерство   %d / 5    Победы   %d"%[enemy.skill,enemy.get("duel_wins",0)],130,73,283,28,15,game.MUTED)
 	game.ornament(box,17,122,389)
@@ -120,14 +120,17 @@ func play(panel: Panel) -> void:
 	var r:=duel.result
 	stage=Stage.new()
 	panel.add_child(stage)
-	stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait)
+	stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait,game.places.art,game.field.detail,
+			game.frost,r.unfit,game.get_window().size.y)
 	stage.pose(elapsed)
 	var view: TextureRect=game.art(panel,stage.get_texture(),24,115,864,352)
 	view.stretch_mode=TextureRect.STRETCH_SCALE
 	game.stripe(panel,24,115,864,1,game.LINE)
 	game.stripe(panel,24,467,864,1,game.LINE)
 	headline=game.label(panel,r.name+"    /    "+duel.rival.name,24,481,864,41,25,game.MILK,game.bold,HORIZONTAL_ALIGNMENT_CENTER)
-	subtitle=game.label(panel,"Жекпе-жек   ·   долина Шу",24,523,864,31,17,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	var patrol: Dictionary=game.march.forces.get(game.march.encounter.enemy,{})
+	var region:=str(game.march.World.atlas_title(patrol.get("p",Vector2.ZERO),31.))
+	subtitle=game.label(panel,"Жекпе-жек   ·   "+region,24,523,864,31,17,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.button(panel,"Пропустить",334,583,244,54,back,"next","active","Пробел или Esc")
 
 func tick(dt: float) -> void:

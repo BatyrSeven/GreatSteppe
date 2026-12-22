@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled, ambient_light_disabled;
 uniform float phase;
+uniform float exposure=1.;
 uniform bool ochre=false;
 uniform bool boztau=false;
 uniform int crest=0;
@@ -84,7 +85,7 @@ void fragment() {
 	vec2 thread=UV*vec2(213.,113.);
 	float clarity=1.-smoothstep(.21,.49,max(fwidth(thread.x),fwidth(thread.y)));
 	float weave=clarity*.046*sin(thread.x*6.283)*sin(thread.y*6.283);
-	ALBEDO=mix(field,stitch,ink)*(light_fold+weave);
+	ALBEDO=exposure*mix(field,stitch,ink)*(light_fold+weave);
 }
 void light() {
 	float back=abs(dot(NORMAL,LIGHT));

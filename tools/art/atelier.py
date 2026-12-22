@@ -116,13 +116,15 @@ class Sculpt:
         self.smooth.append(smooth)
 
     def skin(self, rings, tile, color=1., smooth=True, repeat=1, closed=False,
-             layers=None, tones=None, cap=None, hard=False, heights=None):
+             layers=None, tones=None, cap=None, hard=False, heights=None, grade=False):
         """Connect closed contours. Each contour winds from front toward the right."""
         n, count = len(rings[0]), len(rings)
         assert n%repeat==0 and n>=3 and count>=2
         self.pieces.append(len(self.faces))
         width = n//repeat
         steps = count if closed else count-1
+        if grade:
+            assert tones is not None and len(tones)==count
         ids = [[self.point(p) for p in ring] for ring in rings]
         if heights is None:
             heights = [i/steps for i in range(steps+1)]
@@ -140,6 +142,8 @@ class Sculpt:
                           uv(layer, b, v1), uv(layer, a, v1)]
                 self.face((low[i], low[f], top[f], top[i]), coords, dye,
                           smooth if isinstance(smooth, bool) else smooth[j])
+                if grade:
+                    self.palette[-2:]=[tint(tones[(j+1)%count])]*2
         if not closed:
             cap_layer = cap if cap is not None else tile
             for j in (0, -1):
@@ -150,7 +154,8 @@ class Sculpt:
                     a, b = (i+1)%n, i
                     if j: a, b = b, a
                     self.face((c, ids[j][a], ids[j][b]),
-                              [uv(cap_layer,.5,.5), coords[a], coords[b]], color, smooth is True and not hard)
+                              [uv(cap_layer,.5,.5), coords[a], coords[b]], tones[j] if grade else color,
+                              smooth is True and not hard)
 
     def lathe(self, origin, profile, tile=CEDAR, color=1., n=16, twist=0., **options):
         """A profile row is (height, radius[, depth[, x shift[, z shift]]])."""

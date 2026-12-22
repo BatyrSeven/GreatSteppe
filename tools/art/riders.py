@@ -27,7 +27,7 @@ def quiver(m,k):
 
 def author(duel):
     mat=begin()
-    rig=skeleton()
+    rig=skeleton(duel)
     for k,lod in ([(-1,"Close")] if duel else [(0,"Near"),(1,"Village"),(2,"Far")]):
         m=Skin()
         equine(m,k)

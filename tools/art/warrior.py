@@ -10,7 +10,7 @@ from atelier import Vector, ORIGIN, UP, RIGHT, BACK, frame, rx, ry, rz, scale_ti
 from materials import COAT, CLOTH, CEDAR, STEEL, MADDER, RUG, HIDE, LAKE, FELT, WOOL
 from steppe import BRASS, ROPE
 from rig import Skin, bend, offset, mix, contour, strand, retain, by_height
-from horse import SEAT, GRIP, REINS, GAZE, FEATHER, TEAM, TRIM, LINEN, SOOT, RAW, DARK, PEWTER
+from horse import SEAT, GRIP, HIGH_HAND, ELBOW, REINS, GAZE, FEATHER, TEAM, TRIM, LINEN, SOOT, RAW, DARK, PEWTER
 
 SKIN = (1.,1.,1.,.87)
 BEARD = (1.,1.,1.,.731)
@@ -201,8 +201,17 @@ def sleeve(m,k,side,standing=False):
         elbow=Vector((.043,.21,side*.276))
     else:
         hand=(GRIP if side>0 else REINS)-SEAT
+    if side>0 and k<0:
+        # The couched lance passes above the horse's ears toward the opposing shield.
+        hand=HIGH_HAND-SEAT
+        elbow=ELBOW-SEAT
     group="Grip" if side>0 else "Rein"
-    with m.bind("Chest"):
+    def weights(p):
+        # Blend at the two folds of the raised sleeve. The metal cap stays on the shoulder.
+        if p.z<.338 and p.y<SEAT.y+.565:
+            return mix("Chest","UpperArm",(p.z-.254)/.084)
+        return mix("UpperArm","Forearm",(p.y-ELBOW.y+.048)/.096)
+    with m.bind(weights if side>0 and k<0 else "Chest"):
         points=[base+Vector((-.04,.038,-.043*side)),base,base.lerp(elbow,.4),
                 elbow,elbow.lerp(hand,.24),elbow.lerp(hand,.691),hand]
         m.pipe(points,[.068,.095,.086,.079,.07,.063,.039],CLOTH,SLEEVE,n)
@@ -228,7 +237,7 @@ def sleeve(m,k,side,standing=False):
             for i in range(4):
                 x,y,z=hand
                 y+=.021*(i-1.5)
-                m.egg((x+.039,y,z+.007*side),(.029,.014,.034),HIDE,.804,7,4)
+                m.egg((x+.039 if k>=0 or side<0 else x+.015*(i-1.5),y if k>=0 or side<0 else hand.y-.042,z+.007*side),(.029,.014,.034),HIDE,.804,7,4)
             m.egg(hand+Vector((.022,.037,-.033*side)),(.042,.021,.027),HIDE,.803,7,4,rz(.507))
 
 

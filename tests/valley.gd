@@ -1450,6 +1450,28 @@ func duel_input() -> void:
 	expect(not m.encounter and not m.ending and m.season==2,"Resume once after report")
 	ui.confirm("reset")
 	ui.accept()
+	m.season=1
+	m.forces[1].p=Vector2(-122.,-14.)
+	m.forces[2].source=12
+	m.forces[2].p=Vector2(-123.,-15.)
+	m.defend(1,m.forces[2])
+	demo.columns.refresh()
+	win.begin()
+	press_action(win.panel,"Ответить на вызов")
+	var role:=false
+	for line: Label in win.panel.find_children("*","Label",true,false):
+		if line.text==m.patrol_title(m.forces[2]): role=true
+	expect(role,"Challenge shows the patrol of Taraz")
+	press_action(win.panel,"Принять вызов")
+	expect(view.subtitle.text.ends_with("Талас"),"Duel uses the true region")
+	var once:=m.duel_rng.state
+	key(KEY_ESCAPE)
+	expect(once==m.duel_rng.state and view.mode==view.CLOSED,"Regional challenge can be skipped")
+	press_action(win.panel,"Вступить в бой")
+	press_action(win.panel,"К карте")
+	expect(not m.encounter and not win.visible,"Regional encounter returns to the map")
+	ui.confirm("reset")
+	ui.accept()
 	settle()
 
 func test() -> void:

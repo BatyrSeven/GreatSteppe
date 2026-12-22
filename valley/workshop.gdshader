@@ -6,6 +6,7 @@ uniform sampler2D weave : hint_normal, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float frost = 0.;
 uniform float atlas = 0.;
+uniform float haze = 0.;
 uniform bool sheltered = false;
 uniform vec3 coat : source_color = vec3(.072,.401,.451);
 uniform vec3 facing : source_color = vec3(.056,.263,.29);
@@ -49,12 +50,13 @@ void fragment() {
 	AO=surface.r;
 	AO_LIGHT_AFFECT=.46;
 	ROUGHNESS=mix(surface.g,.904,snow);
-	EMISSION=vec3(.0);
+	ALBEDO*=1.-haze;
+	EMISSION=vec3(.712,.581,.492)*haze;
 	if (COLOR.a>.026 && COLOR.a<.06) {
 		float pulse=sin(TIME*11.+local_point.x*8.)*.146+cos(TIME*19.-local_point.y*17.)*.091;
 		EMISSION=COLOR.rgb*(.643+pulse);
 	}
-	METALLIC=surface.b*(1.-snow);
+	METALLIC=surface.b*(1.-snow)*(1.-haze);
 	NORMAL_MAP=relief;
 	NORMAL_MAP_DEPTH=.43*(1.-snow*.64)*(1.-atlas*.66);
 }

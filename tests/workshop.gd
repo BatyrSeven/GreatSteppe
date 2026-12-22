@@ -378,6 +378,89 @@ func troops() -> void:
 	army.refresh()
 
 
+func duel_motion(won: bool,unfit: bool) -> void:
+	const Stage=preload("res://valley/duel_stage.gd")
+	var stage:=Stage.new()
+	root.add_child(stage)
+	var start:=Time.get_ticks_usec()
+	stage.build(won,0,5,demo.places.art,demo.field.detail,float(unfit),unfit)
+	var load_ms:=(Time.get_ticks_usec()-start)/1000.
+	var a:=stage.riders[0 if won else 1]
+	var b:=stage.riders[1 if won else 0]
+	var body: MeshInstance3D=a.bones.get_node("RiderClose")
+	expect(a.bones.get_bone_count()==30 and body.mesh.surface_get_array_index_len(0)<52500*3,"Duel rig and geometry")
+	stage.pose(Stage.HIT)
+	var contact:=a.tip().distance_to(b.boss())
+	expect(contact<.0001 and a.tip().is_equal_approx(stage.contact),"Tip at the centre of opposing shield")
+	var previous:=Vector3.ZERO
+	var step:=0.
+	var touches:=0
+	var slide:=0.
+	var high:=0.
+	var hand:=0.
+	var face:=INF
+	var ear:=INF
+	var depth:=0.
+	var toe:=INF
+	var lower:=INF
+	for i in 366:
+		var t:=i*.01
+		stage.pose(t)
+		if i>0: step=maxf(step,previous.distance_to(b.tip()))
+		previous=b.tip()
+		var axis:=-b.shield.global_basis.z
+		var delta:=a.tip()-b.boss()
+		if delta.slide(axis).length()<.315:
+			depth=minf(depth,axis.dot(delta))
+		for rider in stage.riders:
+			var start_point:=rider.lance.to_global(Vector3(-.952,0.,0.))
+			var tip:=rider.tip()
+			lower=minf(lower,minf(start_point.y,tip.y))
+			if not rider.unfit or t-Stage.HIT<=stage.Rider.RELEASE:
+				var fist:=rider.to_global(rider.bones.get_bone_global_pose(rider.grip).origin)
+				var wrap:=Geometry3D.get_closest_point_to_segment(fist,rider.lance.to_global(Vector3(-.172,0.,0.)),rider.lance.to_global(Vector3(.143,0.,0.)))
+				hand=maxf(hand,wrap.distance_to(fist))
+			for mount in stage.riders:
+				var bones:=mount.bones
+				var idx:=bones.find_bone("Head")
+				var horse:=mount.global_transform*bones.get_bone_global_pose(idx)*bones.get_bone_global_rest(idx).affine_inverse()
+				for sign_z: float in [-1.,1.]:
+					var base:=horse*Vector3(.94,1.946,sign_z*.073)
+					var end:=horse*Vector3(.93,2.113,sign_z*.143)
+					var pair:=Geometry3D.get_closest_points_between_segments(start_point,tip,base,end)
+					ear=minf(ear,pair[0].distance_to(pair[1]))
+				idx=bones.find_bone("Rider")
+				var center:=mount.global_transform*bones.get_bone_global_pose(idx)*bones.get_bone_global_rest(idx).affine_inverse()*Vector3(-.073,2.219,0.)
+				face=minf(face,center.distance_to(Geometry3D.get_closest_point_to_segment(center,start_point,tip)))
+			var cycle:=stage.travel(t-stage.HIT,rider.victor)/rider.STRIDE+rider.offset
+			for front in [true,false]:
+				for left in [true,false]:
+					var leg:=("Front" if front else "Hind")+("Left" if left else "Right")+"Foot"
+					var idx:=rider.bones.find_bone(leg)
+					var bind:=rider.bones.get_bone_global_rest(idx)
+					var pos:=rider.bones.get_bone_global_pose(idx)*bind.affine_inverse()*Vector3(bind.origin.x,0.,bind.origin.z)
+					toe=minf(toe,pos.y)
+					var tick:=fposmod(cycle-(.311 if front else 0.)-(.137 if left else 0.),1.)
+					if tick>=.244: continue
+					touches+=1
+					slide=maxf(slide,absf(pos.x-bind.origin.x-rider.STRIDE*(.122-tick)))
+					high=maxf(high,absf(pos.y))
+	print("Duel win ",won," unfit ",unfit," ms ",load_ms," contact ",contact," penetration ",depth,
+			" grip ",hand," to head ",face," to ears ",ear," step ",step," lower ",lower)
+	print("Gallop contacts ",touches," horizontal ",slide," vertical ",high," lowest ",toe)
+	expect(depth>-.0001 and hand<.0001,"Deflected spear stays within grip and outside shield")
+	expect(face>.185 and ear>.12,"No shaft through a rider or horse head")
+	expect(step<.233 and lower>.025,"Lance follows a continuous arc above ground")
+	expect(toe>-.003 and touches>650 and slide<.003 and high<.003,"No slipping or sunken hoof on the gallop")
+	expect((b.tip().y<.11)==unfit,"Only an incapacitated rider loses the weapon")
+	var end_pose:=b.tip()
+	stage.pose(Stage.HIT)
+	expect(a.tip().distance_to(b.boss())<.0001,"Repeatable impact after rewind")
+	stage.pose(stage.DURATION)
+	expect(b.tip().distance_to(end_pose)<.0001,"Rewind to ending")
+	stage.free()
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -418,6 +501,8 @@ func test() -> void:
 	caravans()
 	wagons()
 	troops()
+	for outcome in [false,true]:
+		for unfit in [false,true]: duel_motion(outcome,unfit)
 	load_old_city()
 	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")
