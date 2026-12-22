@@ -17,6 +17,11 @@ var shots: Dictionary={
 	"otyrar":[Vector2(-136,139),4.2,13.,37.,.51],
 	"koksu":[Vector2(170,-87),4.21,13.,35.,-.33],
 	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
+	"camels":[Vector2(-15.,0.),1.55,13.,34.,-.252],
+	"camels-close":[Vector2(-15.,0.),1.55,13.,34.,.581],
+	"camels-pass":[Vector2(39.,-32.),1.55,13.,36.,-.41],
+	"camels-cross":[Vector2(0.,0.),2.2,13.,34.,.221],
+	"camels-rest":[Vector2(22.,.7),1.69,13.,34.,.376],
 	"bridge":[Vector2(0,0),1.73,13.,34.,-.513],
 	"talas":[Vector2(-148,-5),1.29,14.,34.,.322],
 	"otyrar-crossing":[Vector2(-171,159),1.7,17.,39.,-1.13],
@@ -62,7 +67,17 @@ func shoot() -> void:
 			push_error("No camera for "+label)
 			quit(1)
 			return
-		var s: Array=shots[label]
+		var s: Array=shots[label].duplicate()
+		if label.begins_with("camels"):
+			var caravan: Node=game.places.caravan
+			caravan.playing=false
+			caravan.distance=game.field.trail.get_closest_offset(s[0])
+			caravan.pose(label!="camels-rest")
+			var middle: Vector3=caravan.center()
+			s[0]=Vector2(middle.x,middle.z)
+			s[1]=middle.y
+		else:
+			game.places.caravan.restart()
 		game.march.realm.level=10 if label in ["capital","winter-city"] else 4
 		game.march.war=label=="closed"
 		game.places.art.guard(1.,game.march.realm,game.march.war)

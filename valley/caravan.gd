@@ -1,6 +1,12 @@
 extends Node3D
 ## Both the free preview and the escorted journey sample the same commercial spline.
-const Model=preload("res://valley/nomads.gd")
+const Figure=preload("res://valley/figure.gd")
+const BACTRIAN=preload("res://valley/art/workshop/caravan.glb")
+const STRIDE:=1.48
+const COATS:=[Vector3(.943,.917,.861),Vector3(1.17,1.22,1.3),Vector3(.643,.611,.578),
+	Vector3(1.045,.961,.811),Vector3(.845,.901,.979)]
+const COVERS:=[Vector3(1.27,.88,.811),Vector3(.591,1.34,1.369),Vector3(1.24,1.19,.822),
+	Vector3(.73,.868,1.51),Vector3(.804,1.152,.916)]
 const Surface=preload("res://valley/surface.gd")
 const INTERVAL:=2.87
 const COUNT:=5
@@ -14,9 +20,27 @@ var halt:=0.
 var playing:=false
 var settling:=false
 var fade_clock:=0.
-var bodies: Array[MeshInstance3D]=[]
-var legs: Array[MeshInstance3D]=[]
-var animals: Array[Node3D]=[]
+var animals: Array[Figure]=[]
+var dyes: Array[ShaderMaterial]=[]
+
+static func dye(fabric: ShaderMaterial,variant: int) -> ShaderMaterial:
+	var material:=fabric.duplicate() as ShaderMaterial
+	material.set_shader_parameter("hair",COATS[variant%COUNT])
+	material.set_shader_parameter("embroidery",COVERS[variant%COUNT])
+	return material
+
+static func camel(parent: Node3D,material: ShaderMaterial,index: int,lod: int) -> Figure:
+	var animal:=Figure.new()
+	animal.name="Bactrian"+str(index)
+	parent.add_child(animal)
+	animal.dress(BACTRIAN,"Camel",material,index,STRIDE,lod)
+	return animal
+
+func detail_for(lod: int) -> void:
+	for animal: Figure in animals: animal.detail_for(lod)
+
+func palette(atlas: float) -> void:
+	for fabric: ShaderMaterial in dyes: fabric.set_shader_parameter("atlas",atlas)
 
 func create(root: Node, terrain: Surface, mat: ShaderMaterial) -> void:
 	field=terrain
@@ -26,33 +50,16 @@ func create(root: Node, terrain: Surface, mat: ShaderMaterial) -> void:
 	finish=field.trail.get_closest_offset(Vector2(40.8,-47))
 	market=field.trail.get_closest_offset(Vector2(22,.7))
 	distance=start
-	var bone:=BoxMesh.new()
-	bone.size=Vector3.ONE
-	var skin:=StandardMaterial3D.new()
-	skin.albedo_color=Color("885127")
 	for i in COUNT:
-		var camel:=Node3D.new()
-		add_child(camel)
-		animals.append(camel)
-		var body:=MeshInstance3D.new()
-		body.mesh=Model.new().camel(i)
-		body.material_override=mat
-		camel.add_child(body)
-		bodies.append(body)
-		for k in 12:
-			var part:=MeshInstance3D.new()
-			part.mesh=bone
-			part.material_override=skin
-			camel.add_child(part)
-			legs.append(part)
+		dyes.append(dye(mat,i))
+		animals.append(camel(self,dyes.back(),i,1))
+		animals.back().stand(field)
 	pose()
 
 func restart() -> void:
 	settling=false
 	fade_clock=0.
-	for i in COUNT:
-		bodies[i].transparency=0.
-		for k in 12: legs[i*12+k].transparency=0.
+	for animal: Figure in animals: animal.fade(0.)
 	distance=start
 	halt=0.
 	playing=false
@@ -64,22 +71,21 @@ func accompany(progress: float,destination: Vector2) -> void:
 	# the first fully laden camel until the riders peel away to the gate.
 	distance=lerpf(start,minf(end,market)-13.25,clampf(progress,0.,1.))
 	playing=false
-	pose()
+	pose(true)
 
 func arrive(dt: float,success: bool) -> bool:
 	if success and not settling and distance<market:
 		distance=move_toward(distance,market,dt*17.)
-		pose()
+		pose(true)
 		return false
+	for animal: Figure in animals: animal.rest()
 	fade_clock=minf(1.,fade_clock+dt*2.35)
 	var opacity:=absf(fade_clock*2.-1.)
 	if fade_clock>=.5 and not settling:
 		settling=true
 		distance=start
 		pose()
-	for i in COUNT:
-		bodies[i].transparency=1.-opacity
-		for k in 12: legs[i*12+k].transparency=1.-opacity
+	for animal: Figure in animals: animal.fade(1.-opacity)
 	if fade_clock<1.: return false
 	restart()
 	return true
@@ -103,42 +109,27 @@ func advance(dt: float) -> void:
 		distance=market
 		halt=1.65
 	if distance>=finish: playing=false
-	pose()
+	pose(playing and halt<=0.)
 
 func road_point(d: float) -> Vector3:
-	var p:=field.trail.sample_baked(d)
-	var y:=field.altitude(p.x,p.y)
-	if absf(p.x)<4.65 and absf(p.y)<1.2: y=maxf(y,1.256-.031*p.x*p.x)
-	return Vector3(p.x,y,p.y)
+	return field.support(field.trail.sample_baked(d))
 
-func rod(i: int,a: Vector3,b: Vector3,w: float) -> void:
-	var frame:=Basis.looking_at(b-a,Vector3.BACK)
-	legs[i].transform=Transform3D(frame*Basis.from_scale(Vector3(w,w,a.distance_to(b))),.5*(a+b))
-
-func pose() -> void:
+func pose(moving:=false) -> void:
 	var tracks:=PackedVector4Array()
 	for i in COUNT:
 		var d:=distance+(2-i)*INTERVAL
 		var p:=road_point(d)
-		var tangent:=road_point(d+.46)-road_point(d-.46)
-		var frame:=Basis(Vector3.UP,atan2(-tangent.z,tangent.x))
-		animals[i].transform=Transform3D(frame,p)
+		var fore:=road_point(d+.555)
+		var rear:=road_point(d-.597)
+		var tangent:=fore-rear
+		var pitch:=atan2(tangent.y,Vector2(tangent.x,tangent.z).length())
+		var frame:=Basis(Vector3.UP,atan2(-tangent.z,tangent.x))*Basis(Vector3.BACK,pitch)
+		p.y=lerpf(p.y,lerpf(rear.y,fore.y,.519),.91)
+		var animal:=animals[i]
+		animal.transform=Transform3D(frame,p)
 		tracks.append(Vector4(p.x,p.z,frame.x.x,frame.x.z))
-		var beat:=d*TAU/1.48+i*.19
-		var rise:=.035*cos(beat*2.)
-		bodies[i].position.y=rise
-		for k in 4:
-			var side:=1. if k%2==0 else -1.
-			var fore:=1. if k<2 else -1.
-			var phase:=beat+PI*(0. if side==1. else 1.)+.68*fore
-			var hip:=Vector3(fore*.465,.972+rise,.17*side)
-			var foot:=Vector3(hip.x+.288*cos(phase),.042+.21*maxf(0.,sin(phase)),hip.z)
-			foot.y+=road_point(d+foot.x).y-p.y
-			var knee:=(hip+foot)*.5+Vector3.RIGHT*fore*(.045+.135*maxf(0.,sin(phase)))
-			var j:=(i*4+k)*3
-			rod(j,hip,knee,.103)
-			rod(j+1,knee,foot,.068)
-			rod(j+2,foot-Vector3.RIGHT*.047,foot+Vector3.RIGHT*.127,.094)
+		if moving: animal.walk(d+i*.097)
+		else: animal.rest()
 	field.land.set_shader_parameter("herd",tracks)
 
 func center() -> Vector3:
@@ -147,6 +138,6 @@ func center() -> Vector3:
 func pick(origin: Vector3,direction: Vector3) -> bool:
 	for camel in animals:
 		var local:=camel.transform.affine_inverse()
-		if AABB(Vector3(-.88,-.1,-.62),Vector3(2.54,2.35,1.24)).intersects_ray(local*origin,local.basis*direction)!=null:
+		if AABB(Vector3(-1.06,-.09,-.644),Vector3(2.618,2.41,1.288)).intersects_ray(local*origin,local.basis*direction)!=null:
 			return true
 	return false

@@ -128,11 +128,7 @@ func legs(figure: MeshInstance3D,phase: float,pace: float,rise: float) -> void:
 		bone(limbs.multimesh,3*i+2,foot-Vector3.RIGHT*.068,foot+Vector3.RIGHT*.109,.127)
 
 func surface(p: Vector2) -> Vector3:
-	var v:=ground.point(p.x,p.y)
-	var deck:=Surface.Routes.World.deck(p)
-	if absf(deck.x)<4.65 and absf(deck.y)<1.14:
-		v.y=maxf(v.y,1.256-.031*deck.x*deck.x)
-	return v
+	return ground.support(p)
 
 func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 	var group: Node3D=columns[id]

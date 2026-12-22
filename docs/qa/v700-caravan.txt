@@ -1,0 +1,61 @@
+23.12.2026. Repeated Blender export gave identical SHA-256. First two probes measured the middle animal before and after IK. Workshop checks all five animals including the subsequent trunk correction. Anchor height in local map units.
+540A6839BF5CF04B79B2B0770FABE2E045FFD8F90786F33E30A6B67DDD7D8CA8 caravan.glb
+Mesh CamelNear vertices 7284 triangles 13676 closed pieces 232
+Mesh CamelVillage vertices 3495 triangles 6538 closed pieces 115
+Mesh CamelFar vertices 1111 triangles 2046 closed pieces 44
+Action Rest 108 intervals 22 joints, closed loop
+Action Pace 30 intervals 22 joints, closed loop
+
+caravan 1889620 bytes 3 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Foot contacts 1301 worst 0.11331957578659 mean 0.00429678013653 above .034 10.0 worst case ["HindLeft", 147, (4.010874, 0.64398, -0.153156), -0.11331957578659]
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Foot contacts 1301 worst 0.00298225879669 mean 0.00062700714358 above .034 0.0 worst case ["HindLeft", 34, (-19.50048, 1.897218, -0.701579), 0.00298225879669]
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Workshop: 716 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK camels (1920, 1080) draws 84 primitives 3353394
+LOOK camels-cross (1920, 1080) draws 74 primitives 3317574
+LOOK camels-rest (1920, 1080) draws 85 primitives 3453684
+LOOK camels-pass (1920, 1080) draws 54 primitives 3103046
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK camels-close (3840, 2160) draws 85 primitives 3394038
+LOOK camels-cross (3840, 2160) draws 74 primitives 3317574
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 910
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 907
+commission (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 416
+escort (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 578
+route (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 685
+journey (1920, 1080) labels [11, 7, 0] draws 254
+exit (1920, 1080) labels [6, 0] draws 769
+delivery (1920, 1080) labels [6, 0] draws 875
+settlement (1920, 1080) labels [6, 0] draws 902
+support (1920, 1080) labels [6, 0] draws 900
+Silk Road captures complete, failed false

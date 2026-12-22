@@ -70,6 +70,7 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
+	places.caravan.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
 	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,places.clay,places.art.fabric,places.art.livestock,columns.material]:
 		mat.set_shader_parameter("atlas",atlas)

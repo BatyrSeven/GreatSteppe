@@ -139,6 +139,13 @@ func altitude(x: float,z: float) -> float:
 	var n:=i+j*(steps+1)
 	return lerpf(lerpf(height[n],height[n+1],u-i),lerpf(height[n+steps+1],height[n+steps+2],u-i),v-j)
 
+func support(p: Vector2) -> Vector3:
+	var v:=point(p.x,p.y)
+	var deck:=Routes.World.deck(p)
+	if absf(deck.x)<4.65 and absf(deck.y)<1.14:
+		v.y=maxf(v.y,1.256-.031*deck.x*deck.x)
+	return v
+
 func point(x: float,z: float) -> Vector3:
 	return Vector3(x,maxf(0,altitude(x,z)),z)
 

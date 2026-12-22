@@ -55,9 +55,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 				standards[10 if s.id=="tribe" else 9]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,s.id=="tribe")
 			"silk":
 				node.free()
-				var animal:=clay.duplicate() as ShaderMaterial
-				animal.set_shader_parameter("livestock",true)
-				caravan.create(self,field,animal)
+				caravan.create(self,field,art.livestock)
 				continue
 		node.scale*=float(s.scale)
 		node.name=s.id
@@ -102,6 +100,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 
 func detail_for(pixels: float) -> void:
 	if not art.choose(pixels): return
+	caravan.detail_for(art.level)
 	models[3].mesh=art.model("Royal")
 	clan_tents=art.model("Clan")
 	for child: MeshInstance3D in [stall,fold,herd]:

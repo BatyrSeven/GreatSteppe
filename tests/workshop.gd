@@ -141,6 +141,78 @@ func rural() -> void:
 	for veil: MeshInstance3D in art.wisps: expect(not veil.visible,"No distant smoke")
 
 
+func character(figure: Node,budget: int) -> void:
+	var rig: Skeleton3D=figure.bones
+	var player: AnimationPlayer=figure.player
+	var previous:=budget*3+1
+	for level in 3:
+		var body: MeshInstance3D=figure.skins[level]
+		var info: int=body.mesh.surface_get_format(0)
+		var flags:=Mesh.ARRAY_FORMAT_BONES|Mesh.ARRAY_FORMAT_WEIGHTS|Mesh.ARRAY_FORMAT_TANGENT|Mesh.ARRAY_FORMAT_TEX_UV
+		expect((info&flags)==flags,"Armature and PBR")
+		expect(body.skin.get_bind_count()==rig.get_bone_count(),"All three skins follow the same rig")
+		var indices: int=body.mesh.surface_get_array_index_len(0)
+		expect(body.mesh.get_surface_count()==1 and indices<previous,"One surface with decreasing budget")
+		previous=indices
+	for clip in ["Pace","Rest"]:
+		var a:=player.get_animation(clip)
+		expect(a.loop_mode==Animation.LOOP_LINEAR and a.length>=.5 and a.get_track_count()>9,"Loop "+clip)
+		for i in a.get_track_count():
+			var n:=a.track_get_key_count(i)
+			if n<2: continue
+			var first: Variant=a.track_get_key_value(i,0)
+			var last: Variant=a.track_get_key_value(i,n-1)
+			if first is Quaternion:
+				expect(absf(first.dot(last))>.99999,"Rotation seam "+str(a.track_get_path(i)))
+			elif first is Vector3:
+				expect(first.distance_to(last)<.001,"Translation seam "+str(a.track_get_path(i)))
+
+func caravans() -> void:
+	var group: Node=demo.places.caravan
+	var lead: Node=group.animals[0]
+	character(lead,18500)
+	for pixels in [48.,17.,3.,59.]:
+		demo.places.detail_for(pixels)
+		for camel: Node in group.animals:
+			expect(camel.bones.get_bone_count()==22,"Bactrian joints")
+			for k in 3:
+				expect(camel.skins[k].visible==(k==demo.places.art.level),"Bactrian LOD")
+	var worst:=0.
+	var total:=0.
+	var count:=0
+	var placements: Array[Transform3D]=[]
+	for index in 571:
+		group.distance=lerpf(group.start,group.finish,index/570.)
+		group.pose(true)
+		for camel: Node in group.animals:
+			var rig: Skeleton3D=camel.bones
+			var feet: RefCounted=camel.feet
+			placements.clear()
+			for ids: PackedInt32Array in feet.legs:
+				placements.append(rig.get_bone_global_pose(ids[3]))
+			feet.clear()
+			for i in 4:
+				var original: Vector3=rig.get_bone_global_pose(feet.legs[i][3])*feet.sole[i]
+				if absf(original.y)>.003: continue
+				var sole: Vector3=camel.global_transform*placements[i]*feet.sole[i]
+				var floor_point: Vector3=demo.columns.surface(Vector2(sole.x,sole.z))
+				var error:=absf(sole.y-floor_point.y)
+				total+=error
+				count+=1
+				worst=maxf(worst,error)
+	print("Sole anchors ",count," max ",worst," mean ",total/maxi(count,1))
+	expect(count>5700 and worst<.018 and total/count<.002,"No sliding through bridge or slope")
+	group.restart()
+	for i in 16: lead._process(.05)
+	expect(not lead.moving and lead.player.current_animation=="Rest","Settled onto all four legs")
+	group.accompany(.74,Vector2(23.6,-2.65))
+	expect(lead.moving and lead.player.current_animation=="Pace","Escorted journey")
+	group.arrive(.14,false)
+	expect(lead.skins[0].transparency>.61,"Exit after a raid")
+	group.restart()
+	expect(lead.skins[0].transparency==0. and not lead.moving,"Return to starting point")
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -178,6 +250,7 @@ func test() -> void:
 	sites()
 	cities()
 	rural()
+	caravans()
 	load_old_city()
 	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")

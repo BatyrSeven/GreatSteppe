@@ -7,6 +7,8 @@ uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float frost = 0.;
 uniform float atlas = 0.;
 uniform bool sheltered = false;
+uniform vec3 hair = vec3(1.);
+uniform vec3 embroidery = vec3(1.);
 varying vec3 local_point;
 varying float up;
 
@@ -18,6 +20,11 @@ void vertex() {
 void fragment() {
 	vec3 color=texture(pigment,UV).rgb*COLOR.rgb;
 	ivec2 tile=ivec2(floor(UV*4.));
+	if (sheltered) {
+		if (tile==ivec2(1,3)) color*=hair;
+		if (COLOR.a>.20 && COLOR.a<.23) color=mix(color,color.bgr,smoothstep(.77,1.25,embroidery.r))*embroidery;
+		if (tile==ivec2(1,0) || tile==ivec2(2,0)) color*=embroidery;
+	}
 	if (tile==ivec2(2,2)) color*=vec3(1.06,1.175,1.146);
 	vec3 surface=texture(orm,UV).rgb;
 	vec3 relief=texture(weave,UV).xyz;

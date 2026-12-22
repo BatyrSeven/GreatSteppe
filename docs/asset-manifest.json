@@ -286,6 +286,51 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-villages.txt"
       }
+    },
+    {
+      "id": "caravan-glb",
+      "path": "valley/art/workshop/caravan.glb",
+      "role": "Bactrian with moving load, embroidered panniers and halter",
+      "status": "tested in Godot",
+      "sha256": "540A6839BF5CF04B79B2B0770FABE2E045FFD8F90786F33E30A6B67DDD7D8CA8",
+      "bytes": 1889620,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "CamelFar": 2046,
+          "CamelNear": 13676,
+          "CamelVillage": 6538
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, 22 deform bones, 30 fps",
+        "units_per_stride": 1.48
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/caravan.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-caravan.txt"
+      }
     }
   ]
 }
