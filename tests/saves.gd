@@ -283,6 +283,10 @@ func fixture() -> bool:
 	expect(m.realm.lands.act(m,15,"peace") and m.forecast().regional_trade==12,"Reopen all routes after loading")
 	m.end_season()
 	expect(m.previous_budget.regional_trade==12 and m.realm.lands.seats[12].deliveries==1,"First delivery to Taraz")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v7.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v7 fixture")
+	if not entry.has("state"): return false
+	expect(m.previous_budget.purchase_cost==12 and m.realm.provision==24 and m.realm.lands.holds.is_empty(),"Retain reserve policy, start with no foreign occupations")
 	return true
 
 func cleanup() -> void:

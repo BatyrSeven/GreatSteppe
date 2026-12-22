@@ -75,6 +75,7 @@ func place(site: int) -> Vector2:
 	return lands.gate(site)
 
 func service(site: int) -> bool:
+	if lands.holds.has(site): return false
 	if site in lands.seats: return lands.service(site)
 	return controls(site) and (site!=TRIBE or clan.service)
 
@@ -93,6 +94,7 @@ func cost(action: int) -> int:
 
 func unavailable(site: int,action: int,season: int) -> String:
 	if action<0 or action>=ACTIONS.size(): return "Неизвестное действие"
+	if lands.holds.has(site): return "Сначала освободите город"
 	if occupied and site==CITY: return "До мира найм и стройка закрыты"
 	if not controls(site): return "Чужое владение"
 	if site in lands.seats: return "Откройте совет земель в F6"

@@ -1,0 +1,16 @@
+Clans: 110 checks, 0 failed
+Court: 472 checks, 0 failed
+Economy: 1482 checks, 0 failed
+Frontier: 201 checks, 0 failed
+Markets: 89 checks, 0 failed
+Occupation: 44 checks, 0 failed
+Patrols: 152 checks, 0 failed
+Provisions: 445 checks, 0 failed
+Ranges: 424 checks, 0 failed
+Rivals: 193 checks, 0 failed
+Saves: 168 checks, 0 failed
+Trade: 142 checks, 0 failed
+Unions: 71 checks, 0 failed
+Valley checks 2715, failed 0
+World: 721 checks, 0 failed
+7429 passed

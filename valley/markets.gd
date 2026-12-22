@@ -21,12 +21,12 @@ static func price(s: Dictionary) -> int:
 static func hubs(m: RefCounted,origin: Vector2) -> Array:
 	var destinations: Array=[]
 	var r: RefCounted=m.realm
-	if r.owned: destinations.append(CITY)
+	if r.owned and not r.lands.holds.has(CITY): destinations.append(CITY)
 	if m.at_road():
 		if r.pasture(r.camp)>=3: destinations.append(CAMP)
 		elif not r.owned: destinations.append(CITY)
 	for id: int in World.CAPITALS:
-		if r.controls(id): destinations.append(id)
+		if r.controls(id) and not r.lands.holds.has(id): destinations.append(id)
 	destinations.sort_custom(func(a: int,b: int) -> bool:
 		return r.place(a).distance_squared_to(origin)<r.place(b).distance_squared_to(origin))
 	return destinations

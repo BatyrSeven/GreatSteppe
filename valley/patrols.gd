@@ -5,6 +5,7 @@ const World=preload("res://valley/geography.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
 const Commanders=preload("res://valley/commanders.gd")
+const Occupation=preload("res://valley/occupation.gd")
 const Markets=preload("res://valley/markets.gd")
 const TRADER:=0
 const ENVOY:=1
@@ -63,7 +64,7 @@ static func can_raid(m: RefCounted,s: Dictionary) -> bool:
 	if not m.realm.lost_camp and m.realm.camp.distance_to(place)<WATCH:
 		if local_strength(m,m.realm.camp,15.)<200: return true
 	for home: int in m.realm.centres():
-		if not m.realm.controls(home) or home==9: continue
+		if not m.realm.controls(home) or home==9 or m.realm.lands.holds.has(home): continue
 		var p: Vector2=m.realm.place(home)
 		if p.distance_to(place)>WATCH: continue
 		if local_strength(m,p,15.)+Squads.amount(guard(m,home))<100: return true
@@ -234,7 +235,7 @@ static func target(m: RefCounted,s: Dictionary,u: Dictionary) -> Dictionary:
 			intent.unit=foe.id
 			intent.text="Войско идёт на ставку хана." if foe.id==0 else "Перехват войска №%d."%foe.id
 	for id: int in m.realm.centres():
-		if id==9 or not m.realm.controls(id): continue
+		if id==9 or not m.realm.controls(id) or m.realm.lands.holds.has(id): continue
 		var p: Vector2=m.realm.place(id)
 		if gate.distance_to(p)>reach: continue
 		var defence: float=Squads.amount(guard(m,id))*(1.25 if id==6 or id in World.CAPITALS else 1.)
@@ -258,6 +259,7 @@ static func title(id: int) -> String:
 
 static func move(m: RefCounted,s: Dictionary,u: Dictionary,motions: Array) -> String:
 	if u.share<=.001: return ""
+	if Occupation.garrison(m.realm.lands,u.id)>=0: return ""
 	var intent:=target(m,s,u)
 	if u.p.distance_to(intent.goal)<.01 and intent.unit<0 and intent.seat<0:
 		if intent.recall:
@@ -318,6 +320,7 @@ static func advance(m: RefCounted,id: int,motions: Array,original: Dictionary) -
 static func plunder(m: RefCounted,seat: int,raiders: Dictionary) -> String:
 	var r: RefCounted=m.realm
 	var home: int=raiders.source
+	if Occupation.aims(m,seat,raiders): return Occupation.capture(m,seat,raiders)
 	var company: Dictionary=r.lands.seats[home]
 	# Transfer actual stock. An empty treasury or paddock yields nothing.
 	var coin:=mini(12,r.gold)

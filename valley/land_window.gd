@@ -6,11 +6,12 @@ const World=March.World
 const SIZE:=Vector2(1160,770)
 const END:=HORIZONTAL_ALIGNMENT_RIGHT
 const CENTRE:=HORIZONTAL_ALIGNMENT_CENTER
-const HEAD:={"graze":"Право выпаса","envoy":"Отправить послов","gift":"Вручить дар","relief":"Помочь скотом","trade":"Открыть торговлю",
+const Occupation=March.Occupation
+const HEAD:={"cede":"Уступить город","graze":"Право выпаса","envoy":"Отправить послов","gift":"Вручить дар","relief":"Помочь скотом","trade":"Открыть торговлю",
 	"stop":"Закрыть путь","protect":"Дать защиту","oath":"Принять присягу","war":"Объявить войну",
 	"peace":"Заключить мир","annex":"Принять округ","submit":"Подчинить род","build":"Расширить город",
 	"hire":"Собрать отряд","release":"Отпустить род","rest":"Дать передышку"}
-const VERIFY:=["war","release","annex","submit","stop"]
+const VERIFY:=["cede","war","release","annex","submit","stop"]
 var game: Node
 var sim: March
 var panel: Panel
@@ -48,6 +49,8 @@ func open(site: int=-1) -> void:
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
 	if site<0 and sim.selected>0 and sim.forces.has(sim.selected) and sim.forces[sim.selected].foreign and sim.forces[sim.selected].source in Frontier.SEATS:
 		site=sim.forces[sim.selected].source
+	var held:=Occupation.first(land)
+	if site<0 and held>=0: site=land.holds[held].source
 	if site<0: site=land.danger(sim)
 	if site<0: site=March.Patrols.warning(sim)
 	if site<0: site=game.map_text.selected
@@ -121,11 +124,14 @@ func run(action: String,confirmed:=false) -> void:
 	if ok: game.sounds.play("coin" if action in ["hire","build","gift","relief"] else "accord")
 	game.sync()
 	game.show_detail()
+	if sim.realm.defeated:
+		close()
+		return
 	layout()
 
 func tint(site: int) -> Color:
 	var s: Dictionary=land.seats[site]
-	if s.war or s.pressure or s.leaving>=0: return game.RED
+	if site in land.holds or s.war or s.pressure or s.leaving>=0: return game.RED
 	if s.attached or s.trade: return game.GREEN
 	return game.GOLD if s.known else game.MUTED
 
@@ -280,7 +286,10 @@ func hint(action: String) -> String:
 		"oath": return "Преданность %d  ·  Авторитет +2"%land.oath_value(active)
 		"protect": return "100 бойцов к сезону «%s»"%sim.calendar(March.Patrols.deadline(sim,active))
 		"war": return "Авторитет −5  ·  Договоры отменятся"
-		"peace": return "Передышка от набегов на шесть сезонов"
+		"peace":
+			if Occupation.held_by(land,active)>=0: return "Вернуть город   ·   6 сезонов мира"
+			return "Передышка от набегов на шесть сезонов"
+		"cede": return "Город получит независимость   ·   −6"
 		"annex": return "Город с деревнями  ·  Авторитет −2"
 		"submit": return "Преданность 32  ·  Восемь трудных сезонов"
 		"relief": return "Скот +500   ·   Преданность +12"
@@ -295,9 +304,20 @@ func decisions() -> void:
 	var kin:=active in World.KIN
 	var actions: Array=[]
 	var caption:="Договоры и обязательства"
+	var held:=Occupation.held_by(land,active)
+	if active in land.holds:
+		var siege: Dictionary=land.holds[active]
+		var claimant:=Occupation.title(siege.source)
+		game.label(panel,"Город занят   ·   "+claimant,389,422,741,45,24,game.RED,game.bold)
+		paragraph(panel,"До конца сезона «"+sim.calendar(siege.due)+"» выбейте вражеское войско из города или договоритесь о мире. Без помощи совет объявит независимость.",389,476,725,93,18,game.TEXT)
+		game.button(panel,"Условия мира   ·   "+claimant,389,585,450,53,pick.bind(siege.source),"dip","active")
+		return
 	if not s.known:
 		actions=["envoy"]
 		if s.envoy>=0: caption="Прибытие послов   ·   "+sim.calendar(s.envoy)
+	elif held>=0:
+		actions=["peace","cede"]
+		caption="Войска у ворот   ·   "+Occupation.title(held)+"     /     Срок   ·   "+sim.calendar(land.holds[held].due)
 	elif s.war:
 		actions=["peace","submit" if kin else "annex"]
 		caption="Условия мира" if s.occupied else "Выберите войско и укажите цель правой кнопкой"
@@ -329,7 +349,7 @@ func decisions() -> void:
 		var why:=land.error(sim,active,task)
 		var b: Button=game.button(panel,"",x,y,366,66,run.bind(task),"","flat" if why or task in VERIFY else "active",why if why else hint(task),not why.is_empty())
 		b.set_meta("treaty",task)
-		game.label(b,HEAD[task],15,4,253,28,17,game.RED if task in ["war","release"] else game.MILK,game.strong)
+		game.label(b,HEAD[task],15,4,253,28,17,game.RED if task in ["war","release","cede"] else game.MILK,game.strong)
 		if price:
 			game.label(b,str(price),275,4,45,28,18,game.GOLD,game.strong,END)
 			game.icon(b,"gold",329,9,20,game.GOLD)
@@ -340,13 +360,19 @@ func decisions() -> void:
 		game.button(panel,detail,766,595,366,66,change_page,"authority","active","Дела регионального совета")
 	if not s.known:
 		paragraph(panel,"Посольство открывает переговоры о торговле и присяге.\nМожно сэкономить на послах, если подвести войско или Орду к воротам.",388,537,730,81,18,game.TEXT)
+	elif held>=0:
+		var end: String="Без помощи совет города объявит независимость."
+		if sim.realm.support(held)<0: end="Потеря последнего города завершит поход."
+		paragraph(panel,"Чтобы освободить город в бою, выберите войско и нажмите ПКМ по городу. До конца указанного сезона ещё можно заключить мир. "+end,388,533,719,116,18,game.TEXT)
 	elif s.war and not s.occupied:
 		paragraph(panel,"Военная победа даёт возможность диктовать условия. До подписания мира войско должно оставаться рядом с воротами.",388,540,719,94,18,game.TEXT)
 
 func confirmation() -> void:
-	var text: String=HEAD[pending]+"   ·   "+Frontier.name_of(active)
+	var held:=Occupation.held_by(land,active)
+	var text: String=HEAD[pending]+"   ·   "+(Occupation.title(held) if pending=="cede" else Frontier.name_of(active))
 	game.label(panel,text,390,423,720,44,24,game.MILK,game.bold)
-	var extra: String={"war":"Войска могут атаковать сразу. Аренда выпаса закончится, стоянка на земле соседа свернётся.",
+	var extra: String={"cede":"Это последнее владение. Поход завершится." if sim.realm.support(held)<0 else "Жители и стада останутся у городского совета. Война завершится.",
+		"war":"Войска могут атаковать сразу. Аренда выпаса закончится, стоянка на земле соседа свернётся.",
 		"annex":"Бывшие защитники вернутся к семьям. Оставьте в городе отряд или наймите новый гарнизон.",
 		"release":"Другие отряды останутся у стоянки с прежним составом.",
 		"stop":"Чтобы возобновить поставки, придётся снова заключить договор.",

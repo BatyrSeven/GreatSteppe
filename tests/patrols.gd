@@ -173,19 +173,19 @@ func garrison() -> bool:
 	m.season=8
 	var land:=m.realm.lands
 	var target: Dictionary=land.seats[12]
-	var s: Dictionary=land.seats[15]
+	var s: Dictionary=land.seats[31]
 	s.known=true
 	s.war=true
 	s.motive=Patrol.CONQUEROR
 	target.attached=true
 	target.pledged=0
 	target.loyalty=100
-	# A pair of veteran companies has reached the gate of an owned city.
-	var u:=post(15,land.gate(12),400)
+	# A mobile raiding party, unlike a settled conqueror, takes goods and leaves.
+	var u:=post(31,land.gate(12),400)
 	var gold:=m.realm.gold
 	var loot: int=s.treasury
 	var herd: int=m.realm.livestock[12]
-	var raised: int=m.realm.livestock[15]
+	var raised: int=m.realm.livestock[31]
 	var response:=Patrol.move(m,s,u,[])
 	if not m.encounter: return false
 	var f:=m.encounter
@@ -194,7 +194,7 @@ func garrison() -> bool:
 	expect(m.resolve(Battle.BALANCED) and not f.result.won and not target.rows,"Loss removes the actual garrison")
 	expect(u.returning and s.losses==f.result.theirs.dead+f.result.theirs.captured,"Battle accounts and order to return")
 	expect(m.realm.gold==gold-12 and s.treasury==loot+12,"Treasure transferred once")
-	expect(m.realm.livestock[12]==herd-420 and m.realm.livestock[15]==raised+420,"Herd transferred once")
+	expect(m.realm.livestock[12]==herd-420 and m.realm.livestock[31]==raised+420,"Herd transferred once")
 	m.close_report()
 	expect(State.valid(State.capture(m)),"Archive after a raid")
 	m.realm.gold=4

@@ -31,7 +31,7 @@ func checkpoint(m: RefCounted) -> String:
 			bridge=true
 		if p.distance_to(EAST_PASS)<=m.CONTACT: pass_closed=true
 	if bridge: return "Мост перекрыт"
-	if m.realm.occupied: return "Рынок занят"
+	if m.realm.occupied or m.realm.lands.holds.has(Homes.CITY): return "Рынок занят"
 	if pass_closed: return "Перевал перекрыт"
 	return ""
 

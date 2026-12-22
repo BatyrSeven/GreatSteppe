@@ -1293,6 +1293,78 @@ func provisions_check() -> void:
 	key(KEY_ESCAPE)
 	print("Starvation, standing order, recovery and settlement across three households")
 
+func occupation_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.land_window
+	var fight: Control=demo.battle_window
+	m.campaign(2018)
+	m.season=8
+	var r=m.realm
+	var land=r.lands
+	var post: Dictionary=land.seats[12]
+	post.attached=true
+	post.known=true
+	post.pledged=0
+	post.loyalty=100
+	var s: Dictionary=land.seats[15]
+	s.known=true
+	s.motive=m.Patrols.CONQUEROR
+	land.act(m,15,"war")
+	var u=m.forces[m.spawn(land.gate(12),400,0,true)]
+	u.source=15
+	demo.columns.refresh()
+	demo.home_view()
+	demo.orders.updated()
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not await until(func():return fight.visible and fight.panel!=null,"Defence of Taraz"): return
+	await shot("fortress")
+	button_in(fight.panel,"Вступить в бой")
+	await shot("seized")
+	button_in(fight.panel,"Продолжить")
+	if not await until(func():return not m.ending and not m.encounter,"First summer under occupation"): return
+	if not verify(m.season==9 and demo.orders.occupation_alert==12 and r.controls(12),"Two full seasons for relief"): return
+	var held:=Archives.State.capture(m)
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(win.visible and win.active==15,"Negotiate with the aggressor"): return
+	await shot("terms")
+	if not tagged(win.panel,"treaty","peace"): return
+	key(KEY_ESCAPE)
+	if not verify(land.holds.is_empty() and not s.war and r.controls(12),"Paid peace"): return
+	if not verify(Archives.State.restore(m,held),"Load occupation"): return
+	demo.columns.refresh()
+	demo.orders.updated()
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not verify(m.season==10 and m.realm.lands.holds.has(12),"Last season for a relief party"): return
+	demo.select(12)
+	await shot("rescue-town")
+	var city: Vector2=m.realm.lands.gate(12)
+	var relief:=m.spawn(city+Vector2(23.,3.),600,0)
+	demo.columns.refresh()
+	demo.orders.choose(relief,true)
+	await shot("rescue-aim")
+	if not verify(demo.map_text.targets.has(12),"Find the occupied city by name"): return
+	click(demo.map_text.targets[12].get_center(),MOUSE_BUTTON_RIGHT)
+	if not await until(func():return fight.visible and fight.panel!=null,"Fight the occupier"): return
+	if not verify(m.encounter.rescue==12,"Relieving army at the correct walls"): return
+	if not await battle("liberation"): return
+	if not verify(m.realm.lands.holds.is_empty() and m.realm.controls(12),"Restored the market without peace"): return
+	if not verify(Archives.State.restore(m,held),"Replay after losing the last camp"): return
+	m.realm.captive=true
+	m.reserve=[]
+	m.forces[1].source=12
+	m.footprint()
+	demo.columns.refresh()
+	demo.orders.updated()
+	key(KEY_F6)
+	if not tagged(win.panel,"treaty","cede"): return
+	await shot("concession")
+	button_in(win.panel,"Подтвердить")
+	if not verify(m.realm.defeated and not win.visible and demo.orders.end_turn.disabled,"Last city lost"): return
+	await shot("city-fallen")
+	print("Defence, indemnity, last-season rescue and end of campaign")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1351,6 +1423,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--provisions"):
 		await provisions_check()
 		print("Provisions captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--occupation"):
+		await occupation_check()
+		print("Occupation captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

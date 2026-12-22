@@ -15,6 +15,8 @@ const THRESHOLD:=50
 const Grazing=preload("res://valley/grazing.gd")
 const Markets=preload("res://valley/markets.gd")
 var markets:=Markets.new()
+const Occupation=preload("res://valley/occupation.gd")
+var holds: Dictionary={}
 const Patrols=preload("res://valley/patrols.gd")
 const Unions=preload("res://valley/unions.gd")
 var seats: Dictionary={}
@@ -76,6 +78,7 @@ func nearby(m: RefCounted,id: int,distance:=18.) -> bool:
 	return false
 
 func status(id: int) -> String:
+	if id in holds: return "Занято врагом"
 	var s: Dictionary=seats[id]
 	if s.occupied: return "Занято" if id in World.CAPITALS else "Охрана разбита"
 	if s.war: return "Война"
@@ -88,7 +91,7 @@ func status(id: int) -> String:
 	return "Мир"
 
 func service(id: int) -> bool:
-	return hands(id) and (id in World.CAPITALS or seats[id].loyalty>=SERVICE or unions.has(World.info[id].zone))
+	return hands(id) and not holds.has(id) and (id in World.CAPITALS or seats[id].loyalty>=SERVICE or unions.has(World.info[id].zone))
 
 func relation(id: int) -> int:
 	var s: Dictionary=seats[id]
@@ -120,7 +123,7 @@ func cost(id: int,action: String) -> int:
 		"graze": return Grazing.LEASE
 		"gift": return gift_cost(id)
 		"annex": return attach_cost(id)
-		"peace": return 0 if seats[id].occupied else 10
+		"peace": return 0 if seats[id].occupied else (Occupation.RANSOM if Occupation.held_by(self,id)>=0 else 10)
 		"protect": return 8
 		"build": return 18+10*seats[id].level
 		"hire": return 18 if id in World.KIN else 24
@@ -134,8 +137,9 @@ func error(m: RefCounted,id: int,action: String) -> String:
 	var s: Dictionary=seats[id]
 	var kin:=id in World.KIN
 	var now: int=m.season
+	if holds.has(id): return "Сначала освободите город"
 	if action!="envoy" and not s.known: return "Отправьте послов или подведите войско"
-	if s.war and action not in ["peace","annex","submit"]: return "Сначала заключите мир"
+	if s.war and action not in ["peace","annex","submit","cede"]: return "Сначала заключите мир"
 	if s.attached and action not in ["gift","build","hire","relief","release","rest"]: return "Уже в составе ханства"
 	match action:
 		"envoy":
@@ -168,6 +172,8 @@ func error(m: RefCounted,id: int,action: String) -> String:
 			if s.war: return "Уже в состоянии войны"
 		"peace":
 			if not s.war: return "Мир уже заключён"
+		"cede":
+			if not s.war or Occupation.held_by(self,id)<0: return "Нет занятого города"
 		"annex","submit":
 			if not s.occupied or not s.war: return "Нужна победа у ворот"
 			if (action=="submit")!=kin: return "Выберите условия для этого уклада"
@@ -280,7 +286,10 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.protect_due=-1
 			r.authority=maxi(0,r.authority-5)
 			announce(m,id,"Война объявлена. Выберите войско и укажите цель ПКМ.")
+		"cede":
+			Occupation.release(m,Occupation.held_by(self,id))
 		"peace":
+			Occupation.truce(m,id)
 			m.cancel_attacks(id)
 			s.war=false
 			s.occupied=false
@@ -538,6 +547,7 @@ func capture(m: RefCounted,id: int,report: Dictionary) -> String:
 	s.share=0.
 	s.battle_turn=m.season
 	s.occupied=report.won
+	if report.won: Occupation.truce(m,id)
 	s.rows=report.theirs.survivors
 	s.losses+=report.theirs.dead+report.theirs.captured
 	var name:=name_of(id)

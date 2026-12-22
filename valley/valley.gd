@@ -232,7 +232,7 @@ func show_detail() -> void:
 		detail.visible=true
 		detail.size.y=145
 		label(detail,"Поход окончен",16,9,330,37,22,GOLD,bold)
-		label(detail,"Последняя Орда попала в плен." if march.realm.captive else "В Орде не осталось семей.",16,48,330,31,16)
+		label(detail,"Не осталось ни городов, ни семей.",16,48,330,31,16)
 		button(detail,"Начать заново",15,89,329,42,orders.confirm.bind("reset"),"load","active")
 		return
 	if march.selected==0:
@@ -265,7 +265,7 @@ func show_detail() -> void:
 			var line: String=data.info[i]
 			if id in [7,8] and i==0 and march.realm.owned: line="Казахское ханство   ·   Аккала"
 			if id in [7,8] and i==2:
-				if march.realm.occupied: line="Производство приостановлено"
+				if march.realm.occupied or march.realm.lands.holds.has(6): line="Производство приостановлено"
 				elif march.realm.owned: line="До 80 ед. продовольствия за сезон" if id==7 else "+2 золота за сезон"
 			if id==Places.CARAVAN and i==2: line="Проводка от моста до ворот   ·   +5"
 			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)

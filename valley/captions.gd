@@ -303,7 +303,9 @@ func site(id: int) -> void:
 	if alpha[id]<.01: return
 	var spec: Dictionary=game.field.sites[id-Places.FIRST]
 	var name_text: String=spec.title
-	if id==6 and game.march.realm.occupied: name_text+="  ·  оккупация"
+	var taken: bool=game.march.realm.lands.holds.has(id)
+	if taken: name_text+="  ·  оккупация"
+	elif id==6 and game.march.realm.occupied: name_text+="  ·  оккупация"
 	var pos:=world(id)
 	var px: Vector2=game.view.unproject_position(pos).round()
 	if not Rect2(Vector2.ZERO,size).has_point(px): return
@@ -318,17 +320,29 @@ func site(id: int) -> void:
 	var lift: float=maxf(26.,float(spec.top)*.84*size.y/game.view.size+12.)
 	if id==Places.CARAVAN: lift+=37.
 	var rect:=Rect2(px-Vector2(width*.5,lift+30.).round(),Vector2(width,32))
-	if not clear_at(rect):
-		rect.position.y=px.y+lift
-		if not clear_at(rect): return
+	var shifts: Array=[0.]
+	if primary or taken:
+		# A long label can collide with the army card while the city itself
+		# is still visible. Slide the plaque but keep its tip on the model.
+		shifts.append_array([width*.5-14.,14.-width*.5])
+	var found:=false
+	for shift: float in shifts:
+		rect.position.x=roundf(px.x-width*.5+shift)
+		for y: float in [px.y-lift-30.,px.y+lift]:
+			rect.position.y=roundf(y)
+			if clear_at(rect):
+				found=true
+				break
+		if found: break
+	if not found: return
 	targets[id]=rect
 	var active:=id==selected
 	var fade:=alpha[id]
 	var gold:=Color("f5cc82",fade)
-	plaque.bg_color=Color("1a615a" if active else ("492e23" if id in [6,7,8] and not game.march.realm.owned else "0e3031"),fade*.95)
+	plaque.bg_color=Color("632b20" if taken else "1a615a" if active else ("492e23" if id in [6,7,8] and not game.march.realm.owned else "0e3031"),fade*.95)
 	plaque.border_color=gold if primary or active else Color("bfa77c",fade)
 	draw_style_box(plaque,rect)
-	var tip:=Vector2(rect.get_center().x,rect.end.y if rect.end.y<px.y else rect.position.y)
+	var tip:=Vector2(clampf(px.x,rect.position.x+10.,rect.end.x-10.),rect.end.y if rect.end.y<px.y else rect.position.y)
 	var signum:=1.0 if tip.y<px.y else -1.0
 	draw_colored_polygon([tip-Vector2(6,0),tip+Vector2(6,0),tip+Vector2(0,signum*6.)],gold)
 	draw_string(font,rect.position+Vector2(0,23 if primary else 22),name_text,HORIZONTAL_ALIGNMENT_CENTER,width,fs,Color("fff0cb",fade))

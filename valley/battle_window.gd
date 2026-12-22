@@ -92,7 +92,7 @@ func draw_window() -> void:
 func formation(side: Dictionary,x: int,color: Color) -> void:
 	var box: Panel=game.panel(panel,x,113,424,211,game.DARK,game.DIM,5)
 	var officer: Dictionary=side.commander
-	var bonus:=March.Commanders.bonus(officer,fight.siege)
+	var bonus:=March.Commanders.bonus(officer,fight.siege or fight.rescue>=0)
 	game.art(box,Faces.get_face(officer.portrait),12,7,60,60)
 	game.label(box,side.title,82,3,235,32,20,color,game.bold)
 	game.label(box,game.num(side.count),317,3,91,32,23,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -157,8 +157,12 @@ func draw_decision() -> void:
 	var advice: String=["При равной силе побеждает защитник.","Натиск увеличивает силу и риск потерь.","Осторожная атака бережёт бойцов, но снижает силу."][tactic]
 	if tactic==Battle.BALANCED and f.attack!=f.defence:
 		advice="Потери включают погибших и попавших в плен. Оба войска закончат движение."
-	if fight.ward>=0: advice="При поражении налётчики уведут до 420 голов и заберут до 12 золота."
-	if fight.actor==0: advice="При поражении Орда попадёт в плен вместе с жителями и стадами."
+	if fight.ward>=0:
+		advice="При поражении налётчики уведут до 420 голов и заберут до 12 золота."
+		if March.Occupation.aims(sim,fight.ward,sim.forces[fight.enemy]):
+			advice="При поражении враг займёт город. На освобождение или мир будет два сезона."
+	elif fight.rescue>=0: advice="Победа снимет оккупацию. Затем город можно усилить гарнизоном."
+	elif fight.actor==0: advice="При поражении Орда попадёт в плен вместе с жителями и стадами."
 	elif not f.won and fight.withdrawal.is_empty(): advice="Пути назад нет. При поражении уцелевшие попадут в плен."
 	var tint: Color=game.TEXT
 	if fight.duel and fight.duel.result:

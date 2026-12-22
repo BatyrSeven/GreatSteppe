@@ -68,6 +68,8 @@ func display(host: Panel,site: int) -> void:
 	if city:
 		kind="Оккупация   ·   мир не заключён" if r.occupied else ("Казахское ханство" if r.owned else "Владения Аккалы")
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
+	if site in r.lands.holds:
+		kind="Оккупация   ·   "+March.Occupation.title(r.lands.holds[site].source)
 	if site==Homes.CAMP:
 		var zone:=r.pasture(r.camp)
 		kind=("%.1f / 40 ОД   ·   Обоз"%March.left(sim.forces[0])).replace(".",",") if caravan else "Стоянка   ·   "+Homes.Grazing.names[maxi(0,zone)]
@@ -76,7 +78,7 @@ func display(host: Panel,site: int) -> void:
 	game.label(host,name_text,16,8,191 if site==Homes.CAMP else 289,34,22,game.MILK,game.bold)
 	if site==Homes.CAMP: game.button(host,"Выпас   V",202,8,99,34,game.budget_window.plan_ranges,"","active","Пастбища и права выпаса")
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
-	game.label(host,kind,17,43,326,23,15,game.RED if city and r.occupied else game.GOLD,game.strong)
+	game.label(host,kind,17,43,326,23,15,game.RED if (city and r.occupied) or site in r.lands.holds else game.GOLD,game.strong)
 	game.ornament(host,15,75,329)
 	for i in 2:
 		var col:=16+176*i
@@ -85,6 +87,17 @@ func display(host: Panel,site: int) -> void:
 		game.label(host,"Жители" if i==0 else "Скот",col+27,80,60,31,15,game.MUTED)
 		game.label(host,game.num(value),col+86,80,63,31,17,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.stripe(host,178,88,1,16,game.DIM)
+	if site in r.lands.holds:
+		var hold: Dictionary=r.lands.holds[site]
+		var size: int=March.number(sim.forces[hold.unit])
+		game.label(host,"Гарнизон врага   ·   %d"%size,16,128,327,35,19,game.RED,game.strong)
+		game.label(host,"Нет налогов, найма и снабжения.",16,166,327,29,16,game.TEXT)
+		game.label(host,"Срок   ·   "+sim.calendar(hold.due),16,199,327,29,16,game.GOLD,game.strong)
+		game.label(host,"Выберите войско и нажмите ПКМ",16,240,327,26,16,game.TEXT)
+		game.label(host,"по городу, чтобы освободить его.",16,268,327,26,16,game.TEXT)
+		game.button(host,"Условия мира   ·   F6",15,311,329,44,game.land_window.open.bind(hold.source),"dip","active")
+		host.size.y=368
+		return
 	if mine:
 		for i in (2 if site in World.KIN else 3):
 			var x: int=[15,123,217][i]

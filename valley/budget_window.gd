@@ -234,7 +234,7 @@ func show_fair(height: int) -> void:
 		var site: Dictionary=shown[i]
 		var box: Panel=game.panel(panel,24,242+166*i,W-48,151,game.DARK,game.DIM,6)
 		game.icon(box,"city" if site.id==March.Homes.CITY or site.id in March.World.CAPITALS else "tent",18,18,37)
-		game.label(box,site.title,69,11,272,44,22,game.MILK,game.bold)
+		game.label(box,short_name(site) if site.get("held",false) else site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
 		game.label(box,"Сейчас   "+game.num(herd)+" голов",21,59,302,32,18,game.TEXT,game.strong)
 		var end_text: String="К концу сезона   "+game.num(site.herd)
@@ -243,7 +243,9 @@ func show_fair(height: int) -> void:
 		game.label(box,end_text,21,96,312,31,16,game.RED if site.shortage else game.GREEN if site.has("purchase") else game.MUTED)
 		game.stripe(box,337,16,1,119,game.DIM)
 		var last: Dictionary=sim.realm.last_fair.get(site.id,{})
-		if site.id==March.Homes.TRIBE or site.id in March.World.KIN:
+		if site.get("held",false):
+			game.label(box,"До освобождения города рынок закрыт.",370,46,636,50,19,game.RED,game.strong)
+		elif site.id==March.Homes.TRIBE or site.id in March.World.KIN:
 			game.label(box,"Стадом распоряжается предводитель рода.",370,28,640,41,19,game.MILK,game.strong)
 			game.label(box,"Купить для рода 500 голов можно в окне «Земли» (F6)." if site.id in March.World.KIN else "В F2 можно передать ему 500 голов из ханской ставки.",370,74,645,36,17,game.MUTED)
 		elif last.get("season",-1)==sim.season:
@@ -315,6 +317,7 @@ func account(x: int,w: int,title: String,lines: Array) -> Panel:
 	return box
 
 func short_name(site: Dictionary) -> String:
+	if site.get("held",false): return March.Occupation.title(site.id)+" ×"
 	return "Ставка" if site.title=="Ханская ставка" else site.title
 
 func column(box: Panel,index: int,entries: Array) -> void:

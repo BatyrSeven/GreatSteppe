@@ -30,6 +30,7 @@ static func arrange(m: RefCounted,report: Dictionary,manual: int,balance: int) -
 	if reserve==OFF: return balance
 	var claims: Array=[]
 	for site: Dictionary in report.sites:
+		if site.get("held",false): continue
 		var missing: int=demand(site)-site.herd-site.growth
 		if missing<=0: continue
 		var reason:=why(m,site.id,manual)

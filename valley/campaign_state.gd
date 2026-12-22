@@ -10,7 +10,7 @@ const TRIBE=Homes.TRIBE
 const Frontier=Homes.Frontier
 const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
-const LANDS:="seats unions season_paid bulletin last_raid"
+const LANDS:="holds seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
 const ECONOMY:="provision last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
@@ -362,6 +362,31 @@ static func add_steward(d: Dictionary) -> bool:
 	d.centres.provision=-1
 	return true
 
+static func add_holds(d: Dictionary) -> bool:
+	if not d.get("lands") is Dictionary: return false
+	d.lands.holds={}
+	return true
+
+static func occupations(d: Dictionary) -> bool:
+	var land: Dictionary=d.lands
+	var used:={}
+	for id: Variant in land.holds:
+		if not id is int or (id!=CITY and id not in World.CAPITALS): return false
+		var front: Variant=land.holds[id]
+		if not structure(front,{"unit":0,"source":0,"due":0}) or front.source not in World.CAPITALS: return false
+		if used.has(front.source) or front.due<d.core.season or front.due>d.core.season+March.Occupation.TERM: return false
+		used[front.source]=true
+		var attacker: Dictionary=land.seats[front.source]
+		if not attacker.war or attacker.occupied or attacker.attached: return false
+		if id==CITY:
+			if not d.centres.owned or d.centres.garrison: return false
+		elif not land.seats[id].attached or land.seats[id].rows: return false
+		var unit: Variant=d.core.forces.get(front.unit)
+		if not unit or not unit.foreign or unit.source!=front.source: return false
+		var expected: Vector2=Homes.GATE if id==CITY else World.info[id].p+Vector2(0.,6.)
+		if unit.p.distance_to(expected)>1.: return false
+	return true
+
 static func regions(d: Dictionary) -> bool:
 	var ref:=Frontier.new()
 	ref.seed_households(Squads.new(),{},{})
@@ -421,5 +446,5 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("centres"),take(base.realm,ECONOMY)) or not structure(d.get("clan"),take(base.realm.clan,CLAN)): return false
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
-	if not regions(d) or not assets(d) or not troops(d) or not government(d,base): return false
+	if not regions(d) or not assets(d) or not troops(d) or not government(d,base) or not occupations(d): return false
 	return report(d.core.previous_budget,base)

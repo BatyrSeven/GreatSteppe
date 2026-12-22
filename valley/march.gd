@@ -3,6 +3,7 @@ extends RefCounted
 const Frontier=preload("res://valley/frontier.gd")
 const World=Frontier.World
 const Patrols=Frontier.Patrols
+const Occupation=Frontier.Occupation
 const Economy=preload("res://valley/economy.gd")
 const Surface=preload("res://valley/surface.gd")
 var road: Curve2D
@@ -206,6 +207,7 @@ func forecast() -> Dictionary:
 func exchange_error(site: int,buy: bool) -> String:
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"
 	if not realm.controls(site): return "Нужен собственный центр"
+	if realm.lands.holds.has(site): return "Рынок занят противником"
 	if site==Homes.TRIBE or site in World.KIN: return "Род ведёт собственную ярмарку"
 	if realm.occupied and site not in World.CAPITALS: return "Рынок закрыт из-за оккупации"
 	if site==Homes.CAMP:
@@ -418,9 +420,16 @@ func continue_season() -> Array:
 			return motions
 		finish_meetings()
 	if rivals.advance(self,motions): return motions
+	Occupation.check(self,true)
+	if realm.defeated:
+		ending=false
+		queue.clear()
+		choose(-1)
+		return motions
 	var result:=message
 	var had_camp:=not realm.lost_camp
 	previous_budget=Economy.settle(self)
+	Occupation.check(self)
 	var b:=previous_budget
 	var dispatch_order:=freight.deliver(self,b.freight)
 	if not dispatch_order.is_empty(): motions.append(dispatch_order)
@@ -457,6 +466,8 @@ func continue_season() -> Array:
 	if rivals.warning>=0: message=rivals.city_news
 	var warning:=realm.lands.leave_warning(self)
 	if warning: message=warning
+	var held:=Occupation.first(realm.lands)
+	if held>=0: message=Occupation.title(held)+". До конца сезона «"+calendar(realm.lands.holds[held].due)+"» освободите город или заключите мир в F6."
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	if rivals.active: court.season(self)
 	choose(focus)
@@ -718,6 +729,10 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	order.enemy=-1
 	var path: PackedVector2Array=order.path
 	# Two parties may have met earlier under peaceful passage.
+	if realm.lands.holds.has(site) and not wagon:
+		order.enter=false
+		order.action="Освободить город"
+		if not order.future: order.enemy=realm.lands.holds[site].unit
 	if path.size()==1 and join>=0 and hostile(forces[join]) and order.future.is_empty():
 		order.enemy=join
 		order.action="Бой с дозором"
@@ -877,7 +892,10 @@ func contact_halt(u: Dictionary,order: Dictionary) -> void:
 	if region>=0:
 		encounter.region=region
 		encounter.theirs.title=("Охрана " if kin else "Гарнизон ")+Frontier.name_of(region)
-	if not settlement: encounter.theirs.title=patrol_title(forces[order.enemy])
+	if not settlement:
+		encounter.theirs.title=patrol_title(forces[order.enemy])
+		encounter.rescue=Occupation.garrison(realm.lands,order.enemy)
+		encounter.stronghold=encounter.rescue>=0
 	if not settlement and u.id>0 and not rows.is_empty():
 		encounter.duel=Commanders.Duel.new(leaders.leading(u),leaders.champions,rival,challenger(forces[order.enemy]),season,number(u)>3*encounter.theirs.count)
 	encounter.withdrawal=backtrack(order.path)
@@ -976,6 +994,7 @@ func resolve(tactic: int) -> bool:
 		Patrols.casualties(self,invader.source,r.theirs)
 		apply_survivors(invader,r.theirs,fight.rout)
 		if r.won and not r.theirs.retreated: r.effect="Дозор разбит."
+		if fight.rescue>=0 and r.won: r.effect=Occupation.lift(self,fight.rescue)
 		if fight.ward>=0:
 			var rows: Array=stationed(fight.ward)
 			rows.assign(u.rows)

@@ -129,13 +129,19 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 			rows.append_array(m.forces[id].rows)
 			if m.meetings.has(id): owner=m.forces[id]
 		var source: int=owner.get("pending_source",owner.source)
-		if not sites.has(source): source=sites.keys()[0] if sites else -1
+		if not sites.has(source) or sites[source].get("held",false):
+			source=sites.keys()[0] if sites else -1
+			for id: int in sites:
+				if not sites[id].get("held",false):
+					source=id
+					break
 		var title: String="%s · №%d"%[m.leaders.leading(owner).name,owner.id]
 		lines.append(formation(title,source,ids,rows))
 	return lines
 
 # Food, population and starvation use the same ledger for every ruler.
 static func harvest(s: Dictionary,r: Homes) -> void:
+	if s.get("held",false): return
 	if s.id in Homes.Frontier.World.CAPITALS:
 		s.village=mini(80+r.lands.seats[s.id].level*8,s.food+s.upkeep)
 	if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
@@ -154,6 +160,12 @@ static func growth(people: int,capacity: int) -> int:
 	return mini(places,ceili(people*.009*minf(1.,places*4./capacity)))
 
 static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
+	if s.get("held",false):
+		s.shortage=s.upkeep
+		s.herd_delta=0
+		s.people_delta=0
+		s.crisis=s.upkeep>0 or unpaid
+		return
 	harvest(s,r)
 	var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
 	s.shortage=maxi(0,-net)
@@ -182,7 +194,11 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 	for id: int in r.centres():
 		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
 		var s:=household(m,id,zone,fields,stocks[id],clan_zone)
-		if id==Homes.CITY: s.trade+=q.freight.toll
+		if id in r.lands.holds:
+			s.held=true
+			s.title+=" · Оккупация"
+			for key in ["taxes","crafts","market","trade","growth","food","rate"]: s[key]=0
+		elif id==Homes.CITY: s.trade+=q.freight.toll
 		elif id==Homes.CAMP: s.trade+=q.freight.share
 		sites[id]=s
 		for key: String in ["taxes","crafts","market","trade"]:
