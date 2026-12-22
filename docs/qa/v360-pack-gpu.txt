@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.6 2048 intervals
+envoy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 601
+grazing (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 625
+invitation (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 505
+oath (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 607
+council (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+boztau (1920, 1080) labels [10, 9, 11] draws 353
+three (1920, 1080) labels [10, 9, 11] draws 539
+fairs (1920, 1080) labels [10, 9, 11] draws 461
+ultimatum (1920, 1080) labels [10, 9, 11] draws 357
+break (1920, 1080) labels [10, 9, 11] draws 610
+relief (1920, 1080) labels [10, 9, 11] draws 625
+Winter loyalty at exhausted pasture 34, with fresh grazing 46
+tamga (1920, 1080) labels [9, 11, 7, 10, 0] draws 513
+Clan captures complete, failed false
