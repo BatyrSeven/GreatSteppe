@@ -1,0 +1,41 @@
+{
+  "version": "5.0",
+  "commit": "e2a9333c78b09138488ea2ae65e55dfaaa06f9c6",
+  "dirty": false,
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "files": {
+    "GreatSteppe-Valley-5.0.exe": "4102614CB13575845522279CF54ECF9FB31B15EE8E88DED237FF7DD7E3B3A751",
+    "VALLEY.txt": "5944B9B09CD776BFBEDDC4D3C7C4A0CBAC38CEF7B8C25E83AF08112BD1A4C17C",
+    "Godot-licenses.txt": "5F7C276423076DE531081152D50FB596FF1888D9DA7675CAD386F0C169CBA8A2"
+  },
+  "archive_sha256": "1279DBCF7D0A622982C8D1A40EDC7AF3C97923076CA8B17B92441495C0D0759A",
+  "tests": [
+    "Clans: 110 checks, 0 failed",
+    "Saves: 166 checks, 0 failed",
+    "Rivals: 193 checks, 0 failed",
+    "Court: 472 checks, 0 failed",
+    "World: 721 checks, 0 failed",
+    "Frontier: 201 checks, 0 failed",
+    "Unions: 71 checks, 0 failed",
+    "Ranges: 424 checks, 0 failed",
+    "Patrols: 152 checks, 0 failed",
+    "Markets: 89 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 1482 checks, 0 failed",
+    "Valley checks 2714, failed 0",
+    "Clans: 110 checks, 0 failed",
+    "Saves: 166 checks, 0 failed",
+    "Rivals: 193 checks, 0 failed",
+    "Court: 472 checks, 0 failed",
+    "World: 721 checks, 0 failed",
+    "Frontier: 201 checks, 0 failed",
+    "Unions: 71 checks, 0 failed",
+    "Ranges: 424 checks, 0 failed",
+    "Patrols: 152 checks, 0 failed",
+    "Markets: 89 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 1482 checks, 0 failed",
+    "Valley checks 2714, failed 0"
+  ],
+  "smoke": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V5.0 3072 intervals"
+}
