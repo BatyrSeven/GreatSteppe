@@ -28,7 +28,7 @@ func setup(root: Node,state: March) -> void:
 	hide()
 
 func open() -> void:
-	if sim.realm.defeated or visible or game.help.visible or game.orders.open_book or game.orders.warning: return
+	if sim.encounter or sim.realm.defeated or visible or game.help.visible or game.orders.open_book or game.orders.warning: return
 	game.orders.cancel_aim()
 	game.view.drag=0
 	game.orders.tell("")
@@ -51,6 +51,9 @@ func open() -> void:
 func close() -> void:
 	if not visible: return
 	hide()
+	if sim.realm.packed and game.map_text.selected==March.Homes.CAMP and sim.selected<0:
+		game.map_text.selected=-1
+		sim.choose(0)
 	var cam: Camera3D=game.view
 	cam.goal=saved.goal
 	cam.zoom_goal=saved.zoom
@@ -85,6 +88,11 @@ func agree(declare: bool) -> void:
 	sim.treaty(declare)
 	game.sounds.play("low" if declare else "accord")
 	choose(CITY)
+
+func rent() -> void:
+	if selection==CITY and sim.rent_winter():
+		game.sounds.play("coin")
+		choose(CITY)
 
 func terms(transfer: bool) -> void:
 	peace_choice=int(transfer)
@@ -165,7 +173,7 @@ func details() -> void:
 	match selection:
 		KHAN:
 			var home: String=("Обоз в пути" if sim.realm.packed else "Ханская ставка")+"   ·   %d жителей"%sim.realm.population[9]
-			lines=["Ваша держава","Орда утрачена" if sim.realm.captive else home,"Войска ханства   ·   %d"%sim.total(),"Провинция Аккалы" if sim.realm.owned else "Городов во владении нет."]
+			lines=["Ваша держава","Орда утрачена" if sim.realm.lost_camp else home,"Войска ханства   ·   %d"%sim.total(),"Провинция Аккалы" if sim.realm.owned else "Городов во владении нет."]
 		TRIBE:
 			lines=["Кочевая фракция   ·   Мир","Родовая ставка   ·   1 500 жителей","В охране 300 всадников.","Племя не контролирует провинцию.","Договоров пока нет."]
 		CITY:
@@ -178,15 +186,22 @@ func details() -> void:
 			elif sim.realm.occupied:
 				lines=["Столица и обе деревни заняты.","До мира собственник не изменился.","Найм и стройка приостановлены.","Аккала готова уступить округ."]
 			elif confirming:
-				lines=["Противник   ·   Владения Аккалы","Война затронет весь округ.","При встрече с дозором начнётся бой.","Мир можно заключить здесь же."]
+				lines=["Противник   ·   Владения Аккалы","Война затронет весь округ.","Торговый путь закроется.","Орда лишится права на зимовку."]
 			else:
 				lines=["Оседлая держава   ·   Столица Аккала","Деревни   ·   Сарыбулак и Кумдал"]
 				if sim.war:
-					lines.append_array(["Состояние войны","Войска могут войти в округ.","Встреча с дозором приведёт к бою."])
+					lines.append_array(["Состояние войны","Войска могут войти в округ.","При встрече можно выбрать тактику."])
 				elif sim.passage:
-					lines.append_array(["Мирный проход открыт для всех армий","хана до конца похода."])
+					lines.append("Проход открыт для войск и обоза.")
+					if sim.realm.grazing_until>sim.season:
+						lines.append("Выпас до начала сезона")
+						lines.append(March.calendar(sim.realm.grazing_until))
+					else:
+						lines.append("Выпас на два сезона, включая текущий")
+						var why:=sim.grazing_error()
+						game.button(panel,"Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE,17,523,355,43,rent,"herd","active",why if why else "Право выпаса истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
 				else:
-					lines.append_array(["Для мирного входа в округ нужно","право прохода. Оно действует на все","ваши армии до конца похода."])
+					lines.append_array(["Бесплатный проход для войск и обоза.","После этого можно купить выпас","на зимовке за 8 золота на два сезона."])
 	for i in lines.size():
 		game.label(panel,lines[i],20,403+i*29,351,28,16,game.TEXT if i<2 else game.MUTED,game.sans)
 	if selection==CITY and sim.war:
@@ -213,7 +228,7 @@ func place_chips() -> void:
 		var anchor: Vector2=game.view.unproject_position(game.map_text.world(SITES[i]))
 		anchors[i]=anchor
 		chips[i].position=(anchor+offsets[i]).round()
-		chips[i].visible=game.view.scale_height>184. and absf(game.view.bearing)<.12 and not (i==KHAN and sim.realm.captive)
+		chips[i].visible=game.view.scale_height>184. and absf(game.view.bearing)<.12 and not (i==KHAN and sim.realm.lost_camp)
 	queue_redraw()
 
 func _draw() -> void:

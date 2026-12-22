@@ -62,21 +62,22 @@ func draw_list(host: Panel) -> int:
 	var move:=sim.movers()
 	var mine:=sim.own()
 	var range_text:=("%.1f из %d ОД"%[March.left(move),March.speed(move)]).replace(".",",")
-	game.label(host,"В строю  ·  %d"%March.number(unit),16,45,164,32,17,game.MILK,game.strong)
-	game.label(host,range_text,167,45,175,32,17,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
-	game.ornament(host,15,82,329)
-	game.label(host,"ОТРЯДЫ   /   %d"%n,16,88,163,33,14,game.GOLD,game.strong)
+	game.label(host,"В строю  ·  %d"%March.number(unit),16,104,164,32,17,game.MILK,game.strong)
+	game.label(host,range_text,167,104,175,32,17,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.ornament(host,15,141,329)
+	game.label(host,"ОТРЯДЫ   /   %d"%n,16,147,163,33,14,game.GOLD,game.strong)
 	if mine and not sim.marked.is_empty():
-		game.button(host,"Снять отметки",182,88,161,31,toggle.bind(-1),"","bare")
+		game.button(host,"Снять отметки",182,147,161,31,toggle.bind(-1),"","bare")
 	else:
-		game.label(host,"ЧИСЛЕННОСТЬ",174,89,166,31,13,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
-	var height:=mini(5,n)*STEP
-	var rows: VBoxContainer=game.scroll_box(host,15,124,329,height)
+		game.label(host,"ЧИСЛЕННОСТЬ",174,148,166,31,13,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	var capacity:=4 if sim.realm.owned or not unit.plan.is_empty() else 5
+	var height:=mini(capacity,n)*STEP
+	var rows: VBoxContainer=game.scroll_box(host,15,183,329,height)
 	scroll=rows.get_parent()
 	rows.add_theme_constant_override("separation",5)
 	for row: Dictionary in unit.rows:
-		row_view(rows,row,mine and sim.meetings.is_empty(),309 if n>5 else 329)
-	var y:=124+height
+		row_view(rows,row,mine and sim.meetings.is_empty(),309 if n>capacity else 329)
+	var y:=183+height
 	if mine:
 		var hint: String="ПКМ  ·  отправить всю армию"
 		if not sim.meetings.is_empty(): hint="Войска идут на соединение"

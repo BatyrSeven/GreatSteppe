@@ -126,6 +126,12 @@ func keyboard_movement() -> void:
 const March=preload("res://valley/march.gd")
 const Routes=preload("res://valley/routes.gd")
 
+const Battle=March.Battle
+
+func fight(m: March,tactic:=Battle.BALANCED) -> void:
+	expect(m.resolve(tactic),"Resolve battle")
+	m.close_report()
+
 func muster_for_test(m: March,amount: int) -> void:
 	m.choose(-1)
 	m.station=9
@@ -199,7 +205,9 @@ func movement() -> void:
 	m.treaty(true)
 	m.choose(1)
 	var loss:=m.commit(Vector2(13,-7),2)
-	expect(loss.enemy==2 and not m.forces.has(1) and m.forces[2].foot==110 and m.selected==-1,"Defender wins tie")
+	expect(m.encounter!=null and m.total()==800 and m.forces[2].foot==200,"No losses on contact")
+	fight(m)
+	expect(loss.enemy==2 and m.forces[1].horse==80 and m.forces[2].foot==110 and m.selected==1,"Defender wins tie")
 	expect(loss.path[-1]==loss.goal and is_equal_approx(loss.goal.distance_to(Vector2(13,-7)),3.) and loss.after==0.,"Stop at first contact")
 	expect(m.message.contains("Поражение") and m.logbook[-1].contains(m.message),"Battle in journal")
 	m.reset()
@@ -210,9 +218,10 @@ func movement() -> void:
 	m.treaty(true)
 	var target:=Vector2(13,-7)
 	var result:=m.commit(target,2)
-	expect(result.enemy==2 and m.forces[3].horse==310 and not m.forces.has(2) and March.left(m.forces[3])==0,"Win and end move")
+	fight(m)
+	expect(result.enemy==2 and m.forces[3].horse==310 and m.forces[2].foot==80 and March.left(m.forces[3])==0,"Win and end move")
 	expect(not m.commit(initial).future.is_empty() and m.forces[3].p==result.goal,"Queue without moving after battle")
-	expect(not March.outcome(135,100,true,true).won and March.outcome(136,100,true,true).won and not March.outcome(125,100,false,true).won,"Nonstacking defence")
+	expect(Battle.defence(true,true)==135 and Battle.defence(false,true)==125,"Nonstacking defence")
 	m.reset()
 	m.treaty(true)
 	m.choose(1)
@@ -226,6 +235,8 @@ func movement() -> void:
 	m.commit(target)
 	m.treaty(true)
 	var same:=m.commit(target,2)
+	expect(not m.encounter.can_leave and m.withdraw().is_empty() and m.encounter!=null,"No escape from same point")
+	fight(m)
 	expect(same.enemy==2 and not m.forces.has(1),"Hostile stack cannot merge")
 
 func press_action(host: Control,title: String) -> void:
@@ -329,8 +340,30 @@ func army_input() -> void:
 	settle()
 	expect(m.war and not m.passage,"Confirm declaration")
 	for down in [true,false]: mouse(cam.unproject_position(demo.columns.columns[2].position),MOUSE_BUTTON_RIGHT,down)
-	expect(panel_matches([145,3000,6000,600,55]),"Battle loss in counter")
-	expect(m.total()==600 and m.message.contains("Поражение"),"Immediate encounter by click")
+	var window: Control=demo.battle_window
+	expect(window.visible and not window.panel and m.total()==800,"Block input during approach")
+	key(KEY_T)
+	key(KEY_F2)
+	key(KEY_H)
+	demo.columns.tick(2.)
+	window._process(.1)
+	expect(window.panel!=null and not dip.visible and m.season==0 and not demo.hidden_ui,"Modal after approach")
+	check_labels(window.panel)
+	press_action(window.panel,"Агрессивная")
+	expect(window.tactic==Battle.AGGRESSIVE and m.total()==800,"Aggressive forecast only")
+	press_action(window.panel,"Защитная")
+	expect(window.tactic==Battle.DEFENSIVE and m.total()==800,"Defensive forecast only")
+	press_action(window.panel,"Сбалансированная")
+	key(KEY_ESCAPE)
+	press_action(window.panel,"Вступить в бой")
+	check_labels(window.panel)
+	key(KEY_T)
+	key(KEY_B)
+	expect(not ui.open_book and m.season==0,"Modal report")
+	expect(panel_matches([145,3000,6000,680,55]),"Battle loss in counter")
+	expect(m.total()==680 and m.message.contains("Поражение"),"Defeat by click")
+	press_action(window.panel,"К карте")
+	expect(not window.visible and m.encounter==null,"Back to map from report")
 	key(KEY_B)
 	expect(ui.open_book,"Journal")
 	key(KEY_T)
@@ -396,7 +429,9 @@ func continuing_orders() -> void:
 	m.end_season()
 	expect(m.forces.has(1) and not m.forces[1].plan.is_empty(),"Can redirect before contact")
 	m.end_season()
-	expect(not m.forces.has(1) and m.forces[2].foot==110,"Automatic contact on next turn")
+	expect(m.encounter!=null and m.ending and m.season==1,"Automatic contact on next turn")
+	fight(m)
+	expect(m.forces[1].horse==80 and m.forces[2].foot==110 and m.season==2,"Season continued after defeat")
 	m.reset()
 	muster_for_test(m,200)
 	m.forces[3].share=0.
@@ -424,6 +459,7 @@ func continuing_orders() -> void:
 	m.arrive(4,start)
 	m.treaty(true)
 	m.commit(Vector2.ZERO,2)
+	fight(m)
 	var veteran: Dictionary=m.forces[4].rows[0].duplicate()
 	expect(veteran.size_now<100 and m.forces[4].horse==310 and m.forces[4].rows.size()==4,"Losses not in roster")
 	m.toggle_row(veteran.id)
@@ -550,13 +586,13 @@ func two_ways() -> void:
 	expect(m.dispatching() and March.speed(m.movers())==60.,"Infantry not available")
 	var army:=m.commit(Vector2(-14,12))
 	expect(not army.has("error") and m.forces[3].foot==200 and m.guard==700,"Garrison sortie")
-	expect(m.purchase(9,2) and m.purchase(9,3) and r.gold==49,"Portable improvements")
-	expect(not m.purchase(9,3) and not m.pack() and r.gold==49,"Duplicate pen or move after building")
+	expect(m.purchase(9,2) and m.purchase(9,3) and r.gold==44,"Portable improvements")
+	expect(not m.purchase(9,3) and not m.pack() and r.gold==44,"Duplicate pen or move after building")
 	m.end_season()
 	var ids:=m.reserve.duplicate(true)
 	expect(m.pack() and m.selected==0 and m.total()==1100 and March.left(m.movers())==40.,"Pack with one guard")
-	expect(not m.purchase(9,0) and r.gold==49,"Hiring en route")
-	expect(r.total(r.population)==2700 and r.total(r.livestock)==6000 and r.construction_cost==54 and r.recruitment_cost==42,"Carried household and expenses")
+	expect(not m.purchase(9,0) and r.gold==39,"Hiring en route")
+	expect(r.total(r.population)==2750 and r.total(r.livestock)==6293 and r.construction_cost==54 and r.recruitment_cost==42,"Carried household and expenses")
 	expect(m.nav.reason(Homes.START).is_empty(),"Ghost footprint")
 	expect(r.pitch_error(Vector2(-25,-5),20,m.nav,m.forces).contains("дорогу"),"No pitching on road")
 	expect(r.pitch_error(summer,9.9,m.nav,m.forces).contains("10"),"Pitch at less than 10")
@@ -566,7 +602,7 @@ func two_ways() -> void:
 	expect(m.commit(summer).goal==summer and m.forces[1].p==line,"Independent separate troops")
 	expect(m.pitch() and not r.packed and not m.forces.has(0) and not m.pack(),"Make camp only once")
 	expect(m.guard_share==0. and m.nav.reason(summer).contains("поселением"),"Footprint and guard limit")
-	expect(r.population[9]==2700 and r.livestock[9]==6000 and r.buildings.size()==2 and m.reserve==ids,"Household duplicated or lost")
+	expect(r.population[9]==2750 and r.livestock[9]==6293 and r.buildings.size()==2 and m.reserve==ids,"Household duplicated or lost")
 	expect(m.purchase(9,1) and r.infantry_season==m.season,"Reset quota after a season and move")
 	m.end_season()
 	m.station=9
@@ -587,8 +623,9 @@ func two_ways() -> void:
 	expect(not m.realm.occupied and m.realm.garrison.size()==1,"Passage caused siege")
 	m.treaty(true)
 	m.commit(Homes.GATE,-1,false,6)
+	fight(m)
 	expect(m.realm.authority==55,"Failed assault costs five authority")
-	expect(not m.realm.occupied and March.Squads.amount(m.realm.garrison)==128 and not m.forces.has(1),"Wall defence")
+	expect(not m.realm.occupied and March.Squads.amount(m.realm.garrison)==128 and m.forces[1].horse==80,"Wall defence")
 	for cede in [false,true]:
 		m.reset()
 		r=m.realm
@@ -599,19 +636,21 @@ func two_ways() -> void:
 		expect(m.arrive(join.actor,line) and m.guard==400,"Join guard to army")
 		m.treaty(true)
 		m.commit(Vector2.ZERO,2)
-		expect(not m.forces.has(2) and not r.occupied and not m.peace(true),"Field victory ceded province")
+		fight(m)
+		expect(m.forces[2].foot==80 and not r.occupied and not m.peace(true),"Field victory ceded province")
 		m.end_season()
 		var siege:=m.commit(Homes.GATE,-1,false,6)
+		fight(m)
 		expect(siege.assault and r.occupied and not r.owned and m.forces[3].horse==197,"Occupation after storm")
-		expect(r.authority==68 and r.total(r.population)==3000 and r.total(r.livestock)==6000,"Two victories, no civilians during occupation")
-		expect(not m.purchase(6,0) and not m.purchase(6,1) and not m.purchase(6,4) and r.gold==145,"Occupation did not block town")
+		expect(r.authority==68 and r.total(r.population)==3027 and r.total(r.livestock)==6286,"Two victories, no civilians during occupation")
+		expect(not m.purchase(6,0) and not m.purchase(6,1) and not m.purchase(6,4) and r.gold==155 and r.loot==12,"Occupation did not block town")
 		expect(m.peace(cede) and not m.war and not r.occupied and r.owned==cede,"Treaty")
 		expect(r.controls(6)==cede and r.controls(9),"Both centres after peace")
-		expect(r.total(r.population)==(5000 if cede else 3000) and r.total(r.livestock)==(8000 if cede else 6000),"Resources follow treaty")
+		expect(r.total(r.population)==(5027 if cede else 3027) and r.total(r.livestock)==(8286 if cede else 6286),"Resources follow treaty")
 		if not cede: continue
-		expect(not m.purchase(6,0) and not m.purchase(6,2) and not m.purchase(9,4) and r.gold==145,"Recruitment and building specialities")
-		expect(m.purchase(6,4) and r.level==5 and r.gold==87,"Town improvement")
-		expect(m.purchase(6,1) and r.population[6]==1800 and r.gold==63 and m.total()==797,"City guard")
+		expect(not m.purchase(6,0) and not m.purchase(6,2) and not m.purchase(9,4) and r.gold==155,"Recruitment and building specialities")
+		expect(m.purchase(6,4) and r.level==5 and r.gold==97,"Town improvement")
+		expect(m.purchase(6,1) and r.population[6]==1800 and r.gold==73 and m.total()==797,"City guard")
 		m.end_season()
 		m.choose(-1)
 		m.station=6
@@ -633,16 +672,18 @@ func two_ways() -> void:
 		m.spawn(Vector2(-22,6),0,200,true)
 		m.war=true
 		m.commit(Vector2(-19,6))
+		fight(m)
 		expect(r.captive and not r.defeated and r.owned,"City survives horde loss")
-		expect(r.total(r.population)==1800 and r.total(r.livestock)==2000 and r.authority==63,"Captive household and battle authority")
+		expect(r.total(r.population)==1834 and r.total(r.livestock)==2081 and r.authority==63,"Captive household and battle authority")
 	m.reset()
 	muster_for_test(m,600)
 	m.treaty(true)
 	expect(m.pack() and m.guard==0,"Escort removed")
 	var lost:=m.commit(Vector2(13,-7))
-	if not m.realm.captive:
+	if not m.encounter:
 		m.end_season()
 		m.end_season()
+	fight(m)
 	expect(not lost.has("error") and m.realm.defeated and m.realm.captive,"Last camp lost")
 	expect(not m.peace(false),"Defeat must end diplomacy")
 	var final_season:=m.season
@@ -685,6 +726,79 @@ func check_panel_layout() -> void:
 	expect(not demo.orders.top.get_rect().intersects(demo.resources.get_rect()),"Overlapping resources and diplomacy")
 	expect(demo.detail.get_rect().end.y<=area.size.y-75,"Panel covers navigation")
 
+func economy_ui() -> bool:
+	var m: March=demo.march
+	var budget: Control=demo.budget_window
+	demo.select(9)
+	var camp: int=demo.map_text.selected
+	click(demo.resources.cells[0].get_global_rect().get_center())
+	await process_frame
+	expect(budget.visible and not budget.previous and budget.report.gold==143,"Treasury opens live report")
+	expect(root.get_visible_rect().encloses(budget.panel.get_global_rect()),"Ledger fits the viewport")
+	check_labels(budget.panel)
+	expect(root.gui_get_focus_owner()!=null and budget.is_ancestor_of(root.gui_get_focus_owner()),"Ledger controls take focus")
+	key(KEY_T)
+	key(KEY_Q)
+	key(KEY_F2)
+	mouse(root.get_visible_rect().get_center(),MOUSE_BUTTON_RIGHT,true)
+	expect(not demo.orders.aiming and m.season==0 and m.selected==-1 and not demo.diplomacy.visible,"Ledger blocks campaign input")
+	mouse(root.get_visible_rect().get_center(),MOUSE_BUTTON_RIGHT,false)
+	press_action(budget.panel,"Итоги сезона")
+	expect(not budget.previous,"No previous season at start")
+	key(KEY_ESCAPE)
+	expect(not budget.visible and demo.map_text.selected==camp,"Closing ledger preserves view")
+	key(KEY_T)
+	key(KEY_F3)
+	press_action(budget.panel,"Итоги сезона")
+	expect(budget.previous and budget.report==m.previous_budget and budget.report.herd==6276,"Historical totals from first spring")
+	key(KEY_F3)
+	expect(not budget.visible,"Keyboard closes ledger")
+	demo.select(5)
+	check_panel_layout()
+	press_action(demo.detail,"Право выпаса   ·   F2")
+	var dip: Control=demo.diplomacy
+	expect(dip.visible and dip.selection==1,"Negotiate at winter pasture")
+	press_action(dip.panel,"Право прохода")
+	check_labels(dip.panel)
+	press_action(dip.panel,"Зимовка   ·   8 золота")
+	expect(m.realm.gold==135 and m.realm.grazing_until==3,"Rent via diplomacy")
+	key(KEY_ESCAPE)
+	expect(demo.map_text.selected==5 and m.forecast().pastures[2].allowed,"Selection and access survive closing diplomacy")
+	m.realm.livestock[9]=1
+	m.realm.gold=0
+	demo.orders.updated()
+	expect(demo.orders.alert.visible and demo.resources.changes[0].text.contains("!"),"Both shortages flagged")
+	click(demo.orders.alert.get_global_rect().get_center())
+	expect(budget.visible and budget.report.crisis and budget.report.troops_delta==-160,"Crisis warning opens affected formations")
+	check_labels(budget.panel)
+	key(KEY_ESCAPE)
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	expect(m.previous_budget.is_empty() and not demo.orders.alert.visible,"Reset clears risks and history")
+	m.realm.livestock[9]=0
+	demo.orders.updated()
+	key(KEY_F3)
+	press_action(budget.panel,"Ярмарка")
+	expect(budget.fair and budget.report.crisis and m.realm.gold==145,"Offer is read-only")
+	check_labels(budget.panel)
+	var quote:=March.Economy.forecast(m,9,true)
+	var offer: Button
+	for child in budget.panel.get_children():
+		if child is Panel:
+			for option in child.get_children():
+				if option is Button and option.text.begins_with("Купить"): offer=option
+	expect(is_instance_valid(offer) and not offer.disabled,"Buy offer in the initial camp")
+	if offer: click(offer.get_global_rect().get_center())
+	expect(not budget.report.crisis and m.realm.gold==133 and m.realm.livestock[9]==500,"Fair payment unblocks food crisis")
+	expect(quote.herd==budget.report.herd and quote.gold==budget.report.gold and not demo.orders.alert.visible,"Fair prediction and live report")
+	press_action(budget.panel,"Прогноз")
+	expect(not budget.fair and budget.report.herd==336,"Reprice after fair")
+	key(KEY_ESCAPE)
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	settle()
+	return true
+
 func management_ui() -> bool:
 	var m: March=demo.march
 	var r:=m.realm
@@ -722,7 +836,7 @@ func management_ui() -> bool:
 	expect(purchase_buttons()==[0,1],"New season opens infantry slot")
 	press_action(demo.detail,"Свернуть ставку")
 	press_action(demo.detail,"Найм")
-	expect(purchase_buttons().is_empty() and panel_matches([73,2700,6000,1100,60]),"Guard counts once in transit")
+	expect(purchase_buttons().is_empty() and panel_matches([68,2725,6262,1100,60]),"Guard counts once in transit")
 	press_action(demo.detail,"Постройки")
 	expect(purchase_buttons().is_empty() and demo.resources.cells[2].tooltip_text.contains("Обоз"),"No building en route")
 	demo.orders.confirm("reset")
@@ -812,6 +926,446 @@ func household_ui() -> void:
 	ui.accept()
 	settle()
 
+func verify_side(report: Dictionary) -> void:
+	var totals:={"count":0,"dead":0,"captured":0,"retreated":0,"held":0}
+	var remaining: Dictionary={}
+	for row: Dictionary in report.survivors:
+		remaining[row.id]=row.size_now
+	for row: Dictionary in report.rows:
+		expect(row.count==row.dead+row.captured+row.retreated+row.held,"Company conservation")
+		expect(remaining.get(row.id,0)==row.held+row.retreated,"Persistent company after battle")
+		for k: String in totals:
+			totals[k]+=row[k]
+	for k: String in totals: expect(totals[k]==report[k],"Army total "+k)
+
+func encounters() -> void:
+	var m:=March.new()
+	m.start(demo.field.navigation)
+	var target: Vector2=m.forces[2].p
+	var start: Vector2=m.forces[1].p
+	m.treaty(true)
+	m.choose(1)
+	var entry:=m.commit(target,2)
+	var f:=m.encounter
+	expect(f!=null and not f.siege and f.can_leave and f.ours.count==200,"Meeting before battle")
+	var stable:=m.forces.duplicate(true)
+	var balanced:=f.forecast(Battle.BALANCED)
+	var attack:=f.forecast(Battle.AGGRESSIVE)
+	var shield:=f.forecast(Battle.DEFENSIVE)
+	expect(not balanced.won and attack.won and not shield.won,"Aggression breaks tie")
+	expect(attack.ours.dead==113 and shield.ours.dead<balanced.ours.dead,"Tactic risk")
+	expect(m.forces==stable and m.realm.authority==60 and m.realm.gold==145,"Forecast is read only")
+	expect(m.end_season().is_empty() and not m.peace(false) and not m.purchase(9,0) and not m.pack(),"Orders locked")
+	expect(m.commit(start).has("error") and not m.resolve(-1) and not m.resolve(3),"Invalid orders and tactics")
+	var retreat:=m.withdraw()
+	expect(retreat.size()==1 and retreat[0].path[0]==entry.goal,"Retreat begins at contact")
+	expect(m.forces[1].p.distance_to(target)>March.CONTACT and not m.nav.reason(m.forces[1].p),"Safe retreat")
+	expect(m.total()==800 and m.realm.authority==60 and m.forces[1].share==0. and m.forces[1].plan.is_empty(),"Cost of withdrawal")
+	m.end_season()
+	m.commit(target,2)
+	expect(m.resolve(Battle.AGGRESSIVE) and not m.resolve(Battle.DEFENSIVE),"Apply only once")
+	var result:=m.encounter.result
+	verify_side(result.ours)
+	verify_side(result.theirs)
+	expect(result.ours.held==87 and m.forces[1].horse==87 and m.forces[2].foot==80,"Both field armies survived")
+	expect(m.realm.gold==149 and m.realm.prisoners==40 and m.realm.missing==0 and m.realm.total(m.realm.population)==3027,"Captives outside population")
+	expect(m.logbook[-1].contains("Авторитет +4") and m.logbook[-1].contains("Трофеи +6") and m.logbook[-1].contains("в плену 40"),"Battle ledger")
+	expect(not m.peace(false) and m.withdraw().is_empty() and m.encounter!=null,"Cannot undo a result")
+	m.close_report()
+	# The same-sized patrol and garrison must give different forecasts.
+	m.reset()
+	m.treaty(true)
+	m.forces.erase(2)
+	m.choose(1)
+	m.commit(March.Homes.GATE,-1,false,6)
+	expect(m.encounter.siege and not m.encounter.forecast(Battle.AGGRESSIVE).won,"Walls hold against 200")
+	m.withdraw()
+	expect(m.realm.authority==60 and not m.realm.occupied and m.realm.garrison[0].size_now==200,"Decline assault before capture")
+	# Multiple due orders, including a second battle, resume exactly once.
+	m.reset()
+	m.treaty(true)
+	var last:=m.spawn(Vector2(-10,15),100,0)
+	for id in [1,last]:
+		m.forces[id].share=0.
+		m.choose(id)
+		m.commit(target,2)
+	m.end_season()
+	var motions:=m.end_season()
+	expect(motions.size()==1 and m.ending and m.season==1 and m.encounter.actor==1,"First halt in queue")
+	expect(m.resolve(Battle.BALANCED) and m.realm.missing==40 and m.forces[last].plan.size()>0 and m.season==1,"Wait for report")
+	motions=m.close_report()
+	expect(motions.size()==1 and m.ending and m.season==1 and m.encounter.actor==last,"Second halt in queue")
+	m.withdraw()
+	expect(not m.ending and m.season==2 and m.forces[last].plan.is_empty() and m.forces[last].share==1.,"One refill after queue")
+	# Contact on a bridge must not strand an army in the water.
+	m.reset()
+	m.treaty(true)
+	m.forces[1].p=Routes.BRIDGE[0]
+	m.forces[2].p=Routes.BRIDGE[1]
+	m.choose(1)
+	var bridge:=m.commit(Routes.BRIDGE[1],2)
+	expect(bridge.goal==Routes.BRIDGE[0] and is_finite(bridge.cost) and m.encounter.can_leave,"Contested crossing")
+	m.withdraw()
+	expect(m.forces[1].p==Routes.BRIDGE[0] and m.total()==800,"Hold near bank")
+	# Deferred storm and convoy.
+	m.reset()
+	m.forces.erase(2)
+	m.treaty(true)
+	m.forces[1].share=0.
+	m.choose(1)
+	m.commit(March.Homes.GATE,-1,false,6)
+	m.end_season()
+	m.end_season()
+	expect(m.encounter.siege and m.season==1 and not m.realm.occupied,"Planned assault pauses")
+	m.withdraw()
+	expect(m.season==2 and not m.realm.occupied and m.realm.authority==60,"Cancelled planned assault")
+	m.reset()
+	m.treaty(true)
+	m.pack()
+	m.commit(target)
+	if not m.encounter:
+		m.end_season()
+		m.end_season()
+	expect(m.encounter.actor==0 and m.encounter.can_leave,"Wagon may retreat")
+	m.withdraw()
+	expect(m.forces[0].p==m.realm.camp and m.guard==600 and m.total()==800,"Convoy and guards retreated together")
+	# Check rounding for mixed depleted armies, unreachable exits and no guards.
+	for count in [0,1,2,3,11,99,210,487]:
+		var unit: Dictionary={"id":1,"rows":m.rolls.muster(mini(count,100),maxi(0,count-100))}
+		var duel:=Battle.new(unit,2,m.rolls.muster(37,172),false)
+		for tactic in 3:
+			var prediction:=duel.forecast(tactic)
+			verify_side(prediction.ours)
+			verify_side(prediction.theirs)
+			expect(prediction.ours.retreated==0 and prediction.theirs.retreated==0,"No exit without route")
+
+func battle_input() -> void:
+	var m: March=demo.march
+	var ui: Control=demo.orders
+	var window: Control=demo.battle_window
+	m.treaty(true)
+	ui.choose(1)
+	ui.join(2)
+	demo.columns.tick(2.)
+	window._process(.1)
+	press_action(window.panel,"Отступить")
+	demo.columns.tick(2.)
+	expect(not window.visible and m.encounter==null and m.forces[1].share==0. and m.total()==800,"Retreat from UI")
+	ui.join(2)
+	key(KEY_T)
+	key(KEY_T)
+	demo.columns.tick(3.)
+	window._process(.1)
+	expect(window.visible and m.ending and m.season==1,"End turn opens decision")
+	press_action(window.panel,"Агрессивная")
+	press_action(window.panel,"Вступить в бой")
+	expect(m.season==1 and m.encounter.result.won and panel_matches([149,3027,6276,687,64]),"Resolve while season paused")
+	expect(demo.resources.cells[0].tooltip_text.contains("Трофеи") and demo.resources.cells[3].tooltip_text.contains("40"),"Updated tooltips")
+	press_action(window.panel,"Продолжить")
+	expect(not window.visible and not m.ending and m.season==2,"Close results and finish turn")
+	ui.execute({"target":6,"p":March.Homes.GATE,"join":-1,"back":false})
+	demo.columns.tick(2.)
+	window._process(.1)
+	press_action(window.panel,"Отказаться от штурма")
+	expect(not window.visible and not m.realm.occupied and m.realm.authority==64,"Decline siege button")
+	ui.confirm("reset")
+	ui.accept()
+	settle()
+
+func commanders() -> void:
+	var m:=March.new()
+	m.start(demo.field.navigation)
+	var army: Dictionary=m.forces[1]
+	expect(army.captain.name!="" and m.forces[2].captain.name!="" and not m.appoint(0),"Named officers by default")
+	m.choose(2)
+	expect(not m.appoint(0),"No enemy appointments")
+	m.choose(1)
+	expect(not m.appoint(-2) and not m.appoint(3) and m.appoint(0),"Legal field appointment")
+	expect(m.total()==800 and army.share==1. and m.realm.gold==145,"No assignment cost")
+	m.divide()
+	var child:=m.selected
+	expect(child!=1 and army.leader==0 and m.forces[child].leader==-1,"Officer remains with original formation")
+	expect(not m.appoint(0) and m.appoint(2),"One character per army")
+	m.commit(army.p,1)
+	expect(m.forces[child].leader==2 and m.leaders.assigned_to(m.forces,0)==-1,"Moving commander has priority")
+	expect(m.appoint(-1) and m.leaders.assigned_to(m.forces,2)==-1,"Return to reserve")
+	m.appoint(1)
+	muster_for_test(m,200)
+	var joined:=m.commit(army.p,child)
+	expect(not m.appoint(2) and m.arrive(joined.actor,army.p),"No changes during merge")
+	expect(m.forces[joined.actor].leader==1,"Keep sole commander at rendezvous")
+	m.commit(March.RALLY,-1,true)
+	expect(m.guard==800 and m.leaders.assigned_to(m.forces,1)==-1,"Return to guard releases officer")
+	m.pack()
+	expect(not m.appoint(0) and m.leaders.leading(m.forces[0]).name=="Олжас","Convoy keeps its own guard")
+	m.reset()
+	m.treaty(true)
+	m.choose(1)
+	m.appoint(0)
+	m.commit(Vector2.ZERO,2)
+	var hero: Dictionary=m.leaders.people[0]
+	expect(not m.appoint(2) and m.encounter.ours.commander.name==hero.name,"Fixed command at contact")
+	expect(m.encounter.forecast(0).attack==22800 and hero.xp==0,"Cavalry bonus in preview")
+	m.withdraw()
+	expect(hero.xp==0 and hero.battles==0 and m.forces[1].leader==0,"No experience for withdrawal")
+	m.end_season()
+	m.commit(Vector2.ZERO,2)
+	expect(m.resolve(0) and not m.resolve(1),"Exactly one battle result")
+	expect(hero.xp==60 and hero.wins==1 and hero.fame==67 and m.encounter.ours.commander.xp==0,"Experience and immutable snapshot")
+	expect(m.logbook[-1].contains("Айбар") and m.logbook[-1].contains("+60 опыта"),"Hero in chronicle")
+	m.close_report()
+	expect(m.appoint(-1) and not m.appoint(0),"No reuse after battle in same season")
+	m.end_season()
+	expect(m.appoint(0) and m.leaders.leading(m.forces[1]).xp==60,"Experience follows character")
+	m.commit(Vector2.ZERO,2)
+	expect(m.resolve(0) and m.encounter.result.gain.promoted and hero.xp==120 and hero.art==3,"Promotion after second victory")
+	expect(m.encounter.ours.commander.level==0 and March.Commanders.saved(hero)==5,"Veteran applies only to later battles")
+	m.close_report()
+	m.leaders.record(0,true,3)
+	m.leaders.record(0,true,4)
+	expect(hero.level==2 and hero.xp==200 and hero.art==4 and March.Commanders.saved(hero)==10,"Experienced officer cap")
+	var mixed: Dictionary={"id":7,"rows":m.rolls.muster(100,200)}
+	var guards:=m.rolls.muster(0,200)
+	var skirmish:=Battle.new(mixed,2,guards,false,hero)
+	expect(skirmish.forecast(0).attack==33400,"Only horsemen receive cavalry strength")
+	var syrym: Dictionary=m.leaders.people[1]
+	expect(Battle.new(mixed,2,guards,false,syrym).forecast(0).attack==31800,"No wall trait outside walls")
+	expect(Battle.new(mixed,-1,guards,false,syrym).forecast(0).attack==36300,"Siege trait at city")
+	expect(Battle.new(mixed,2,guards,false,m.leaders.people[2]).forecast(0).ours.dead==77,"Loss reduction before rounding")
+	m.reset()
+	expect(m.leaders.people[0].xp==0 and m.leaders.people[0].art==2,"Reset recreates characters")
+	m.treaty(true)
+	m.choose(1)
+	m.appoint(2)
+	m.divide()
+	m.choose(1)
+	m.commit(Vector2.ZERO,2)
+	fight(m)
+	expect(m.forces[1].leader==2 and m.leaders.people[2].xp==30 and m.leaders.people[2].fame==53,"Defeated commander keeps retreating troops")
+	m.reset()
+	m.treaty(true)
+	m.forces[1].p=m.forces[2].p
+	m.choose(1)
+	m.appoint(1)
+	m.commit(Vector2.ZERO,2)
+	fight(m,Battle.DEFENSIVE)
+	expect(not m.forces.has(1) and m.leaders.assigned_to(m.forces,1)==-1 and m.leaders.people[1].xp==30,"Disbanded formation releases commander")
+
+func command_input() -> void:
+	var m: March=demo.march
+	var ui: Control=demo.orders
+	var window: Control=demo.command_window
+	var combat: Control=demo.battle_window
+	ui.choose(1)
+	check_panel_layout()
+	press_action(demo.detail,"Полководцы")
+	expect(window.visible and window.candidate==0,"Open commander roster")
+	key(KEY_T)
+	key(KEY_F2)
+	key(KEY_Q)
+	expect(m.selected==1 and m.season==0 and not demo.diplomacy.visible,"No hidden map orders")
+	for id in [1,2,0]:
+		click(window.panel.get_node("Leader%d"%id).get_global_rect().get_center())
+		expect(window.candidate==id and m.forces[1].leader==-1,"Inspect profile without hiring")
+		check_labels(window.panel)
+	key(KEY_ESCAPE)
+	expect(not window.visible and m.forces[1].leader==-1,"Cancel assignment")
+	press_action(demo.detail,"Полководцы")
+	press_action(window.panel,"Назначить")
+	expect(not window.visible and m.forces[1].leader==0,"Appoint via roster")
+	check_panel_layout()
+	m.treaty(true)
+	ui.join(2)
+	demo.columns.tick(2.)
+	combat._process(.1)
+	check_labels(combat.panel)
+	press_action(combat.panel,"Вступить в бой")
+	var gain: Dictionary=m.leaders.people[0]
+	var logs:=m.logbook.size()
+	for i in 2:
+		expect(not combat.details and combat.panel.size.y<440,"Compact results by default")
+		press_action(combat.panel,"Подробнее")
+		expect(combat.details and combat.panel.size.y>600,"Expand per-company stats")
+		check_labels(combat.panel)
+		press_action(combat.panel,"Свернуть")
+	expect(gain.xp==60 and gain.battles==1 and m.logbook.size()==logs and m.realm.gold==151,"No repeated payout")
+	key(KEY_ESCAPE)
+	expect(not combat.visible and not m.encounter,"Esc closes compact report")
+	press_action(demo.detail,"Полководцы")
+	check_labels(window.panel)
+	press_action(window.panel,"В резерв")
+	expect(m.forces[1].leader==-1 and gain.xp==60,"Unassign via UI")
+	ui.confirm("reset")
+	ui.accept()
+	settle()
+
+const Duel=March.Commanders.Duel
+
+# Find a deterministic stream for each branch using the real game RNG.
+func stream_for(won: bool,odds: int,injury: int) -> int:
+	var random:=RandomNumberGenerator.new()
+	for i in range(1,3000):
+		random.seed=i
+		if (random.randi_range(1,100)<=odds)!=won: continue
+		var roll:=random.randi_range(1,100)
+		var outcome:=2 if roll<=Duel.DEATH else (1 if roll<=Duel.DEATH+Duel.WOUND else 0)
+		if outcome==injury: return i
+	expect(false,"No deterministic duel stream")
+	return 0
+
+func duel_contact(m: March,hero:=0) -> Duel:
+	m.reset()
+	m.treaty(true)
+	m.choose(1)
+	if hero>=0: m.appoint(hero)
+	m.commit(Vector2.ZERO,2)
+	return m.encounter.duel
+
+func duels() -> void:
+	var m:=March.new()
+	m.start(demo.field.navigation)
+	var d:=duel_contact(m)
+	expect(d.candidates.size()==3 and d.chance(0)==58 and d.chance(1)==50 and d.chance(2)==42,"Duel skill")
+	var seed_before:=m.duel_rng.state
+	expect(not m.challenge(-1) and not m.challenge(3) and not d.result,"Invalid candidate")
+	m.encounter.forecast(2)
+	expect(seed_before==m.duel_rng.state and m.total()==800,"Preview consumes no roll")
+	for victory: bool in [true,false]:
+		for severity in 3:
+			d=duel_contact(m)
+			m.duel_rng.seed=stream_for(victory,d.chance(0),severity)
+			expect(m.challenge(0) and d.result.won==victory,"Chosen duel branch")
+			var state:=m.duel_rng.state
+			var forecast:=m.encounter.forecast(0)
+			var power: int=22800 if victory or severity==0 else 20000
+			expect(forecast.attack==roundi(power*(1.+d.morale*.01)) and forecast.defence==(17000 if victory else 23000),"Both morale modifiers")
+			expect(m.total()==800 and m.realm.authority==60 and m.realm.gold==145,"No automatic army battle")
+			expect(not m.challenge(1) and m.encounter.forecast(0)==forecast and m.duel_rng.state==state,"Duel cannot reroll")
+			var leader: Dictionary=m.leaders.people[0]
+			var down:=not victory and severity>0
+			expect(m.forces[1].leader==(-1 if down else 0),"Duty officer succeeds unavailable leader")
+			expect(m.encounter.ours.commander.name==("Асан" if down else "Айбар"),"New pre-battle commander")
+			expect((m.forces[2].captain.name!="Мансур")==(victory and severity>0),"Enemy replacement")
+			expect(m.logbook[-1].contains("Жекпе-жек") and m.logbook[-1].contains("Мансур"),"Duel ledger")
+			expect(m.resolve(0) and m.encounter.result.ours==forecast.ours and not m.challenge(0),"Battle uses modified forecast")
+			expect(leader.battles==(0 if down else 1),"Inactive hero gains no army XP")
+			m.close_report()
+			m.end_season()
+			if down: expect(not m.appoint(0),"Cannot appoint a casualty")
+			m.end_season()
+			if down: expect(m.appoint(0)==(severity==1),"Wounded recovers, dead remains lost")
+			if victory: expect((m.forces[2].captain.name=="Мансур")== (severity!=2),"Enemy returns after recovery")
+	d=duel_contact(m)
+	m.duel_rng.seed=stream_for(false,d.chance(1),1)
+	expect(m.challenge(1) and m.forces[1].leader==0 and m.encounter.ours.commander.id==0,"Delegate and protect commander")
+	m.withdraw()
+	expect(m.leaders.champions[0].ready==2 and not m.encounter and m.total()==800,"Withdrawal cannot undo injury")
+	m.end_season()
+	m.commit(Vector2.ZERO,2)
+	d=m.encounter.duel
+	expect(d.incoming and d.rival.name=="Рустам" and not m.challenge(1),"Rival offer, champion unavailable")
+	m.decline_duel()
+	expect(not m.challenge(0) and d.morale==0 and m.encounter.forecast(0).attack==22800,"Reject offer without penalty")
+	d=duel_contact(m,-1)
+	m.duel_rng.seed=stream_for(true,50,0)
+	expect(d.candidates.size()==2 and m.challenge(0) and d.morale==15,"Duel without a general")
+	expect(m.encounter.forecast(0).won and m.leaders.champions[0].duel_wins==1,"Turn a tie into victory")
+	m.withdraw()
+	m.end_season()
+	m.commit(Vector2.ZERO,2)
+	d=m.encounter.duel
+	expect(d.chance(0)==53 and not d.result and d.morale==0,"Experience stays, morale clears")
+	m.reset()
+	muster_for_test(m,600)
+	var army_id:=m.selected
+	m.commit(m.forces[1].p,1)
+	m.arrive(army_id,m.forces[1].p)
+	m.treaty(true)
+	m.commit(Vector2.ZERO,2)
+	d=m.encounter.duel
+	seed_before=m.duel_rng.state
+	expect(m.challenge(0) and d.morale==0 and d.result and not m.challenge(1) and seed_before==m.duel_rng.state,"AI refusal uses up offer only")
+	m.reset()
+	m.treaty(true)
+	m.forces.erase(2)
+	m.choose(1)
+	m.commit(March.Homes.GATE,-1,false,6)
+	expect(not m.encounter.duel and not m.challenge(0),"No challenge during storm")
+	m.reset()
+	m.treaty(true)
+	m.pack()
+	m.commit(Vector2(13,-7))
+	if not m.encounter:
+		m.end_season()
+		m.end_season()
+	expect(not m.encounter.duel and not m.challenge(0),"Convoy not eligible")
+
+func duel_input() -> void:
+	var m: March=demo.march
+	var ui: Control=demo.orders
+	var win: Control=demo.battle_window
+	var view: RefCounted=win.duels
+	ui.choose(1)
+	m.appoint(0)
+	m.treaty(true)
+	ui.join(2)
+	demo.columns.tick(3.)
+	win._process(.01)
+	press_action(win.panel,"Защитная")
+	press_action(win.panel,"Жекпе-жек")
+	check_labels(win.panel)
+	click(win.panel.get_node("Fighter1").get_global_rect().get_center())
+	expect(view.chosen==1 and not view.duel.result,"Choose champion safely")
+	key(KEY_ESCAPE)
+	expect(view.mode==view.CLOSED and win.tactic==2,"Cancel duel preparation")
+	press_action(win.panel,"Жекпе-жек")
+	m.duel_rng.seed=stream_for(false,58,1)
+	press_action(win.panel,"Бросить вызов")
+	expect(view.mode==view.RIDING and view.stage.riders.size()==2,"Mounted encounter stage")
+	var first_x: float=view.stage.riders[0].position.x
+	var state:=m.duel_rng.state
+	key(KEY_T)
+	win._process(1.51)
+	expect(view.stage.riders[0].position.x>first_x and m.season==0 and m.total()==800,"Charge without advancing campaign")
+	win.draw_window()
+	expect(view.mode==view.RIDING and view.elapsed>1.5,"Rebuild during playback")
+	key(KEY_SPACE)
+	check_labels(win.panel)
+	expect(view.mode==view.CLOSED and win.tactic==2 and state==m.duel_rng.state,"Skip preserves roll and tactic")
+	expect(m.forces[1].leader==-1 and m.encounter.ours.commander.name=="Асан","Wounded general relieved")
+	press_action(win.panel,"Вступить в бой")
+	check_labels(win.panel)
+	press_action(win.panel,"Подробнее")
+	check_labels(win.panel)
+	key(KEY_ESCAPE)
+	press_action(demo.detail,"Полководцы")
+	check_labels(demo.command_window.panel)
+	key(KEY_ESCAPE)
+	ui.confirm("reset")
+	ui.accept()
+	m.treaty(true)
+	ui.choose(1)
+	m.forces[1].share=0.
+	m.choose(1)
+	ui.join(2)
+	ui.next_season()
+	ui.next_season()
+	demo.columns.tick(3.)
+	win._process(.01)
+	press_action(win.panel,"Ответить на вызов")
+	check_labels(win.panel)
+	press_action(win.panel,"Принять вызов")
+	win._process(2.7)
+	expect(view.mode==view.RIDING and m.ending and m.season==1,"Season paused during incoming duel")
+	win._process(2.)
+	expect(view.mode==view.CLOSED and view.duel.result.has("won") and not m.encounter.result,"Auto-return to tactics")
+	press_action(win.panel,"Вступить в бой")
+	press_action(win.panel,"Продолжить")
+	expect(not m.encounter and not m.ending and m.season==2,"Resume once after report")
+	ui.confirm("reset")
+	ui.accept()
+	settle()
+
 func test() -> void:
 	demo=load("res://valley/valley.tscn").instantiate()
 	root.add_child(demo)
@@ -833,7 +1387,14 @@ func test() -> void:
 	continuing_orders()
 	await mouse_commands()
 	two_ways()
+	encounters()
+	battle_input()
+	commanders()
+	command_input()
+	duels()
+	duel_input()
 	await household_ui()
+	expect(await economy_ui(),"Economy controls and warnings ran to completion")
 	expect(management_ui(),"Management checks ran to completion")
 	for i in 4:
 		click(demo.buttons[i].get_global_rect().get_center())

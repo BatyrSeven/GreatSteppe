@@ -1,11 +1,12 @@
 extends Panel
-## One read-only view of the khanate on the map and in the diplomatic overview.
+## Current stocks and a separate, signed end-of-season forecast.
 const March=preload("res://valley/march.gd")
 const Homes=March.Homes
 const TITLES:=["Казна","Жители","Скот","Войска","Авторитет"]
 const GLYPHS:=["gold","people","herd","horse","authority"]
 const ARMY:=3
 var values: Array[Label]=[]
+var changes: Array[Label]=[]
 var cells: Array[Control]=[]
 var game: Node
 var sim: March
@@ -27,6 +28,9 @@ func setup(root: Node,state: March,parent: Control,left: float,right: float,y: f
 		if i==ARMY and not overview:
 			cell=game.button(row,"",0,0,0,0,game.orders.cycle,"","active")
 			cell.set_meta("title","Войска")
+		elif i<ARMY and not overview:
+			cell=game.button(row,"",0,0,0,0,game.budget_window.open,"","bare")
+			cell.set_meta("title",TITLES[i])
 		else:
 			cell=Control.new()
 			row.add_child(cell)
@@ -34,15 +38,20 @@ func setup(root: Node,state: March,parent: Control,left: float,right: float,y: f
 		cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		cells.append(cell)
 		if i in [1,2] or (overview and i>0): game.stripe(cell,-2,8,1,42,game.DIM)
-		game.icon(cell,GLYPHS[i],9,16,26,game.GOLD)
-		game.label(cell,TITLES[i],42,4,82,21,14,game.TEXT if i==ARMY and not overview else game.MUTED,game.strong)
-		values.append(game.label(cell,"",42,22,82,33,22,game.MILK,game.strong))
+		game.icon(cell,GLYPHS[i],10,5,20,game.GOLD)
+		game.label(cell,TITLES[i],36,4,82,21,14,game.TEXT if i==ARMY and not overview else game.MUTED,game.strong)
+		if i==0 and not overview: game.label(cell,"F3",91,4,24,21,14,game.GOLD,game.strong)
+		values.append(game.label(cell,"",10,22,87,33,22,game.MILK,game.strong))
+		var delta: Label=game.label(cell,"",0,25,69,28,15,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+		delta.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		delta.position.x=cell.size.x-79
+		changes.append(delta)
 	refresh()
 
 func by_site(stock: Dictionary,unit: String) -> String:
 	var realm:=sim.realm
 	var lines:=PackedStringArray([unit+" в хозяйствах ханства"])
-	if not realm.captive:
+	if not realm.lost_camp:
 		var title: String="Обоз" if realm.packed else "Ставка"
 		lines.append(title+"   ·   "+game.num(stock[Homes.CAMP]))
 	if realm.owned: lines.append("Аккала   ·   "+game.num(stock[Homes.CITY]))
@@ -50,19 +59,43 @@ func by_site(stock: Dictionary,unit: String) -> String:
 	if realm.defeated: lines.append("Свободных хозяйств нет")
 	return "\n".join(lines)
 
-func refresh() -> void:
+func refresh() -> Dictionary:
 	var r:=sim.realm
 	var counts:=[r.gold,r.total(r.population),r.total(r.livestock),sim.total(),r.authority]
+	var plan:=sim.forecast()
+	var deltas:=[plan.gold_delta,plan.people_delta,plan.herd_delta,plan.troops_delta,plan.authority_delta]
 	for i in counts.size():
 		values[i].text=game.num(counts[i])
+		var shortage: bool=plan.gold_gap>0 if i==0 else (i==2 and plan.sites.any(func(s: Dictionary) -> bool: return s.shortage>0))
+		var change: int=deltas[i]
+		changes[i].text=("! " if shortage else "")+(game.signed_num(change) if change else "")
+		changes[i].add_theme_color_override("font_color",game.RED if change<0 or shortage else game.GREEN)
+		# At the narrowest viewport each cell has 104 units of space for both numbers.
+		var small:=values[i].text.length()+changes[i].text.length()>10
+		values[i].add_theme_font_size_override("font_size",18 if small else 22)
+		changes[i].add_theme_font_size_override("font_size",14 if small else 15)
 	cells[0].tooltip_text="Общая казна   ·   с начала похода\nВ начале   %s\nНайм   %s\nПостройки   %s"%[
 		game.num(Homes.INITIAL_GOLD),game.num(-r.recruitment_cost),game.num(-r.construction_cost)]
+	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)
+	if r.exchange_gold: cells[0].tooltip_text+="\nЯрмарка   "+game.signed_num(r.exchange_gold)
+	if r.rent_paid: cells[0].tooltip_text+="\nПраво выпаса   "+game.num(-r.rent_paid)
+	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
+	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)
 	cells[1].tooltip_text=by_site(r.population,"Мирные жители")
 	cells[2].tooltip_text=by_site(r.livestock,"Скот")
+	for site: Dictionary in plan.sites:
+		if site.shortage: cells[2].tooltip_text+="\n"+site.title+"   ·   не хватает скота   "+game.num(site.shortage)
 	var troops:=PackedStringArray(["В поле   ·   "+game.num(sim.in_field())])
-	if not r.captive: troops.append("Охрана Орды   ·   "+game.num(sim.guard))
+	if not r.lost_camp: troops.append("Охрана Орды   ·   "+game.num(sim.guard))
 	if r.owned: troops.append("Гарнизон   ·   "+game.num(March.Squads.amount(r.garrison)))
 	troops.append("Включая отряды на обучении")
+	if r.prisoners: troops.append("Взято в плен   ·   "+game.num(r.prisoners))
+	if r.missing: troops.append("Наши в плену   ·   "+game.num(r.missing))
 	if not overview: troops.append("ЛКМ или Q   ·   следующее войско")
 	cells[ARMY].tooltip_text="\n".join(troops)
 	cells[4].tooltip_text="Авторитет хана   ·   %d из 100\nПобеда +4   ·   поражение −5"%r.authority
+	var totals:=[plan.gold,plan.people,plan.herd,plan.troops,plan.authority]
+	for i in counts.size():
+		cells[i].tooltip_text+="\nК концу сезона   ·   "+game.num(totals[i])
+		if i<ARMY and not overview: cells[i].tooltip_text+="\nЛКМ или F3   ·   хозяйство ханства"
+	return plan

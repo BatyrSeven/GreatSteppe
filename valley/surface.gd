@@ -24,6 +24,22 @@ static func _texture(data: PackedByteArray, size: int, format: Image.Format, mip
 	if mip: img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
+# Simulations can read the same commercial route without creating textures.
+static func trade_route(file: FileAccess=null) -> Curve2D:
+	var route:=Curve2D.new()
+	if not file:
+		file=FileAccess.open(DATA,FileAccess.READ)
+		if not file or file.get_buffer(4).get_string_from_ascii()!="SHU4": return route
+		file.seek(12)
+		for i in 5:
+			file.get_32()
+			var compressed:=file.get_32()
+			file.seek(file.get_position()+compressed)
+	while file.get_position()+8<=file.get_length():
+		route.add_point(Vector2(file.get_float(),file.get_float()))
+	route.bake_interval=.12
+	return route
+
 func load_fields() -> bool:
 	var file := FileAccess.open(DATA,FileAccess.READ)
 	if not file or file.get_buffer(4).get_string_from_ascii() != "SHU4": return false
@@ -39,9 +55,7 @@ func load_fields() -> bool:
 	if raw.size()!=bytes or routes.size()!=bytes or biomes.size()!=bytes or grain.size()!=4194304: return false
 	height=raw.to_float32_array()
 	sites=JSON.parse_string(FileAccess.get_file_as_string("res://valley/sites.json"))
-	while file.get_position()+8<=file.get_length():
-		trail.add_point(Vector2(file.get_float(),file.get_float()))
-	trail.bake_interval=.12
+	trail=trade_route(file)
 	var elevation := _texture(raw,steps+1,Image.FORMAT_RF,false)
 	detail=_texture(grain,1024,Image.FORMAT_RGBA8,true)
 	land.shader=preload("res://valley/pasture.gdshader")

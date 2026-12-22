@@ -13,8 +13,25 @@ const RECRUITS:=[100,200]
 const COSTS:=[18,24,30,24]
 const ACTIONS:=["Конная сотня","Пеший отряд","Торговый шатёр","Загон","Повысить уровень"]
 const INITIAL_GOLD:=145
+const LOT:=500
+const BUY_PRICE:=12
+const SELL_PRICE:=8
+const GRAZING_FEE:=8
+const WINTER_CAMP:=Vector2(46,-13)
+var last_fair: Dictionary={}
+var exchange_gold:=0
+var rent_paid:=0
+var grazing_until:=-1
+var seasonal_gold:=0
+var city_treasury:=95
+var grain_blocked:=false
+var craft_blocked:=false
+
 var gold:=INITIAL_GOLD
 var authority:=60
+var loot:=0
+var prisoners:=0
+var missing:=0
 var recruitment_cost:=0
 var construction_cost:=0
 var infantry_season:=-1
@@ -22,8 +39,10 @@ var camp:=START
 var rally:=Vector2(-15,6)
 var packed:=false
 var captive:=false
+var lost_camp: bool:
+	get: return captive or population[CAMP]<=0
 var defeated: bool:
-	get: return captive and not owned
+	get: return lost_camp and not owned
 var lock_turn:=-1
 var occupied:=false
 var owned:=false
@@ -36,7 +55,7 @@ var population:={CAMP:3000,CITY:2000,TRIBE:1500}
 var livestock:={CAMP:6000,CITY:2000,TRIBE:3000}
 
 func controls(site: int) -> bool:
-	return (site==CAMP and not captive) or (site==CITY and owned)
+	return (site==CAMP and not lost_camp) or (site==CITY and owned)
 
 func total(stock: Dictionary) -> int:
 	var amount:=0
@@ -70,6 +89,9 @@ func battle_authority(won: bool) -> int:
 	authority=clampi(authority+(4 if won else -5),0,100)
 	return authority-before
 
+func can_graze(index: int) -> bool:
+	return index>=0 and (index!=2 or owned or grazing_until>=0)
+
 func pasture(p: Vector2) -> int:
 	for i in PASTURES.size():
 		var v: Vector4=PASTURES[i]
@@ -80,7 +102,7 @@ func pitch_error(p: Vector2,points: float,nav: Routes,forces: Dictionary) -> Str
 	if points+.0001<10.: return "Для лагеря нужно 10 ОД"
 	var meadow:=pasture(p)
 	if meadow<0: return "Нужно пастбище"
-	if meadow==2 and not owned: return "Нет права выпаса на зимовке"
+	if not can_graze(meadow): return "Нет права выпаса на зимовке"
 	for unit: Dictionary in forces.values():
 		if unit.id==0: continue
 		var d: Vector2=(p-unit.p).abs()

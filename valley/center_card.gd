@@ -115,7 +115,12 @@ func option(host: Panel,site: int,action: int,y: int,glyph: String,title: String
 	game.label(card,details,13,46,306,24,15,game.TEXT)
 	if built or maxed:
 		game.label(card,"Готово" if built else "Предел",218,9,98,36,16,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
-		if built: hint="В обозе" if r.packed else "Переезжает вместе со ставкой"
+		if built:
+			var active: bool=r.buildings[action]<=sim.season
+			if not active: hint="Начнёт действовать со след. сезона"
+			elif r.packed: hint="В пути действие приостановлено"
+			elif action==Homes.TENT: hint="Торговля идёт" if sim.market_open() else "Нужен мир и открытый путь рядом"
+			else: hint="Зимой прироста нет" if sim.season%4==3 else "Действует на стоянке"
 		if maxed: hint="Достигнут высший уровень города"
 		why=""
 	else:
@@ -157,12 +162,12 @@ func buildings(host: Panel,site: int,y: int) -> int:
 		for i in 10: game.stripe(host,16+33*i,y+38,29,5,game.GOLD if i<r.level else game.DIM)
 		var text: String="Улучшить город" if r.level<10 else "Город развит"
 		option(host,site,Homes.UPGRADE,y+60,"city",text,"Уровень %d   →   %d"%[r.level,mini(10,r.level+1)] if r.level<10 else "Уровень 10 из 10","Улучшение останется в округе")
-		game.label(host,"Доход за сезон пока не начисляется.",16,y+175,329,25,15,game.MUTED)
+		game.label(host,"Каждый уровень даёт +3 золота за сезон.",16,y+175,329,25,15,game.MUTED)
 		return y+211
 	game.label(host,"Переносные постройки   ·   %d из 2"%r.buildings.size(),16,y,329,31,17,game.GOLD,game.strong)
 	y+=39
-	option(host,site,Homes.TENT,y,"trade",Homes.ACTIONS[Homes.TENT],"Торговля у открытого пути","Торговый доход пока не начисляется")
-	option(host,site,Homes.PEN,y+113,"herd",Homes.ACTIONS[Homes.PEN],"Разведение скота на пастбище","Прирост стада пока не начисляется")
+	option(host,site,Homes.TENT,y,"trade",Homes.ACTIONS[Homes.TENT],"+3 золота у открытого пути","Со следующего сезона, в радиусе 10")
+	option(host,site,Homes.PEN,y+113,"herd",Homes.ACTIONS[Homes.PEN],"+2 п. п. к приросту стада на выпасе","Со следующего сезона, кроме зимы")
 	game.label(host,"Постройки переезжают вместе с Ордой.",16,y+228,330,28,15,game.MUTED)
 	return y+268
 
@@ -172,7 +177,9 @@ func armies(host: Panel,site: int,y: int) -> int:
 	var mine:=r.controls(site)
 	var total:=March.Squads.amount(rows)
 	var title: String="Гарнизон" if site==Homes.CITY else "Охрана"
-	game.label(host,"%s   ·   %d"%[title,total],16,y,219,30,17,game.GOLD,game.strong)
+	if total>0 and not (site==Homes.CITY and r.occupied):
+		title+="  ·  "+March.Commanders.chief(site).name
+	game.label(host,"%s  ·  %d"%[title,total],16,y,214,30,16,game.GOLD,game.strong)
 	if mine and not sim.marked.is_empty():
 		game.button(host,"Сбросить",232,y,111,30,game.orders.list.toggle.bind(-1),"","bare")
 	y+=35
@@ -208,7 +215,8 @@ func armies(host: Panel,site: int,y: int) -> int:
 		var group: VBoxContainer=game.scroll_box(host,15,y,329,45*count)
 		for unit: Dictionary in field:
 			var title_text: String="Дозор" if unit.foreign else ("Конница" if not unit.foot else ("Пехота" if not unit.horse else "Смешанное войско"))
-			if unit.source!=site: title_text+=" у ворот" if site==Homes.CITY else " у ставки"
+			if unit.leader>=0: title_text=sim.leaders.leading(unit).army
+			elif unit.source!=site: title_text+=" у ворот" if site==Homes.CITY else " у ставки"
 			var btn: Button=game.button(group,"%s   ·   %d"%[title_text,March.number(unit)],0,0,298,38,game.orders.choose.bind(unit.id,true),"mixed" if unit.horse and unit.foot else ("horse" if unit.horse else "foot"),"flat","Перейти к войску")
 			btn.custom_minimum_size.y=38
 		y+=45*count+4

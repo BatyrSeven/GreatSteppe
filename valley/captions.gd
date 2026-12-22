@@ -1,13 +1,15 @@
 extends Control
 
 const Places=preload("res://valley/places.gd")
+const March=preload("res://valley/march.gd")
+const Homes=March.Homes
 const Sites := [
 	["Караванный мост", 0.,0.,1.42,"Торговая дорога пересекает Шу"],
 	["Горный перевал",40.64,-47.,0.,"Седловина на пути через Тянь-Шань"],
 	["Южный брод",-3.7,26.,0.,"Мелководье на обходной тропе"],
-	["Открытый луг",-25.,-9.,0.,"Весеннее пастбище в долине"],
-	["Жайлау",-34.,-20.,0.,"Летнее пастбище в предгорьях"],
-	["Зимовка",53.,-20.,0.,"Укрытие у восточного склона"]
+	[Homes.NAMES[0],-25.,-9.,0.,"Весеннее пастбище в долине"],
+	[Homes.NAMES[1],-34.,-20.,0.,"Летнее пастбище в предгорьях"],
+	[Homes.NAMES[2],Homes.WINTER_CAMP.x,Homes.WINTER_CAMP.y,0.,"Укрытие у восточного склона"]
 ]
 var game: Node
 var selected: int=-1
@@ -17,6 +19,8 @@ var targets: Dictionary={}
 var shapes: Array[Rect2]=[]
 var alpha: Array[float]=[1.,1.,1.,0.,0.,0.]
 var plaque:=StyleBoxFlat.new()
+var pasture_generation:=-1
+var pastures: Array=[]
 
 func setup(owner_game: Node) -> void:
 	game=owner_game
@@ -38,16 +42,28 @@ func locate(pos: Vector2) -> int:
 		if game.view.unproject_position(world(index)).distance_to(pos)<20: return index
 	return -1
 
+# A rotation or a zoom only moves labels. Recalculate once per change of orders,
+# using the same hypothetical relocation as the card, even with labels hidden.
+func refresh_pastures() -> void:
+	if pasture_generation==game.march.generation: return
+	pastures=game.march.forecast().pastures
+	pasture_generation=game.march.generation
+	var cover:=Vector3.ZERO
+	for i in pastures.size():
+		cover[i]=pastures[i].projected_coverage if pastures[i].allowed else -1.
+	game.field.land.set_shader_parameter("pasture_cover",cover)
+
 func _process(dt: float) -> void:
 	hovered=-1
+	var comparing: bool=game.pastures_visible()
 	if show_names and not game.help.visible and game.view.size<105:
 		for i in range(3,6):
 			var point: Vector2=game.view.unproject_position(world(i))
-			if point.distance_to(get_local_mouse_position())<72.: hovered=i
+			if point.distance_to(get_local_mouse_position())<72. or (targets.has(i) and targets[i].has_point(get_local_mouse_position())): hovered=i
 	for i in alpha.size():
 		var amount: float=1.0 if i<3 else 0.
 		if i>=Places.FIRST: amount=1. if i==6 or i==9 else 1.-smoothstep(130.,196.,game.view.scale_height)
-		if i==selected or i==hovered or (i in [3,4,5] and game.march.selected==0): amount=1.
+		if i==selected or i==hovered or (i in [3,4,5] and comparing): amount=1.
 		elif i<3:
 			amount*=1.-.12*game.atlas
 			if i!=1: amount*=1.-smoothstep(145.,200.,game.view.scale_height)
@@ -90,11 +106,101 @@ func nameplate(id: int) -> void:
 	draw_style_box(plaque,rect)
 	draw_string(font,rect.position+Vector2(0,21),caption,HORIZONTAL_ALIGNMENT_CENTER,width,fs,Color("fff0cc",alpha[id]))
 
+func coverage(fraction: float) -> String:
+	# Never round a shortfall up to full supply.
+	return "%d %%"%mini(99,roundi(fraction*100.)) if fraction<1. else "100 %"
+
+func pasture_plate(id: int) -> void:
+	var fade:=alpha[id]
+	if fade<.01: return
+	var anchor: Vector2=game.view.unproject_position(world(id)).round()
+	if not Rect2(Vector2.ZERO,size).has_point(anchor): return
+	var rect:=Rect2(0,0,152,51)
+	var x:=clampf(anchor.x-rect.size.x*.5,12.,size.x-rect.size.x-12.)
+	# Keep the point itself free for the destination ring and the convoy.
+	var placed:=false
+	var above:=-98 if id==5 else -66
+	for shift: Vector2 in [Vector2(0,above),Vector2(-54,above),Vector2(54,above),Vector2(0,15),Vector2(-54,15),Vector2(54,15),Vector2(0,80),Vector2(-54,80),Vector2(54,80)]:
+		rect.position=Vector2(x,anchor.y)+shift
+		if clear_at(rect):
+			placed=true
+			break
+	if not placed: return
+	targets[id]=rect
+	var meadow: Dictionary=pastures[id-3]
+	var tint: Color=game.RED if not meadow.allowed else (game.GOLD if meadow.projected_coverage<1. else game.GREEN)
+	var edge:=Color(game.MILK if id==selected else tint,fade)
+	var tip:=Vector2(clampf(anchor.x,rect.position.x+10,rect.end.x-10),rect.end.y if rect.end.y<anchor.y else rect.position.y)
+	draw_line(tip,anchor,Color(game.DEEP,fade),3,true)
+	draw_line(tip,anchor,edge,1.5,true)
+	draw_circle(anchor,4,Color(game.DEEP,fade),true,-1,true)
+	draw_circle(anchor,2.5,edge,true,-1,true)
+	plaque.bg_color=Color("17605b" if id==selected else "0d2525",fade*.95)
+	plaque.border_color=edge
+	draw_style_box(plaque,rect)
+	draw_string(game.bold,rect.position+Vector2(0,20),meadow.title,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,16,Color(game.MILK,fade))
+	var baseline:=rect.position+Vector2(0,41)
+	if not meadow.allowed or game.march.realm.lost_camp:
+		var status: String="Нет права выпаса" if not meadow.allowed else "Корм  "+game.num(meadow.stock)
+		draw_string(game.strong,baseline,status,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,14,Color(tint,fade))
+		return
+	var change: String=game.signed_num(meadow.projected_growth) if meadow.projected_growth else "0"
+	var delta_color:=Color(game.RED if meadow.projected_growth<0 else game.GREEN,fade)
+	draw_string(game.strong,baseline+Vector2(7,0),"Корм "+coverage(meadow.projected_coverage),HORIZONTAL_ALIGNMENT_LEFT,79,14,Color(tint,fade))
+	draw_texture_rect(Icons.get_icon("herd"),Rect2(baseline+Vector2(85,-14),Vector2(17,17)),false,delta_color)
+	draw_string(game.strong,baseline+Vector2(102,0),change,HORIZONTAL_ALIGNMENT_RIGHT,44,14,delta_color)
+
+func pasture_detail(host: Panel,id: int) -> void:
+	refresh_pastures()
+	var meadow: Dictionary=pastures[id-3]
+	var sim: March=game.march
+	var here:=not sim.realm.packed and not sim.realm.lost_camp and sim.realm.pasture(sim.realm.camp)==id-3
+	var access: String="Выпас разрешён" if meadow.allowed else "Нет права выпаса"
+	var terrain: String="Укрытие от мороза" if id==5 else "Без укрытия"
+	host.size.y=391
+	game.label(host,meadow.title,16,8,285,34,22,game.MILK,game.bold)
+	game.label(host,terrain+"   ·   "+access,17,43,326,23,15,game.GOLD if meadow.allowed else game.RED,game.strong)
+	game.ornament(host,15,75,329)
+	game.label(host,"Запас корма",16,84,150,29,17,game.TEXT,game.strong)
+	game.label(host,game.num(meadow.stock)+" / "+game.num(meadow.capacity),162,84,181,29,17,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.stripe(host,16,120,327,6,game.DIM)
+	game.stripe(host,16,120,327.*meadow.stock/meadow.capacity,6,game.GREEN if meadow.projected_coverage>=1. else game.GOLD)
+	game.label(host,"Сейчас на выпасе",16,134,198,26,16,game.MUTED)
+	game.label(host,game.num(meadow.demand),218,134,125,26,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.label(host,"Остаток корма",16,161,198,26,16,game.MUTED)
+	game.label(host,game.num(meadow.left),218,161,125,26,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	var after: String=["К началу лета","К началу осени","К началу зимы","К началу весны"][sim.season%4]
+	game.label(host,after,16,188,198,26,16,game.TEXT)
+	game.label(host,game.num(meadow.next),218,188,125,26,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	var hint: String="Перед зимой трава не отрастает." if sim.season%4==2 else "Пополнение   ·   "+game.num(meadow.next-meadow.left)+" ед. корма"
+	game.label(host,hint,16,215,327,26,15,game.MUTED)
+	if sim.realm.lost_camp or sim.realm.livestock[Homes.CAMP]==0:
+		host.size.y=288
+		game.label(host,"Для выпаса нужна свободная Орда." if sim.realm.lost_camp else "У Орды нет скота.",16,248,327,28,15,game.GOLD)
+		return
+	var card: Panel=game.panel(host,15,250,329,126,game.DEEP,game.DIM,5)
+	var heading:=("Ваша стоянка" if here else "Если пасти здесь")+"   ·   "+sim.date()
+	game.label(card,heading,12,4,304,27,16,game.GOLD,game.strong)
+	game.label(card,"Корма хватит на",12,34,164,25,16)
+	game.label(card,coverage(meadow.projected_coverage)+" стада",176,34,140,25,16,game.GREEN if meadow.projected_coverage>=1. else game.RED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	var growth: int=meadow.projected_growth
+	game.label(card,"Изменение стада",12,61,218,26,16)
+	game.label(card,game.signed_num(growth) if growth else "0",226,61,90,26,17,game.RED if growth<0 else game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+	game.label(card,"До расхода на жителей и войско.",12,89,304,26,15,game.MUTED)
+	if not meadow.allowed:
+		host.size.y+=51
+		game.button(host,"Право выпаса   ·   F2",15,387,329,40,game.diplomacy.open,"dip","active","Переговоры с Аккалой")
+	elif id==5 and sim.realm.grazing_until>sim.season:
+		host.size.y+=34
+		game.label(host,"Последний сезон выпаса   ·   "+March.calendar(sim.realm.grazing_until-1).to_lower(),16,383,327,28,15,game.GOLD)
+
 func area(caption: String, p: Vector3, fs: int, opacity: float, color: Color, idx: int=-1) -> void:
 	if opacity<.01: return
 	var font: Font=game.bold if idx==-1 else game.serif
 	var width:=ceilf(font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)
 	var anchor: Vector2=game.view.unproject_position(p).round()
+	# The closest valid winter camp is just north of Kumdal's plaque.
+	if idx==5: anchor.y-=52
 	var r:=Rect2(anchor-Vector2(width,fs)*.5,Vector2(width,fs))
 	if not clear_at(r): return
 	if idx>=0: targets[idx]=r.grow(4)
@@ -140,10 +246,29 @@ func _draw() -> void:
 	shapes.assign([Rect2(0,10,w,79),Rect2(0,h-81,w,81)])
 	targets.clear()
 	if game.detail.visible: shapes.append(game.detail.get_rect())
+	if game.orders.alert.visible: shapes.append(game.orders.alert.get_rect())
+	# Keep nearby village labels off the tents after pitching close to Kumdal.
+	if game.places.models[3].visible and game.view.size<48.:
+		var camp: Vector2=game.view.unproject_position(world(9))
+		var span: Vector2=Vector2(5.,2.5)*h/game.view.size
+		shapes.append(Rect2(camp-span,span*2.))
 	if game.orders:
 		game.orders.reserve(shapes)
-	if selected>=Places.FIRST: site(selected)
+	var comparing: bool=game.pastures_visible()
+	if comparing:
+		refresh_pastures()
+		# In particular, the Kumdal label can otherwise intercept an order
+		# sent directly to the nearby winter camp.
+		for i in range(3,6):
+			if alpha[i]>.01:
+				var point: Vector2=game.view.unproject_position(world(i)).round()
+				shapes.append(Rect2(point-Vector2(7,7),Vector2(14,14)))
+	if selected in [3,4,5]: pasture_plate(selected)
+	elif selected>=Places.FIRST: site(selected)
 	elif selected>=0: nameplate(selected)
+	if comparing:
+		for i in [4,5,3]:
+			if i!=selected: pasture_plate(i)
 	for i in [6,9,11,7,8,10]:
 		if selected!=i: site(i)
 	if show_names:
@@ -153,8 +278,9 @@ func _draw() -> void:
 		area("Т Я Н Ь - Ш А Н Ь",game.field.point(-30,-49),22,game.atlas,Color("483c31"))
 	for i in 3:
 		if i!=selected: nameplate(i)
-	for i in range(3,Sites.size()):
-		if i!=selected: area(Sites[i][0],world(i),20,alpha[i],Color("fff0c9"),i)
+	if not comparing:
+		for i in range(3,Sites.size()):
+			area(Sites[i][0],world(i),20,alpha[i],Color("fff0c9"),i)
 
 func compass(canvas: Control) -> void:
 	var center:=Vector2(39,39)

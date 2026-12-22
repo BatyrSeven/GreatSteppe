@@ -2,6 +2,7 @@ extends Control
 ## Map orders and feedback share a single preview with the movement simulation.
 const March=preload("res://valley/march.gd")
 const Columns=preload("res://valley/columns.gd")
+const Faces=preload("res://valley/portraits.gd")
 const Roster=preload("res://valley/roster.gd")
 const Center=preload("res://valley/center_card.gd")
 var center_card: Center
@@ -15,6 +16,7 @@ var game: Node
 var sim: March
 var figures: Columns
 var top: Panel
+var alert: Button
 var notice: Panel
 var prompt: Label
 var shade: Panel
@@ -46,6 +48,8 @@ func layout(w: float,h: float) -> void:
 	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
 	game.button(top,"",352,9,43,50,game.menu,"menu","flat","Меню   ·   Esc")
 	game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
+	alert=game.button(game.hud,"",w-268,h-122,248,40,game.budget_window.open,"","active")
+	alert.hide()
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
 	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -78,9 +82,27 @@ func book() -> void:
 	game.button(journal,"К карте",392,372,228,42,book,"map","active")
 
 func refresh_text() -> void:
-	game.resources.refresh()
+	refresh_alert(game.resources.refresh())
 	game.month_button.text=sim.date()
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
+
+func refresh_alert(q: Dictionary) -> void:
+	var r:=sim.realm
+	var risks:=PackedStringArray()
+	if q.gold_gap: risks.append("Не хватает золота")
+	for s: Dictionary in q.sites:
+		if s.shortage: risks.append("Нет еды · "+s.title)
+		if s.pasture>=0 and q.pastures[s.pasture].coverage<1.: risks.append("Мало корма на выпасе")
+	if not r.lost_camp:
+		if r.grazing_until==sim.season+1: risks.append("Истекает право выпаса")
+		if sim.season%4>=2 and (r.packed or r.pasture(r.camp)!=2): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
+		if sim.guard==0: risks.append("Орда без охраны")
+		if r.packed: risks.append("Обоз без выпаса")
+	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
+	if alert.visible:
+		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
+		alert.tooltip_text="\n".join(risks)+"\nПрогноз хозяйства   ·   F3"
+		alert.add_theme_color_override("font_color",game.RED if q.crisis else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
 	prompt.text=message
@@ -127,19 +149,26 @@ func cycle() -> void:
 	for id: int in sim.forces:
 		if not sim.forces[id].foreign: ids.append(id)
 	if ids.is_empty():
-		game.select(6 if sim.realm.captive else CAMP)
+		game.select(6 if sim.realm.lost_camp else CAMP)
 		return
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
-	if sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
+	if game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
 	figures.finish()
-	var motions:=sim.end_season()
+	play_motions(sim.end_season())
+
+func play_motions(motions: Array) -> void:
+	var changed: bool=game.month_button.text!=sim.date()
+	if sim.realm.packed and game.map_text.selected==CAMP and sim.selected<0:
+		game.map_text.selected=-1
+		sim.choose(0)
 	game.winter=sim.season%4==3
 	figures.play_orders(motions)
 	game.sync()
 	updated(sim.message)
-	game.sounds.play("season")
+	if sim.encounter: game.battle_window.begin()
+	elif changed: game.sounds.play("season")
 
 func confirm(action: String) -> void:
 	if open_book: book()
@@ -189,9 +218,18 @@ func army_controls(host: Panel) -> void:
 	var u: Dictionary=sim.forces[sim.selected]
 	var mine:=not bool(u.foreign)
 	var name_text: String="Дозор Аккалы" if not mine else ("Войско хана" if u.foot and u.horse else ("Пехота хана" if u.foot else "Конница хана"))
+	var captain:=sim.leaders.leading(u)
+	if u.leader>=0: name_text=captain.army
 	host.visible=true
 	game.label(host,name_text,16,9,285,33,22,game.MILK,game.bold)
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
+	game.art(host,Faces.get_face(captain.portrait),14,46,54,54)
+	game.label(host,captain.name,77,45,137,29,18,game.GOLD,game.strong)
+	var rank: String="Старший отряда" if u.leader<0 else "Полководец   "+March.Commanders.RANK[captain.level]
+	game.label(host,rank,77,72,140,24,15,game.MUTED)
+	if mine:
+		var tip: String="Назначить полководца всему войску" if u.leader<0 else captain.trait+"  ·  "+captain.effect+"\nОпыт   "+str(captain.xp)
+		game.button(host,"Полководцы",211,54,133,39,game.command_window.open,"","active",tip,not sim.meetings.is_empty())
 	var y:=list.draw_list(host)
 	if not mine or not sim.meetings.is_empty():
 		host.size.y=y+10
@@ -314,7 +352,7 @@ func execute(action: Dictionary,confirmed:=false) -> void:
 			return
 	if action.join>0 and action.join in sim.forces and not action.has("supply"):
 		var to: Dictionary=sim.forces[action.join]
-		if not to.foreign and to.source!=sim.movers().source and sim.realm.owned and not sim.realm.captive:
+		if not to.foreign and to.source!=sim.movers().source and sim.realm.owned and not sim.realm.lost_camp:
 			if not sim.preview(action.p,action.join,action.back,site).has("error"):
 				pending_action=action
 				confirm("source")
@@ -325,12 +363,11 @@ func execute(action: Dictionary,confirmed:=false) -> void:
 		return
 	game.map_text.selected=-1
 	center_card.page=Center.TROOPS
-	figures.play_orders([order])
-	game.sounds.play("low" if order.enemy>=0 or order.assault else ("horse" if order.mounted else "foot"))
-	updated(sim.message)
+	game.sounds.play("horse" if order.mounted else "foot")
+	play_motions([order])
 
 func over_map(pos: Vector2) -> bool:
-	if game.hidden_ui or game.help.visible or open_book or warning or not get_rect().has_point(pos): return false
+	if game.command_window.visible or game.budget_window.visible or sim.encounter or game.hidden_ui or game.help.visible or open_book or warning or not get_rect().has_point(pos): return false
 	for control: Control in game.hud.get_children():
 		if control.visible and control.mouse_filter!=Control.MOUSE_FILTER_IGNORE and control.get_rect().has_point(pos): return false
 	return true
@@ -394,7 +431,7 @@ func preview_at(pos: Vector2) -> void:
 		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
 
 func _process(dt: float) -> void:
-	if not game.help.visible and not open_book and not game.diplomacy.visible:
+	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
 		figures.tick(dt)
 		age-=dt
 	var cursor:=get_local_mouse_position()
