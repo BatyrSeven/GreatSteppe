@@ -15,6 +15,8 @@ const CORE:="season serial forage reserve guard_share forces selected station ma
 const ECONOMY:="provision last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
+const Goals=March.Ambitions
+const AMBITIONS:="chosen pending earned since streak best issue began battles wins killed losses trade_income hunger winters peak"
 const Stories=March.Petitions
 const STORIES:="seed next_at current follow last history gold_delta wind_plot wind_until"
 const COURT:="princes ruler candidates accession next_spring pending senior last_office last_feast last_betrothal nominee pledged supporters alliances marriages ties history decisions disputed spent news"
@@ -47,6 +49,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
+		"ambitions":take(m.ambitions,AMBITIONS),
 		"lands":take(m.realm.lands,LANDS),"petitions":take(m.petitions,STORIES),
 		"court":take(m.court,COURT),"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
@@ -60,6 +63,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	put(m.rivals,NEIGHBOURS,d.rivals)
 	put(m.court,COURT,d.court)
 	put(m.petitions,STORIES,d.petitions)
+	put(m.ambitions,AMBITIONS,d.ambitions)
 	put(m.realm,ECONOMY,d.centres)
 	put(m.realm.lands,LANDS,d.lands)
 	put(m.realm.clan,CLAN,d.clan)
@@ -442,6 +446,47 @@ static func regions(d: Dictionary) -> bool:
 			if g[key]!=-4 and (g[key]<g.established or g[key]>d.core.season): return false
 	return true
 
+static func add_ambitions(d: Dictionary) -> bool:
+	if not d.get("core") is Dictionary or not d.core.get("season") is int: return false
+	var a:=Goals.new()
+	a.began=d.core.season
+	a.peak=0
+	d.ambitions=take(a,AMBITIONS)
+	return true
+
+static func sound_totals(t: Dictionary) -> bool:
+	for key in ["battles","wins","losses","killed","hunger","winters","peak"]:
+		if t[key]<0: return false
+	return t.wins<=t.battles
+
+static func milestones(d: Dictionary,base: March) -> bool:
+	if not structure(d.get("ambitions"),take(base.ambitions,AMBITIONS)): return false
+	var a: Dictionary=d.ambitions
+	var turn: int=d.core.season
+	if a.began<0 or a.began>turn or a.chosen not in [0,1,2] or not sound_totals(a): return false
+	if a.pending and (a.pending!=a.chosen or not a.earned.has(a.pending)): return false
+	if a.streak<0 or a.streak>a.best or a.best>turn-a.began or a.issue.length()>180: return false
+	if a.trade_income<0 or a.hunger>turn-a.began or a.winters>turn: return false
+	for id: Variant in a.since:
+		if not id is int or not id in Goals.CLANS or not a.since[id] is int or a.since[id]<a.began or a.since[id]>turn: return false
+	for tag: Variant in a.earned:
+		if not tag is int or tag not in [Goals.OATH,Goals.TRADE]: return false
+		var t: Variant=a.earned[tag]
+		if not structure(t,{"season":0,"ruler":0,"people":0,"herd":0,"gold":0,"troops":0,"battles":0,
+				"wins":0,"losses":0,"killed":0,"trade":0,"hunger":0,"winters":0,"peak":0,"elections":0,"clans":[],"city":-1}): return false
+		if not sound_totals(t) or t.season<a.began+Goals.TERM or t.season>turn: return false
+		if t.ruler<0 or t.ruler>=d.court.princes.size() or t.elections<0 or t.elections>d.court.decisions: return false
+		if t.trade<0 or t.trade>a.trade_income or t.battles>a.battles or t.peak>a.peak: return false
+		for key in ["people","herd","gold","troops"]:
+			if t[key]<0: return false
+		if tag==Goals.TRADE:
+			if a.best<Goals.TERM or (t.city!=CITY and not t.city in World.CAPITALS) or t.clans: return false
+		else:
+			if t.city!=-1 or t.elections==0 or t.clans.size()<Goals.PLEDGES or t.clans.size()>Goals.CLANS.size(): return false
+			for id: Variant in t.clans:
+				if not id is int or id not in Goals.CLANS or t.clans.count(id)!=1: return false
+	return true
+
 static func stories(d: Dictionary,base: March) -> bool:
 	if not structure(d.get("petitions"),take(base.petitions,STORIES)): return false
 	var p: Dictionary=d.petitions
@@ -496,4 +541,4 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
 	if not regions(d) or not assets(d) or not troops(d) or not government(d,base) or not occupations(d): return false
-	return stories(d,base) and report(d.core.previous_budget,base)
+	return milestones(d,base) and stories(d,base) and report(d.core.previous_budget,base)

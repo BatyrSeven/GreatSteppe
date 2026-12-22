@@ -14,6 +14,8 @@ const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
 const Court=preload("res://valley/court.gd")
 const Petitions=preload("res://valley/petitions.gd")
+const Ambitions=preload("res://valley/ambitions.gd")
+var ambitions:=Ambitions.new()
 var petitions:=Petitions.new()
 var court:=Court.new()
 var leaders:=Commanders.new()
@@ -80,6 +82,7 @@ func reset() -> void:
 	rivals=Neighbours.new()
 	court=Court.new()
 	petitions=Petitions.new()
+	ambitions=Ambitions.new()
 	encounter=null
 	ending=false
 	queue.clear()
@@ -476,6 +479,7 @@ func continue_season() -> Array:
 	if rivals.active:
 		court.season(self)
 		petitions.turn(self)
+		ambitions.settle(self)
 	choose(focus)
 	return motions
 
@@ -978,6 +982,7 @@ func resolve(tactic: int) -> bool:
 	var u: Dictionary=post_force(fight.ward) if fight.ward>=0 else (home_force() if fight.at_home else forces[fight.actor])
 	var r:=fight.forecast(tactic)
 	fight.result=r
+	ambitions.battle(r)
 	apply_survivors(u,r.ours,fight.withdrawal)
 	r.effect="Дозор отступил." if r.won else ("Войско отступило." if r.ours.retreated else "Войско разбито.")
 	if fight.region>=0:

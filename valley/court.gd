@@ -292,6 +292,7 @@ func elect(m: RefCounted,id: int,peace:=false) -> bool:
 				supporters[i]=candidate
 				break
 	Homes.Frontier.Unions.succession(m,f.dispute,f.gold>0)
+	m.ambitions.crown(m)
 	var outcome: String="Власть передана мирно." if not f.dispute else "Соперники примирились." if f.gold else "Исход оспорен."
 	tell(m,"%s передал власть. Новый хан — %s. %s Авторитет %+d."%[old,title,outcome,f.authority])
 	return true
