@@ -160,7 +160,7 @@ func city_turn(m: RefCounted,motions: Array) -> void:
 	var where:=Homes.GATE
 	if u and u.share>.001 and (m.war or not u.p.is_equal_approx(intent.goal)):
 		var grid: Routes=m.transit
-		grid.spread(u.p,m.left(u),m.season%4==3)
+		grid.spread(u.p,m.left(u),m.season%4==3,false,true)
 		var order:=grid.plan(intent.goal)
 		if not order.has("error"):
 			order.enemy=-1

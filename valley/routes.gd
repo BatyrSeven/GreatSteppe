@@ -15,6 +15,9 @@ const STEPS:=[1,-1,N,-N,N+1,N-1,1-N,-1-N]
 var terrain: PackedByteArray
 var fixed: PackedByteArray
 var weights:=PackedByteArray()
+var open_weights:=PackedByteArray()
+var closed_weights:=PackedByteArray()
+var occupied:=PackedInt32Array()
 var parent:=PackedInt32Array()
 var price:=PackedFloat64Array()
 var reachable:=PackedByteArray()
@@ -37,7 +40,14 @@ func prepare(data: PackedByteArray) -> void:
 		links[cell(a[1])]=cell(a[0])
 	price.resize(COUNT)
 	parent.resize(COUNT)
-	weights.resize(COUNT)
+	open_weights.resize(COUNT)
+	closed_weights.resize(COUNT)
+	occupied.clear()
+	for i in COUNT:
+		var raw:=fixed[i]
+		var weight:=raw&15
+		open_weights[i]=weight if weight>=3 else 0
+		closed_weights[i]=open_weights[i] if not (raw&FOREIGN) else 0
 	reachable.resize(COUNT)
 	access(false)
 
@@ -56,9 +66,11 @@ func reserve_site(p: Vector2,size: Vector2) -> void:
 		for x in range(ceili(p.x-size.x),floori(p.x+size.x)+1):
 			var i:=cell(Vector2(x,z))
 			terrain[i]=(terrain[i]&0xf0)|SITE
+			occupied.append(i)
 
 func camp_at(p: Vector2,standing: bool,initial: bool,other:=Vector2.INF,home:=false) -> void:
 	terrain=fixed.duplicate()
+	occupied.clear()
 	if standing:
 		reserve_site(p,Vector2(8.05,5.117) if initial else Vector2(5.65,3.6))
 	if other!=Vector2.INF:
@@ -67,10 +79,9 @@ func camp_at(p: Vector2,standing: bool,initial: bool,other:=Vector2.INF,home:=fa
 
 func access(open: bool) -> void:
 	allowed=open
-	for i in COUNT:
-		var raw:=terrain[i]
-		var weight:=raw&15
-		weights[i]=weight if weight>=3 and (open or not (raw&FOREIGN)) else 0
+	# Fixed terrain never moves. Only the two footprints change between seasons.
+	weights=(open_weights if open else closed_weights).duplicate()
+	for i in occupied: weights[i]=0
 
 func reason(p: Vector2) -> String:
 	var i:=cell(p)
@@ -97,7 +108,7 @@ func escape(start: Vector2,points: float,winter: bool) -> Dictionary:
 	if exit_cell<0: return {"error":"Нет выхода из округа"}
 	return plan(center(exit_cell))
 
-func spread(start: Vector2, points: float, winter: bool,escaping:=false) -> void:
+func spread(start: Vector2, points: float, winter: bool,escaping:=false,target_only:=false) -> void:
 	exit_cell=-1
 	source=start
 	season=1.25 if winter else 1.
@@ -114,7 +125,7 @@ func spread(start: Vector2, points: float, winter: bool,escaping:=false) -> void
 	# Dijkstra buckets are narrower than the cheapest edge (0.75).
 	# Bucket indices are quantized, movement costs are kept at full precision.
 	bins.append([root])
-	expand_to(-2 if escaping else -1)
+	if not target_only: expand_to(-2 if escaping else -1)
 
 # Retain the frontier. A distant order extends the same shortest-path search
 # only as far as needed; inspecting a nearby point still costs just one season.

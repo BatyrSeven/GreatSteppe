@@ -50,7 +50,7 @@ func order(m: RefCounted,index: int,automatic:=false) -> Dictionary:
 	for u: Dictionary in m.forces.values():
 		var d: Vector2=(u.p-target).abs()
 		if d.x<=5. and d.y<=4.: return {"error":"Площадку занимает войско"}
-	mesh.spread(c.p,Clan.BUDGET*c.share,m.season%4==3)
+	mesh.spread(c.p,Clan.BUDGET*c.share,m.season%4==3,false,true)
 	var route:=mesh.plan(target)
 	if route.has("error"): return route
 	route.camp=route.future.is_empty() and route.cost+Clan.CAMP_COST<=Clan.BUDGET*c.share+.0001
