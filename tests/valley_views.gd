@@ -623,6 +623,8 @@ func court_check() -> void:
 	button_in(council.panel,"Примирить дома   ·   24")
 	if not verify(not m.court.pending and m.court.disputed==1 and m.realm.gold==funds-24 and m.realm.authority==58,"Paid compromise"): return
 	await shot("settled")
+	var toast: Label=demo.orders.prompt
+	verify(toast.visible and toast.get_line_count()<=toast.get_visible_line_count() and toast.get_line_count()>=2,"Full text in the succession notice")
 	print("Contested succession resolved once, ",m.date()," authority ",m.realm.authority)
 
 func rival_turns() -> void:

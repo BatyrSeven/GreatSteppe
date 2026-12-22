@@ -58,7 +58,8 @@ func layout(w: float,h: float) -> void:
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
 	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	prompt=game.label(notice,"",6,2,614,36,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	prompt=game.label(notice,"",14,2,598,36,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	shade=game.panel(game.hud,0,0,w,h,Color("0615157a"))
 	journal=game.panel(shade,(w-644)*.5,(h-436)*.5,644,436,game.DEEP,game.GOLD,7)
 	shade.visible=false
@@ -134,6 +135,12 @@ func refresh_alert(q: Dictionary) -> void:
 
 func tell(message: String,bad:=false) -> void:
 	prompt.text=message
+	if message:
+		var font:=prompt.get_theme_font("font")
+		var fs:=prompt.get_theme_font_size("font_size")
+		var height:=font.get_multiline_string_size(message,HORIZONTAL_ALIGNMENT_CENTER,prompt.size.x,fs).y
+		prompt.size.y=maxf(36.,height+12.)
+		notice.size.y=prompt.size.y+4.
 	prompt.add_theme_color_override("font_color",game.RED if bad else game.MILK)
 	notice.visible=message!=""
 
