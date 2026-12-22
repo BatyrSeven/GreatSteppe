@@ -1,0 +1,46 @@
+23.12.2026. Проверка разрешения сеток и видимости при зуме. Контрольная точка c199201 до оптимизации. Четыре статичных и четыре движущихся ракурса в отдельных JSON.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 216583, occupied forest zones 36, max elevation error 0.00002972597078, in road 0
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Wagon samples 65 flag offset 0.00000135395726 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731319189072
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125362873077
+Duel win false unfit false ms 30.305 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 33.573 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.485 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 24.318 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1577 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK valley (1920, 1080) draws 314 primitives 4578466
+LOOK range (1920, 1080) draws 536 primitives 8384616
+LOOK atlas (1920, 1080) draws 257 primitives 5106358
+LOOK forest-ride (1920, 1080) draws 117 primitives 3250910
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 515
+range (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 545
+planned (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 686
+talas (1920, 1080) labels [33] draws 179
+syr (1920, 1080) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 220
+steppe (1920, 1080) labels [34] draws 272
+east (1920, 1080) labels [24, 26] draws 308
+town (1920, 1080) labels [15, 16] draws 178
+delta (1920, 1080) labels [22, 38] draws 173
+valley (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 520
+World captures complete, failed false

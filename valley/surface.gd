@@ -15,8 +15,7 @@ var land := ShaderMaterial.new()
 var stream := ShaderMaterial.new()
 var detail: Texture2D
 var mesh_level:=0
-var variants: Dictionary={}
-var tiles: Dictionary={}
+var layers: Array[Node3D]=[]
 
 static func _read(file: FileAccess) -> PackedByteArray:
 	var bytes := file.get_32()
@@ -74,11 +73,11 @@ func load_fields() -> bool:
 
 # Match both borders of every neighbouring patch. Even where a coarse outer
 # strip meets the fine grid, the shared edge always has identical vertices.
-func ground_mesh(span: Vector2,level: int) -> PlaneMesh:
+func ground_mesh(span: Vector2,level: int,block: int) -> PlaneMesh:
 	var plane:=PlaneMesh.new()
 	plane.size=span
-	plane.subdivide_width=(CHUNK>>(level if span.x==20. else maxi(0,level-1)))-1
-	plane.subdivide_depth=(CHUNK>>(level if span.y==20. else maxi(0,level-1)))-1
+	plane.subdivide_width=((CHUNK*block)>>(level if span.x==20.*block else maxi(0,level-1)))-1
+	plane.subdivide_depth=((CHUNK*block)>>(level if span.y==20.*block else maxi(0,level-1)))-1
 	plane.material=land
 	return plane
 
@@ -90,25 +89,35 @@ func detail_for(size: float) -> void:
 	elif size>322. and next==0: next=1
 	elif size<128. and next==2: next=1
 	if next==mesh_level: return
+	layers[mesh_level].hide()
 	mesh_level=next
-	for span: Vector2 in tiles:
-		for tile: MeshInstance3D in tiles[span]:
-			tile.mesh=variants[span][next]
+	layers[mesh_level].show()
 
-func build(parent: Node3D) -> void:
-	for x in range(0,steps,CHUNK):
-		for z in range(0,steps,CHUNK):
+func relief(parent: Node3D, level: int) -> void:
+	var layer:=Node3D.new()
+	layer.name="Terrain"+str(level)
+	layer.visible=mesh_level==level
+	parent.add_child(layer)
+	layers.append(layer)
+	var meshes: Dictionary[Vector2,PlaneMesh]={}
+	# The change of lattice pitch at ±80 always falls on a patch edge.
+	# Joining 2×2 and 4×4 outer patches leaves the visible triangles identical.
+	var block:=1<<level
+	var step:=CHUNK*block
+	for x in range(0,steps,step):
+		for z in range(0,steps,step):
 			var tile:=MeshInstance3D.new()
 			var corner:=Vector2(axis(x),axis(z))
-			var span:=Vector2(axis(x+CHUNK),axis(z+CHUNK))-corner
-			if not variants.has(span):
-				variants[span]=[ground_mesh(span,0),ground_mesh(span,1),ground_mesh(span,2)]
-				tiles[span]=[]
-			tiles[span].append(tile)
-			tile.mesh=variants[span][mesh_level]
-			tile.position=Vector3(corner.x+span.x*.5,0,corner.y+span.y*.5)
+			var span:=Vector2(axis(x+step),axis(z+step))-corner
+			if not meshes.has(span):
+				meshes[span]=ground_mesh(span,level,block)
+			tile.mesh=meshes[span]
+			tile.position=Vector3(corner.x+span.x*.5,0.,corner.y+span.y*.5)
 			tile.custom_aabb=AABB(Vector3(-span.x/2,-1,-span.y/2),Vector3(span.x,40,span.y))
-			parent.add_child(tile)
+			layer.add_child(tile)
+
+func build(parent: Node3D) -> void:
+	for level in 3: relief(parent,level)
 	var channel:=PlaneMesh.new()
 	channel.size=Vector2.ONE*half*2
 	channel.material=stream

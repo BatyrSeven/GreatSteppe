@@ -10,6 +10,8 @@ const FINE:=["Flowers","Grass","Shrub","Rush","Pebble"]
 var shader:=ShaderMaterial.new()
 var stone:=ShaderMaterial.new()
 var bands: Dictionary[String,Node3D]={}
+var sets: Array[Dictionary]=[]
+var layers: Array[Node3D]=[]
 var templates: Dictionary[String,ArrayMesh]={}
 var counts: Dictionary[String,int]={}
 var level:=-1
@@ -28,14 +30,23 @@ func build(root: Node3D, field: Surface, art: RefCounted) -> void:
 		stone.set_shader_parameter(key,art.fabric.get_shader_parameter(key))
 	art.register(preload("res://valley/art/workshop/woods.glb"))
 	art.register(preload("res://valley/art/workshop/outcrops.glb"))
-	for name: String in SPECIES:
-		var group:=Node3D.new()
-		group.name=name
-		bands[name]=group
-		counts[name]=0
-		root.add_child(group)
-		for grade: String in GRADES:
+	for grade: String in GRADES:
+		var layer:=Node3D.new()
+		layer.name=grade
+		layer.visible=grade=="Village"
+		root.add_child(layer)
+		layers.append(layer)
+		var groups: Dictionary[String,Node3D]={}
+		for name: String in SPECIES:
+			var group:=Node3D.new()
+			group.name=name
+			group.visible=grade!="Far" or name not in FINE
+			groups[name]=group
+			counts[name]=0
+			layer.add_child(group)
 			templates[name+grade]=art.library[name+grade]
+		sets.append(groups)
+	bands=sets[1]
 	if not populate(field):
 		push_error("Invalid scenery data")
 	bridge(root,art)
@@ -54,29 +65,41 @@ func populate(field: Surface) -> bool:
 	var shade:=Surface._read(file)
 	if transforms.size()!=total*12 or shade.size()!=span*span: return false
 	field.land.set_shader_parameter("canopy",Surface._texture(shade,span,Image.FORMAT_R8,true))
+	# Distant objects share five large draws. Keep both close-range meshes
+	# resident to avoid rebuilding buffers at the instant the wheel turns.
 	var offset:=0
+	var horizon: Dictionary[String,PackedFloat32Array]={}
 	for i in cells:
 		var id:=table[2*i]>>10
 		var count:=table[2*i+1]
 		if id<0 or id>=SPECIES.size() or count<1 or offset+count*12>transforms.size(): return false
 		var name: String=SPECIES[id]
-		var group:=bands[name]
-		var many:=MultiMesh.new()
-		many.transform_format=MultiMesh.TRANSFORM_3D
-		many.mesh=templates[name+"Village"]
-		many.instance_count=count
-		many.buffer=transforms.slice(offset,offset+count*12)
+		var section:=transforms.slice(offset,offset+count*12)
 		offset+=count*12
 		counts[name]+=count
-		var cell:=MultiMeshInstance3D.new()
-		cell.name="Block"+str(table[2*i]%1024)
-		cell.multimesh=many
-		cell.material_override=stone if id>=ROCK else shader
-		if name in FINE:
-			cell.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		group.add_child(cell)
+		var material:=stone if id>=ROCK else shader
+		for tier in [0,1]:
+			block(sets[tier][name],templates[name+GRADES[tier]],section,material,name not in FINE)
+		if name not in FINE:
+			if name not in horizon: horizon[name]=PackedFloat32Array()
+			horizon[name].append_array(section)
+	for name: String in horizon:
+		block(sets[2][name],templates[name+"Far"],horizon[name],stone if name=="Crag" else shader,false)
 	level=1
 	return offset==transforms.size()
+
+func block(parent: Node3D, mesh: ArrayMesh, data: PackedFloat32Array, material: ShaderMaterial, shade: bool) -> void:
+	var many:=MultiMesh.new()
+	many.transform_format=MultiMesh.TRANSFORM_3D
+	many.mesh=mesh
+	@warning_ignore("integer_division")
+	many.instance_count=data.size()/12
+	many.buffer=data
+	var cell:=MultiMeshInstance3D.new()
+	cell.multimesh=many
+	cell.material_override=material
+	if not shade: cell.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(cell)
 
 func detail_for(size: float, pixels: float) -> void:
 	shader.set_shader_parameter("meadow",1.-smoothstep(23.,81.,size))
@@ -85,16 +108,10 @@ func detail_for(size: float, pixels: float) -> void:
 	elif size>149. or pixels<=6.4: next=2
 	elif size>39. and (size>62. or pixels<29.) and size<138. and pixels>7.5: next=1
 	if next==level: return
+	layers[level].hide()
 	level=next
-	for name: String in bands:
-		var group:=bands[name]
-		group.visible=next!=2 or name not in FINE
-		if not group.visible: continue
-		var mesh:=templates[name+GRADES[next]]
-		for cell: MultiMeshInstance3D in group.get_children():
-			cell.multimesh.mesh=mesh
-			if name not in FINE:
-				cell.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if next==2 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	bands=sets[level]
+	layers[level].show()
 
 func sightlines(camera: Camera3D, columns: Node3D) -> void:
 	var axis:=camera.global_basis.z

@@ -461,6 +461,38 @@ func duel_motion(won: bool,unfit: bool) -> void:
 	stage.free()
 
 
+func tiled_ground() -> void:
+	var field: RefCounted=demo.field
+	for grade in 3:
+		var layer: Node3D=field.layers[grade]
+		var block:=1<<grade
+		var vertices:=0
+		var area:=0.
+		var corners:={}
+		var valid:=true
+		for node: MeshInstance3D in layer.get_children():
+			var tile: PlaneMesh=node.mesh
+			var offset:=Vector2(node.position.x,node.position.z)-tile.size*.5
+			corners[offset]=true
+			area+=tile.size.x*tile.size.y
+			for axis in 2:
+				var pitch:=tile.size[axis]/block
+				var width:=tile.subdivide_width if axis==0 else tile.subdivide_depth
+				var count: int=field.CHUNK>>(grade if pitch==20. else maxi(0,grade-1))
+				valid=valid and pitch in [20.,64.] and (width+1)==count*block
+			vertices+=(tile.subdivide_width+1)*(tile.subdivide_depth+1)
+		var steps: int=field.CHUNK*block
+		for x in range(0,field.steps,steps):
+			for z in range(0,field.steps,steps):
+				valid=valid and corners.has(Vector2(field.axis(x),field.axis(z)))
+		expect(area==float(field.half*field.half*4.) and layer.get_child_count()==[576,144,36][grade],"Coverage grade "+str(grade))
+		expect(valid and vertices==[9437184,6553600,1638400][grade],"All subdivisions and shared edges "+str(grade))
+	for entry in [[80.,0],[121.,0],[131.,1],[362.,2],[339.,2],[316.,1],[80.,0]]:
+		field.detail_for(entry[0])
+		for i in 3:
+			expect(field.layers[i].visible==(i==entry[1]),"Continuous ground "+str(entry))
+
+
 func groves() -> void:
 	var forest: RefCounted=demo.scenery
 	var art: RefCounted=demo.places.art
@@ -477,6 +509,8 @@ func groves() -> void:
 			expect(bounds.position.y<0. and bounds.end.y>.17,species+grade+" anchored")
 	for entry in [[22.,48.,0],[37.,27.,0],[45.,22.,1],[145.,8.,1],[157.,6.,2],[144.,9.,2],[120.,10.,1]]:
 		forest.detail_for(entry[0],entry[1])
+		for i in 3:
+			expect(forest.layers[i].visible==(i==entry[2]),"Only one tree layer "+str(entry))
 		expect(forest.level==entry[2],"Tree hysteresis "+str(entry))
 		for species: String in forest.SPECIES:
 			var band: Node3D=forest.bands[species]
@@ -563,6 +597,7 @@ func test() -> void:
 	group("Flock",24000)
 	group("Stall",8000)
 	group("Fold",8000)
+	tiled_ground()
 	groves()
 	sites()
 	cities()
