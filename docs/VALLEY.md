@@ -1,4 +1,4 @@
-# V3.6 · Объединение степи
+# V3.7 · Кампания
 
 Сцена по [GDD 3.0](GREAT_STEPPE_GDD_3.0.md). Пробная долина позволяет одновременно вести кочевое хозяйство и управлять городским округом. Пользователь выбрал [вариант A](concepts/a-steppe.png) с упрощёнными силуэтами B, атласом C и общим планом D. Снимки ниже сделаны в Godot.
 
@@ -6,7 +6,15 @@
 
 ## Запуск
 
-Запустите `builds/GreatSteppe-Valley-3.6.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-3.6-Windows-x64.zip` на другой компьютер. Для исходников откройте [valley.tscn](../valley/valley.tscn) и нажмите F6. Основной запуск F5 по-прежнему открывает 2D.
+Запустите `builds/GreatSteppe-Valley-3.7.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-3.7-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+
+## Новый поход и продолжение
+
+Выберите «Новый поход». T завершает сезон. Сначала войска исполнят оставленные приказы, затем ходят Аккала и Бозтау. Камера показывает, что сделал сосед и почему. Пробел пропускает показ. Битва всё равно дождётся вашего решения. B открывает летопись. В F2 виден характер каждого правителя. Если дозор готовит набег, до следующего T усильте охрану или заключите договор.
+
+F5 быстро сохраняет поход. F9 запрашивает загрузку быстрой записи. Закройте открытые окна и снимите выделение, затем нажмите Esc для меню с тремя ручными ячейками. В начале сезона игра по очереди использует одну из трёх автоматических ячеек. Если свежая запись повреждена, меню предложит её резервную копию. Ход между приказом и исходом битвы нужно завершить перед сохранением. В Windows файлы находятся в `%APPDATA%\GreatSteppe\campaigns`. Сохранения 2D-версии хранятся отдельно.
+
+[Меню](../screenshots/v370-start-menu.png) · [Записи](../screenshots/v370-slots.png) · [Резервная копия](../screenshots/v370-recovered.png)
 
 ## Совет рода
 
@@ -149,7 +157,7 @@
 3. Выберите караван у моста, нажмите «Показать путь». Пять верблюдов пройдут через мост, сделают остановку у рынка и поднимутся к перевалу. Пробел управляет паузой, после прибытия можно повторить показ. Перемещение карты вручную отключает сопровождение камерой.
 4. Нажмите 4. Для оценки масштаба показаны дальние окрестности. За пределами долины нет других играбельных областей. Вернитесь к общему плану клавишей Home. Проверьте плавные старт и торможение WASD с Shift и без него.
 
-[Все команды](VALLEY.txt). Сборка учитывает цены, население, переход владений и перенос построек. Дозор отступает после поражения. Выкуп и обмен пленными пока недоступны. Условия передачи округа заданы сценарием. Доступны сезонный расчёт, договор выпаса и ярмарка. В F3 вкладка «Путь» показывает расчёт рейса и причины срыва. Самостоятельные ходы соседей и сохранение 3D-партии запланированы для V3.7. Перезапуск возвращает исходные условия. Сохранения 2D не затрагиваются.
+[Все команды](VALLEY.txt). Сборка учитывает цены, население, переход владений и перенос построек. Дозор отступает после поражения. Выкуп и обмен пленными пока недоступны. Условия передачи округа заданы сценарием. Доступны сезонный расчёт, договор выпаса и ярмарка. В F3 вкладка «Путь» показывает расчёт рейса и причины срыва. При новом старте характеры соседей могут измениться.
 
 ![Караван на мосту](../screenshots/valley-caravan.png)
 
@@ -189,7 +197,8 @@ $godot = 'C:\Projects\Godot\Godot_v4.7.2-stable_mono_win64_console.exe'
 & $godot --headless --path . --import
 & $godot --path . res://valley/valley.tscn
 pwsh -File .\tools\verify_valley.ps1
-pwsh -File .\tools\verify_valley.ps1 -View clans -Resolution 1280x720
+pwsh -File .\tools\verify_valley.ps1 -View rivals -Resolution 1280x720
+pwsh -File .\tools\verify_valley.ps1 -View archive -Resolution 1920x1080
 pwsh -File .\tools\verify_valley.ps1 -View clans -Resolution 3840x2160
 & $godot --path . --script res://tests/valley_views.gd -- --trade
 & $godot --path . --script res://tests/valley_views.gd -- --trade --4k
@@ -201,10 +210,10 @@ pwsh -File .\tools\verify_valley.ps1 -View clans -Resolution 3840x2160
 & $godot --path . --script res://tests/valley_views.gd -- --battles
 & $godot --path . --script res://tests/valley_views.gd -- --4k
 & $godot --path . --script res://tests/valley_views.gd -- --4k --measure
-& $godot --headless --path . --export-release 'Valley x64' builds/GreatSteppe-Valley-3.6.exe
-pwsh -File .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-3.6.exe
+& $godot --headless --path . --export-release 'Valley x64' builds/GreatSteppe-Valley-3.7.exe
+pwsh -File .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-3.7.exe
 & $godot --headless --path . --script res://tools/notices.gd
-Compress-Archive -LiteralPath 'builds/GreatSteppe-Valley-3.6.exe','docs/VALLEY.txt','builds/Godot-licenses.txt' -DestinationPath 'builds/GreatSteppe-Valley-3.6-Windows-x64.zip' -Force
+Compress-Archive -LiteralPath 'builds/GreatSteppe-Valley-3.7.exe','docs/VALLEY.txt','builds/Godot-licenses.txt' -DestinationPath 'builds/GreatSteppe-Valley-3.7-Windows-x64.zip' -Force
 ```
 
 [Автоматические проверки](../tests/valley.gd) проверяют счётчики, сезонный лимит, расходы, авторитет, работу вкладок, маршруты, цены переправ, сезонные изменения, разделение и возврат охраны, боевые исходы, путь каравана, выбор моделей при скрытых подписях, входные события, ориентацию, выбор, границы обзора, сглаживание и переключатели. [Графический прогон](../tests/valley_views.gd) проверяет движение к воротам через брод, размеры буфера и видимость подписей, сохраняет PNG в builds. Режим измерения отдельно отсчитывает по 120 кадров после прогрева каждого статичного ракурса и проверяет выбор перевала в дальнем обзоре. Эти измерения ограничены одним компьютером и не предсказывают производительность кампании с армиями и поселениями.
