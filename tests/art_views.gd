@@ -137,6 +137,29 @@ func footfalls(label: String,s: Array) -> void:
 		game.traces.advance(dt,s[0],s[2],game.frost,game.march.season)
 	print("STEP ",label," instances ",game.traces.used)
 
+func branch_masks() -> bool:
+	var leaves: Image=game.scenery.shader.get_shader_parameter("foliage").get_image()
+	var timber: Image=game.scenery.shader.get_shader_parameter("relief").get_image()
+	if leaves==null or timber==null or leaves.get_size()!=Vector2i(2048,2048) or timber.get_size()!=leaves.get_size(): return false
+	if leaves.is_compressed() and leaves.decompress()!=OK: return false
+	if timber.is_compressed() and timber.decompress()!=OK: return false
+	for i in range(3,9):
+		var green:=.0
+		var wood:=.0
+		var rough:=.0
+		var n:=0
+		for x in range((i%4)*512+16,(i%4+1)*512-16,4):
+			for y in range(floori(i/4.)*512+16,(floori(i/4.)+1)*512-16,4):
+				green+=leaves.get_pixel(x,y).a
+				var tone:=timber.get_pixel(x,y)
+				wood+=maxf(0.,(tone.a-.03137)*1.03239)
+				rough+=tone.b
+				n+=1
+		var ratio:=wood/maxf(.01,green)
+		print("Branch mask ",i," winter to spring ",ratio," roughness ",rough/n)
+		if ratio<.028 or ratio>.195 or rough/n<.663 or rough/n>.814: return false
+	return true
+
 func shoot() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.size()<4 or not args[0].is_valid_filename() or args[0].begins_with("."):
@@ -153,6 +176,10 @@ func shoot() -> void:
 	game.get_node("HUD").hide()
 	game.hidden_ui=true
 	await process_frame
+	if args.has("winter-willow") and not branch_masks():
+		push_error("Imported branch masks")
+		quit(1)
+		return
 	var cam: Camera3D=game.view
 	var viewport:=Vector2i(int(args[1]),int(args[2]))
 	root.size=viewport

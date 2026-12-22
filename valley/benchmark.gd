@@ -63,6 +63,13 @@ static func run(demo: Node) -> void:
 			await tree.process_frame
 			root.size=desired
 			await tree.process_frame
+	if OS.get_cmdline_user_args().has("--winter"):
+		demo.march.season=3
+		demo.winter=true
+		demo.frost=1.
+		demo.scenery.weather(-1.,3)
+		demo.places.art.weather(-1.,3,1.,0.,demo.view.size)
+		demo.show_detail()
 	await RenderingServer.frame_post_draw
 	var viewport := root.get_texture().get_image().get_size()
 	print("BENCH ", JSON.stringify({"version":Engine.get_version_info().string,
@@ -70,7 +77,7 @@ static func run(demo: Node) -> void:
 		"cpu":OS.get_processor_name(), "vsync":DisplayServer.window_get_vsync_mode(),
 		"fps_limit":Engine.max_fps, "width":viewport.x, "height":viewport.y,
 		"first_frame_ms":Time.get_ticks_msec(),"initial_width":initial.x,"initial_height":initial.y,
-		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d}))
+		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"winter":demo.winter}))
 	var motion:=OS.get_cmdline_user_args().has("--motion")
 	var stage:=-1
 	for level: int in VIEWS:
@@ -115,9 +122,11 @@ static func run(demo: Node) -> void:
 			result.peak_primitives=max_primitives
 		# Keep the GPU readback outside the timed interval.
 		var size:=root.get_texture().get_image().get_size()
+		result.frost=demo.frost
 		result.width=size.x
 		result.height=size.y
 		result.render_scale=root.scaling_3d_scale
 		print("FRAME ", JSON.stringify(result))
+	await demo.sounds.drain()
 	print("BENCH_DONE")
 	tree.quit(0)

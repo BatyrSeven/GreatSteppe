@@ -1,0 +1,202 @@
+23.12.2026. Winter foliage. First two FOLIAGE pairs use the standard alpha to coverage and plain cutout. Last pair uses projected twig widths and less wind drag. Same seed and fixed frame time in every pair.
+287FBD8A057571A92538593D396AD86FDC6194D92087A44B27E3EFA990B465D1 woods.glb
+Cover 0 1.0
+Cover 1 0.565
+Cover 2 0.576
+Branch fraction 3 0.1155
+Cover 3 0.481
+Branch fraction 4 0.0739
+Cover 4 0.467
+Branch fraction 5 0.0472
+Cover 5 0.408
+Branch fraction 6 0.1133
+Cover 6 0.49
+Branch fraction 7 0.1068
+Cover 7 0.54
+Branch fraction 8 0.1201
+Cover 8 0.48
+Cover 9 0.378
+Cover 10 0.317
+Cover 11 0.386
+Cover 12 0.45
+Cover 13 0.559
+Cover 14 0.642
+Cover 15 0.621
+thicket 2048 x 2048 RGBA
+veins 2048 x 2048 RGBA
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Cover 0 1.0
+Cover 1 0.565
+Cover 2 0.576
+Branch fraction 3 0.1155
+Cover 3 0.481
+Branch fraction 4 0.0739
+Cover 4 0.467
+Branch fraction 5 0.0472
+Cover 5 0.408
+Branch fraction 6 0.1133
+Cover 6 0.49
+Branch fraction 7 0.1068
+Cover 7 0.54
+Branch fraction 8 0.1201
+Cover 8 0.48
+Cover 9 0.378
+Cover 10 0.317
+Cover 11 0.386
+Cover 12 0.45
+Cover 13 0.559
+Cover 14 0.642
+Cover 15 0.621
+thicket 2048 x 2048 RGBA
+veins 2048 x 2048 RGBA
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh PineNear vertices 2529 triangles 2900 closed pieces 59
+Mesh PoplarNear vertices 1821 triangles 2508 closed pieces 43
+Mesh WillowNear vertices 2366 triangles 3198 closed pieces 36
+Mesh AppleNear vertices 1808 triangles 2622 closed pieces 36
+Mesh ShrubNear vertices 117 triangles 104 closed pieces 0
+Mesh RushNear vertices 36 triangles 24 closed pieces 0
+Mesh FlowersNear vertices 16 triangles 8 closed pieces 0
+Mesh GrassNear vertices 16 triangles 8 closed pieces 0
+Mesh PineVillage vertices 628 triangles 358 closed pieces 1
+Mesh PoplarVillage vertices 328 triangles 208 closed pieces 1
+Mesh WillowVillage vertices 654 triangles 550 closed pieces 11
+Mesh AppleVillage vertices 566 triangles 506 closed pieces 11
+Mesh ShrubVillage vertices 32 triangles 16 closed pieces 0
+Mesh RushVillage vertices 16 triangles 8 closed pieces 0
+Mesh FlowersVillage vertices 12 triangles 6 closed pieces 0
+Mesh GrassVillage vertices 12 triangles 6 closed pieces 0
+Mesh PineFar vertices 28 triangles 14 closed pieces 0
+Mesh PoplarFar vertices 28 triangles 14 closed pieces 0
+Mesh WillowFar vertices 28 triangles 14 closed pieces 0
+Mesh AppleFar vertices 28 triangles 14 closed pieces 0
+Mesh ShrubFar vertices 12 triangles 6 closed pieces 0
+Mesh RushFar vertices 8 triangles 4 closed pieces 0
+Mesh FlowersFar vertices 8 triangles 4 closed pieces 0
+Mesh GrassFar vertices 8 triangles 4 closed pieces 0
+
+woods 875792 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh PineNear vertices 2529 triangles 2900 closed pieces 59
+Mesh PoplarNear vertices 1821 triangles 2508 closed pieces 43
+Mesh WillowNear vertices 2366 triangles 3198 closed pieces 36
+Mesh AppleNear vertices 1808 triangles 2622 closed pieces 36
+Mesh ShrubNear vertices 117 triangles 104 closed pieces 0
+Mesh RushNear vertices 36 triangles 24 closed pieces 0
+Mesh FlowersNear vertices 16 triangles 8 closed pieces 0
+Mesh GrassNear vertices 16 triangles 8 closed pieces 0
+Mesh PineVillage vertices 628 triangles 358 closed pieces 1
+Mesh PoplarVillage vertices 328 triangles 208 closed pieces 1
+Mesh WillowVillage vertices 654 triangles 550 closed pieces 11
+Mesh AppleVillage vertices 566 triangles 506 closed pieces 11
+Mesh ShrubVillage vertices 32 triangles 16 closed pieces 0
+Mesh RushVillage vertices 16 triangles 8 closed pieces 0
+Mesh FlowersVillage vertices 12 triangles 6 closed pieces 0
+Mesh GrassVillage vertices 12 triangles 6 closed pieces 0
+Mesh PineFar vertices 28 triangles 14 closed pieces 0
+Mesh PoplarFar vertices 28 triangles 14 closed pieces 0
+Mesh WillowFar vertices 28 triangles 14 closed pieces 0
+Mesh AppleFar vertices 28 triangles 14 closed pieces 0
+Mesh ShrubFar vertices 12 triangles 6 closed pieces 0
+Mesh RushFar vertices 8 triangles 4 closed pieces 0
+Mesh FlowersFar vertices 8 triangles 4 closed pieces 0
+Mesh GrassFar vertices 8 triangles 4 closed pieces 0
+
+woods 875792 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 219723, occupied forest zones 36, max elevation error 0.00002035230136, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Basket grip 0.00133065390401. Clay gap error 0.00152824207211. Foot slip, walk 0.00099960400257 and turn 0.00055155903101
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 0: 89, 1: 54, 4: 25, 3: 67, 2: 5 }
+Duel win false unfit false ms 30.305 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 24.639 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.233 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 24.435 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 2958 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+FOLIAGE {"dark_fraction":0.516915693647338,"frames":46,"large_steps":2691,"msaa":1,"pixels":1819080,"rms_green":3.09228055384409,"winter":true}
+FOLIAGE {"dark_fraction":0.636534402005409,"frames":46,"large_steps":1543,"msaa":1,"pixels":1819080,"rms_green":2.71518617509612,"winter":false}
+FOLIAGE DONE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+FOLIAGE {"dark_fraction":0.516915693647338,"frames":46,"large_steps":2691,"msaa":1,"pixels":1819080,"rms_green":3.09228055384409,"winter":true}
+FOLIAGE {"dark_fraction":0.636534402005409,"frames":46,"large_steps":1543,"msaa":1,"pixels":1819080,"rms_green":2.71518617509612,"winter":false}
+FOLIAGE DONE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+FOLIAGE {"dark_fraction":0.589583745629659,"frames":46,"large_steps":1345,"msaa":1,"pixels":1819080,"rms_green":2.22853522825729,"winter":true}
+FOLIAGE {"dark_fraction":0.636534402005409,"frames":46,"large_steps":1543,"msaa":1,"pixels":1819080,"rms_green":2.71518617509612,"winter":false}
+FOLIAGE DONE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+Branch mask 3 winter to spring 0.11437395104374 roughness 0.75148966622849
+Branch mask 4 winter to spring 0.07349523376264 roughness 0.75064979699337
+Branch mask 5 winter to spring 0.04495801033618 roughness 0.74975001490985
+Branch mask 6 winter to spring 0.11308188054295 roughness 0.74808470997959
+Branch mask 7 winter to spring 0.10671415501106 roughness 0.75893928450843
+Branch mask 8 winter to spring 0.120432669459 roughness 0.74925518923129
+LOOK winter-willow (1920, 1080) draws 117 primitives 4159036
+LOOK winter-valley (1920, 1080) draws 329 primitives 4797660
+LOOK winter-far (1920, 1080) draws 83 primitives 2991580
+STEP winter-ride instances 22
+LOOK winter-ride (1920, 1080) draws 122 primitives 3917724
+LOOK willow (1920, 1080) draws 108 primitives 3763560
+LOOK autumn-willow (1920, 1080) draws 113 primitives 4021740
+LOOK forest-ride (1920, 1080) draws 115 primitives 3715518
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+Branch mask 3 winter to spring 0.11437395104374 roughness 0.75148966622849
+Branch mask 4 winter to spring 0.07349523376264 roughness 0.75064979699337
+Branch mask 5 winter to spring 0.04495801033618 roughness 0.74975001490985
+Branch mask 6 winter to spring 0.11308188054295 roughness 0.74808470997959
+Branch mask 7 winter to spring 0.10671415501106 roughness 0.75893928450843
+Branch mask 8 winter to spring 0.120432669459 roughness 0.74925518923129
+LOOK winter-willow (3840, 2160) draws 117 primitives 4159036
+LOOK winter-far (3840, 2160) draws 83 primitives 2991580
+LOOK winter-valley (3840, 2160) draws 343 primitives 5450304
+LOOK autumn-willow (3840, 2160) draws 113 primitives 4021740
+LOOK willow (3840, 2160) draws 108 primitives 3763560
+STUDIO COMPLETE

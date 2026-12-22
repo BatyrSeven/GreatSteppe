@@ -11,6 +11,7 @@ param(
     [ValidatePattern('^\d+x\d+$')][string] $Resolution = '1920x1080',
     [ValidateRange(1,12)][int] $Repeats = 3,
     [switch] $Motion,
+    [switch] $Winter,
     [ValidateRange(1,200)][double] $BudgetMs = 16.67
 )
 $ErrorActionPreference='Stop'
@@ -19,6 +20,7 @@ $hash = (Get-FileHash -LiteralPath $exe.FullName).Hash
 $builds = Join-Path (Split-Path -Parent $PSScriptRoot) 'builds'
 [void][IO.Directory]::CreateDirectory($builds)
 $base = Join-Path $builds ("perf-{0}-{1}-{2}-{3}" -f $exe.BaseName,$Resolution,(Get-Date -Format yyyyMMdd-HHmmss),$PID)
+if ($Winter) { $base += '-winter' }
 $expected='valley,near,atlas,region'
 if ($Motion) {
     $base += '-motion'
@@ -30,6 +32,7 @@ foreach ($i in 1..$Repeats) {
     $arguments = @('--windowed','--resolution',$Resolution,'--disable-vsync','--max-fps','0',
         '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark',"--measure-size=$Resolution")
     if ($Motion) { $arguments += '--motion' }
+    if ($Winter) { $arguments += '--winter' }
     $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
     try {
         $peak = 0L
@@ -56,6 +59,9 @@ foreach ($i in 1..$Repeats) {
         }
         if ($null -ne $device.render_scale -and ($device.render_scale -ne 1 -or ($samples | Where-Object { "$($_.width)x$($_.height)" -ne $Resolution -or $_.render_scale -ne 1 }))) {
             throw "Unexpected scaling or resize during measurement. See $log"
+        }
+        if ($Winter -and (!$device.winter -or ($samples | Where-Object { $_.frost -ne 1 }))) {
+            throw "Missing winter conditions. See $log"
         }
         if ($Motion -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
             throw "Missing motion diagnostics. See $log"

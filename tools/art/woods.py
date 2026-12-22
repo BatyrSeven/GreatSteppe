@@ -6,7 +6,7 @@ import sys
 
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
-from atelier import bpy, Sculpt, Vector, UP, ORIGIN, begin, export, uv, scale_tint, DEST
+from atelier import bpy, Sculpt, Vector, UP, ORIGIN, begin, export, uv, scale_tint, DEST, frame, unit_circle, RIGHT
 from grove_maps import (BARK, BOUGH, BRUSH, UPRIGHT, CASCADE, WISP, TWIG, BLOSSOM,
                         SCRUB, REED, POPPY, PLUME, SPRUCE, SPIRE, CURTAIN, ORCHARD)
 
@@ -34,9 +34,15 @@ def preview():
     normal=tree.nodes.new("ShaderNodeNormalMap")
     normal.location=(-365,-68)
     link=tree.links.new
-    link(veins.outputs["Color"],normal.inputs["Color"])
+    channels=tree.nodes.new("ShaderNodeSeparateColor")
+    packed=tree.nodes.new("ShaderNodeCombineColor")
+    packed.inputs["Blue"].default_value=1.
+    link(veins.outputs["Color"],channels.inputs["Color"])
+    for channel in ("Red","Green"):
+        link(channels.outputs[channel],packed.inputs[channel])
+    link(packed.outputs["Color"],normal.inputs["Color"])
     link(normal.outputs["Normal"],bsdf.inputs["Normal"])
-    link(veins.outputs["Alpha"],bsdf.inputs["Roughness"])
+    link(channels.outputs["Blue"],bsdf.inputs["Roughness"])
     link(leaves.outputs["Color"],bsdf.inputs["Base Color"])
     link(leaves.outputs["Alpha"],bsdf.inputs["Alpha"])
     return mat
@@ -87,6 +93,44 @@ class Plant(Sculpt):
             arm=direction(i*tau/4.+.22)
             self.spray(top,UP*(height*.624),arm*(width*.423)+UP*(height*cap),arm.cross(UP),width*.623)
 
+    def limb(self,path,radii,color,n,steps):
+        # A parallel-transport frame follows each stem. Interpolate the
+        # centreline through the real fork points, avoiding a kink at the crotch.
+        if self.level:
+            return self.pipe(path,radii,BARK,color,n)
+        points=[]
+        widths=[]
+        for i in range(len(path)-1):
+            start,end=path[i:i+2]
+            left=path[max(0,i-1)]
+            right=path[min(len(path)-1,i+2)]
+            length=(end-start).length
+            m0=(end-left).normalized()*length
+            m1=(right-start).normalized()*length
+            for j in range(steps):
+                t=j/steps
+                centre=start.lerp(end,t*t*(3.-2.*t))
+                points.append(centre+t*(1.-t)*((1.-t)*m0-t*m1))
+                widths.append(radii[i]+t*(radii[i+1]-radii[i]))
+        points.append(path[-1])
+        widths.append(radii[-1])
+        axis=RIGHT
+        rings=[]
+        arc=[0.]
+        for i,p in enumerate(points):
+            tangent=points[min(len(points)-1,i+1)]-points[max(0,i-1)]
+            mat=frame(tangent,axis)
+            axis=mat@RIGHT
+            ring=[]
+            if i: arc.append(arc[-1]+(p-points[i-1]).length)
+            for j,(x,z) in enumerate(unit_circle(n)):
+                a=tau*j/n
+                ridge=.058*sin(4.*a+p.y*2.26)+.049*sin(3.*a-p.y+2.*p.z)+.048*cos(7.*a-.74*p.y)
+                w=widths[i]*(1.+ridge)
+                ring.append(p+mat@Vector((x*w,0.,z*w)))
+            rings.append(ring)
+        self.skin(rings,BARK,color,heights=[i/arc[-1] for i in arc])
+
     def roots(self,radius,x=0.,z=0.):
         if self.level: return
         for i in range(5):
@@ -101,7 +145,7 @@ def pine(m):
     if m.level==2:
         return m.far(SPRUCE,2.15,3.48,BOUGH,-.071)
     rnd=m.rand
-    m.pipe([UP*h for h in [-.44,.16,1.11,2.47,3.11]],[.157,.124,.082,.039,.016],BARK,.78,6 if m.level else 9)
+    m.limb([UP*h for h in [-.44,.16,1.11,2.47,3.11]],[.157,.124,.082,.039,.016],.78,6 if m.level else 11,3)
     m.roots(.102)
     for layer in range(10):
         h=.874+layer*.239
@@ -136,8 +180,8 @@ def poplar(m):
     if m.level==2:
         return m.far(SPIRE,1.33,4.29,UPRIGHT,.16)
     rnd=m.rand
-    m.pipe([Vector(p) for p in [(0,-.38,0),(0,.2,0),(.074,1.6,-.019),(.056,2.24,.037),(-.025,3.96,.07)]],
-           [.155,.108,.071,.053,.016],BARK,(.88,.939,.984),6 if m.level else 9)
+    m.limb([Vector(p) for p in [(0,-.38,0),(0,.2,0),(.074,1.6,-.019),(.056,2.24,.037),(-.025,3.96,.07)]],
+           [.155,.108,.071,.053,.016],(.88,.939,.984),6 if m.level else 11,3)
     m.roots(.082)
     for j in range(37):
         f=j/37.
@@ -151,7 +195,7 @@ def poplar(m):
         joint=start+axis*.506+bow*.63
         tint=rnd(.694,1.076)
         if not m.level:
-            m.pipe([start,joint,start+axis*.87],[.036,.021,.004],BARK,.95,4)
+            m.limb([start,joint,start+axis*.87],[.032,.018,.004],.95,4,2)
         m.spray(UPRIGHT,start,axis,side,.653,bow,.101,tint)
         for s in (-1,1):
             if m.level and s<0: continue
@@ -166,7 +210,7 @@ def orchard(m,willow):
     k=1. if willow else .837
     trunk=[Vector(p)*k for p in [(.042,-.454,.064),(0,.114,0),(-.145,.566,.013),
                                   (-.068,.864,-.058),(.097,1.231,.039),(-.081,1.805,.066)]]
-    m.pipe(trunk,[i*k for i in [.232,.209,.147,.134,.093,.038]],BARK,.95,6 if m.level else 11)
+    m.limb(trunk,[i*k for i in [.232,.189,.135,.118,.085,.035]],.95,6 if m.level else 13,3)
     m.roots(.116*k)
     for i in range(10):
         angle=2.399*i+rnd(-.23,.211)
@@ -181,7 +225,7 @@ def orchard(m,willow):
         if m.level:
             m.pipe([root,elbow,tip],[.072*k,.052*k,.011*k],BARK,.81,4)
         else:
-            m.pipe([root,elbow,joint,tip],[.091*k,.066*k,.042*k,.014*k],BARK,.81,6)
+            m.limb([root,elbow,joint,tip],[.074*k,.052*k,.031*k,.012*k],.912,6,3)
         for j in (-1,0,1):
             limb=tip if j==0 else joint+side*j*rnd(.17,.338)+UP*rnd(-.13,.175)
             if j and not m.level: m.pole(joint,limb,.034*k,BARK,.89,4,.009)

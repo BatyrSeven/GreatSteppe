@@ -623,14 +623,14 @@
       "path": "valley/art/workshop/woods.glb",
       "role": "Schrenk-like spruce, poplar, willow, apple and four understorey types",
       "status": "tested in Godot",
-      "sha256": "13C792FB9F20988D10DE99297B795EA697B54746F9A49FBF7C02FEF3A3C0E826",
-      "bytes": 760284,
+      "sha256": "287FBD8A057571A92538593D396AD86FDC6194D92087A44B27E3EFA990B465D1",
+      "bytes": 875792,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
           "AppleFar": 14,
-          "AppleNear": 1618,
+          "AppleNear": 2622,
           "AppleVillage": 506,
           "FlowersFar": 4,
           "FlowersNear": 8,
@@ -639,10 +639,10 @@
           "GrassNear": 8,
           "GrassVillage": 6,
           "PineFar": 14,
-          "PineNear": 2704,
+          "PineNear": 2900,
           "PineVillage": 358,
           "PoplarFar": 14,
-          "PoplarNear": 1720,
+          "PoplarNear": 2508,
           "PoplarVillage": 208,
           "RushFar": 4,
           "RushNear": 24,
@@ -651,10 +651,10 @@
           "ShrubNear": 104,
           "ShrubVillage": 16,
           "WillowFar": 14,
-          "WillowNear": 2194,
+          "WillowNear": 3198,
           "WillowVillage": 550
         },
-        "cutouts": "open two-sided leaf clusters only. Closed boles and main branches"
+        "cutouts": "Two-sided leaf clusters with separate winter branch masks. Closed trunks and main branches, cubic Hermite interpolation near camera."
       },
       "visual_locks": [
         "scale",
@@ -676,7 +676,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-groves.txt"
+        "evidence": "docs/qa/v700-twigs.txt"
       }
     },
     {
@@ -764,10 +764,10 @@
     {
       "id": "veins-png",
       "path": "valley/art/workshop/veins.png",
-      "role": "Leaf detail. Normal RGB and roughness A",
+      "role": "Leaf relief. RG tangent slopes, B roughness, A winter branches",
       "status": "tested in Godot",
-      "sha256": "22B5FF672ACB7AF28AF915D68D517792922C31539A6792C174F4151D7042922F",
-      "bytes": 5313370,
+      "sha256": "7C8EAC6BF83FA48EFAE282168BFFDFC10F649DC775A17C069C84E77E191CAC7A",
+      "bytes": 5382998,
       "technical": {
         "format": "RGBA8",
         "pixels": [
@@ -798,7 +798,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-groves.txt"
+        "evidence": "docs/qa/v700-twigs.txt"
       }
     },
     {

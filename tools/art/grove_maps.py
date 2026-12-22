@@ -39,6 +39,8 @@ class Garden:
         self.rng=Random(6051+kind*157)
         self.mask=np.zeros((SIDE,SIDE,4),dtype='f')
         self.bump=np.zeros((SIDE,SIDE),dtype='f')
+        self.branches=np.zeros((SIDE,SIDE),dtype='f')
+        self.branch=True
 
     def stroke(self,a,b,rad,c,end=None,leaf=False,vein=True):
         # Local distance to a tapered branch or a pointed leaf. All coordinates
@@ -67,6 +69,10 @@ class Garden:
             radius=rad if end is None else rad+(end-rad)*np.clip(t,0.,1.)
         inside=np.minimum((radius-np.abs(perp)),np.minimum(t,1.-t)*length)
         alpha=np.clip(.63+inside*SIDE,0.,1.)
+        if not leaf and self.branch and (end is not None or self.kind>=SPIRE):
+            # Save the branch even where the summer pass will cover it in leaves.
+            bark=np.clip(.57+(inside+.00121)*SIDE,0.,1.)
+            np.maximum(self.branches[area],bark,out=self.branches[area])
         patch=self.mask[area]
         full=alpha+patch[:,:,3]*(1.-alpha)
         amount=alpha/np.maximum(.0001,full)
@@ -125,6 +131,7 @@ class Garden:
             main.append(p)
             pos=p
         for i in range(17):
+            self.branch=(i%3==0)
             t=i/17.
             base=blend(main[1+int(t*5)],main[2+int(t*5)],(t*5)%1.)
             side=1. if i%2 else -1.
@@ -138,6 +145,7 @@ class Garden:
                 high=rnd.uniform(.027,.178) if straight or j else rnd.uniform(-.097,.052)
                 self.twig(s,along(s,.115*side,min(.93-s[1],high)),.004,kind,flowers,rnd.uniform(.676,1.024))
             self.twig(joint,tip,.005,kind,flowers,1.071)
+        self.branch=True
         self.twig(main[-2],(.493,.918),.006,kind,flowers)
 
 
@@ -156,6 +164,7 @@ class Garden:
         rnd=self.rng
         count=14 if self.kind==CASCADE else 8
         for j in range(count):
+            self.branch=(j%4==0 or j==5)
             t=((j*5)%count-rnd.uniform(.05,.86))/count
             start=(.5+(t-.5)*.392,rnd.uniform(-.052,.126))
             end=(.113+t*.811,rnd.uniform(.614,.925))
@@ -164,6 +173,7 @@ class Garden:
             self.stroke((.51,0.),start,.007,BASE,end=.0033)
             self.tassel(start,ctrl,tone(base,.727),.0127)
             self.tassel(ctrl,end,tone(base,1.137),.0114)
+            self.branch=False
             self.tassel(blend(start,ctrl,.74),blend(ctrl,end,.684),base,.0121)
 
     def needles(self,a,b,hue,s=1.):
@@ -268,7 +278,14 @@ class Garden:
         dy=(np.roll(self.bump,-1,0)-np.roll(self.bump,1,0))*.421
         n=np.dstack((dx,dy,np.ones_like(dx)))/np.sqrt(dx*dx+dy*dy+1.)[:,:,None]
         rough=.744+.082*noise(u,v,19,28,self.kind+1465)
-        normal=np.dstack((n*127.5+127.5,rough*255.))
+        # Reconstruct tangent Z in Godot. Keep the detailed twig mask in
+        # BC3's separate alpha plane. Avoid all-zero blocks with no colour.
+        branch=np.minimum(self.branches,self.mask[:,:,3])
+        normal=np.dstack((n[:,:,:2]*127.5+127.5,rough*255.,8.+247.*branch))
+        if self.kind in (UPRIGHT,TWIG,BLOSSOM,SCRUB,CASCADE,WISP):
+            fraction=branch.mean()/self.mask[:,:,3].mean()
+            print("Branch fraction",self.kind,round(float(fraction),4))
+            assert .025<fraction<.65
         visible=self.mask[:,:,3].mean()
         assert visible>.128, (self.kind,visible)
         print("Cover",self.kind,round(float(visible),3))

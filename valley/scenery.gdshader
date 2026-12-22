@@ -23,7 +23,7 @@ void vertex() {
 	tile=cell.y*4+cell.x;
 	screen=(tile<8 || tile>11) ? company_cover(pivot,1.96) : 0.;
 	dye=fract(sin(dot(pivot,vec2(.433,1.768)))*398.23);
-	float tip=fract(UV.y*4.);
+	float tip=1.-fract(UV.y*4.);
 	float tuft=float(tile>=8 && tile<12);
 	float leaf=float(tile!=0);
 	float phase=dot(pivot,vec2(.471,.96));
@@ -31,7 +31,16 @@ void vertex() {
 	float sweep=sin(phase*1.6+TIME*2.79+VERTEX.x*.37);
 	vec2 tangent=vec2(MODEL_MATRIX[0].x,MODEL_MATRIX[2].x);
 	float flex=max(0.,VERTEX.y)*breeze*.012+leaf*tip*(.021+tuft*.049)*sweep;
-	if (tile==10 || tile==11 || tile==8) VERTEX.y*=mix(1.,.175,frost)*meadow*(1.-.896*atlas);
+	if (tile==10 || tile==11) {
+		// Short stalks sink under drifting snow. Only the heads of dry grass protrude.
+		float buried=(tile==10 ? .86 : mix(.19,.66,dye))*frost;
+		VERTEX.y=(VERTEX.y-buried)*meadow*(1.-.896*atlas);
+		VERTEX.xz*=1.-.24*frost;
+		flex*=1.-.56*frost;
+	}
+	if (tile==8) VERTEX.y=(VERTEX.y-.19*frost)*meadow*(1.-.77*atlas);
+	// A leafless crown catches less wind, the smaller branch stays attached.
+	if (tile<9) flex*=1.-.538*frost*float(tile>=3);
 	VERTEX.xz+=tangent*flex*(1.-.81*atlas);
 	if (tile!=0) {
 		vec3 axis=vec3(VERTEX.x, mix(.456+.22*VERTEX.y,.492,tuft), VERTEX.z);
@@ -55,9 +64,19 @@ void fragment() {
 	float stem=float(tile==0);
 	float winter=frost*deciduous;
 	float herb=float(tile>=8 && tile<=11);
-	float threshold=mix(.498,.419,small)+winter*(.167+.095*small)+herb*.078;
+	float threshold=mix(.498,.419,small)+winter*(.11+.051*small)+herb*.078;
+	float bare=frost*float(tile>=3 && tile<=8);
+	float wood=clamp((map.a-.03137)*1.03239,0.,1.);
+	float drop=smoothstep(dye*.36,.57+dye*.42,bare);
+	float cover=mix(leaf.a,wood,drop);
+	threshold=mix(threshold,mix(.362,.217,small),drop);
+	// Sparse twigs can occupy less than a pixel. Keep the denser mip silhouette.
+	float distance_loss=clamp((span-1.5)/17.,0.,1.);
+	threshold*=1.-distance_loss*.51*drop;
+	// Projected hanging twigs need a little extra width below one pixel.
+	if (tile==4 || tile==5) threshold*=1.-.39*drop*smoothstep(1.9,8.4,span);
 	float stipple=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
-	if(leaf.a<threshold || stipple<smoothstep(.11,.731,screen)) discard;
+	if(cover<threshold || stipple<smoothstep(.11,.731,screen)) discard;
 	if (!FRONT_FACING && tile!=0) NORMAL=-NORMAL;
 	vec3 color=leaf.rgb*mix(COLOR.rgb,vec3(1.),.29+herb*.653);
 	float pink=smoothstep(.07,.193,leaf.r-leaf.g)*float(tile==7 || tile==15 || tile==10);
@@ -70,6 +89,8 @@ void fragment() {
 	color=mix(color,brightness*ochre,autumn*deciduous*.954);
 	float snow=clamp(frost*(.221+.554*top-.216*stem+.286*(map.g-.5)),0.,1.);
 	color=mix(color,vec3(.343,.287,.212)*(.482+brightness),winter*.984);
+	color=mix(color,vec3(.199,.14,.102)*(.493+.639*dye),drop);
+	snow*=1.-drop*.23;
 	color=mix(color,vec3(.613,.643,.687)*(.687+brightness*.63),snow);
 	ALBEDO=mix(color*.945,color*vec3(.571,.556,.531)+vec3(.235,.196,.143),atlas*.83);
 	vec3 grass=mix(vec3(.454,.443,.213),vec3(.631,.623,.272),dye);
@@ -80,13 +101,13 @@ void fragment() {
 	} else if (tile==10) {
 		ALBEDO=mix(mix(ALBEDO,grass,.681),leaf.rgb,pink*bloom);
 	}
-	if (tile>=8 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
+	if (tile>=9 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
 	float cartography=smoothstep(.25,.95,atlas)*mix(.114,.957,small*small);
 	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),
 		vec3(.57,.506,.314)*(.899+.338*brightness),cartography);
 	ALBEDO*=1.-cartography;
-	NORMAL_MAP=map.rgb;
+	NORMAL_MAP=vec3(map.rg,1.);
 	NORMAL_MAP_DEPTH=.39*(1.-.63*small);
-	ROUGHNESS=mix(map.a,.902,snow);
+	ROUGHNESS=mix(map.b,.902,snow);
 	SPECULAR=.242;
 }
