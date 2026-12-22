@@ -10,6 +10,7 @@ param(
     [Parameter(Mandatory)][string] $Executable,
     [ValidatePattern('^\d+x\d+$')][string] $Resolution = '1920x1080',
     [ValidateRange(1,12)][int] $Repeats = 3,
+    [switch] $Motion,
     [ValidateRange(1,200)][double] $BudgetMs = 16.67
 )
 $ErrorActionPreference='Stop'
@@ -18,11 +19,17 @@ $hash = (Get-FileHash -LiteralPath $exe.FullName).Hash
 $builds = Join-Path (Split-Path -Parent $PSScriptRoot) 'builds'
 [void][IO.Directory]::CreateDirectory($builds)
 $base = Join-Path $builds ("perf-{0}-{1}-{2}-{3}" -f $exe.BaseName,$Resolution,(Get-Date -Format yyyyMMdd-HHmmss),$PID)
+$expected='valley,near,atlas,region'
+if ($Motion) {
+    $base += '-motion'
+    $expected='orbit,ascend,survey,descend'
+}
 $trials = @()
 foreach ($i in 1..$Repeats) {
     $log = "$base-$i.log"
     $arguments = @('--windowed','--resolution',$Resolution,'--disable-vsync','--max-fps','0',
         '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark')
+    if ($Motion) { $arguments += '--motion' }
     $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
     try {
         $peak = 0L
@@ -44,8 +51,11 @@ foreach ($i in 1..$Repeats) {
         if ($device.debug -or $device.vsync -ne 0 -or $device.fps_limit -ne 0 -or "$($device.width)x$($device.height)" -ne $Resolution) {
             throw "Unexpected debug mode, frame cap, VSync or resolution. See $log"
         }
-        if (($samples.view -join ',') -ne 'valley,near,atlas,region' -or ($samples | Where-Object { $_.frames -ne 240 -or $_.p95 -le 0 -or $_.draws -le 0 })) {
+        if (($samples.view -join ',') -ne $expected -or ($samples | Where-Object { $_.frames -ne 240 -or $_.p95 -le 0 -or $_.draws -le 0 })) {
             throw "Missing frames, draws or views. See $log"
+        }
+        if ($Motion -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
+            throw "Missing motion diagnostics. See $log"
         }
         $trials += @{ run=$i; device=$device; samples=$samples; peak_working_set=$peak }
         $samples | Format-Table -Property view,avg,p95,p99,worst,draws,primitives,over_60
