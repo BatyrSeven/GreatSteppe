@@ -977,6 +977,83 @@ func frontier_check() -> void:
 	key(KEY_ESCAPE)
 	print("Regional contracts, siege, separate garrisons, ledger, migration and clan alert checked")
 
+func unions_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.land_window
+	m.campaign(1223)
+	var land:=m.realm.lands
+	demo.columns.refresh()
+	demo.sync()
+	key(KEY_F6)
+	button_in(win.panel,"Жузы")
+	if not verify(win.councils and not land.unions,"No unions at start"): return
+	await shot("councils")
+	key(KEY_PAGEDOWN)
+	if not verify(win.regions.zone==1,"Scroll assemblies"): return
+	if not tagged(win.panel,"union",0) or not tagged(win.panel,"family",27): return
+	if not tagged(win.panel,"treaty","envoy") or not tagged(win.panel,"land",28) or not tagged(win.panel,"treaty","envoy"): return
+	key(KEY_ESCAPE)
+	for i in 8:
+		key(KEY_T)
+		if demo.turn_show.visible: key(KEY_SPACE)
+		if not await until(func(): return not m.ending,"Skip other turns"): return
+		if not land.seats[27].known: continue
+		key(KEY_F6)
+		for id: int in [27,28]:
+			if not land.seats[id].known or land.hands(id): continue
+			if not tagged(win.panel,"land",id): return
+			if land.relation(id)<55 and not tagged(win.panel,"treaty","gift"): return
+			if land.relation(id)>=55 and not tagged(win.panel,"treaty","oath"): return
+		if land.hands(27) and land.hands(28): break
+		key(KEY_ESCAPE)
+	if not verify(win.visible and land.hands(27) and land.hands(28),"Diplomacy from clean start"): return
+	button_in(win.panel,"Жузы")
+	if not tagged(win.panel,"decree","delegate27"): return
+	await shot("founding")
+	button_in(win.panel,"Отмена")
+	if not verify(not land.unions,"Reject founding"): return
+	if not tagged(win.panel,"decree","delegate27"): return
+	button_in(win.panel,"Подтвердить   ·   18")
+	if not verify(land.unions.has(0),"Delegate to chosen family"): return
+	await shot("elders")
+	var n:=m.total()
+	var g: Dictionary=land.unions[0]
+	if not tagged(win.panel,"decree","levy"): return
+	await shot("muster")
+	button_in(win.panel,"Подтвердить   ·   6")
+	if not verify(not win.visible and m.selected>0 and m.forces[m.selected].plan and m.total()==n,"Show marching orders"): return
+	var id:=m.selected
+	var start: Vector2=m.forces[id].p
+	var target: int=m.forces[id].plan.join
+	await shot("banners")
+	for column in [id,target]:
+		if not verify(demo.orders.badges.has(column),"Both levies have badges"): return
+		var badge: Rect2=demo.orders.badges[column]
+		verify(root.get_visible_rect().encloses(badge) and not badge.intersects(demo.detail.get_rect()),"Levy is in view and outside the roster")
+	key(KEY_T)
+	key(KEY_SPACE)
+	verify(m.forces[id].p==start and m.forces.has(target),"Muster can be redirected")
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not await until(func(): return not m.ending and not m.forces.has(target),"Join after second turn"): return
+	verify(m.forces[id].rows.size()==2 and m.forces[id].source==27 and m.total()==n,"Single troop ledger after assembly")
+	demo.orders.choose(id,true)
+	await shot("combined")
+	# Inject pressure only after the ordinary diplomacy and reassembly have completed.
+	g.influence=98
+	g.tension=69
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not verify(g.warning>=0 and demo.orders.land_alert==27,"Split warning"): return
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(win.visible and win.councils and win.regions.zone==0,"Council from split alert"): return
+	await shot("breakaway")
+	if not tagged(win.panel,"decree","mediate"): return
+	verify(g.warning<0 and demo.orders.land_alert<0,"Mediate before breakaway")
+	await shot("mediation")
+	key(KEY_ESCAPE)
+	print("Founded from a new campaign in season ",g.established,", joined both banners and prevented a split")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1010,6 +1087,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--lands"):
 		await frontier_check()
 		print("Lands captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--unions"):
+		await unions_check()
+		print("Unions captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

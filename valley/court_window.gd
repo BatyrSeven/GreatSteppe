@@ -202,6 +202,7 @@ func vote(f: Dictionary) -> void:
 	line(effects,386,491,679,29,16,game.TEXT)
 	var text: String="Авторитет %+d."%f.authority
 	if f.dispute and not sim.realm.owned: text+=" Отношения с Аккалой −10."
+	if sim.realm.lands.unions: text+=" Недовольство жузов "+("+20." if f.dispute else "−8.")
 	if f.error: text=f.error
 	line(text,386,523,679,30,16,game.RED if f.error else game.MUTED)
 	game.button(panel,"Провозгласить ханом",385,575,326,49,elect.bind(false),"","gold",f.error,not f.error.is_empty())
@@ -209,7 +210,7 @@ func vote(f: Dictionary) -> void:
 		var b:=court.forecast(sim,target,true)
 		var hint: String="Авторитет %+d. Преданность соперников %+d. Бозтау %+d. Договоры сохраняются."%[b.authority,b.critics,b.tribe]
 		game.button(panel,"Примирить дома   ·   24",725,575,339,49,elect.bind(true),"","active",b.error if b.error else hint,not b.error.is_empty())
-		line("С примирением   ·   авторитет %+d, противники %+d"%[b.authority,b.critics]+(", Бозтау %+d"%b.tribe if b.tribe else ""),386,624,679,22,14,game.MUTED)
+		line("С примирением   ·   авторитет %+d, противники %+d"%[b.authority,b.critics]+(", Бозтау %+d"%b.tribe if b.tribe else "")+(", жузы −8" if sim.realm.lands.unions else ""),386,624,679,22,14,game.MUTED)
 
 func advisers() -> void:
 	var people: Array=sim.leaders.people

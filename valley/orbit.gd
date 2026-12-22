@@ -69,6 +69,19 @@ func preset(level: int, instant:=false) -> void:
 		focus=goal
 		aim()
 
+# A call to arms starts with two distant standards. Frame the actual route,
+# leaving room for the roster and badges even after rotating the map.
+func frame_march(line: PackedVector2Array,sidebar: float) -> void:
+	if line.is_empty(): return
+	preset(2)
+	var viewport:=get_viewport().get_visible_rect().size
+	var bounds:=Rect2(line[0].rotated(yaw_goal),Vector2.ZERO)
+	for point in line: bounds=bounds.expand(point.rotated(yaw_goal))
+	var horizontal:=bounds.size.x*viewport.y/maxf(1.,viewport.x-sidebar-250.)
+	var vertical:=(bounds.size.y+16.)*viewport.y/maxf(1.,viewport.y-325.)
+	zoom_goal=clampf(maxf(horizontal,vertical),95.,476.)
+	goal=(bounds.get_center()-Vector2(zoom_goal*sidebar*.5/viewport.y,3.)).rotated(-yaw_goal)
+
 func home() -> void:
 	goal=Vector2(0,-15)
 	yaw_goal=0

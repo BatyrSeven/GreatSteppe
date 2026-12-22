@@ -131,7 +131,7 @@ func refresh_alert(q: Dictionary) -> void:
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
 	land_alert=r.lands.danger(sim)
-	if land_alert>=0: risks.insert(0,March.Frontier.name_of(land_alert)+" уходит · F6")
+	if land_alert>=0: risks.insert(0,"Риск раскола · F6" if March.Frontier.Unions.danger(sim)>=0 else March.Frontier.name_of(land_alert)+" уходит · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
@@ -327,6 +327,7 @@ func army_controls(host: Panel) -> void:
 	var name_text: String="Дозор Аккалы" if not mine else ("Войско хана" if u.foot and u.horse else ("Пехота хана" if u.foot else "Конница хана"))
 	var captain:=sim.leaders.leading(u)
 	if u.leader>=0: name_text=captain.army
+	elif Columns.banner_id(u) in March.World.KIN: name_text="Конница  ·  "+March.Frontier.name_of(Columns.banner_id(u))
 	host.visible=true
 	game.label(host,name_text,16,9,285,33,22,game.MILK,game.bold)
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
@@ -341,7 +342,7 @@ func army_controls(host: Panel) -> void:
 	if not mine or not sim.meetings.is_empty():
 		host.size.y=y+10
 		return
-	if sim.realm.owned:
+	if sim.realm.owned or sim.realm.clan.joined or u.source!=CAMP or sim.realm.lands.seats.values().any(func(s: Dictionary) -> bool: return s.attached):
 		game.label(host,"Снабжение   ·   "+(March.Frontier.name_of(u.source) if u.source in March.Frontier.SEATS else {6:"Аккала",9:"Ханская ставка",10:"Бозтау"}.get(u.source,"Нет центра")),15,y,329,26,15,game.MUTED)
 		y+=31
 	if sim.exit_only(u.id):

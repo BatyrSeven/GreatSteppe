@@ -22,10 +22,13 @@ var land: Frontier:
 	get: return sim.realm.lands
 var material_map:=ShaderMaterial.new()
 var chosen: Button
+var councils:=false
+var regions:=preload("res://valley/union_panel.gd").new()
 
 func setup(root: Node,state: March) -> void:
 	game=root
 	sim=state
+	regions.setup(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme=game.skin
 	material_map.shader=preload("res://valley/survey.gdshader")
@@ -43,14 +46,15 @@ func open(site: int=-1) -> void:
 	game.view.drag=0
 	game.view.velocity=Vector2.ZERO
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
-	if site<0: site=game.map_text.selected
+	if site<0: site=land.danger(sim) if land.danger(sim)>=0 else game.map_text.selected
 	if site in World.info: active=World.info[site].seat
 	for id: int in World.KIN:
 		if site<0 and land.seats[id].leaving>=0:
 			active=id
 			break
 	show()
-	pick(active)
+	if active==Frontier.Unions.danger(sim): regions.display(World.info[active].zone)
+	else: pick(active)
 
 func close() -> void:
 	if not visible: return
@@ -73,12 +77,20 @@ func locate() -> void:
 
 func pick(site: int) -> void:
 	active=site
+	councils=false
 	pending=""
 	last=""
 	failed=false
 	layout()
 
+func change_page() -> void:
+	if councils: pick(active)
+	else: regions.display(World.info[active].zone if active in World.KIN else regions.zone)
+
 func move(direction: int) -> void:
+	if councils:
+		regions.display(regions.zone+direction)
+		return
 	pick(Frontier.SEATS[posmod(Frontier.SEATS.find(active)+direction,Frontier.SEATS.size())])
 
 func run(action: String,confirmed:=false) -> void:
@@ -112,13 +124,17 @@ func layout() -> void:
 	panel=game.panel(self,origin.x,origin.y,SIZE.x,SIZE.y,game.DEEP,game.GOLD,8)
 	game.art(panel,game.SEAL,23,17,57,57)
 	game.label(panel,"СОВЕТ ЗЕМЕЛЬ    /    "+sim.date().to_upper(),96,14,538,20,14,game.GOLD,game.strong)
-	game.label(panel,"Города и кочевья",94,32,490,44,29,game.MILK,game.bold)
+	game.label(panel,"Союзы родов" if councils else "Города и кочевья",94,32,395,44,29,game.MILK,game.bold)
+	game.button(panel,"Договоры" if councils else "Жузы",482,22,175,47,change_page,"dip" if councils else "authority","active","Сменить вкладку земель")
 	game.icon(panel,"gold",704,30,25,game.GOLD)
 	game.label(panel,game.num(sim.realm.gold),738,22,111,43,21,game.MILK,game.strong)
 	game.label(panel,"Авторитет   %d"%sim.realm.authority,855,22,195,43,18,game.TEXT,game.strong,END)
 	game.button(panel,"",1091,22,45,44,close,"close","flat","На карту   ·   Esc или F6")
 	game.ornament(panel,23,89,1114)
 	game.stripe(panel,363,110,1,565,game.LINE)
+	if councils:
+		regions.layout()
+		return
 	var offset:=0
 	for i in Frontier.SEATS.size():
 		var id: int=Frontier.SEATS[i]
@@ -281,6 +297,10 @@ func decisions() -> void:
 			game.label(b,str(price),275,4,45,28,18,game.GOLD,game.strong,END)
 			game.icon(b,"gold",329,9,20,game.GOLD)
 		game.label(b,why if why else hint(task),15,33,339,26,15,game.MUTED if why else game.TEXT)
+	if kin and land.unions.has(World.info[active].zone) and not pending:
+		var g: Dictionary=land.unions[World.info[active].zone]
+		var detail: String=Frontier.Unions.NAMES[World.info[active].zone]+"  ·  "+World.info[g.leader].biy
+		game.button(panel,detail,766,595,366,66,change_page,"authority","active","Дела регионального совета")
 	if not s.known:
 		paragraph(panel,"Посольство открывает переговоры о торговле и присяге.\nМожно сэкономить на послах, если подвести войско или Орду к воротам.",388,537,730,81,18,game.TEXT)
 	elif s.war and not s.occupied:
