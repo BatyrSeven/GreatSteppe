@@ -95,14 +95,14 @@ func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
 		for foot: Vector4 in model.mesh.get_meta("footprints"):
 			var r:=Vector2(foot.z,foot.w)*model.scale.x*12.
 			var pos:=model.position+Vector3(foot.x,0,foot.y)*model.scale.x
-			var c:=(Vector2(pos.x,pos.z)+Vector2(64,64))*12.+r*.18
+			var c:=(Vector2(pos.x,pos.z)+Vector2(64,64))*12.
 			for y in range(floori(c.y-r.y*1.65),ceili(c.y+r.y*1.65)):
 				if y<0 or y>=width: continue
 				for x in range(floori(c.x-r.x*1.65),ceili(c.x+r.x*1.65)):
 					if x<0 or x>=width: continue
 					var d:=((Vector2(x,y)-c)/r).length()
 					var i:=y*width+x
-					data[i]=maxi(data[i],roundi(255.*(1.-smoothstep(.59,1.61,d))))
+					data[i]=maxi(data[i],roundi(255.*(1.-smoothstep(.61,1.22,d))))
 	var tex:=Image.create_from_data(width,width,false,Image.FORMAT_R8,data)
 	tex.generate_mipmaps()
 	material.set_shader_parameter("contact",ImageTexture.create_from_image(tex))

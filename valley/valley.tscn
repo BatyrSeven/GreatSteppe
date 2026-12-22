@@ -20,14 +20,15 @@ script = ExtResource("1")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-33,-124,0)
+rotation_degrees = Vector3(-44,-109,0)
 light_color = Color(1,0.905,0.741,1)
 light_energy = 1.02
 shadow_enabled = true
 shadow_bias = 0.05
-shadow_normal_bias = 0.72
+shadow_normal_bias = 1.5
 directional_shadow_mode = 0
-directional_shadow_max_distance = 355.0
+directional_shadow_max_distance = 1200.0
+directional_shadow_fade_start = 1.0
 
 [node name="Landscape" type="Node3D" parent="."]
 

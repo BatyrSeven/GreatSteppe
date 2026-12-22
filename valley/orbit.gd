@@ -54,7 +54,16 @@ func aim() -> void:
 	focus=limit_center(focus)
 	if lock_zoom: goal=focus
 	rotation=Vector3(-deg_to_rad(tilt),bearing,0)
-	var distance:=maxf(243.,(39.+size*.5*cos(deg_to_rad(tilt)))/sin(deg_to_rad(tilt)))
+	# Only the slab between the highest crest and the bed of the river can be seen.
+	# Tightening both planes also keeps the sun's orthogonal shadow map local.
+	var slope:=deg_to_rad(tilt)
+	var half_depth:=size*.5/tan(slope)
+	var front:=half_depth+39./sin(slope)
+	var distance:=maxf(243.,front+1.)
+	var next_far:=distance+half_depth+3./sin(slope)
+	var next_near:=distance-front
+	if not is_equal_approx(far,next_far): far=next_far
+	if not is_equal_approx(near,next_near): near=next_near
 	position=Vector3(focus.x,0,focus.y)+basis.z*distance
 
 func preset(level: int, instant:=false) -> void:

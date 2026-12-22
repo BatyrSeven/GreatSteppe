@@ -129,13 +129,13 @@ void fragment(){
 	float shade=texture(contact,p/128.+.5).r;
 	if (length(p-herd[2].xy)<9.) {
 		for (int i=0;i<5;i++) {
-			vec2 q=p-herd[i].xy-vec2(.28,.24);
+			vec2 q=p-herd[i].xy;
 			vec2 axis=herd[i].zw;
 			float dist=length(vec2(dot(q,axis)*.82,dot(q,vec2(axis.y,-axis.x))*1.95));
-			shade=max(shade,1.-smoothstep(.34,1.39,dist));
+			shade=max(shade,1.-smoothstep(.24,1.13,dist));
 		}
 	}
-	ground *= 1.-shade*mix(.44,.19,atlas);
+	ground *= 1.-shade*mix(.34,.19,atlas);
 	if (show_march) {
 		vec2 reach_uv=p/float(textureSize(reachable,0).x)+.5;
 		float mask=texture(reachable,reach_uv).r;
@@ -179,6 +179,6 @@ void fragment(){
 }
 void light(){
 	float incidence=max(dot(NORMAL,LIGHT),0.);
-	vec3 diffuse=vec3(.443,.512,.635)+vec3(1.07,.886,.654)*incidence*ATTENUATION;
+	vec3 diffuse=vec3(.431,.509,.606)+vec3(.891,.768,.588)*incidence*ATTENUATION;
 	DIFFUSE_LIGHT+=mix(diffuse,vec3(.94)+.14*incidence,atlas*.78);
 }

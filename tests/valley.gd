@@ -1547,6 +1547,9 @@ func test() -> void:
 				cam.focus=Vector2(1000 if j%2==0 else -1000,1000 if j<4 else -1000)
 				cam.aim()
 				for corner in [Vector2.ZERO,Vector2(rect.end.x,0),rect.end,Vector2(0,rect.end.y)]:
+					var origin: Vector3=cam.project_ray_origin(corner)
+					var end: Vector3=origin+cam.project_ray_normal(corner)*(cam.far-cam.near)
+					expect(origin.y>=38.9 and end.y<=-2.9,"Visible relief between clip planes")
 					var at: Vector3=cam.at(corner)
 					expect(absf(at.x)<demo.field.half and absf(at.z)<demo.field.half and at.y>=-.05,"Viewport leaves the map")
 	var samples: Array[Vector2]=[]

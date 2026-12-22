@@ -1,0 +1,80 @@
+extends SceneTree
+# GPU-only capture of the live scene, with the same camera in each iteration.
+# args after -- are directory name under builds, width, height and one or more views.
+var game: Node
+var shots: Dictionary={
+	"camp":[Vector2(-24,6.4),3.,13.,36.,-.33],
+	"market":[Vector2(-24,6.4),3.,13.,34.,.52],
+	"clan":[Vector2(-51,-14),3.5,13.,39.,.42],
+	"city":[Vector2(26,-8.8),3.1,13.,34.,-.48],
+	"gate":[Vector2(26,-8.8),3.1,13.,34.,.59],
+	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
+	"grain":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"ford":[Vector2(0,2),.9,22.,37.,-.28],
+	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
+	"grass":[Vector2(-10,5),1.2,13.,37.,.5],
+	"gorge":[Vector2(3,-39),4.,32.,37.,-.08],
+	"knights":[Vector2(-11,10),1.85,13.,34.,-.78],
+	"guards":[Vector2(13,-7),1.3,13.,34.,.67],
+	"valley":[Vector2(0,-6),1.5,64.,44.,0.],
+	"range":[Vector2(2,-21),2.7,124.,58.,.13],
+	"atlas":[Vector2(-52,-3),2.7,495.,72.,0.]
+}
+func _initialize() -> void:
+	call_deferred("shoot")
+
+func shoot() -> void:
+	var args:=OS.get_cmdline_user_args()
+	if args.size()<4 or not args[0].is_valid_filename() or args[0].begins_with("."):
+		push_error("Expected folder, width, height, views")
+		quit(1)
+		return
+	var output:="res://builds/"+args[0]
+	if DirAccess.make_dir_recursive_absolute(output)!=OK:
+		push_error("Cannot write "+output)
+		quit(1)
+		return
+	game=load("res://valley/valley.tscn").instantiate()
+	root.add_child(game)
+	game.get_node("HUD").hide()
+	game.hidden_ui=true
+	await process_frame
+	var cam: Camera3D=game.view
+	var viewport:=Vector2i(int(args[1]),int(args[2]))
+	root.size=viewport
+	await process_frame
+	for label: String in args.slice(3):
+		if not shots.has(label):
+			push_error("No camera for "+label)
+			quit(1)
+			return
+		var s: Array=shots[label]
+		if label=="market":
+			game.march.purchase(9,2)
+			game.march.purchase(9,3)
+			game.show_detail()
+		game.winter=label=="winter"
+		game.frost=float(game.winter)
+		game.atlas=smoothstep(84.,120.,s[2])
+		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])
+		cam.tilt=s[3]
+		cam.tilt_goal=s[3]
+		cam.zoom_goal=s[2]
+		cam.scale_height=s[2]
+		cam.bearing=s[4]
+		cam.yaw_goal=s[4]
+		cam.goal=focus
+		cam.focus=focus
+		cam.aim()
+		game.sync()
+		for i in 5: await RenderingServer.frame_post_draw
+		var img:=root.get_texture().get_image()
+		if img.get_size()!=viewport or img.save_png(output+"/"+label+".png")!=OK:
+			push_error("Image capture "+label)
+			quit(1)
+			return
+		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+		print("LOOK ",label," ",img.get_size()," draws ",draws," primitives ",prims)
+	print("STUDIO COMPLETE")
+	quit()
