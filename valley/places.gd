@@ -1,5 +1,4 @@
 extends Node3D
-const Town=preload("res://valley/town.gd")
 const Nomads=preload("res://valley/nomads.gd")
 const Caravan=preload("res://valley/caravan.gd")
 const World=preload("res://valley/geography.gd")
@@ -26,17 +25,20 @@ const Homes=preload("res://valley/households.gd")
 
 func build(field: RefCounted,scenery: RefCounted) -> void:
 	specs=field.sites
+	art.steam.set_shader_parameter("eddies",field.detail)
+	art.hearth.set_shader_parameter("eddies",field.detail)
 	clay.shader=preload("res://valley/miniatures.gdshader")
 	clay.set_shader_parameter("grain",field.detail)
 	for s: Dictionary in specs:
 		var node:=MeshInstance3D.new()
 		match s.id:
 			"city": art.city(node,6)
-			"grain","craft": node.mesh=Town.new().village(s.id=="grain")
+			"grain","craft": art.village(node,s.id=="grain")
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
 				node.mesh=art.model("Royal" if s.id=="horde" else "Clan")
 				if s.id=="horde":
+					art.smoke(node,Vector3(0.,2.54,-.36),1.223,true)
 					herd=art.part(node,"Flock",true)
 					stall=art.part(node,"Stall")
 					fold=art.part(node,"Fold")
@@ -60,7 +62,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.scale*=float(s.scale)
 		node.name=s.id
 		node.position=Vector3(s.x,s.y,s.z)
-		node.material_override=clay if s.id in ["grain","craft"] else art.fabric
+		node.material_override=art.fabric
 		models.append(node)
 		add_child(node)
 
@@ -75,6 +77,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
 		node.material_override=base.material_override
 		if id in World.CAPITALS: art.city(node,id)
+		elif data.id in ["grain","craft"]: art.village(node,data.id=="grain")
 		if id in World.KIN:
 			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
 			var axle:=MeshInstance3D.new()
@@ -235,7 +238,7 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	data.top=4. if moving else (3.655 if home else 2.65)
 	data.approach=[c.gate.x,c.gate.y]
 	var second:=Vector4(c.p.x,c.p.y,altitude,0. if home or moving else 1.)
-	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.timber]:
+	for mat: ShaderMaterial in [field.land,scenery.shader]:
 		mat.set_shader_parameter("encampment",flat)
 		mat.set_shader_parameter("clan_camp",second)
 	occlusion(field.land,cart_moving)

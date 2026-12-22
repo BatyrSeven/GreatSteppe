@@ -17,6 +17,12 @@ var shots: Dictionary={
 	"otyrar":[Vector2(-136,139),4.2,13.,37.,.51],
 	"koksu":[Vector2(170,-87),4.21,13.,35.,-.33],
 	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
+	"bridge":[Vector2(0,0),1.73,13.,34.,-.513],
+	"talas":[Vector2(-148,-5),1.29,14.,34.,.322],
+	"otyrar-crossing":[Vector2(-171,159),1.7,17.,39.,-1.13],
+	"summer-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"autumn-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"winter-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"grain":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"ford":[Vector2(0,2),.9,22.,37.,-.28],
 	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
@@ -66,6 +72,8 @@ func shoot() -> void:
 			game.show_detail()
 		game.winter=label.begins_with("winter")
 		game.frost=float(game.winter)
+		game.march.season={"summer-farm":1,"autumn-farm":2,"winter-farm":3}.get(label,0)
+		game.places.art.weather(-1.,game.march.season,game.frost,0.,s[2])
 		game.atlas=smoothstep(84.,120.,s[2])
 		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])
 		cam.tilt=s[3]

@@ -31,7 +31,7 @@ func _ready() -> void:
 	init_style()
 	RenderingServer.directional_shadow_atlas_set_size(4096,true)
 	field.build($Landscape)
-	scenery.build($Scenery,field)
+	scenery.build($Scenery,field,places.art)
 	places.build(field,scenery)
 	march.start(field.navigation,field.trail)
 	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.Grazing.spots))
@@ -70,7 +70,8 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
-	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.timber,places.clay,places.art.fabric,places.art.livestock,columns.material]:
+	places.art.weather(dt,march.season,frost,atlas,view.size)
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,places.clay,places.art.fabric,places.art.livestock,columns.material]:
 		mat.set_shader_parameter("atlas",atlas)
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))

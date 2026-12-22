@@ -5,6 +5,7 @@ const ORDA=preload("res://valley/art/workshop/ordas.glb")
 const TOWNS=preload("res://valley/art/workshop/towns.glb")
 const COURT:={6:"Akkala",12:"Taraz",15:"Sygnak",18:"Sauran",21:"Otyrar",24:"Koksu"}
 const SWING:=1.28
+const FARMS=preload("res://valley/art/workshop/villages.glb")
 const COAT=preload("res://valley/workshop.gdshader")
 const FLAGS_AT:=Vector3(-2.15,0.,-1.35)
 const SIZE:=1.39
@@ -28,6 +29,17 @@ var palaces: Dictionary[int,MeshInstance3D]={}
 var gates: Dictionary[int,Array]={}
 var annexes: Array[MeshInstance3D]=[]
 var last_tier:=-1
+var ears:=ShaderMaterial.new()
+var steam:=ShaderMaterial.new()
+var hearth:=ShaderMaterial.new()
+var fields: Array[MeshInstance3D]=[]
+var workshops: Array[MeshInstance3D]=[]
+var planks: Array[MeshInstance3D]=[]
+var wisps: Array[MeshInstance3D]=[]
+var crops: Array[MeshInstance3D]=[]
+var crop_phase:=-1
+var growth:=.61
+var ripe:=.0
 
 func _init() -> void:
 	fabric.shader=COAT
@@ -38,6 +50,11 @@ func _init() -> void:
 	livestock.set_shader_parameter("sheltered",true)
 	register(ORDA)
 	register(TOWNS)
+	register(FARMS)
+	ears.shader=preload("res://valley/crops.gdshader")
+	steam.shader=preload("res://valley/smoke.gdshader")
+	hearth.shader=steam.shader
+	hearth.set_shader_parameter("opacity",.239)
 	var enclosure: Array[Vector4]=[Vector4(0.,0.,8.94,6.52)]
 	for x in [-7.95,7.95]:
 		for z in [-5.59,0.,5.59]:
@@ -51,6 +68,13 @@ func _init() -> void:
 	for lod: String in LEVELS:
 		library["Royal"+lod].set_meta("footprints",GROUND)
 		library["Clan"+lod].set_meta("footprints",fewer)
+		library["Pottery"+lod].set_meta("footprints",[Vector4(-3.226,.009,1.181,1.043),
+			Vector4(-.466,1.289,1.312,1.226),Vector4(3.039,1.384,1.533,1.376),
+			Vector4(-2.862,-2.557,1.811,1.37),Vector4(.129,-2.806,1.48,1.261),
+			Vector4(2.847,-2.096,1.631,1.64),Vector4(-3.44,3.22,1.256,.56)])
+		library["Farm"+lod].set_meta("footprints",[Vector4(-2.923,-2.579,1.712,1.425),
+			Vector4(-.158,-2.726,1.51,1.221),Vector4(2.446,-2.341,1.527,1.47),
+			Vector4(4.288,-1.507,.84,.84),Vector4(-5.205,-1.76,1.144,1.44)])
 		library["ShuWall"+lod].set_meta("footprints",enclosure)
 
 func register(source: PackedScene) -> void:
@@ -80,6 +104,10 @@ func choose(pixels: float) -> bool:
 	elif pixels<=7.5 and level==0: next=1
 	if next==level: return false
 	level=next
+	for bridge: MeshInstance3D in planks: bridge.mesh=model("Bridge")
+	for farm: MeshInstance3D in fields: farm.mesh=model("Farm")
+	for kiln: MeshInstance3D in workshops: kiln.mesh=model("Pottery")
+	for corn: MeshInstance3D in crops: corn.mesh=model("Wheat")
 	for id: int in towns:
 		towns[id].mesh=model("ShuWall" if id==6 else "TradeWall")
 		palaces[id].mesh=model(COURT[id])
@@ -123,3 +151,51 @@ func guard(dt: float,realm: RefCounted,war: bool) -> void:
 		if is_equal_approx(angle,left.rotation.y): continue
 		left.rotation.y=angle
 		gates[id][1].rotation.y=-angle
+
+func smoke(parent: Node3D,base: Vector3,scale: float,fire:=false) -> void:
+	var veil:=MeshInstance3D.new()
+	var plane:=PlaneMesh.new()
+	plane.size=Vector2(1.713,2.82)
+	plane.orientation=PlaneMesh.FACE_Z
+	plane.subdivide_depth=15
+	veil.mesh=plane
+	veil.position=base
+	veil.scale=Vector3.ONE*scale
+	veil.material_override=hearth if fire else steam
+	veil.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	veil.custom_aabb=AABB(Vector3(-1.,0.,-1.),Vector3(3.62,3.,2.97))
+	parent.add_child(veil)
+	wisps.append(veil)
+
+func village(node: MeshInstance3D,farm: bool) -> void:
+	node.mesh=model("Farm" if farm else "Pottery")
+	node.material_override=fabric
+	if farm:
+		fields.append(node)
+		var crop:=part(node,"Wheat")
+		crop.material_override=ears
+		crops.append(crop)
+	else:
+		workshops.append(node)
+		smoke(node,Vector3(-3.226,2.632,.009),1.)
+		smoke(node,Vector3(-.466,2.997,1.289),1.18)
+
+func weather(dt: float,season: int,frost: float,atlas: float,zoom: float) -> void:
+	var phase:=season%4
+	var height: float=[.59,1.12,.283,.153][phase]
+	var gold: float=[.04,.94,1.,.76][phase]
+	if crop_phase<0 or dt<0.:
+		growth=height
+		ripe=gold
+	else:
+		growth=move_toward(growth,height,dt*1.981)
+		ripe=move_toward(ripe,gold,dt*1.951)
+	crop_phase=phase
+	ears.set_shader_parameter("growth",growth*(1.-frost*.75))
+	ears.set_shader_parameter("ripeness",ripe)
+	ears.set_shader_parameter("atlas",atlas)
+	ears.set_shader_parameter("frost",frost)
+	var fade:=1.-smoothstep(32.,68.,zoom)
+	steam.set_shader_parameter("visibility",fade)
+	hearth.set_shader_parameter("visibility",fade*lerpf(.74,1.68,frost))
+	for veil: MeshInstance3D in wisps: veil.visible=fade>0.

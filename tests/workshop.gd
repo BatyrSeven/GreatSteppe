@@ -97,6 +97,50 @@ func cities() -> void:
 			expect(art.annexes[j].mesh.surface_get_array_index_len(0)<=5900*3,"Small annex budget")
 
 
+func rural() -> void:
+	var places: Node=demo.places
+	var art: RefCounted=places.art
+	group("Farm",34000)
+	group("Wheat",49000)
+	group("Pottery",41800)
+	group("Bridge",24000)
+	expect(art.fields.size()==6 and art.workshops.size()==6 and art.crops.size()==6,"Two villages per city")
+	expect(art.planks.size()==3,"Three timber crossings")
+	expect(art.wisps.size()==13,"Smoke at the hearth and twelve working kilns")
+	for pixels in [46.,12.,4.,45.]:
+		places.detail_for(pixels)
+		for i in 6:
+			expect(art.fields[i].mesh==art.model("Farm") and art.crops[i].mesh==art.model("Wheat"),"Field and crop LOD")
+			expect(art.workshops[i].mesh==art.model("Pottery"),"Kiln LOD")
+		for planks: MeshInstance3D in art.planks:
+			expect(planks.mesh==art.model("Bridge"),"Bridge LOD")
+			var points: PackedVector3Array=planks.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var board: Dictionary={}
+			for v: Vector3 in points:
+				if absf(v.x)>4.32 or absf(v.z)<1.152 or absf(v.z)>1.25: continue
+				if absf(v.y-1.256+.031*v.x*v.x)>.01: continue
+				var world:=planks.global_transform*v
+				var p:=Vector2(world.x,world.z)
+				var local: Vector2=places.World.deck(p)
+				if not is_finite(local.x): continue
+				var axis:=planks.global_transform*Vector3(v.x,0.,0.)
+				var surface: Vector3=demo.columns.surface(Vector2(axis.x,axis.z))
+				if absf(local.x-v.x)<.01 and absf(surface.y-world.y)<.016:
+					board[roundi(v.x*10.)]=true
+			expect(board.size()>=12,"Top planks over army path "+str([planks.name,art.level,board.size()]))
+	var levels: Array[float]=[]
+	for phase in 4:
+		art.weather(-1.,phase,float(phase==3),0.,13.)
+		levels.append(art.ears.get_shader_parameter("growth"))
+		expect(art.wisps[0].visible,"Hearth close-up")
+		if phase==0:
+			art.weather(.05,1,0.,0.,13.)
+			expect(art.growth>.59 and art.growth<1.12 and art.ripe<.25,"Gradual ripening")
+	expect(levels[1]>levels[0] and levels[0]>levels[2] and levels[2]>levels[3],"Seasonal crops")
+	art.weather(.5,4,0.,1.,185.)
+	for veil: MeshInstance3D in art.wisps: expect(not veil.visible,"No distant smoke")
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -133,6 +177,7 @@ func test() -> void:
 	group("Fold",8000)
 	sites()
 	cities()
+	rural()
 	load_old_city()
 	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")

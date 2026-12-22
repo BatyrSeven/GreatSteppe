@@ -1,0 +1,94 @@
+23.12.2026. Two sequential Blender runs produced identical hashes. Ramp centres at |x| from 4.20 through 6.00. Real Godot scene, art, markets, world and trade at 1080p.
+A453638E175B440D30E428DEEC1CB93C36FDA5477F33C44B897C729FD6E02DC5 villages.glb
+Mesh PotteryNear vertices 11158 triangles 21036 closed pieces 341
+Mesh FarmNear vertices 7050 triangles 12872 closed pieces 312
+Mesh WheatNear vertices 29484 triangles 45864 closed pieces 3276
+Mesh BridgeNear vertices 9656 triangles 18008 closed pieces 386
+Mesh PotteryVillage vertices 5822 triangles 10816 closed pieces 228
+Mesh FarmVillage vertices 4926 triangles 9068 closed pieces 197
+Mesh WheatVillage vertices 6864 triangles 11232 closed pieces 624
+Mesh BridgeVillage vertices 3566 triangles 6304 closed pieces 213
+Mesh PotteryFar vertices 850 triangles 1568 closed pieces 33
+Mesh FarmFar vertices 555 triangles 1022 closed pieces 23
+Mesh WheatFar vertices 3276 triangles 5616 closed pieces 234
+Mesh BridgeFar vertices 1258 triangles 2192 closed pieces 81
+
+villages 12179928 bytes 12 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Workshop: 577 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.21474410295651
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK summer-farm (1920, 1080) draws 58 primitives 3269434
+LOOK grain (1920, 1080) draws 58 primitives 3269434
+LOOK autumn-farm (1920, 1080) draws 58 primitives 3269434
+LOOK winter-farm (1920, 1080) draws 58 primitives 3269434
+LOOK craft (1920, 1080) draws 57 primitives 3332650
+LOOK camp (1920, 1080) draws 186 primitives 3131794
+LOOK bridge (1920, 1080) draws 76 primitives 3135372
+LOOK talas (1920, 1080) draws 35 primitives 2112562
+LOOK otyrar-crossing (1920, 1080) draws 20 primitives 449842
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+(-5.0, 0.0) side -1.0 [0.576, 0.632, 0.64, 0.642, 0.643, 0.644, 0.644, 0.644, 0.65]
+(-5.0, 0.0) side 1.0 [0.582, 0.632, 0.641, 0.642, 0.644, 0.644, 0.643, 0.639, 0.657]
+(-155.0, -5.0) side -1.0 [0.65, 0.656, 0.66, 0.662, 0.667, 0.676, 0.696, 0.776, 0.97]
+(-155.0, -5.0) side 1.0 [0.65, 0.656, 0.659, 0.661, 0.665, 0.672, 0.688, 0.742, 0.863]
+(-171.0, 149.0) side -1.0 [0.65, 0.65, 0.654, 0.655, 0.657, 0.664, 0.687, 0.795, 1.092]
+(-171.0, 149.0) side 1.0 [0.65, 0.65, 0.652, 0.652, 0.653, 0.657, 0.669, 0.738, 0.96]
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+partners (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 606
+ambush (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 675
+eastern-trade (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 673
+cut-road (1920, 1080) labels [9, 11, 10, 12, 13, 14] draws 453
+escort (1920, 1080) labels [9, 11, 10] draws 625
+contracts (1920, 1080) labels [9, 11, 10] draws 573
+Protected the Talas road and reopened three of five treaties worth seven gold
+blockade (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 585
+Autonomous regional interdiction and recovery by treaty
+Markets captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 1187
+range (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 1201
+planned (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 1342
+talas (1920, 1080) labels [33] draws 130
+syr (1920, 1080) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 316
+steppe (1920, 1080) labels [34] draws 133
+east (1920, 1080) labels [24, 26] draws 151
+town (1920, 1080) labels [15, 16] draws 133
+delta (1920, 1080) labels [22, 38] draws 114
+valley (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 500
+World captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 1030
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 1027
+commission (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 536
+escort (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 698
+route (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 805
+journey (1920, 1080) labels [11, 7, 0] draws 374
+exit (1920, 1080) labels [6, 0] draws 768
+delivery (1920, 1080) labels [6, 0] draws 874
+settlement (1920, 1080) labels [6, 0] draws 1022
+support (1920, 1080) labels [6, 0] draws 1020
+Silk Road captures complete, failed false

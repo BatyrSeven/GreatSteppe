@@ -5,7 +5,6 @@ const Forms=preload("res://valley/forms.gd")
 var field: Surface
 var rng:=RandomNumberGenerator.new()
 var shader:=ShaderMaterial.new()
-var timber: ShaderMaterial
 var batches: Dictionary={}
 
 func scatter(kind: String,pos: Vector3,scale: float) -> void:
@@ -13,7 +12,7 @@ func scatter(kind: String,pos: Vector3,scale: float) -> void:
 	var transform:=Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*scale),pos)
 	batches[kind].append(transform)
 
-func build(root: Node3D, map: Surface) -> void:
+func build(root: Node3D, map: Surface, art: RefCounted) -> void:
 	field=map
 	rng.seed=1465
 	shader.shader=preload("res://valley/scenery.gdshader")
@@ -87,72 +86,24 @@ func build(root: Node3D, map: Surface) -> void:
 			instance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(instance)
 	batches.clear()
-	bridge(root)
+	bridge(root,art)
 
-func bridge(root: Node3D) -> void:
-	var wood:=Color("956239")
-	var bark:=Color("573b2a")
-	var amber:=Color("d19d5a")
-	var beams:=MultiMesh.new()
-	var plank:=BoxMesh.new()
-	beams.transform_format=MultiMesh.TRANSFORM_3D
-	beams.use_colors=true
-	beams.mesh=plank
-	var parts: Array=[]
-	for i in 39:
-		var x:=(i-19)*.242
-		var deck:=1.18-.031*x*x
-		var rot:=Basis(Vector3.BACK,atan(-.062*x))
-		parts.append([Vector3(x,deck,0),Vector3(.234,.148,2.36+rng.randf()*.13),wood.lerp(amber,rng.randf()*.85),rot])
-	for side in [-1.,1.]:
-		var z: float=side*1.038
-		for i in range(-4,5):
-			var h:=1.18-.031*i*i
-			parts.append([Vector3(i,h-.54,z),Vector3(.18,2.82,.18),bark])
-			parts.append([Vector3(i,h+.79,z),Vector3(.209,.17,.209),amber])
-			parts.append([Vector3(i,h+.53,z),Vector3(.2,.13,.201),wood])
-			if i==4: continue
-			var hinge:=Basis(Vector3.BACK,atan(-.062*(i+.5)))
-			for y in [-.193,.40,.72]:
-				parts.append([Vector3(i+.5,1.18-.031*pow(i+.5,2)+y,z),Vector3(1.043,.215 if y<0 else .089,.145),wood if y>0 else bark,hinge])
-			if abs(i+.5)<3.:
-				parts.append([Vector3(i+.5,.52,z),Vector3(1.4,.121,.105),wood,Basis(Vector3.BACK,.72 if i%2==0 else -.72)])
-		for i in [-1.,1.]:
-			var base:=Vector3(side*4.61,.46,i*1.35)
-			if i<0:
-				parts.append([base+Vector3.UP*2.03,Vector3(.085,2.93,.085),bark])
-				parts.append([base+Vector3.UP*3.51,Vector3(.155,.21,.155),Color("eeb657")])
-				pennant(root,base)
-			parts.append([base,Vector3(.56,1.27,.56),Color("a08b6e")])
-			parts.append([base+Vector3.UP*.64,Vector3(.68,.19,.68),Color("dcc195")])
-	beams.instance_count=parts.size()
-	for i in parts.size():
-		var p: Array=parts[i]
-		var frame: Basis=p[3] if p.size()>3 else Basis.IDENTITY
-		beams.set_instance_transform(i,Transform3D(frame*Basis.from_scale(p[1]),p[0]))
-		beams.set_instance_color(i,p[2])
-	var node:=MultiMeshInstance3D.new()
-	node.name="TimberBridge"
-	timber=shader.duplicate()
-	timber.set_shader_parameter("timber",true)
-	timber.set_shader_parameter("grain",field.detail)
-	node.material_override=timber
-	node.multimesh=beams
-	root.add_child(node)
+func bridge(root: Node3D,art: RefCounted) -> void:
+	wooden_span(root,art,"TimberBridge",Vector2(-5,0),Vector2(5,0))
 	for span: Dictionary in Surface.Routes.World.crossings:
-		if span.ford: continue
-		var other:=MultiMeshInstance3D.new()
-		other.multimesh=beams
-		other.material_override=timber
-		var centre: Vector2=(span.a+span.b)*.5
-		var delta: Vector2=span.b-span.a
-		other.name=span.title
-		other.position=Vector3(centre.x,0,centre.y)
-		other.rotation.y=-delta.angle()
-		other.scale.x=delta.length()/10.
-		root.add_child(other)
-		for side in [-1.,1.]:
-			pennant(root,other.transform*Vector3(side*4.61,.46,-1.35))
+		if not span.ford: wooden_span(root,art,span.title,span.a,span.b)
+
+func wooden_span(root: Node3D,art: RefCounted,title: String,a: Vector2,b: Vector2) -> void:
+	var bridge_mesh: MeshInstance3D=art.part(root,"Bridge")
+	bridge_mesh.name=title
+	art.planks.append(bridge_mesh)
+	var centre:=(a+b)*.5
+	var delta:=b-a
+	bridge_mesh.position=Vector3(centre.x,0.,centre.y)
+	bridge_mesh.rotation.y=-delta.angle()
+	bridge_mesh.scale.x=delta.length()/10.
+	for side in [-1.,1.]:
+		pennant(root,bridge_mesh.transform*Vector3(side*4.61,.46,-1.35))
 
 func reserved(x: float,z: float) -> bool:
 	for s: Dictionary in field.sites:

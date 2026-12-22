@@ -33,6 +33,10 @@ void fragment() {
 	AO_LIGHT_AFFECT=.46;
 	ROUGHNESS=mix(surface.g,.904,snow);
 	EMISSION=color*surface.b*.18;
+	if (COLOR.a>.026 && COLOR.a<.06) {
+		float pulse=sin(TIME*11.+local_point.x*8.)*.146+cos(TIME*19.-local_point.y*17.)*.091;
+		EMISSION=COLOR.rgb*(.643+pulse);
+	}
 	METALLIC=surface.b*(1.-snow);
 	NORMAL_MAP=relief;
 	NORMAL_MAP_DEPTH=.43*(1.-snow*.64)*(1.-atlas*.66);
