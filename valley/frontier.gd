@@ -47,7 +47,7 @@ func seed_households(rolls: Squads,people: Dictionary,herds: Dictionary) -> void
 			"standing":10+(i*13)%25,"loyalty":0,"known":id==12,"attached":false,"summer":false,
 			"war":false,"occupied":false,"coerced":false,"trade":false,"deliveries":0,"gift":-1,"lease":-1,
 			"visits":0,"envoy":-1,"protect_due":-1,"calm":-1,"pledged":-1,"patron":-1,"escort":-1,"muster":-1,"last_build":-1,"battle_turn":-1,
-			"pasture":9800,"winter":11200,"leaving":-1,"pressure":0,"motive":i%4,"losses":0,"news":""}
+			"pasture":9800,"winter":11200,"leaving":-1,"pressure":0,"motive":i%4,"losses":0,"news":"","grievance":"","change":""}
 
 func center(id: int) -> Vector2:
 	if id in World.KIN and seats.has(id): return World.point(id,seats[id].summer)
@@ -242,7 +242,9 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 				if s.attached: s.loyalty=mini(100,s.loyalty+18)
 				else: s.standing=mini(100,s.standing+18)
 				announce(m,id,"Дар принят. Доверие %d."%relation(id))
-			if s.loyalty>=BREAK: s.leaving=-1
+			if s.loyalty>=BREAK:
+				s.leaving=-1
+				s.grievance=""
 		"trade":
 			s.trade=true
 			s.standing=mini(100,s.standing+5)
@@ -264,6 +266,8 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 				r.population[id]+=Squads.amount(s.rows)
 				s.rows=[]
 			s.loyalty=oath_value(id) if kin else 100
+			s.grievance=""
+			s.change=""
 			s.coerced=kin and s.occupied
 			s.lease=-1
 			s.attached=true
@@ -314,7 +318,9 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 		"rest":
 			s.escort=now+4
 			s.loyalty=mini(100,s.loyalty+8)
-			if s.loyalty>=BREAK: s.leaving=-1
+			if s.loyalty>=BREAK:
+				s.leaving=-1
+				s.grievance=""
 			announce(m,id,"На год освобождены от выплат. Преданность +8.")
 		"release":
 			release(m,id,true)
@@ -365,7 +371,9 @@ func release(m: RefCounted,id: int,agreed:=false) -> bool:
 		var group: int=m.deploy(gate(id),guests,false,0.)
 		m.forces[group].source=alternative
 	s.rows=home
-	announce(m,id,"Род покинул ханство. Отозвано бойцов — %d."%Squads.amount(home))
+	var reason: String="" if agreed else (s.grievance+". " if s.grievance else "Совет отказался продлевать присягу. ")
+	s.grievance="" if agreed else reason+("После подчинения род восстал." if s.war else "Семьи отозвали присягу.")
+	announce(m,id,s.grievance+" Отозвано бойцов — %d."%Squads.amount(home) if not agreed else "Хан разрешил уход. Отозвано бойцов — %d."%Squads.amount(home))
 	m.choose(m.selected)
 	return true
 
@@ -473,22 +481,37 @@ func settle(m: RefCounted,report: Dictionary) -> void:
 		for line: Dictionary in report.sites:
 			if line.id==id: crisis=line.crisis
 		var authority: int=report.authority
-		var shift: int=-14 if crisis else (2 if authority>=60 else -3 if authority<45 else 0)
+		var changes:=PackedStringArray()
+		var base: int=-14 if crisis else (2 if authority>=60 else -3 if authority<45 else 0)
 		var zone: int=World.info[id].zone
-		if s.coerced and m.season<s.pledged+8: shift-=3
-		if s.escort>m.season: shift+=2
-		if unions.has(zone): shift+=1
-		if m.season%4==3 and s.summer: shift-=9
-		s.loyalty=clampi(s.loyalty+shift,0,100)
-		vigil(m,id,"Голод" if crisis else "Род недоволен управлением")
+		if base: changes.append("Голод −14" if crisis else "Авторитет %d (%+d)"%[authority,base])
+		if s.coerced and m.season<s.pledged+8:
+			changes.append("Подчинение −3")
+			base-=3
+		if s.escort>m.season:
+			changes.append("Передышка +2")
+			base+=2
+		if unions.has(zone):
+			changes.append("Жуз +1")
+			base+=1
+		if m.season%4==3 and s.summer:
+			changes.append("Зима в горах −9")
+			base-=9
+		var before: int=s.loyalty
+		s.loyalty=clampi(before+base,0,100)
+		s.change="%d → %d"%[before,s.loyalty]+("   ·   "+"   ·   ".join(changes) if changes else "")
+		vigil(m,id,s.change if changes else "Преданность ниже 25")
 	Unions.season(m)
 
 func vigil(m: RefCounted,id: int,cause: String) -> void:
 	var s: Dictionary=seats[id]
 	if s.loyalty<BREAK and s.leaving<0 and m.realm.support(id)>=0:
 		s.leaving=m.season+1
+		s.grievance=cause
 		announce(m,id,cause+". Ответьте до конца следующего сезона в F6.")
-	if s.loyalty>=BREAK: s.leaving=-1
+	if s.loyalty>=BREAK:
+		s.leaving=-1
+		s.grievance=""
 
 func danger(m: RefCounted) -> int:
 	var split:=Unions.danger(m)

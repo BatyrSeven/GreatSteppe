@@ -367,6 +367,14 @@ static func add_holds(d: Dictionary) -> bool:
 	d.lands.holds={}
 	return true
 
+static func add_grievances(d: Dictionary) -> bool:
+	if not d.get("lands") is Dictionary or not d.lands.get("seats") is Dictionary: return false
+	for s: Variant in d.lands.seats.values():
+		if not s is Dictionary: return false
+		s.grievance=""
+		s.change=""
+	return true
+
 static func occupations(d: Dictionary) -> bool:
 	var land: Dictionary=d.lands
 	var used:={}
@@ -414,7 +422,7 @@ static func regions(d: Dictionary) -> bool:
 		if s.pasture<0 or s.pasture>9800 or s.winter<0 or s.winter>11200: return false
 		for key in ["gift","envoy","pledged","escort","muster","last_build","battle_turn","leaving"]:
 			if s[key]< -1 or s[key]>d.core.season+5: return false
-		if s.news.length()>600: return false
+		if s.news.length()>600 or s.change.length()>250 or s.grievance.length()>500: return false
 	for zone: Variant in lands.unions:
 		if not zone is int or zone<0 or zone>=Frontier.Unions.MEMBERS.size(): return false
 		var g: Variant=lands.unions[zone]

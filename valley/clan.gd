@@ -322,6 +322,7 @@ func leave(m: RefCounted) -> void:
 	other_lord=not r.owned and not m.war and patronage>=0
 	hostile=coerced and not other_lord
 	coerced=false
+	var cause:=grievance
 	clear_warning()
-	m.note("Род Бозтау отозвал %d бойцов. "%Squads.amount(home)+("Теперь он под защитой Аккалы." if other_lord else ("Род восстал." if hostile else "Род покинул ханство.")))
+	m.note((cause+". " if cause else "")+"Род Бозтау отозвал %d бойцов. "%Squads.amount(home)+("Теперь он под защитой Аккалы." if other_lord else ("Род восстал." if hostile else "Род покинул ханство.")))
 	m.choose(m.selected)

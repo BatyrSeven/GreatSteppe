@@ -1365,6 +1365,41 @@ func occupation_check() -> void:
 	await shot("city-fallen")
 	print("Defence, indemnity, last-season rescue and end of campaign")
 
+func grievance_check() -> void:
+	var m: Archives.March=demo.march
+	m.reset()
+	var land:=m.realm.lands
+	var family: Dictionary=land.seats[28]
+	family.attached=true
+	family.known=true
+	family.pledged=0
+	family.coerced=true
+	family.loyalty=29
+	m.realm.livestock[28]=0
+	demo.orders.updated()
+	key(KEY_T)
+	if not await until(func(): return m.season==1 and not m.ending and demo.columns.active<0,"Settle a hungry season"): return
+	var before:=Archives.State.capture(m)
+	if not verify(demo.orders.land_alert==28 and family.loyalty==12,"Warning when hunger and coercion coincide"): return
+	click(demo.orders.alert.get_global_rect().get_center())
+	var win: Control=demo.land_window
+	if not verify(win.visible and win.active==28,"Identify the family"): return
+	await shot("grievance")
+	if not tagged(win.panel,"treaty","gift"): return
+	if not verify(family.loyalty==30 and not family.grievance,"Keep the oath by gift"): return
+	key(KEY_ESCAPE)
+	if not verify(Archives.State.restore(m,before),"Restore earlier grievance"): return
+	demo.columns.refresh()
+	demo.orders.updated()
+	key(KEY_T)
+	if not await until(func(): return m.season==2 and not m.ending and demo.columns.active<0,"Unanswered protest"): return
+	key(KEY_F6)
+	if not tagged(win.panel,"land",28): return
+	await shot("revolt")
+	if not verify(m.realm.lands.seats[28].war and m.realm.lands.seats[28].grievance.contains("Голод"),"Visible reason for revolt"): return
+	key(KEY_ESCAPE)
+	print("Gift restores loyalty and an unanswered protest leads to war")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1428,6 +1463,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--occupation"):
 		await occupation_check()
 		print("Occupation captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--grievance"):
+		await grievance_check()
+		print("Grievance captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[caravans,migration,service,conquest,defence,record]
+	var scenarios: Array[Callable]=[caravans,migration,service,conquest,defence,rebellion,record]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -158,6 +158,26 @@ func defence() -> bool:
 	m.end_season()
 	m.end_season()
 	expect(not m.realm.controls(28),"Persistent grievance leads to departure")
+	return true
+
+func rebellion() -> bool:
+	if not pledge(28): return false
+	var land:=m.realm.lands
+	var s: Dictionary=land.seats[28]
+	s.coerced=true
+	s.loyalty=29
+	m.realm.livestock[28]=0
+	m.end_season()
+	expect(s.grievance.contains("Голод −14") and s.grievance.contains("Подчинение −3"),"Explain both contributors")
+	expect(s.loyalty==12 and s.leaving==m.season,"Loyalty before response")
+	var saved:=State.capture(m)
+	expect(State.valid(saved),"Pending grievance saved")
+	expect(land.act(m,28,"gift") and s.leaving<0 and not s.grievance,"A good enough response clears the warning")
+	if not State.restore(m,saved): return false
+	s=m.realm.lands.seats[28]
+	m.end_season()
+	expect(not s.attached and s.war and s.grievance.contains("восстал") and s.grievance.contains("Голод"),"Remember what caused the revolt")
+	expect(State.valid(State.capture(m)),"Serialized after departure")
 	return true
 
 func record() -> bool:

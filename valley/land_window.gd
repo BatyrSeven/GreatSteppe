@@ -178,7 +178,13 @@ func layout() -> void:
 	else: decisions()
 	var line: String=last if last else land.seats[active].news
 	var seat: Dictionary=land.seats[active]
-	if seat.pressure:
+	if seat.leaving>=0 and seat.grievance:
+		line=seat.grievance+". До конца сезона «"+sim.calendar(seat.leaving)+"» восстановите преданность до 25."
+	elif seat.grievance and not seat.attached and not last:
+		line=seat.grievance
+	elif seat.attached and active in World.KIN and seat.change and not last:
+		line="Преданность за сезон    "+seat.change
+	elif seat.pressure:
 		line="Готовится набег. Усильте охрану, отойдите или добейтесь отношений 25 до конца сезона."
 	elif seat.protect_due>=0:
 		line="Нужно 100 бойцов в радиусе 32 от кочевья по сезон «%s». Срыв обещания — отношения −22, авторитет −3."%sim.calendar(seat.protect_due)
@@ -280,7 +286,7 @@ func hint(action: String) -> String:
 	match action:
 		"graze": return March.Homes.Grazing.names[March.Homes.Grazing.linked[active]]+"   ·   На четыре сезона"
 		"envoy": return "Прибытие  ·  "+sim.calendar(sim.season+land.envoy_time(sim,active))
-		"gift": return "Доверие +18  ·  Раз в сезон"
+		"gift": return ("Преданность" if s.attached else "Доверие")+" +18  ·  Раз в сезон"
 		"trade": return "По открытому пути до +%d за сезон"%(2 if active in World.KIN else 2+floori(s.level*.5))
 		"stop": return "Отношения −8  ·  Доход будет потерян"
 		"oath": return "Преданность %d  ·  Авторитет +2"%land.oath_value(active)

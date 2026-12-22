@@ -287,6 +287,10 @@ func fixture() -> bool:
 	expect(not entry.has("error") and State.restore(m,entry.state),"Real v7 fixture")
 	if not entry.has("state"): return false
 	expect(m.previous_budget.purchase_cost==12 and m.realm.provision==24 and m.realm.lands.holds.is_empty(),"Retain reserve policy, start with no foreign occupations")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v8.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v8 fixture")
+	if not entry.has("state"): return false
+	expect(m.realm.lands.holds[12].due==10 and m.realm.lands.act(m,15,"peace") and m.realm.controls(12),"Resolve an earlier occupation by treaty")
 	return true
 
 func cleanup() -> void:
