@@ -8,6 +8,7 @@ uniform sampler2D ripple : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ice : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D canopy : filter_linear_mipmap, repeat_disable;
 uniform vec4 spans[3];
+uniform vec4 fords[5];
 
 void vertex(){
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -69,6 +70,20 @@ float piles(vec2 p, vec2 current, float ripple_height) {
 		}
 	}
 	return froth;
+}
+
+// The winter road crosses the shallows on foot. Keep broken pans along
+// both sides of a churned ribbon instead of drawing ice over submerged legs.
+float hoof_lane(vec2 p) {
+	float d=3.;
+	for (int i=0;i<5;i++) {
+		vec2 v=p-fords[i].xy;
+		if (any(greaterThan(abs(v),vec2(14.)))) continue;
+		vec2 axis=fords[i].zw;
+		float u=clamp(dot(v,axis)/dot(axis,axis),-5.,5.);
+		d=min(d,length(v-axis*u));
+	}
+	return d;
 }
 
 void fragment(){
@@ -135,12 +150,15 @@ void fragment(){
 		surface*=.873+.048*fine+.113*pan.g+.141*drift_ice.x;
 		surface*=mix(vec3(.644,.761,.891),vec3(1.),cold);
 		surface+=vec3(.078,.083,.113)*edge+.123*pan.a;
-		frozen=body*smoothstep(.25,.658,cold)*frost;
+		float across=hoof_lane(p);
+		float ford=1.-smoothstep(1.22,2.18,across+.55*fine+.69*still+.41*drift_ice.y);
+		frozen=body*smoothstep(.25,.658,cold)*frost*(1.-ford);
 		vec3 winter=vec3(.11,.217,.302)+.046*(fine+motion+still);
 		water=mix(water,winter,frost*.868);
+		water=mix(water,water*vec3(1.061,1.145,1.12)+.072*broken,frost*ford*shallows);
 		water=mix(water,surface,frozen);
 		drift*=1.-.946*frozen;
-		foam*=1.-.829*frost;
+		foam*=1.-(.829-.209*ford)*frost;
 	}
 	water=mix(water,vec3(.691,.741,.741),foam);
 	vec3 ink=mix(vec3(.12,.276,.246),vec3(.243,.473,.425),smoothstep(.011,.31,depth));

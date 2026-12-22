@@ -9,6 +9,7 @@ func run() -> void:
 	root.add_child(game)
 	game.get_node("HUD").hide()
 	game.hidden_ui=true
+	game.air.enabled=false
 	await process_frame
 	var cam: Camera3D=game.view
 	root.size=Vector2i(1920,1080)

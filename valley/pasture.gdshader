@@ -185,7 +185,7 @@ void fragment(){
 			luster+=wet*.184;
 			relief=mix(relief,vec3(sand.r-.5,0.,sand.g-.5)*(.861+1.48*bank),max(road,bank));
 		}
-		float clouds=smoothstep(.57,.92,texture(grain,p/204.+vec2(TIME*.0018,TIME*.0007)).x);
+		float clouds=smoothstep(.57,.92,texture(grain,p/204.-vec2(TIME*.0018,TIME*.00054)).x);
 		ground*=mix(vec3(1.),vec3(.795,.843,.927),clouds);
 	}
 	// Political tint and contours stay locked to the geography at every bearing.

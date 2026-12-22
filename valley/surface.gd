@@ -78,9 +78,12 @@ func load_fields() -> bool:
 	for key: String in ["shingle","gravel"]:
 		stream.set_shader_parameter(key,land.get_shader_parameter(key))
 	var spans:=PackedVector4Array([water_span(Routes.BRIDGE[0],Routes.BRIDGE[1])])
+	var fords:=PackedVector4Array([water_span(Routes.FORD[0],Routes.FORD[1])])
 	for crossing: Dictionary in Routes.World.crossings:
-		if not crossing.ford: spans.append(water_span(crossing.a,crossing.b))
+		if crossing.ford: fords.append(water_span(crossing.a,crossing.b))
+		else: spans.append(water_span(crossing.a,crossing.b))
 	stream.set_shader_parameter("spans",spans)
+	stream.set_shader_parameter("fords",fords)
 	land.set_shader_parameter("biome",_texture(biomes,steps+1,Image.FORMAT_RGBA8,true))
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
 	return true

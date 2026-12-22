@@ -731,6 +731,9 @@ func crossing_water() -> void:
 	var field: RefCounted=demo.field
 	var m: RefCounted=demo.march
 	const Routes=preload("res://valley/routes.gd")
+	var fords: PackedVector4Array=field.stream.get_shader_parameter("fords")
+	expect(fords.size()==5,"Winter shoals at five fords")
+	var span_ford:=0
 	var spans: PackedVector4Array=field.stream.get_shader_parameter("spans")
 	expect(spans.size()==3,"Water displacement at three timber crossings")
 	for key in ["shingle","gravel","canopy"]:
@@ -747,7 +750,13 @@ func crossing_water() -> void:
 		var start: Vector2=span.a
 		var end: Vector2=span.b
 		var across:=start.direction_to(end)
-		if not span.ford:
+		if span.ford:
+			var crossing: Vector4=fords[span_ford]
+			span_ford+=1
+			var mid:=Vector2(crossing.x,crossing.y)
+			var axis:=Vector2(crossing.z,crossing.w)
+			expect(start.distance_to(mid-5.*axis)<.0001 and end.distance_to(mid+5.*axis)<.0001,"Ford at "+span.title)
+		else:
 			var map: Vector4=spans[timber]
 			timber+=1
 			for i in range(-4,5):
@@ -1009,6 +1018,28 @@ func groves() -> void:
 	expect(forest.centres.is_empty(),"Distant map excludes individual openings")
 
 
+func winter_air() -> void:
+	var cam: Camera3D=demo.view
+	var air: MultiMeshInstance3D=demo.air
+	cam.preset(0,true)
+	expect(air.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"No weather shadows")
+	expect(air.multimesh.instance_count==air.LIMIT and air.multimesh.use_custom_data,"Particle pool")
+	expect(air.coating.get_shader_parameter("elevation")==demo.field.land.get_shader_parameter("elevation"),"Same hills under snow")
+	for entry in [[0.,0.,true,false],[1.,1.,true,false],[1.,0.,false,false],[1.,0.,true,true]]:
+		air.enabled=entry[2]
+		air.advance(1./60.,cam,entry[0],entry[1])
+		expect(air.visible==entry[3],"View or season "+str(entry))
+	for p in [Vector2(-303.,174.),Vector2(240.,83.),Vector2(-16.,5.)]:
+		cam.focus=p
+		cam.aim()
+		air.advance(air.PERIOD,cam,1.,0.)
+		expect(air.seconds<air.PERIOD and air.visible,"Wrapped clock")
+		expect(air.multimesh.custom_aabb.has_point(Vector3(p.x,0.,p.y)-air.position),"Culling volume covers terrain")
+	cam.preset(1,true)
+	air.advance(1./60.,cam,1.,0.)
+	expect(not air.visible,"Hide weather at distance")
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -1059,6 +1090,7 @@ func test() -> void:
 	footsteps()
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
+	winter_air()
 	load_old_city()
 	await demo.sounds.drain()
 	print("Workshop: ",checks," checks, ",failures," failed")
