@@ -1,0 +1,58 @@
+#requires -Version 7.0
+<#
+.SYNOPSIS
+Measure rendered frames in the exported game, with warm-up and no frame cap.
+.EXAMPLE
+pwsh -File tools/profile_valley.ps1 -Executable builds/GreatSteppe-Valley-3.5.exe
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string] $Executable,
+    [ValidatePattern('^\d+x\d+$')][string] $Resolution = '1920x1080',
+    [ValidateRange(1,12)][int] $Repeats = 3,
+    [ValidateRange(1,200)][double] $BudgetMs = 16.67
+)
+$ErrorActionPreference='Stop'
+$exe = Get-Item -LiteralPath $Executable
+$hash = (Get-FileHash -LiteralPath $exe.FullName).Hash
+$builds = Join-Path (Split-Path -Parent $PSScriptRoot) 'builds'
+[void][IO.Directory]::CreateDirectory($builds)
+$base = Join-Path $builds ("perf-{0}-{1}-{2}-{3}" -f $exe.BaseName,$Resolution,(Get-Date -Format yyyyMMdd-HHmmss),$PID)
+$trials = @()
+foreach ($i in 1..$Repeats) {
+    $log = "$base-$i.log"
+    $arguments = @('--windowed','--resolution',$Resolution,'--disable-vsync','--max-fps','0',
+        '--quit-after','6000','--log-file',('"' + $log + '"'),'--','--benchmark')
+    $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
+    try {
+        $peak = 0L
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while (-not $p.WaitForExit(250)) {
+            if ($timer.Elapsed.TotalSeconds -gt 180) {
+                $p.Kill($true)
+                throw "Benchmark timed out. See $log"
+            }
+            $p.Refresh()
+            if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PeakWorkingSet64) }
+        }
+        $lines = Get-Content -LiteralPath $log -Encoding utf8
+        if ($p.ExitCode -ne 0 -or ($lines -match '^(SCRIPT ERROR|ERROR|FATAL ERROR):') -or $lines -notcontains 'BENCH_DONE') {
+            throw "Incomplete benchmark. See $log"
+        }
+        $device = ($lines -match '^BENCH ' -replace '^BENCH ','') | ConvertFrom-Json
+        $samples = @(($lines -match '^FRAME ' -replace '^FRAME ','') | ConvertFrom-Json)
+        if ($device.debug -or $device.vsync -ne 0 -or $device.fps_limit -ne 0 -or "$($device.width)x$($device.height)" -ne $Resolution) {
+            throw "Unexpected debug mode, frame cap, VSync or resolution. See $log"
+        }
+        if (($samples.view -join ',') -ne 'valley,near,atlas,region' -or ($samples | Where-Object { $_.frames -ne 240 -or $_.p95 -le 0 -or $_.draws -le 0 })) {
+            throw "Missing frames, draws or views. See $log"
+        }
+        $trials += @{ run=$i; device=$device; samples=$samples; peak_working_set=$peak }
+        $samples | Format-Table -Property view,avg,p95,p99,worst,draws,primitives,over_60
+    } finally { $p.Dispose() }
+}
+if ((Get-FileHash -LiteralPath $exe.FullName).Hash -ne $hash) { throw 'Executable changed during measurement' }
+@{sha256=$hash; name=$exe.Name; budget_ms=$BudgetMs; trials=$trials} |
+    ConvertTo-Json -Depth 6 | Set-Content -LiteralPath "$base.json" -Encoding utf8
+Write-Output "Summary $base.json"
+if ($trials.samples | Where-Object { $_.p95 -gt $BudgetMs }) { throw "p95 exceeded $BudgetMs ms" }

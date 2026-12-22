@@ -38,6 +38,8 @@ func _ready() -> void:
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
 	print("Shu valley loaded V3.4 ",field.steps," intervals")
+	if OS.get_cmdline_user_args().has("--benchmark"):
+		preload("res://valley/benchmark.gd").run(self)
 
 func _process(dt: float) -> void:
 	var old_angle:=view.bearing
