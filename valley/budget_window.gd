@@ -15,6 +15,9 @@ var previous:=false
 var fair:=false
 var road:=false
 var report: Dictionary
+var shown: Array=[]
+var sheet:=0
+var pages:=1
 var roster: ScrollContainer
 var return_focus: Control
 
@@ -35,6 +38,7 @@ func open() -> void:
 	return_focus=get_viewport().gui_get_focus_owner()
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
 	show()
+	sheet=0
 	select_tab(false)
 
 func close() -> void:
@@ -48,6 +52,7 @@ func close() -> void:
 
 func select_tab(history: bool,market:=false,freight:=false) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	if fair!=market or previous!=history or road!=freight: sheet=0
 	fair=market
 	road=freight
 	previous=history
@@ -65,7 +70,10 @@ func layout() -> void:
 		remove_child(child)
 		child.queue_free()
 	game.panel(self,0,0,size.x,size.y,Color("051214ac"))
-	var height: int=H if not fair else 333+166*report.sites.size()
+	pages=maxi(1,ceili(report.sites.size()/3.))
+	sheet=clampi(sheet,0,pages-1)
+	shown=report.sites.slice(sheet*3,sheet*3+3)
+	var height: int=H if not fair else 333+166*shown.size()
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
 	game.art(panel,game.SEAL,24,15,58,58)
 	var caption: String=report.date.to_upper()+("    /    ИТОГИ СЕЗОНА" if previous else "    /    ПРОГНОЗ НА КОНЕЦ СЕЗОНА")
@@ -93,8 +101,21 @@ func layout() -> void:
 	army_table()
 	game.ornament(panel,24,649,W-48)
 	guidance()
-	game.button(panel,"К карте",835,669,229,49,close,"map","gold","Вернуться к карте   ·   Esc или F3")
+	pager(669)
 	(past if previous else current).grab_focus()
+
+func turn_sheet(step: int) -> void:
+	sheet=posmod(sheet+step,pages)
+	layout()
+
+func pager(y: int) -> void:
+	if pages<=1:
+		game.button(panel,"К карте",835,y,229,49,close,"map","gold","Вернуться к карте   ·   Esc или F3")
+		return
+	game.button(panel,"‹",834,y,42,48,turn_sheet.bind(-1),"","flat","Предыдущие хозяйства")
+	game.label(panel,"%d / %d"%[sheet+1,pages],879,y,72,48,17,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	game.button(panel,"›",954,y,42,48,turn_sheet.bind(1),"","active","Другие хозяйства")
+	game.button(panel,"",1012,y,52,48,close,"map","gold","Вернуться к карте   ·   Esc или F3")
 
 func route_row(box: Panel,index: int,title: String,amount: int) -> void:
 	var y:=50+index*35+(10 if index==5 else 0)
@@ -121,7 +142,7 @@ func show_road() -> void:
 	route_row(box,0,"Доля по торговому договору",f.share)
 	route_row(box,1,"Охрана каравана",f.fee)
 	route_row(box,2,"Пошлина в своём городе",f.toll if f.owned else 0)
-	route_row(box,3,"Торговый шатёр",tent)
+	route_row(box,3,"Шатёр и внешняя торговля" if report.has("regional_trade") or report.sites.any(func(x: Dictionary) -> bool: return x.id in March.World.CAPITALS) else "Торговый шатёр",tent)
 	route_row(box,4,"Платёж по условиям мира",report.tribute)
 	game.stripe(box,17,231,475,1,game.LINE)
 	route_row(box,5,"Поступления без учёта расходов",report.trade+report.tribute)
@@ -152,19 +173,19 @@ func open_diplomacy() -> void:
 func show_fair(height: int) -> void:
 	game.label(panel,"Торговля скотом",25,192,315,38,22,game.MILK,game.bold)
 	game.label(panel,"Одна сделка за сезон для каждого хозяйства. Расчёт сразу.",366,193,695,36,17,game.MUTED,game.sans,END)
-	for i in report.sites.size():
-		var site: Dictionary=report.sites[i]
+	for i in shown.size():
+		var site: Dictionary=shown[i]
 		var box: Panel=game.panel(panel,24,242+166*i,W-48,151,game.DARK,game.DIM,6)
-		game.icon(box,"city" if site.id==March.Homes.CITY else "tent",18,18,37)
+		game.icon(box,"city" if site.id==March.Homes.CITY or site.id in March.World.CAPITALS else "tent",18,18,37)
 		game.label(box,site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
 		game.label(box,"Сейчас   "+game.num(herd)+" голов",21,59,302,32,18,game.TEXT,game.strong)
 		game.label(box,"К концу сезона   "+game.num(site.herd),21,96,302,31,16,game.RED if site.shortage else game.MUTED)
 		game.stripe(box,337,16,1,119,game.DIM)
 		var last: Dictionary=sim.realm.last_fair.get(site.id,{})
-		if site.id==March.Homes.TRIBE:
+		if site.id==March.Homes.TRIBE or site.id in March.World.KIN:
 			game.label(box,"Стадом распоряжается предводитель рода.",370,28,640,41,19,game.MILK,game.strong)
-			game.label(box,"В F2 можно передать ему 500 голов из ханской ставки.",370,74,645,36,17,game.MUTED)
+			game.label(box,"Купить для рода 500 голов можно в окне «Земли» (F6)." if site.id in March.World.KIN else "В F2 можно передать ему 500 голов из ханской ставки.",370,74,645,36,17,game.MUTED)
 		elif last.get("season",-1)==sim.season:
 			var deal: String=("Куплено %d голов за %d золота"%[March.Homes.LOT,March.Homes.BUY_PRICE] if last.buy else "Продано %d голов за %d золота"%[March.Homes.LOT,March.Homes.SELL_PRICE])
 			game.label(box,deal,370,31,639,43,20,game.GREEN,game.strong)
@@ -173,7 +194,7 @@ func show_fair(height: int) -> void:
 			for j in 2: offer(box,site.id,j==0,356+342*j)
 	game.ornament(panel,24,height-80,W-48)
 	game.label(panel,"Для ставки нужен мир и стоянка в пределах 10 единиц от Шёлкового пути.",25,height-66,803,47,17,game.TEXT)
-	game.button(panel,"К карте",835,height-67,229,49,close,"map","gold","Вернуться к карте   ·   Esc или F3")
+	pager(height-67)
 
 func offer(box: Panel,site: int,buy: bool,x: int) -> void:
 	var why:=sim.exchange_error(site,buy)
@@ -219,16 +240,16 @@ func summary() -> void:
 		game.label(box,game.num(value),x+108,33,84,35,21,game.MILK,game.strong,END)
 
 func cell_width() -> int:
-	return 78 if report.sites.size()>2 else 114
+	return 78 if shown.size()>2 else 114
 
 func account(x: int,w: int,title: String,lines: Array) -> Panel:
 	var box: Panel=game.panel(panel,x,195,w,237,game.DARK,game.DIM,5)
 	game.label(box,title,16,6,189,33,19,game.GOLD,game.bold)
-	for i in report.sites.size():
-		var name_text: String=short_name(report.sites[i])
-		game.label(box,name_text,w-16-cell_width()*(report.sites.size()-i),6,cell_width(),33,15,game.TEXT,game.strong,END)
+	for i in shown.size():
+		var name_text: String=short_name(shown[i])
+		game.label(box,name_text,w-16-cell_width()*(shown.size()-i),6,cell_width(),33,15,game.TEXT,game.strong,END)
 	game.stripe(box,16,43,w-32,1,game.DIM)
-	for i in lines.size(): game.label(box,lines[i],16,47+28*i,w-32-cell_width()*report.sites.size(),28,16,game.TEXT)
+	for i in lines.size(): game.label(box,lines[i],16,47+28*i,w-32-cell_width()*shown.size(),28,16,game.TEXT)
 	game.stripe(box,16,193,w-32,1,game.LINE)
 	return box
 
@@ -236,19 +257,19 @@ func short_name(site: Dictionary) -> String:
 	return "Ставка" if site.title=="Ханская ставка" else site.title
 
 func column(box: Panel,index: int,entries: Array) -> void:
-	var x: int=int(box.size.x)-16-cell_width()*(report.sites.size()-index)
+	var x: int=int(box.size.x)-16-cell_width()*(shown.size()-index)
 	for i in entries.size():
 		var item: int=entries[i]
 		game.label(box,signed_amount(item),x,47+28*i,cell_width(),28,17,ink(item),game.strong,END)
 
 func gold_account() -> void:
 	var box:=account(24,LEFT,"Золото",["Налоги и сбор с рода" if report.council.dues else "Налоги с провинций","Ремесло","Рынок","Торговля и дань" if report.tribute else "Торговля","Содержание войск"])
-	for i in report.sites.size():
-		var site: Dictionary=report.sites[i]
+	for i in shown.size():
+		var site: Dictionary=shown[i]
 		var cost:=0
 		for army: Dictionary in report.armies:
 			if army.source==site.id: cost+=army.gold
-		var outside: int=report.freight.fee+report.tribute if i==0 else 0
+		var outside: int=report.freight.fee+report.tribute+report.get("regional_trade",0) if i==0 and sheet==0 else 0
 		column(box,i,[site.taxes,site.crafts,site.market,site.trade+outside,-cost])
 	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(report.upkeep),16,196,278,37,16,game.MILK,game.strong)
 	var balance: int=report.income-report.upkeep
@@ -256,10 +277,10 @@ func gold_account() -> void:
 
 func herd_account() -> void:
 	var box:=account(484,RIGHT,"Скот, голов",["Прирост стада","Питание жителей","Продукты из деревни","Снабжение войск","Прирост за вычетом расходов"])
-	for i in report.sites.size():
-		var site: Dictionary=report.sites[i]
+	for i in shown.size():
+		var site: Dictionary=shown[i]
 		column(box,i,[site.growth,-site.food,site.village,-site.upkeep,site.herd_delta-site.shortage])
-		var x: int=RIGHT-16-cell_width()*(report.sites.size()-i)
+		var x: int=RIGHT-16-cell_width()*(shown.size()-i)
 		game.label(box,game.num(site.herd),x,196,cell_width(),37,19,game.MILK,game.strong,END)
 	game.label(box,"К концу сезона",16,196,230,37,16,game.MILK,game.strong)
 
@@ -352,5 +373,8 @@ func guidance() -> void:
 			tint=game.RED
 		elif rate<0: advice+="Зимовка защищает стадо от мороза."
 		else: advice+="Зимой запас корма не пополняется."
-	game.label(panel,title,25,663,799,30,18,tint,game.strong)
+	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
+	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+	head.tooltip_text=title
+	head.mouse_filter=Control.MOUSE_FILTER_PASS
 	game.label(panel,advice,25,694,799,30,16,game.TEXT)

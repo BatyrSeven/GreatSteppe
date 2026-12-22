@@ -5,6 +5,7 @@ const Orbit=preload("res://valley/orbit.gd")
 var scenery:=preload("res://valley/scenery.gd").new()
 const Places=preload("res://valley/places.gd")
 @onready var places: Places=$Settlements
+var land_window:=preload("res://valley/land_window.gd").new()
 var court_window:=preload("res://valley/court_window.gd").new()
 var turn_show:=preload("res://valley/turn_show.gd").new()
 var session:=preload("res://valley/session_menu.gd").new()
@@ -49,7 +50,7 @@ func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not land_window.visible and not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -112,6 +113,8 @@ func setup() -> void:
 	diplomacy.setup(self,march)
 	$HUD.add_child(budget_window)
 	budget_window.setup(self,march)
+	$HUD.add_child(land_window)
+	land_window.setup(self,march)
 	$HUD.add_child(command_window)
 	command_window.setup(self,march)
 	$HUD.add_child(court_window)
@@ -152,6 +155,7 @@ func layout() -> void:
 	var layers:=panel(hud,20,h-73,308,52,Color("102526f5"),LINE,6)
 	for i in 3:
 		options.append(button(layers,["Границы","Путь","Подписи"][i],[6,113,193][i],6,[104,77,109][i],40,option.bind(i),"","flat",["Границы владений   ·   G","Шёлковый путь   ·   P","Названия на карте   ·   L"][i]))
+	button(hud,"Земли",335,h-73,111,52,land_window.open,"city","flat","Совет земель   ·   F6")
 	var nav:=panel(hud,w-444,h-73,164,52,Color("102526f5"),LINE,6)
 	button(nav,"",6,6,47,40,zoom_view.bind(1.25),"minus","flat","Отдалить")
 	button(nav,"",58,6,48,40,home_view,"center","flat","Общий вид   ·   Home")
@@ -169,6 +173,7 @@ func layout() -> void:
 	if command_window.visible: command_window.layout()
 	if court_window.visible: court_window.layout()
 	if budget_window.visible: budget_window.layout()
+	if land_window.visible: land_window.layout()
 	if session.visible: session.call_deferred("layout")
 	sync()
 
@@ -243,7 +248,7 @@ func show_detail() -> void:
 		map_text.selected=-1
 		detail.hide()
 		return
-	if id in [6,9,10]:
+	if id in [6,9,10] or id in march.realm.lands.seats:
 		march.station=id
 		orders.center_card.display(detail,id)
 		return
@@ -262,6 +267,10 @@ func show_detail() -> void:
 				elif march.realm.owned: line="До 80 ед. продовольствия за сезон" if id==7 else "+2 золота за сезон"
 			if id==Places.CARAVAN and i==2: line="Проводка от моста до ворот   ·   +5"
 			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
+		if id in Places.World.info:
+			var seat: int=Places.World.info[id].seat
+			detail.size.y=220
+			button(detail,"Округ   ·   "+Places.World.info[seat].title,16,167,326,40,select.bind(seat),"city","active")
 		if id==Places.CARAVAN:
 			var c:=places.caravan
 			var action: String="Приостановить" if c.playing else ("Показать заново" if c.distance>=c.finish else "Показать путь")
@@ -359,7 +368,7 @@ func toggle_help(is_menu:=false) -> void:
 		["T  /  M","Конец сезона  /  Оформление"],
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
-		["F4  /  F5  /  F9","Совет  /  Запись  /  Загрузка"],
+		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
 		["Пробел","Пропустить ходы соседей"]]
 	for j in rows.size():
 		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
@@ -389,6 +398,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var window:=get_window()
 			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 			return
+		if land_window.visible:
+			if key==KEY_ESCAPE: land_window.back()
+			elif key==KEY_F6: land_window.close()
+			elif key in [KEY_PAGEUP,KEY_PAGEDOWN]: land_window.move(1 if key==KEY_PAGEDOWN else -1)
+			return
 		if court_window.visible:
 			if key in [KEY_ESCAPE,KEY_F4]: court_window.close()
 			return
@@ -404,8 +418,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if diplomacy.visible:
 			if key==KEY_ESCAPE: diplomacy.back()
 			elif key==KEY_F2: diplomacy.close()
+			elif key==KEY_F6: land_window.open()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_F6:
+				land_window.open()
+				return
 			if key==KEY_F4:
 				court_window.open()
 				return
@@ -452,7 +470,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_G: option(0)
 			KEY_P: option(1)
 			KEY_L: option(2)
-	if court_window.visible or march.encounter or command_window.visible or budget_window.visible: return
+	if land_window.visible or court_window.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if diplomacy.visible:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			diplomacy.pick(event.position)
@@ -477,7 +495,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
-	if court_window.visible or turn_show.visible or session.visible: return
+	if land_window.visible or court_window.visible or turn_show.visible or session.visible: return
 	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
 		if event is InputEventMouseMotion:

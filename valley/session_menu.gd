@@ -86,7 +86,7 @@ func refresh_slots() -> void:
 
 func open(destination:=HOME) -> void:
 	if sim.ending or sim.encounter or game.orders.warning or not sim.meetings.is_empty(): return
-	if game.orders.open_book or game.budget_window.visible or game.command_window.visible or game.diplomacy.visible: return
+	if game.land_window.visible or game.orders.open_book or game.budget_window.visible or game.command_window.visible or game.diplomacy.visible: return
 	if game.help.visible: game.toggle_help()
 	game.view.drag=0
 	game.view.velocity=Vector2.ZERO

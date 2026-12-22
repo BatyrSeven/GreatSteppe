@@ -1,0 +1,299 @@
+extends Control
+## The same diplomatic menu is reachable from the atlas, a seat or F2.
+const March=preload("res://valley/march.gd")
+const Frontier=March.Frontier
+const World=March.World
+const SIZE:=Vector2(1160,770)
+const END:=HORIZONTAL_ALIGNMENT_RIGHT
+const CENTRE:=HORIZONTAL_ALIGNMENT_CENTER
+const HEAD:={"envoy":"Отправить послов","gift":"Вручить дар","relief":"Помочь скотом","trade":"Открыть торговлю",
+	"stop":"Закрыть путь","protect":"Дать защиту","oath":"Принять присягу","war":"Объявить войну",
+	"peace":"Заключить мир","annex":"Принять округ","submit":"Подчинить род","build":"Расширить город",
+	"hire":"Собрать отряд","release":"Отпустить род","rest":"Дать передышку"}
+const VERIFY:=["war","release","annex","submit","stop"]
+var game: Node
+var sim: March
+var panel: Panel
+var active:=12
+var pending:=""
+var last:=""
+var failed:=false
+var land: Frontier:
+	get: return sim.realm.lands
+var material_map:=ShaderMaterial.new()
+var chosen: Button
+
+func setup(root: Node,state: March) -> void:
+	game=root
+	sim=state
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme=game.skin
+	material_map.shader=preload("res://valley/survey.gdshader")
+	for key: String in ["grain","biome","elevation","paths"]:
+		material_map.set_shader_parameter(key,game.field.land.get_shader_parameter(key))
+	hide()
+
+func open(site: int=-1) -> void:
+	if sim.encounter or sim.ending or sim.realm.defeated or sim.court.pending or game.hidden_ui: return
+	if game.orders.warning or game.orders.open_book or game.help.visible or game.session.visible: return
+	if game.diplomacy.visible: game.diplomacy.close()
+	if game.budget_window.visible or game.court_window.visible or game.command_window.visible: return
+	game.orders.cancel_aim()
+	game.columns.finish()
+	game.view.drag=0
+	game.view.velocity=Vector2.ZERO
+	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
+	if site<0: site=game.map_text.selected
+	if site in World.info: active=World.info[site].seat
+	for id: int in World.KIN:
+		if site<0 and land.seats[id].leaving>=0:
+			active=id
+			break
+	show()
+	pick(active)
+
+func close() -> void:
+	if not visible: return
+	hide()
+	pending=""
+	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
+	game.columns.refresh()
+	game.sync()
+	game.show_detail()
+
+func back() -> void:
+	if pending:
+		pending=""
+		layout()
+	else: close()
+
+func locate() -> void:
+	close()
+	game.select(active)
+
+func pick(site: int) -> void:
+	active=site
+	pending=""
+	last=""
+	failed=false
+	layout()
+
+func move(direction: int) -> void:
+	pick(Frontier.SEATS[posmod(Frontier.SEATS.find(active)+direction,Frontier.SEATS.size())])
+
+func run(action: String,confirmed:=false) -> void:
+	if action in VERIFY and not confirmed:
+		pending=action
+		layout()
+		return
+	if confirmed and action!=pending: return
+	pending=""
+	var ok:=land.act(sim,active,action)
+	last=sim.message
+	failed=not ok
+	if ok: game.sounds.play("coin" if action in ["hire","build","gift","relief"] else "accord")
+	game.sync()
+	game.show_detail()
+	layout()
+
+func tint(site: int) -> Color:
+	var s: Dictionary=land.seats[site]
+	if s.war or s.leaving>=0: return game.RED
+	if s.attached or s.trade: return game.GREEN
+	return game.GOLD if s.known else game.MUTED
+
+func layout() -> void:
+	if not visible: return
+	for old in get_children():
+		remove_child(old)
+		old.queue_free()
+	game.panel(self,0,0,size.x,size.y,Color("041312b9"))
+	var origin:=((size-SIZE)*.5).round()
+	panel=game.panel(self,origin.x,origin.y,SIZE.x,SIZE.y,game.DEEP,game.GOLD,8)
+	game.art(panel,game.SEAL,23,17,57,57)
+	game.label(panel,"СОВЕТ ЗЕМЕЛЬ    /    "+sim.date().to_upper(),96,14,538,20,14,game.GOLD,game.strong)
+	game.label(panel,"Города и кочевья",94,32,490,44,29,game.MILK,game.bold)
+	game.icon(panel,"gold",704,30,25,game.GOLD)
+	game.label(panel,game.num(sim.realm.gold),738,22,111,43,21,game.MILK,game.strong)
+	game.label(panel,"Авторитет   %d"%sim.realm.authority,855,22,195,43,18,game.TEXT,game.strong,END)
+	game.button(panel,"",1091,22,45,44,close,"close","flat","На карту   ·   Esc или F6")
+	game.ornament(panel,23,89,1114)
+	game.stripe(panel,363,110,1,565,game.LINE)
+	var offset:=0
+	for i in Frontier.SEATS.size():
+		var id: int=Frontier.SEATS[i]
+		var kin:=id in World.KIN
+		if i==0 or i==5:
+			game.label(panel,"КОЧЕВЫЕ РОДЫ" if kin else "ГОРОДСКИЕ ОКРУГА",25,102+offset,316,26,14,game.GOLD,game.strong)
+			offset+=32
+		var b: Button=game.button(panel,"",22,101+offset,322,40,pick.bind(id),"","active" if id==active else "flat")
+		b.set_meta("land",id)
+		game.icon(b,"tent" if kin else "city",11,9,23,tint(id))
+		game.label(b,Frontier.name_of(id),45,2,116,36,18,game.MILK,game.strong)
+		game.label(b,land.status(id),149,2,159,36,15,tint(id),game.strong,END)
+		if id==active: chosen=b
+		offset+=46
+		if i==4: offset+=5
+	game.ornament(panel,23,681,1114)
+	game.button(panel,"Показать на карте",23,702,320,46,locate,"map","active","Перейти к выбранному владению")
+	draw_seat()
+	if pending: confirmation()
+	else: decisions()
+	var line: String=last if last else land.seats[active].news
+	if not line: line="Связь можно установить с послами или отрядом в пределах 18 единиц от ворот."
+	paragraph(panel,line,385,694,741,57,17,game.RED if failed else game.TEXT)
+	chosen.grab_focus()
+
+func paragraph(host: Node,body: String,x: int,y: int,w: int,h: int,fs: int,ink: Color) -> void:
+	var text: Label=game.label(host,body,x,y,w,h,fs,ink)
+	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	text.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+
+func draw_seat() -> void:
+	var s: Dictionary=land.seats[active]
+	var d: Dictionary=World.info[active]
+	var kin:=active in World.KIN
+	var title: String=("Род " if kin else "")+d.title
+	game.label(panel,title,387,104,339,50,31,game.MILK,game.bold)
+	var note: String=World.REGIONS[d.zone] if kin else d.land
+	game.label(panel,note+"   /   "+land.status(active),389,156,388,27,16,tint(active),game.strong)
+	var head_name: String=("Бий   " if kin else "Наместник   ")+Frontier.leader(active)
+	game.label(panel,head_name,389,187,355,31,19,game.TEXT,game.strong)
+	var meter: int=land.relation(active)
+	var caption:="Преданность" if s.attached and kin else "Отношения"
+	if s.attached and not kin:
+		caption="Уровень города"
+		meter=s.level
+	game.label(panel,caption,389,230,256,24,16,game.MUTED)
+	game.label(panel,"%d / %d"%[meter,10 if s.attached and not kin else 100],620,226,121,29,17,tint(active),game.strong,END)
+	game.stripe(panel,389,263,352,5,game.DIM)
+	if meter>0: game.stripe(panel,389,263,352*meter/(10. if s.attached and not kin else 100.),5,tint(active))
+	var detail: String="Зимняя стоянка" if not s.summer else "Летнее пастбище"
+	if kin:
+		var stock: int=s.pasture if s.summer else s.winter
+		detail+="   ·   Корм "+game.num(stock)
+	else: detail=World.info[active+1].title+" и "+World.info[active+2].title
+	game.label(panel,detail,389,278,376,29,16,game.TEXT)
+	var map_background: Panel=game.panel(panel,775,108,358,210,game.DARK,game.GOLD,4)
+	var map:=ColorRect.new()
+	map.position=Vector2(4,4)
+	map.size=Vector2(350,202)
+	map.material=material_map
+	map_background.add_child(map)
+	var pins:=Control.new()
+	pins.size=map.size
+	map.add_child(pins)
+	pins.draw.connect(draw_map.bind(pins))
+	pins.gui_input.connect(on_map.bind(pins))
+	pins.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+	var strip: Panel=game.panel(panel,388,333,744,69,game.DARK,game.DIM,5)
+	var metrics: Array=[sim.realm.population[active],sim.realm.livestock[active],March.Squads.amount(s.rows),sim.realm.gold if s.attached else s.treasury]
+	for i in 4:
+		var x:=185*i
+		if i: game.stripe(strip,x,13,1,42,game.DIM)
+		game.icon(strip,["people","herd","horse" if kin else "foot","gold"][i],x+16,20,29,game.GOLD)
+		game.label(strip,["Жители","Скот","Охрана" if kin else "Гарнизон","Казна хана" if s.attached else "Местная казна"][i],x+58,6,124,22,14,game.MUTED)
+		game.label(strip,game.num(metrics[i]),x+58,28,116,33,20,game.MILK,game.strong)
+
+func map_point(pins: Control,p: Vector2) -> Vector2:
+	return pins.size*(Vector2.ONE*.5+p/Vector2(680.,450.))
+
+func draw_map(pins: Control) -> void:
+	for id: int in Frontier.SEATS:
+		var p:=map_point(pins,land.center(id))
+		pins.draw_circle(p,5.,game.DEEP)
+		pins.draw_circle(p,3.2,tint(id))
+	var focus:=map_point(pins,land.center(active))
+	if not sim.realm.lost_camp:
+		var start:=map_point(pins,sim.realm.camp)
+		pins.draw_dashed_line(start,focus,Color("253c37"),1.8,5.)
+		pins.draw_circle(start,5.,game.DEEP)
+		pins.draw_circle(start,3.,game.GREEN)
+	pins.draw_arc(focus,10.,0,TAU,40,game.DEEP,3.,true)
+	pins.draw_arc(focus,10.,0,TAU,40,game.MILK,1.4,true)
+	pins.draw_circle(focus,4.,game.DEEP)
+	pins.draw_circle(focus,2.8,game.GOLD)
+
+func on_map(event: InputEvent,pins: Control) -> void:
+	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or not event.pressed: return
+	for id: int in Frontier.SEATS:
+		if event.position.distance_to(map_point(pins,land.center(id)))<10.:
+			pick(id)
+			return
+
+func hint(action: String) -> String:
+	var s: Dictionary=land.seats[active]
+	match action:
+		"envoy": return "Прибытие  ·  "+sim.calendar(sim.season+land.envoy_time(sim,active))
+		"gift": return "Доверие +18  ·  Раз в сезон"
+		"trade": return "По открытому пути до +%d за сезон"%(2 if active in World.KIN else 2+floori(s.level*.5))
+		"stop": return "Отношения −8  ·  Доход будет потерян"
+		"oath": return "Преданность %d  ·  Авторитет +2"%land.oath_value(active)
+		"protect": return "Отношения +14  ·  Нужна армия рядом"
+		"war": return "Авторитет −5  ·  Договоры отменятся"
+		"peace": return "Сохранить независимость соседа"
+		"annex": return "Город с деревнями  ·  Авторитет −2"
+		"submit": return "Преданность 32  ·  Восемь трудных сезонов"
+		"relief": return "Скот +500   ·   Преданность +12"
+		"rest": return "Год без сборов   ·   Преданность +8"
+		"release": return "Все сотни этого рода уйдут с ним"
+		"hire": return "100 всадников" if active in World.KIN else "200 пехотинцев"
+		"build": return "Уровень города +1   ·   Доход +3"
+	return ""
+
+func decisions() -> void:
+	var s: Dictionary=land.seats[active]
+	var kin:=active in World.KIN
+	var actions: Array=[]
+	var caption:="Договоры и обязательства"
+	if not s.known:
+		actions=["envoy"]
+		if s.envoy>=0: caption="Прибытие послов   ·   "+sim.calendar(s.envoy)
+	elif s.war:
+		actions=["peace","submit" if kin else "annex"]
+		caption="Условия мира" if s.occupied else "Выберите войско и укажите цель правой кнопкой"
+	elif s.attached:
+		if kin:
+			actions=["gift","relief","hire","rest","release"]
+			caption="Сборы от 40   ·   Служба от 45   ·   Уход ниже 25"
+		else:
+			actions=["hire","build"]
+			caption="Хозяйство   ·   "+World.info[active].trait
+	else:
+		actions=["gift","stop" if s.trade else "trade"]
+		if kin:
+			if s.patron<0: actions.append("protect")
+			actions.append("oath")
+		actions.append("war")
+		if s.trade: caption="Караваны   ·   +%d за сезон   /   Поставок %d"%[land.trade_due(sim,active),s.deliveries]
+		elif kin: caption="Для присяги нужны отношения 55 и авторитет 50"
+	game.label(panel,caption,388,412,735,32,17,game.GOLD,game.strong)
+	for i in actions.size():
+		var task: String=actions[i]
+		var x:=388+378*(i%2)
+		var y:=449+73*(i>>1)
+		var price:=land.cost(active,task)
+		var why:=land.error(sim,active,task)
+		var b: Button=game.button(panel,"",x,y,366,66,run.bind(task),"","flat" if why or task in VERIFY else "active",why if why else hint(task),not why.is_empty())
+		b.set_meta("treaty",task)
+		game.label(b,HEAD[task],15,4,253,28,17,game.RED if task in ["war","release"] else game.MILK,game.strong)
+		if price:
+			game.label(b,str(price),275,4,45,28,18,game.GOLD,game.strong,END)
+			game.icon(b,"gold",329,9,20,game.GOLD)
+		game.label(b,why if why else hint(task),15,33,339,26,15,game.MUTED if why else game.TEXT)
+	if not s.known:
+		paragraph(panel,"Посольство открывает переговоры о торговле и присяге.\nМожно сэкономить на послах, если подвести войско или Орду к воротам.",388,537,730,81,18,game.TEXT)
+	elif s.war and not s.occupied:
+		paragraph(panel,"Военная победа даёт возможность диктовать условия. До подписания мира войско должно оставаться рядом с воротами.",388,540,719,94,18,game.TEXT)
+
+func confirmation() -> void:
+	var text: String=HEAD[pending]+"   ·   "+Frontier.name_of(active)
+	game.label(panel,text,390,423,720,44,24,game.MILK,game.bold)
+	var extra: String={"war":"Войска могут атаковать сразу. Мир потребует отдельного решения.",
+		"annex":"Бывшие защитники вернутся к семьям. Оставьте в городе отряд или наймите новый гарнизон.",
+		"release":"Другие отряды останутся у стоянки с прежним составом.",
+		"stop":"Чтобы возобновить поставки, придётся снова заключить договор.",
+		"submit":"Давление после войны повышает риск восстания."}[pending]
+	paragraph(panel,hint(pending)+". "+extra,390,476,726,91,18,game.TEXT)
+	game.button(panel,"Отмена",389,587,315,52,back,"","flat")
+	game.button(panel,"Подтвердить",726,587,403,52,run.bind(pending,true),"","gold")

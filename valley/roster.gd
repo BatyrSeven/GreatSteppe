@@ -42,8 +42,8 @@ func row_view(parent: Control,row: Dictionary,mine: bool,width: int) -> void:
 		cell.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	parent.add_child(cell)
 	var kind: String="%d-я сотня"%row.id if row.mounted else "Пехота · %d"%row.id
-	if row.get("clan",-1)==10:
-		kind="Бозтау · %d"%row.id
+	if row.get("clan",-1)==10 or row.get("clan",-1) in March.World.KIN:
+		kind=("Бозтау" if row.clan==10 else March.Frontier.name_of(row.clan))+" · %d"%row.id
 		cell.tooltip_text+="\nВ случае ухода рода эта сотня вернётся к предводителю."
 	if training: kind="Обучение"
 	var ratio: float=float(row.size_now)/row.full

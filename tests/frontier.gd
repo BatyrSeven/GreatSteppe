@@ -121,9 +121,12 @@ func conquest() -> bool:
 	expect(m.resolve(0) and m.encounter.result.won,"Siege result")
 	m.close_report()
 	expect(lands.seats[12].occupied and not m.realm.occupied and not m.realm.controls(12),"Separate occupation")
+	var survivors:=March.Squads.amount(lands.seats[12].rows)
+	var sheltered: int=m.realm.population[12]+survivors
 	expect(not lands.act(m,12,"submit") and lands.act(m,12,"annex"),"Hold to sign peace")
 	expect(m.realm.controls(12) and not m.realm.owned and m.forecast().market==2,"City belongs to player")
 	var people: int=m.realm.population[12]
+	expect(survivors>0 and people==sheltered and lands.seats[12].rows.is_empty(),"Defeated troops return home instead of joining the invader")
 	expect(lands.act(m,12,"hire") and not lands.act(m,12,"hire") and m.realm.population[12]==people-200,"Recruits consume people")
 	expect(lands.act(m,12,"build") and not lands.act(m,12,"build"),"Expand town once")
 	var count:=m.total()

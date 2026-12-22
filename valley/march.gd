@@ -824,7 +824,7 @@ func contact_halt(u: Dictionary,order: Dictionary) -> void:
 	if region>=0:
 		rows=realm.lands.seats[region].rows
 		point=realm.lands.gate(region)
-		rival=Commanders.Duel.fighter(Frontier.leader(region),3,region%9)
+		rival=Commanders.Duel.fighter(Frontier.leader(region),3,(region*2+1)%9)
 	encounter=Battle.new(u,Battle.KIN if kin else order.enemy,rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,leaders.leading(u),rival)
 	if region>=0:
 		encounter.region=region

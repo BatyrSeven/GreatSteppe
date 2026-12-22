@@ -28,6 +28,7 @@ var warning:=""
 var exit_line:=PackedVector2Array()
 var delivering:=false
 var border_warning:=false
+var land_alert:=-1
 var council_warning:=false
 var last_key: Array=[]
 var age:=0.
@@ -95,7 +96,9 @@ func refresh_text() -> void:
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
 func open_alert() -> void:
-	if council_warning:
+	if land_alert>=0:
+		game.land_window.open(land_alert)
+	elif council_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(2)
 	elif border_warning:
@@ -127,11 +130,13 @@ func refresh_alert(q: Dictionary) -> void:
 	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
+	land_alert=r.lands.danger(sim)
+	if land_alert>=0: risks.insert(0,March.Frontier.name_of(land_alert)+" уходит · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
-		alert.add_theme_color_override("font_color",game.RED if q.crisis else game.GOLD)
+		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
+		alert.add_theme_color_override("font_color",game.RED if q.crisis or land_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
 	prompt.text=message
@@ -186,12 +191,12 @@ func cycle() -> void:
 	for id: int in sim.forces:
 		if not sim.forces[id].foreign: ids.append(id)
 	if ids.is_empty():
-		game.select(6 if sim.realm.lost_camp else CAMP)
+		game.select(sim.realm.support())
 		return
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
-	if game.court_window.visible: return
+	if game.land_window.visible or game.court_window.visible: return
 	if sim.court.pending:
 		game.court_window.open()
 		return
@@ -239,12 +244,12 @@ func action_prompt(host: Panel) -> void:
 		game.label(host,"Снабжение армии",16,12,327,34,22,game.GOLD,game.bold)
 		game.label(host,"Какой центр будет снабжать войска?",16,51,326,30,16)
 		var n:=0
-		for id: int in [9,6,10]:
+		for id: int in sim.realm.centres():
 			if not sim.realm.controls(id): continue
-			var title_text: String={9:"Ханская ставка",6:"Аккала",10:"Бозтау"}[id]
-			game.button(host,title_text,15 if n!=1 else 198,91 if n<2 else 141,175 if n!=1 else 145,42,source.bind(id),"city" if id==6 else "tent","active" if not n else "flat")
+			var title_text: String=March.Frontier.name_of(id) if id in March.Frontier.SEATS else {9:"Ханская ставка",6:"Аккала",10:"Бозтау"}[id]
+			game.button(host,title_text,15 if n%2==0 else 183,91+48*(n>>1),162,42,source.bind(id),"city" if id==6 or id in March.World.CAPITALS else "tent","active" if not n else "flat")
 			n+=1
-		if n==3: host.size.y=200
+		host.size.y=104.+48.*ceili(n/2.)
 		game.button(host,"",306,9,40,34,updated,"close","bare")
 		return
 	var msg: String={"reset":"Все приказы и потери будут сброшены.","last":"Ставка останется без охраны." if sim.realm.owned else "Последняя ставка останется без охраны."}[warning]
@@ -337,7 +342,7 @@ func army_controls(host: Panel) -> void:
 		host.size.y=y+10
 		return
 	if sim.realm.owned:
-		game.label(host,"Снабжение   ·   "+({6:"Аккала",9:"Ханская ставка",10:"Бозтау"}.get(u.source,"Нет центра")),15,y,329,26,15,game.MUTED)
+		game.label(host,"Снабжение   ·   "+(March.Frontier.name_of(u.source) if u.source in March.Frontier.SEATS else {6:"Аккала",9:"Ханская ставка",10:"Бозтау"}.get(u.source,"Нет центра")),15,y,329,26,15,game.MUTED)
 		y+=31
 	if sim.exit_only(u.id):
 		exit_button(host,y)
@@ -492,7 +497,7 @@ func execute(action: Dictionary,confirmed:=false) -> void:
 	play_motions([order])
 
 func over_map(pos: Vector2) -> bool:
-	if game.command_window.visible or game.budget_window.visible or sim.encounter or game.hidden_ui or game.help.visible or open_book or warning or not get_rect().has_point(pos): return false
+	if game.land_window.visible or game.command_window.visible or game.budget_window.visible or sim.encounter or game.hidden_ui or game.help.visible or open_book or warning or not get_rect().has_point(pos): return false
 	for control: Control in game.hud.get_children():
 		if control.visible and control.mouse_filter!=Control.MOUSE_FILTER_IGNORE and control.get_rect().has_point(pos): return false
 	return true
@@ -565,7 +570,7 @@ func preview_at(pos: Vector2) -> void:
 		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
 
 func _process(dt: float) -> void:
-	if game.court_window.visible or game.session.visible: return
+	if game.land_window.visible or game.court_window.visible or game.session.visible: return
 	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
 		figures.tick(dt)
 		if delivering:

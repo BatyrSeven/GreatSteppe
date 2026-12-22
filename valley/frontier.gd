@@ -206,7 +206,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 	var price:=cost(id,action)
 	var now: int=m.season
 	r.gold-=price
-	season_paid+=price
+	if action not in ["build","hire"]: season_paid+=price
 	match action:
 		"envoy":
 			s.envoy=now+envoy_time(m,id)
@@ -236,6 +236,10 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.standing=mini(100,s.standing+14)
 			announce(m,id,"Род ждёт вашего войска у кочевья.")
 		"oath","annex","submit":
+			if action=="annex":
+				# Defenders return to their households. The invader must leave a guard.
+				r.population[id]+=Squads.amount(s.rows)
+				s.rows=[]
 			s.loyalty=oath_value(id) if kin else 100
 			s.coerced=kin and s.occupied
 			s.attached=true
@@ -446,12 +450,16 @@ func vigil(m: RefCounted,id: int,cause: String) -> void:
 		announce(m,id,cause+". Ответьте до конца следующего сезона в F6.")
 	if s.loyalty>=BREAK: s.leaving=-1
 
-func leave_warning(m: RefCounted) -> String:
+func danger(m: RefCounted) -> int:
 	for id: int in World.KIN:
 		var s: Dictionary=seats[id]
 		if s.leaving>=0 and s.leaving<=m.season and s.loyalty<BREAK and m.realm.support(id)>=0:
-			return name_of(id)+" готовы уйти. Помощь или передышка до конца сезона в F6."
-	return ""
+			return id
+	return -1
+
+func leave_warning(m: RefCounted) -> String:
+	var id:=danger(m)
+	return name_of(id)+" готовы уйти. Помощь или передышка до конца сезона в F6." if id>=0 else ""
 
 func approach(m: RefCounted,id: int) -> Dictionary:
 	var s: Dictionary=seats[id]

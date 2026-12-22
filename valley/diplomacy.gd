@@ -195,6 +195,7 @@ func layout() -> void:
 	details()
 	var close_box: Panel=game.panel(self,w-224,24,200,56,game.DEEP,game.LINE,6)
 	game.button(close_box,"К карте   Esc",6,6,188,44,close,"close","flat")
+	game.button(self,"Земли   ·   F6",w-224,90,200,47,game.land_window.open,"city","active")
 	var resources:=preload("res://valley/resources.gd").new()
 	resources.setup(game,sim,self,430,w-240,18,true)
 	var key: Panel=game.panel(self,(w+413-590)*.5,size.y-75,590,50,Color("0c2122f6"),game.LINE,6)

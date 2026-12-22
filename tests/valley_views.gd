@@ -860,6 +860,123 @@ func world_check() -> void:
 	demo.home_view()
 	await shot("valley")
 
+func tagged(panel: Control,tag: String,value: Variant) -> bool:
+	for child: Node in panel.get_children():
+		if not child is Button or not child.has_meta(tag) or child.get_meta(tag)!=value: continue
+		if not verify(not child.disabled,"Disabled %s %s"%[tag,str(value)]): return false
+		click(child.get_global_rect().get_center())
+		return true
+	return verify(false,"Missing %s %s"%[tag,str(value)])
+
+func frontier_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.land_window
+	var lands:=m.realm.lands
+	key(KEY_F6)
+	if not verify(win.visible and win.active==12,"Open Taraz"): return
+	key(KEY_T)
+	key(KEY_F3)
+	key(KEY_4)
+	if not verify(m.season==0 and not demo.budget_window.visible and demo.view.zoom_goal<100.,"No simulation below council"): return
+	if not tagged(win.panel,"treaty","gift") or not tagged(win.panel,"treaty","trade"): return
+	if not verify(m.forecast().trade==2,"Income on contract"): return
+	await shot("treaty")
+	key(KEY_PAGEDOWN)
+	if not verify(win.active==15 and tagged(win.panel,"treaty","envoy") and lands.seats[15].envoy>0,"Embassy via Page Down"): return
+	await shot("embassy")
+	key(KEY_ESCAPE)
+	key(KEY_F2)
+	button_in(demo.diplomacy,"Земли   ·   F6")
+	if not verify(win.visible and not demo.diplomacy.visible,"Enter from F2"): return
+	if not tagged(win.panel,"land",12) or not tagged(win.panel,"treaty","war"): return
+	key(KEY_ESCAPE)
+	if not verify(win.visible and not lands.seats[12].war and lands.seats[12].trade,"Cancel declaration"): return
+	if not tagged(win.panel,"treaty","war"): return
+	button_in(win.panel,"Подтвердить")
+	if not verify(lands.seats[12].war and not lands.seats[12].trade and not m.war,"War confirmed only for selected seat"): return
+	button_in(win.panel,"Показать на карте")
+	if not verify(demo.map_text.selected==12 and not win.visible,"Focus seat"): return
+	await shot("enemy-town")
+	demo.select(9)
+	for row: Dictionary in m.reserve: m.toggle_row(row.id)
+	demo.view.goal=World.point(12)
+	demo.view.preset(0,true)
+	demo.orders.execute({"p":World.point(12),"join":-1,"back":false,"target":12},true)
+	if not await until(func(): return demo.battle_window.panel!=null,"Real siege window"): return
+	await shot("talas-battle")
+	button_in(demo.battle_window.panel,"Вступить в бой")
+	if not verify(m.encounter and m.encounter.result.won,"Taraz held by player"): return
+	button_in(demo.battle_window.panel,"К карте")
+	demo.select(13)
+	button_in(demo.detail,"Округ   ·   Тараз")
+	if not verify(demo.map_text.selected==12,"Village links to county"): return
+	button_in(demo.detail,"Совет земель   ·   F6")
+	if not verify(win.visible and win.active==12,"Open council from city"): return
+	if not tagged(win.panel,"treaty","annex"): return
+	await shot("accept")
+	button_in(win.panel,"Подтвердить")
+	key(KEY_F6)
+	if not verify(m.realm.controls(12) and not m.realm.owned and not win.visible,"Accept the district"): return
+	button_in(demo.detail,"Найм")
+	button_in(demo.detail,"Нанять   ·   24")
+	button_in(demo.detail,"Постройки")
+	button_in(demo.detail,"Улучшить   ·   28")
+	button_in(demo.detail,"Войска")
+	if not verify(lands.seats[12].muster==0 and lands.seats[12].level==2,"Recruit and improve"): return
+	await shot("own-town")
+	m.campaign(423)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	lands=m.realm.lands
+	for id in [27,28,31,32]:
+		lands.seats[id].known=true
+		lands.seats[id].standing=60
+		if not verify(lands.act(m,id,"oath"),"Create pledged fixture"): return
+	demo.columns.refresh()
+	demo.select(27)
+	demo.view.preset(0,true)
+	demo.sync()
+	key(KEY_F3)
+	var book: Control=demo.budget_window
+	if not verify(book.visible and book.report.sites.size()==5 and book.shown.size()==3,"Ledger for five households"): return
+	await shot("five")
+	button_in(book.panel,"›")
+	if not verify(book.shown.size()==2 and book.sheet==1,"Second sheet"): return
+	await shot("ledger")
+	button_in(book.panel,"Ярмарка")
+	await shot("fairs")
+	button_in(book.panel,"›")
+	if not verify(book.sheet==1 and book.fair,"All markets"): return
+	key(KEY_F3)
+	key(KEY_T)
+	var show: Control=demo.turn_show
+	if not await until(func(): return show.visible and show.card.site==27,"Observe regional migration"): return
+	await shot("journey")
+	var scarf: MeshInstance3D=demo.places.standards[27]
+	verify(scarf.scale.x<.7 and scarf.position.y<3.7 and scarf.position.y>3.2,"Pennant fastened to cart")
+	verify(demo.places.travel_wheels[27].visible and not demo.places.wheels.visible,"Unique wagon")
+	key(KEY_SPACE)
+	# A skipped presentation must immediately restore every moving camp.
+	await RenderingServer.frame_post_draw
+	for id: int in World.KIN:
+		var pos: Vector3=demo.places.outposts[id].position
+		var flag: MeshInstance3D=demo.places.standards[id]
+		verify(flag.scale==Vector3.ONE and flag.mesh.material.get_shader_parameter("crest")==id-26,"Unique insignia "+str(id))
+		verify(Vector2(pos.x,pos.z)==World.point(id,true) and not demo.places.travel_wheels[id].visible and demo.places.outposts[id].mesh==demo.places.clan_tents,"Unpack "+str(id))
+	verify(m.season==1 and not m.ending and not show.visible,"Closed turns")
+	demo.select(27)
+	demo.view.preset(0,true)
+	await shot("highland")
+	lands.seats[31].loyalty=21
+	lands.vigil(m,31,"Плохая зимовка")
+	lands.seats[31].leaving=m.season
+	demo.sync()
+	if not verify(demo.orders.land_alert==31 and demo.orders.alert.visible,"Show departure risk"): return
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(win.visible and win.active==31 and tagged(win.panel,"treaty","rest"),"Risk opens the right family"): return
+	verify(lands.seats[31].leaving<0 and demo.orders.land_alert<0,"Dues suspended")
+	key(KEY_ESCAPE)
+	print("Regional contracts, siege, separate garrisons, ledger, migration and clan alert checked")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -888,6 +1005,11 @@ func capture() -> void:
 	if archive:
 		await run_archive(OS.get_cmdline_user_args().has("--resume"))
 		print("Archive captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--lands"):
+		await frontier_check()
+		print("Lands captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

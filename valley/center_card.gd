@@ -2,6 +2,7 @@ extends RefCounted
 ## The same army rows serve the camp, convoy and city. A row selection is only
 ## a preview; the simulation removes troops when the player confirms a route.
 const March=preload("res://valley/march.gd")
+const World=March.World
 const Homes=preload("res://valley/households.gd")
 var game: Node
 var sim: March
@@ -28,6 +29,13 @@ func buy(site: int,action: int) -> void:
 		if action in [Homes.HORSE,Homes.FOOT]: show_new=site
 	game.orders.updated(sim.message,not ok)
 
+func local_purchase(site: int,action: String) -> void:
+	var ok:=sim.realm.lands.act(sim,site,action)
+	if ok:
+		game.sounds.play("coin")
+		if action=="hire": show_new=site
+	game.orders.updated(sim.message,not ok)
+
 func relocate() -> void:
 	if not sim.meetings.is_empty(): return
 	game.columns.finish()
@@ -48,11 +56,15 @@ func display(host: Panel,site: int) -> void:
 	var r:=sim.realm
 	var city:=site==Homes.CITY
 	var caravan:=site==Homes.CAMP and r.packed
+	var remote:=site in March.Frontier.SEATS
 	var mine:=r.controls(site) and site!=Homes.TRIBE
 	var spec: Dictionary=game.field.sites[site-6]
 	var name_text: String="Орда в пути" if caravan else spec.title
 	var kind: String=spec.kind
 	if site==Homes.TRIBE: kind=r.clan.status()
+	if remote:
+		var seat: Dictionary=r.lands.seats[site]
+		kind=r.lands.status(site)+("   ·   ур. %d"%seat.level if site in World.CAPITALS else ("   ·   Жайлау" if seat.summer else "   ·   Зимовка"))
 	if city:
 		kind="Оккупация   ·   мир не заключён" if r.occupied else ("Казахское ханство" if r.owned else "Владения Аккалы")
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
@@ -73,14 +85,33 @@ func display(host: Panel,site: int) -> void:
 		game.label(host,game.num(value),col+86,80,63,31,17,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.stripe(host,178,88,1,16,game.DIM)
 	if mine:
-		for i in 3:
+		for i in (2 if site in World.KIN else 3):
 			var x: int=[15,123,217][i]
 			var width: int=[104,90,127][i]
 			var btn: Button=game.button(host,["Войска","Найм","Постройки"][i],x,121,width,37,tab.bind(i),"","active" if page==i else "flat")
 			if page==i:
 				game.stripe(host,x+width*.32,155,width*.36,2,game.GOLD)
-				btn.grab_focus()
+				if btn.get_focus_mode_with_override()!=Control.FOCUS_NONE: btn.grab_focus()
 	var y:=170 if mine else 117
+	if remote:
+		if mine and page in [RECRUIT,BUILD] and not (page==BUILD and site in World.KIN):
+			var hiring:=page==RECRUIT
+			var kin:=site in World.KIN
+			var task:="hire" if hiring else "build"
+			var why:=r.lands.error(sim,site,task)
+			var action:=("Конная сотня" if kin else "Пеший отряд") if hiring else "Расширить город"
+			game.label(host,action,16,y,280,36,20,game.MILK,game.bold)
+			var text:=("100 жителей   ·   100 ОД" if kin else "200 жителей   ·   60 ОД") if hiring else "Налоги +1   ·   Рынок +2 за сезон"
+			game.label(host,text,16,y+44,326,27,16,game.TEXT)
+			game.label(host,why if why else ("В строю со следующего сезона" if hiring else "Повысить уровень округа"),16,y+75,326,29,15,game.RED if why else game.MUTED)
+			game.button(host,("Нанять" if hiring else "Улучшить")+"   ·   %d"%r.lands.cost(site,task),15,y+114,329,43,local_purchase.bind(site,task),"gold","active",why,why!="")
+			y+=169
+		else: y=armies(host,site,y)
+		var location: String=World.info[site].land if site in World.CAPITALS else World.REGIONS[World.info[site].zone]
+		game.label(host,location+"   ·   "+March.Frontier.leader(site),16,y,328,31,16,game.MUTED)
+		game.button(host,"Совет земель   ·   F6",15,y+38,329,42,game.land_window.open.bind(site),"dip","active")
+		host.size.y=y+94
+		return
 	match page if mine else TROOPS:
 		RECRUIT: y=recruitment(host,site,y)
 		BUILD: y=buildings(host,site,y)
@@ -190,16 +221,16 @@ func buildings(host: Panel,site: int,y: int) -> int:
 func armies(host: Panel,site: int,y: int) -> int:
 	var r:=sim.realm
 	var rows:=sim.stationed(site)
-	var mine:=r.controls(site) and (site!=Homes.TRIBE or r.clan.service)
+	var mine:=r.service(site)
 	var total:=March.Squads.amount(rows)
-	var title: String="Гарнизон" if site==Homes.CITY else "Охрана"
+	var title: String="Гарнизон" if site==Homes.CITY or site in World.CAPITALS else "Охрана"
 	if total>0 and not (site==Homes.CITY and r.occupied):
-		title+="  ·  "+March.Commanders.chief(site).name
-	game.label(host,"%s  ·  %d"%[title,total],16,y,214,30,16,game.GOLD,game.strong)
+		title+="  ·  "+(March.Frontier.leader(site) if site in March.Frontier.SEATS else March.Commanders.chief(site).name)
+	game.label(host,"%s  ·  %d"%[title,total],16,y,219 if sim.marked else 327,30,15 if sim.marked else 16,game.GOLD,game.strong)
 	if mine and not sim.marked.is_empty():
 		game.button(host,"Сбросить",232,y,111,30,game.orders.list.toggle.bind(-1),"","bare")
 	y+=35
-	var height:=mini(4 if not (site==Homes.CAMP and r.packed) else 3,rows.size())*50
+	var height:=mini(3 if site in March.Frontier.SEATS or (site==Homes.CAMP and r.packed) else 4,rows.size())*50
 	if rows.is_empty():
 		game.label(host,"Нет прикреплённых отрядов",16,y,327,28,16,game.MUTED)
 		y+=35
@@ -222,7 +253,7 @@ func armies(host: Panel,site: int,y: int) -> int:
 	var field: Array=[]
 	for unit: Dictionary in sim.forces.values():
 		if unit.id==0: continue
-		var stationed_here: bool=mine and not unit.foreign and unit.p.distance_to(r.clan.gate if site==Homes.TRIBE else Homes.GATE if site==Homes.CITY else (r.camp if r.packed else r.rally))<=2.5
+		var stationed_here: bool=mine and not unit.foreign and unit.p.distance_to(r.place(site))<=2.5
 		if unit.source==site or stationed_here: field.append(unit)
 	if not field.is_empty():
 		game.label(host,"В поле   ·   %d"%field.size(),16,y,320,25,15,game.MUTED,game.strong)

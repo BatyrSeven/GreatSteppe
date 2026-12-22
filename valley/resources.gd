@@ -59,6 +59,8 @@ func by_site(stock: Dictionary,unit: String) -> String:
 		lines.append(title+"   ·   "+game.num(stock[Homes.CAMP]))
 	if realm.owned: lines.append("Аккала   ·   "+game.num(stock[Homes.CITY]))
 	elif realm.occupied: lines.append("Аккала пока не входит в ханство")
+	for id: int in March.Frontier.SEATS:
+		if realm.controls(id): lines.append(March.Frontier.name_of(id)+"   ·   "+game.num(stock[id]))
 	if realm.controls(Homes.TRIBE): lines.append("Бозтау   ·   "+game.num(stock[Homes.TRIBE]))
 	if realm.defeated: lines.append("Свободных хозяйств нет")
 	return "\n".join(lines)
@@ -83,6 +85,7 @@ func refresh() -> Dictionary:
 	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)
 	if r.exchange_gold: cells[0].tooltip_text+="\nЯрмарка   "+game.signed_num(r.exchange_gold)
 	if sim.accords.spent: cells[0].tooltip_text+="\nДары   "+game.num(-sim.accords.spent)
+	if r.lands.season_paid: cells[0].tooltip_text+="\nДоговоры с землями   "+game.num(-r.lands.season_paid)
 	if r.clan.spent: cells[0].tooltip_text+="\nПослы и дары Бозтау   "+game.num(-r.clan.spent)
 	if r.rent_paid: cells[0].tooltip_text+="\nПраво выпаса   "+game.num(-r.rent_paid)
 	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
@@ -94,6 +97,8 @@ func refresh() -> Dictionary:
 	var troops:=PackedStringArray(["В поле   ·   "+game.num(sim.in_field())])
 	if not r.lost_camp: troops.append("Охрана Орды   ·   "+game.num(sim.guard))
 	if r.owned: troops.append("Гарнизон   ·   "+game.num(March.Squads.amount(r.garrison)))
+	for id: int in March.Frontier.SEATS:
+		if r.controls(id): troops.append(March.Frontier.name_of(id)+"   ·   "+game.num(March.Squads.amount(sim.stationed(id))))
 	if r.controls(Homes.TRIBE): troops.append("Охрана Бозтау   ·   "+game.num(March.Squads.amount(r.kin)))
 	troops.append("Включая отряды на обучении")
 	if r.prisoners: troops.append("Взято в плен   ·   "+game.num(r.prisoners))
