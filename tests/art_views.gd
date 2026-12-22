@@ -8,6 +8,14 @@ var shots: Dictionary={
 	"clan":[Vector2(-51,-14),3.5,13.,39.,.42],
 	"city":[Vector2(26,-8.8),3.1,13.,34.,-.48],
 	"gate":[Vector2(26,-8.8),3.1,13.,34.,.59],
+	"capital":[Vector2(26,-8.8),3.35,13.,45.,-.37],
+	"winter-city":[Vector2(26,-8.8),3.12,13.,39.,.46],
+	"closed":[Vector2(26,-8.8),3.1,13.,34.,.09],
+	"taraz":[Vector2(-123,-23),4.32,13.,37.,.26],
+	"sygnak":[Vector2(-268,52),3.8,13.,37.,-.46],
+	"sauran":[Vector2(-216,85),4.3,13.,39.,-.04],
+	"otyrar":[Vector2(-136,139),4.2,13.,37.,.51],
+	"koksu":[Vector2(170,-87),4.21,13.,35.,-.33],
 	"craft":[Vector2(48,-4.5),3.7,13.,34.,.5],
 	"grain":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"ford":[Vector2(0,2),.9,22.,37.,-.28],
@@ -49,11 +57,14 @@ func shoot() -> void:
 			quit(1)
 			return
 		var s: Array=shots[label]
+		game.march.realm.level=10 if label in ["capital","winter-city"] else 4
+		game.march.war=label=="closed"
+		game.places.art.guard(1.,game.march.realm,game.march.war)
 		if label=="market":
 			game.march.purchase(9,2)
 			game.march.purchase(9,3)
 			game.show_detail()
-		game.winter=label=="winter"
+		game.winter=label.begins_with("winter")
 		game.frost=float(game.winter)
 		game.atlas=smoothstep(84.,120.,s[2])
 		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])

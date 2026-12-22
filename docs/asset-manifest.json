@@ -166,6 +166,78 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-workshop.txt"
       }
+    },
+    {
+      "id": "towns-glb",
+      "path": "valley/art/workshop/towns.glb",
+      "role": "Walls, gate leaves, six distinct town centres, six visible city expansions",
+      "status": "tested in Godot",
+      "sha256": "A2EC5850AA3EE0B53BB116756A03533917E1EFCF809D8F0E7034B11AB881BEAB",
+      "bytes": 28323180,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "At ground, gate leaves at hinge",
+        "triangles": {
+          "AkkalaFar": 1388,
+          "AkkalaNear": 29844,
+          "AkkalaVillage": 8780,
+          "Annex5": 2560,
+          "Annex6": 504,
+          "Annex7": 2180,
+          "Annex8": 120,
+          "Annex9": 1928,
+          "Annex10": 2244,
+          "GateLeftFar": 48,
+          "GateLeftNear": 572,
+          "GateLeftVillage": 248,
+          "GateRightFar": 48,
+          "GateRightNear": 572,
+          "GateRightVillage": 248,
+          "KoksuFar": 1100,
+          "KoksuNear": 21256,
+          "KoksuVillage": 6704,
+          "OtyrarFar": 1044,
+          "OtyrarNear": 26128,
+          "OtyrarVillage": 8028,
+          "SauranFar": 1304,
+          "SauranNear": 19392,
+          "SauranVillage": 5696,
+          "ShuWallFar": 2552,
+          "ShuWallNear": 48888,
+          "ShuWallVillage": 13120,
+          "SygnakFar": 1140,
+          "SygnakNear": 20832,
+          "SygnakVillage": 6584,
+          "TarazFar": 736,
+          "TarazNear": 26208,
+          "TarazVillage": 8744,
+          "TradeWallFar": 2472,
+          "TradeWallNear": 46068,
+          "TradeWallVillage": 11712
+        }
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/towns.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-cities.txt"
+      }
     }
   ]
 }

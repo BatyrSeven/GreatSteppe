@@ -31,7 +31,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 	for s: Dictionary in specs:
 		var node:=MeshInstance3D.new()
 		match s.id:
-			"city": node.mesh=Town.new().city()
+			"city": art.city(node,6)
 			"grain","craft": node.mesh=Town.new().village(s.id=="grain")
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
@@ -60,7 +60,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.scale*=float(s.scale)
 		node.name=s.id
 		node.position=Vector3(s.x,s.y,s.z)
-		node.material_override=art.fabric if s.id in ["horde","tribe"] else clay
+		node.material_override=clay if s.id in ["grain","craft"] else art.fabric
 		models.append(node)
 		add_child(node)
 
@@ -74,6 +74,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.position=Vector3(data.x,data.y,data.z)
 		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
 		node.material_override=base.material_override
+		if id in World.CAPITALS: art.city(node,id)
 		if id in World.KIN:
 			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
 			var axle:=MeshInstance3D.new()
@@ -145,6 +146,7 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 		if not node.visible: continue
 		var inverse:=node.transform.affine_inverse()
 		var bounds:=node.get_aabb()
+		if art.palaces.has(id): bounds=bounds.merge(art.palaces[id].get_aabb())
 		if id==Homes.CAMP:
 			for part: MeshInstance3D in [herd,stall,fold]:
 				if part.visible: bounds=bounds.merge(part.get_aabb())
@@ -160,9 +162,10 @@ func standard_at(id: int,moving: bool) -> void:
 	var flag: MeshInstance3D=standards[id]
 	var model: MeshInstance3D=models[4] if id==10 else outposts[id]
 	model.material_override=clay if moving else art.fabric
-	flag.scale=Vector3.ONE*(1.05/Workshop.SIZE if moving else 1.)
+	# The cloth scales with its carrier, but mast height is in local model units.
+	flag.scale=Vector3.ONE*(.66 if moving else 1.)
 	var base:=Nomads.WAGON_POST if moving else Workshop.FLAGS_AT
-	flag.position=base+flag.basis*Vector3(.905*Workshop.SIZE,4.56 if moving else 4.93,0.)
+	flag.position=base+Vector3.UP*(2.78 if moving else 4.93)+flag.basis.x*(.905*Workshop.SIZE)
 
 func update_regions(r: Homes,field: RefCounted) -> void:
 	var key: Array=[]

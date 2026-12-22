@@ -1,0 +1,96 @@
+23.12.2026. Blender 5.3.0, --threads 1. Repeated GLB authoring with equal SHA-256. Lands rerun after fixing the flag mount.
+A2EC5850AA3EE0B53BB116756A03533917E1EFCF809D8F0E7034B11AB881BEAB towns.glb
+Mesh ShuWallNear vertices 26976 triangles 48888 closed pieces 1276
+Mesh TradeWallNear vertices 25370 triangles 46068 closed pieces 1178
+Mesh GateLeftNear vertices 320 triangles 572 closed pieces 18
+Mesh GateRightNear vertices 320 triangles 572 closed pieces 18
+Mesh AkkalaNear vertices 15852 triangles 29844 closed pieces 481
+Mesh TarazNear vertices 14120 triangles 26208 closed pieces 508
+Mesh SygnakNear vertices 11224 triangles 20832 closed pieces 412
+Mesh SauranNear vertices 10326 triangles 19392 closed pieces 331
+Mesh OtyrarNear vertices 14082 triangles 26128 closed pieces 517
+Mesh KoksuNear vertices 11488 triangles 21256 closed pieces 438
+Mesh ShuWallVillage vertices 7558 triangles 13120 closed pieces 509
+Mesh TradeWallVillage vertices 6752 triangles 11712 closed pieces 458
+Mesh GateLeftVillage vertices 140 triangles 248 closed pieces 9
+Mesh GateRightVillage vertices 140 triangles 248 closed pieces 9
+Mesh AkkalaVillage vertices 4706 triangles 8780 closed pieces 158
+Mesh TarazVillage vertices 4676 triangles 8744 closed pieces 152
+Mesh SygnakVillage vertices 3550 triangles 6584 closed pieces 129
+Mesh SauranVillage vertices 3058 triangles 5696 closed pieces 105
+Mesh OtyrarVillage vertices 4324 triangles 8028 closed pieces 155
+Mesh KoksuVillage vertices 3630 triangles 6704 closed pieces 139
+Mesh ShuWallFar vertices 1442 triangles 2552 closed pieces 83
+Mesh TradeWallFar vertices 1394 triangles 2472 closed pieces 79
+Mesh GateLeftFar vertices 30 triangles 48 closed pieces 3
+Mesh GateRightFar vertices 30 triangles 48 closed pieces 3
+Mesh AkkalaFar vertices 752 triangles 1388 closed pieces 29
+Mesh TarazFar vertices 400 triangles 736 closed pieces 16
+Mesh SygnakFar vertices 626 triangles 1140 closed pieces 28
+Mesh SauranFar vertices 706 triangles 1304 closed pieces 27
+Mesh OtyrarFar vertices 568 triangles 1044 closed pieces 23
+Mesh KoksuFar vertices 606 triangles 1100 closed pieces 28
+Mesh Annex5 vertices 1348 triangles 2560 closed pieces 34
+Mesh Annex6 vertices 308 triangles 504 closed pieces 28
+Mesh Annex7 vertices 1128 triangles 2180 closed pieces 19
+Mesh Annex8 vertices 74 triangles 120 closed pieces 7
+Mesh Annex9 vertices 1018 triangles 1928 closed pieces 27
+Mesh Annex10 vertices 1176 triangles 2244 closed pieces 27
+
+towns 28323180 bytes 36 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Workshop: 423 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.21474410295651
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK city (1920, 1080) draws 73 primitives 3305874
+LOOK gate (1920, 1080) draws 69 primitives 3282738
+LOOK closed (1920, 1080) draws 63 primitives 3199866
+LOOK taraz (1920, 1080) draws 30 primitives 1992570
+LOOK sygnak (1920, 1080) draws 26 primitives 693146
+LOOK sauran (1920, 1080) draws 21 primitives 501170
+LOOK otyrar (1920, 1080) draws 19 primitives 474362
+LOOK koksu (1920, 1080) draws 27 primitives 1305562
+LOOK valley (1920, 1080) draws 307 primitives 5527058
+LOOK winter-city (1920, 1080) draws 75 primitives 3218938
+LOOK capital (1920, 1080) draws 70 primitives 2960262
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 638
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 627
+enemy-town (1920, 1080) labels [12, 13, 14] draws 168
+talas-battle (1920, 1080) labels [12, 13] draws 239
+accept (1920, 1080) labels [12, 13, 14] draws 322
+own-town (1920, 1080) labels [12, 13, 14] draws 204
+five (1920, 1080) labels [27] draws 350
+ledger (1920, 1080) labels [27] draws 337
+fairs (1920, 1080) labels [27] draws 268
+journey (1920, 1080) labels [27] draws 46
+highland (1920, 1080) labels [27] draws 163
+Regional contracts, siege, separate garrisons, ledger, migration and clan alert checked
+Lands captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+goals (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 554
+horde-victory (1920, 1080) labels [9, 11, 10] draws 357
+Unmodified start 1223 via UI. Oath { "season": 24, "ruler": 2, "people": 8351, "gold": 161, "herd": 17103, "troops": 1700, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 141, "hunger": 0, "winters": 6, "peak": 8351, "elections": 1, "clans": [27, 28, 29], "city": -1 } continued at Лето 1471
+goals-progress (1920, 1080) labels [6] draws 247
+cities-victory (1920, 1080) labels [6] draws 233
+Unmodified start 0 via UI. Trade { "season": 14, "ruler": 0, "people": 5683, "gold": 281, "herd": 4433, "troops": 1200, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 160, "hunger": 0, "winters": 3, "peak": 5683, "elections": 0, "clans": [], "city": 6 } continued at Зима 1468
+Ambitions captures complete, failed false

@@ -64,6 +64,7 @@ func _process(dt: float) -> void:
 	view.step(dt)
 	field.detail_for(view.size)
 	places.detail_for(get_window().size.y/view.size)
+	places.art.guard(dt,march.realm,march.war)
 	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)

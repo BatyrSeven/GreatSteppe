@@ -51,11 +51,75 @@ func sites() -> void:
 	places.update_camp(realm,demo.field,demo.scenery,true)
 	places.detail_for(4.)
 	expect(tribe.mesh==places.clan_cart and places.wheels.visible and tribe.material_override==places.clay,"Cart during zoom")
+	var flag: MeshInstance3D=places.standards[10]
+	var fastener:=flag.transform*Vector3(-flag.mesh.size.x*.5,0.,0.)
+	var post: Vector3=places.Nomads.WAGON_POST
+	expect(Vector2(fastener.x,fastener.z).distance_to(Vector2(post.x,post.z))<.005,"Cloth meets the post")
+	expect(fastener.y+flag.mesh.size.y*flag.scale.y*.5<post.y+3.52,"Cloth fastened below the finial")
 	places.update_camp(realm,demo.field,demo.scenery)
 	expect(tribe.mesh==places.clan_tents and not places.wheels.visible and tribe.material_override==places.art.fabric,"Unpacked during zoom")
 	for slot in ["pigment","weave","orm"]:
 		var tex: Texture2D=places.art.fabric.get_shader_parameter(slot)
 		expect(tex.get_size()==Vector2(2048,2048),"Atlas "+slot)
+
+func cities() -> void:
+	var places: Node=demo.places
+	var art: RefCounted=places.art
+	var realm: RefCounted=demo.march.realm
+	for wall in ["ShuWall","TradeWall"]:
+		group(wall,102000)
+	for key in ["GateLeft","GateRight"]:
+		group(key,1200)
+	for id: int in art.COURT:
+		group(art.COURT[id],57500)
+		var town: MeshInstance3D=art.towns[id]
+		var bounds: AABB=town.transform*town.get_aabb()
+		expect(bounds.size.x<=10.8 and bounds.size.z<=8.,"Wall footprint "+str(id))
+		var pos: Vector3=(art.gates[id][0].global_position+art.gates[id][1].global_position)*.5
+		var gate: Vector2=realm.place(id)
+		expect(absf(gate.x-pos.x)<.02 and gate.y>pos.z+1.,"Align gate with road "+str(id))
+	art.guard(1.,realm,false)
+	expect(art.gates[6][0].rotation.y>1.2,"Open to travellers")
+	art.guard(.15,realm,true)
+	expect(art.gates[6][0].rotation.y<1.2 and art.gates[6][0].rotation.y>.5,"Gate in motion")
+	places.detail_for(3.)
+	art.guard(.8,realm,true)
+	expect(is_zero_approx(art.gates[6][0].rotation.y) and is_zero_approx(art.gates[6][1].rotation.y),"Closed at war across LOD")
+	realm.lands.seats[15].war=true
+	art.guard(.8,realm,false)
+	expect(art.gates[6][0].rotation.y>1.2 and is_zero_approx(art.gates[15][0].rotation.y),"War in another district only")
+	realm.lands.seats[15].war=false
+	for i in [4,5,6,7,8,9,10,4]:
+		realm.level=i
+		art.guard(.8,realm,false)
+		for j in 6:
+			expect(art.annexes[j].is_visible_in_tree()==(i>=5+j),"Building "+str(j)+" at "+str(i))
+			expect(art.annexes[j].mesh.surface_get_array_index_len(0)<=5900*3,"Small annex budget")
+
+
+func load_old_city() -> void:
+	const Archive=preload("res://valley/archives.gd")
+	var session: Node=demo.session
+	var folder:="user://qa-towns-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()]
+	var previous: RefCounted=session.saves
+	session.saves=Archive.new(folder)
+	demo.march.campaign(950)
+	expect(demo.march.realm.level==4 and session.saves.store(1,demo.march,session.view_state()),"Save level IV")
+	demo.march.realm.level=10
+	demo._process(.61)
+	var annex: MeshInstance3D=demo.places.art.annexes[5]
+	expect(annex.is_visible_in_tree(),"Late upgrades visible")
+	expect(session.saves.store(2,demo.march,session.view_state()),"Save level X")
+	for slot in [1,2,1]:
+		session.load_from(slot)
+		demo._process(.61)
+		expect(demo.march.realm.level==(4 if slot==1 else 10),"Loaded city level")
+		expect(annex.is_visible_in_tree()==(slot==2),"Load refreshes late quarters")
+	for slot in [1,2]:
+		expect(DirAccess.remove_absolute(session.saves.path(slot))==OK,"Remove QA record")
+	session.saves=previous
+	expect(DirAccess.remove_absolute(folder)==OK,"Remove QA folder")
+
 
 func test() -> void:
 	demo=load("res://valley/valley.tscn").instantiate()
@@ -68,5 +132,8 @@ func test() -> void:
 	group("Stall",8000)
 	group("Fold",8000)
 	sites()
+	cities()
+	load_old_city()
+	await create_timer(1.05).timeout
 	print("Workshop: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

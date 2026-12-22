@@ -17,6 +17,8 @@ void vertex() {
 
 void fragment() {
 	vec3 color=texture(pigment,UV).rgb*COLOR.rgb;
+	ivec2 tile=ivec2(floor(UV*4.));
+	if (tile==ivec2(2,2)) color*=vec3(1.06,1.175,1.146);
 	vec3 surface=texture(orm,UV).rgb;
 	vec3 relief=texture(weave,UV).xyz;
 	float snow=0.;
@@ -26,10 +28,11 @@ void fragment() {
 		color=mix(color,vec3(.875,.891,.939),snow*.91);
 		color*=mix(.735,1.,smoothstep(.03,.37,local_point.y));
 	}
-	ALBEDO=mix(color*.84,color*vec3(.74,.72,.71)+vec3(.22,.196,.163),atlas*.55);
+	ALBEDO=mix(color*.816,color*vec3(.74,.72,.71)+vec3(.22,.196,.163),atlas*.55);
 	AO=surface.r;
 	AO_LIGHT_AFFECT=.46;
 	ROUGHNESS=mix(surface.g,.904,snow);
+	EMISSION=color*surface.b*.18;
 	METALLIC=surface.b*(1.-snow);
 	NORMAL_MAP=relief;
 	NORMAL_MAP_DEPTH=.43*(1.-snow*.64)*(1.-atlas*.66);

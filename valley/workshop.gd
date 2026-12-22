@@ -2,6 +2,9 @@ extends RefCounted
 # A single set of authored models serves all settlements, regardless of ownership.
 # Bodies, flags and rotating axles are independent. The camera never resets a journey.
 const ORDA=preload("res://valley/art/workshop/ordas.glb")
+const TOWNS=preload("res://valley/art/workshop/towns.glb")
+const COURT:={6:"Akkala",12:"Taraz",15:"Sygnak",18:"Sauran",21:"Otyrar",24:"Koksu"}
+const SWING:=1.28
 const COAT=preload("res://valley/workshop.gdshader")
 const FLAGS_AT:=Vector3(-2.15,0.,-1.35)
 const SIZE:=1.39
@@ -20,6 +23,11 @@ var fabric:=ShaderMaterial.new()
 var livestock: ShaderMaterial
 var library: Dictionary[String,ArrayMesh]={}
 var level:=1
+var towns: Dictionary[int,MeshInstance3D]={}
+var palaces: Dictionary[int,MeshInstance3D]={}
+var gates: Dictionary[int,Array]={}
+var annexes: Array[MeshInstance3D]=[]
+var last_tier:=-1
 
 func _init() -> void:
 	fabric.shader=COAT
@@ -29,12 +37,21 @@ func _init() -> void:
 	livestock=fabric.duplicate()
 	livestock.set_shader_parameter("sheltered",true)
 	register(ORDA)
+	register(TOWNS)
+	var enclosure: Array[Vector4]=[Vector4(0.,0.,8.94,6.52)]
+	for x in [-7.95,7.95]:
+		for z in [-5.59,0.,5.59]:
+			enclosure.append(Vector4(x,z,1.07,1.07))
+	for i in range(-7,8):
+		for z in [-5.59,5.59]:
+			enclosure.append(Vector4(i,z,1.55,.68))
 	var fewer:=GROUND.duplicate()
 	fewer.remove_at(3)
 	fewer.remove_at(1)
 	for lod: String in LEVELS:
 		library["Royal"+lod].set_meta("footprints",GROUND)
 		library["Clan"+lod].set_meta("footprints",fewer)
+		library["ShuWall"+lod].set_meta("footprints",enclosure)
 
 func register(source: PackedScene) -> void:
 	var scene:=source.instantiate()
@@ -63,4 +80,46 @@ func choose(pixels: float) -> bool:
 	elif pixels<=7.5 and level==0: next=1
 	if next==level: return false
 	level=next
+	for id: int in towns:
+		towns[id].mesh=model("ShuWall" if id==6 else "TradeWall")
+		palaces[id].mesh=model(COURT[id])
+		for panel: MeshInstance3D in gates[id]:
+			panel.mesh=model(panel.name)
 	return true
+
+func city(node: MeshInstance3D,id: int) -> void:
+	towns[id]=node
+	node.mesh=model("ShuWall" if id==6 else "TradeWall")
+	node.material_override=fabric
+	palaces[id]=part(node,COURT[id])
+	if id==6:
+		for i in range(5,11):
+			var annex:=MeshInstance3D.new()
+			annex.name="Annex"+str(i)
+			annex.mesh=library[annex.name]
+			annex.material_override=fabric
+			annex.hide()
+			node.add_child(annex)
+			annexes.append(annex)
+	gates[id]=[]
+	var x:=-4. if id==6 else 0.
+	for side in [-1.,1.]:
+		var panel:=part(node,"GateLeft" if side<0. else "GateRight")
+		panel.position=Vector3(x+side*.834,.049,5.59)
+		panel.rotation.y=-side*SWING
+		gates[id].append(panel)
+
+func guard(dt: float,realm: RefCounted,war: bool) -> void:
+	if realm.level!=last_tier:
+		last_tier=realm.level
+		for i in annexes.size():
+			annexes[i].visible=last_tier>=i+5
+	for id: int in gates:
+		var closed: bool=war or realm.under_attack
+		if id!=6: closed=realm.lands.seats.has(id) and realm.lands.seats[id].war
+		closed=closed or realm.lands.holds.has(id)
+		var left: MeshInstance3D=gates[id][0]
+		var angle:=move_toward(left.rotation.y,0. if closed else SWING,dt*2.75)
+		if is_equal_approx(angle,left.rotation.y): continue
+		left.rotation.y=angle
+		gates[id][1].rotation.y=-angle
