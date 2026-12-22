@@ -333,10 +333,10 @@ func recall() -> void:
 func army_controls(host: Panel) -> void:
 	var u: Dictionary=sim.forces[sim.selected]
 	var mine:=not bool(u.foreign)
-	var name_text: String="Дозор Аккалы" if not mine else ("Войско хана" if u.foot and u.horse else ("Пехота хана" if u.foot else "Конница хана"))
+	var name_text: String=sim.patrol_title(u) if not mine else ("Войско хана" if u.foot and u.horse else ("Пехота хана" if u.foot else "Конница хана"))
 	var captain:=sim.leaders.leading(u)
 	if u.leader>=0: name_text=captain.army
-	elif Columns.banner_id(u) in March.World.KIN: name_text="Конница  ·  "+March.Frontier.name_of(Columns.banner_id(u))
+	elif mine and Columns.banner_id(u) in March.World.KIN: name_text="Конница  ·  "+March.Frontier.name_of(Columns.banner_id(u))
 	host.visible=true
 	game.label(host,name_text,16,9,285,33,22,game.MILK,game.bold)
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
@@ -348,6 +348,9 @@ func army_controls(host: Panel) -> void:
 		var tip: String="Назначить полководца всему войску" if u.leader<0 else captain.trait+"  ·  "+captain.effect+"\nОпыт   "+str(captain.xp)
 		game.button(host,"Полководцы",211,54,133,39,game.command_window.open,"","active",tip,not sim.meetings.is_empty() or sim.freight.assigned(u.id))
 	var y:=list.draw_list(host)
+	if not mine and u.source in March.Frontier.SEATS:
+		game.button(host,"Переговоры   ·   F6",15,y,329,41,game.land_window.open.bind(u.source),"dip","flat")
+		y+=47
 	if not mine or not sim.meetings.is_empty():
 		host.size.y=y+10
 		return
@@ -442,7 +445,7 @@ func pick(pos: Vector2) -> int:
 
 func intent(pos: Vector2) -> Dictionary:
 	var id:=pick(pos)
-	if id!=-1 and (not sim.own() or id==sim.selected or (sim.forces[id].foreign and not sim.war)):
+	if id!=-1 and (not sim.own() or id==sim.selected or (sim.forces[id].foreign and not sim.hostile(sim.forces[id]))):
 		return {"select":id}
 	var site: int=game.map_text.locate(pos) if id==-1 else -1
 	if site==Places.CARAVAN and sim.own() and sim.selected>0:
@@ -677,14 +680,14 @@ func _draw() -> void:
 	if figures.active<0:
 		for unit: Dictionary in sim.forces.values():
 			if unit.id==sim.selected and unit.id!=0: ring(unit.p,2.15,game.GOLD)
-			if sim.war and unit.foreign: ring(unit.p,March.CONTACT,game.RED)
+			if sim.hostile(unit): ring(unit.p,March.CONTACT,game.RED)
 		if aiming and last_order.has("path"): itinerary()
 	for id: int in badges:
 		if not sim.forces.has(id): continue
 		var unit: Dictionary=sim.forces[id]
 		var r: Rect2=badges[id]
-		var fill:=Color("713828") if unit.foreign else Color("0e4444")
-		var border: Color=game.RED if sim.war and unit.foreign else game.GOLD
+		var fill:=March.World.color(unit.source).darkened(.23) if unit.foreign else Color("0e4444")
+		var border: Color=game.RED if sim.hostile(unit) else game.GOLD
 		if sim.selected==id or hover==id: border=game.MILK
 		if sim.selected==id: fill=fill.lightened(.19)
 		var end: Vector2=game.view.unproject_position(figures.columns[id].position+Vector3.UP*4.3)

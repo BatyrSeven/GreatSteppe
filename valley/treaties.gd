@@ -148,7 +148,7 @@ func annex(m: RefCounted,peaceful: bool) -> void:
 	alliance_until=-1
 	for id: int in m.forces.keys():
 		var u: Dictionary=m.forces[id]
-		if not u.foreign: continue
+		if not u.foreign or u.source!=Homes.CITY: continue
 		if peaceful:
 			u.foreign=false
 			u.source=Homes.CITY
@@ -163,11 +163,7 @@ func sign(m: RefCounted,terms: int) -> bool:
 	var r: Homes=m.realm
 	if busy(m) or not m.war or terms<WHITE or terms>ANNEX: return false
 	if terms!=WHITE and not r.occupied: return false
-	var opposing: Array=[]
-	for u: Dictionary in m.forces.values():
-		if u.foreign: opposing.append(u.id)
-	for u: Dictionary in m.forces.values():
-		if u.plan.get("assault",false) or u.plan.get("join",-1) in opposing: u.plan={}
+	m.cancel_attacks(Homes.CITY)
 	m.war=false
 	r.occupied=false
 	if terms==ANNEX:

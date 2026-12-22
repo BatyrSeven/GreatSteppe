@@ -69,7 +69,7 @@ func advance(m: RefCounted,motions: Array) -> bool:
 func field_force(m: RefCounted) -> Dictionary:
 	var strongest: Dictionary={}
 	for u: Dictionary in m.forces.values():
-		if u.foreign and u.share>.001 and (not strongest or m.number(u)>m.number(strongest)):
+		if u.foreign and u.source==CITY and u.share>.001 and (not strongest or m.number(u)>m.number(strongest)):
 			strongest=u
 	return strongest
 
@@ -259,7 +259,7 @@ func settle(m: RefCounted) -> void:
 		var cost: int=army.gold
 		if id==CITY:
 			for unit: Dictionary in m.forces.values():
-				if not unit.foreign: continue
+				if not unit.foreign or unit.source!=CITY: continue
 				forces.append(unit)
 				var line:=Economy.formation("",id,[],unit.rows)
 				site.upkeep+=line.food

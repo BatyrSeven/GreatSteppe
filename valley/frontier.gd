@@ -246,6 +246,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			s.standing=mini(100,s.standing+14)
 			announce(m,id,"Род ждёт вашего войска у кочевья.")
 		"oath","annex","submit":
+			m.cancel_attacks(id)
 			if action=="annex":
 				# Defenders return to their households. The invader must leave a guard.
 				r.population[id]+=Squads.amount(s.rows)
@@ -272,6 +273,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 			r.authority=maxi(0,r.authority-5)
 			announce(m,id,"Война объявлена. Выберите войско и укажите цель ПКМ.")
 		"peace":
+			m.cancel_attacks(id)
 			s.war=false
 			s.occupied=false
 			s.treasury+=price

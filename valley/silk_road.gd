@@ -24,7 +24,7 @@ func checkpoint(m: RefCounted) -> String:
 	var bridge:=false
 	var pass_closed:=false
 	for u: Dictionary in m.forces.values():
-		if not u.get("raider",false) and not m.war: continue
+		if not u.get("raider",false) and not (m.hostile(u) if u.foreign else m.war): continue
 		if not u.foreign and u.id==0: continue
 		var p: Vector2=u.p
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,PATH[1],PATH[2]))<=m.CONTACT:

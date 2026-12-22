@@ -46,6 +46,8 @@ func open(site: int=-1) -> void:
 	game.view.drag=0
 	game.view.velocity=Vector2.ZERO
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
+	if site<0 and sim.selected>0 and sim.forces.has(sim.selected) and sim.forces[sim.selected].foreign and sim.forces[sim.selected].source in Frontier.SEATS:
+		site=sim.forces[sim.selected].source
 	if site<0: site=land.danger(sim) if land.danger(sim)>=0 else game.map_text.selected
 	if March.Homes.Grazing.index(site)>=3:
 		var id: int=March.Homes.Grazing.owners[March.Homes.Grazing.index(site)]

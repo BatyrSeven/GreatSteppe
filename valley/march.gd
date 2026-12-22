@@ -628,17 +628,39 @@ func divide() -> void:
 	note("Отделено %d. Обе части сохранили долю хода."%number(forces[selected]))
 	choose(selected)
 
+# The supply centre identifies the owner of a foreign banner. War with one
+# neighbour never opens combat against another neighbour or their patrol.
+func hostile(unit: Dictionary) -> bool:
+	if not unit.foreign: return false
+	var origin: int=unit.source
+	if origin==Homes.CITY: return war
+	return realm.lands.seats.has(origin) and realm.lands.seats[origin].war
+
+func cancel_attacks(site: int) -> void:
+	for u: Dictionary in forces.values():
+		if u.foreign or not u.plan: continue
+		var pursuit: Dictionary=forces.get(u.plan.get("join",-1),{})
+		if (u.plan.get("assault",false) and u.plan.get("site",Homes.CITY)==site) or (pursuit and pursuit.foreign and pursuit.source==site):
+			u.plan={}
+
+func patrol_title(unit: Dictionary) -> String:
+	return "Дозор Аккалы" if unit.source==Homes.CITY else "Дозор  ·  "+Frontier.name_of(unit.source)
+
+func challenger(unit: Dictionary) -> Dictionary:
+	# A distant captain cannot call on Akkala's champion.
+	return leaders.rival_champion if unit.source==Homes.CITY else leaders.leading(unit)
+
 func contact(a: Vector2,b: Vector2,invader:=false) -> Dictionary:
 	var best:=INF
 	var id:=-1
 	var ab:=b-a
 	var length:=ab.length()
-	if not war or length<.00001: return {}
+	if length<.00001: return {}
 	var candidates:=forces.values()
 	if invader and not realm.lost_camp and not realm.packed:
 		candidates.append({"p":realm.rally,"foreign":false,"id":0})
 	for u: Dictionary in candidates:
-		if u.foreign==invader: continue
+		if u.foreign==invader or (not invader and not hostile(u)): continue
 		var offset: Vector2=u.p-a
 		var projection:=offset.dot(ab/length)
 		var det:=CONTACT*CONTACT-(offset.length_squared()-projection*projection)
@@ -670,7 +692,7 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	if join==0: return {"error":"Выберите ставку"}
 	if join!=-1:
 		if join==selected or join not in forces: return {"error":"Выберите другой отряд"}
-		if forces[join].foreign and not war: return {"error":"Дозор нейтрален. Нужна отдельная декларация войны."}
+		if forces[join].foreign and not hostile(forces[join]): return {"error":"Дозор нейтрален. Нужна отдельная декларация войны."}
 		dest=forces[join].p
 	var order:=nav.plan(dest)
 	if order.has("error"): return order
@@ -693,12 +715,11 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	order.join=join
 	order.enemy=-1
 	var path: PackedVector2Array=order.path
-	if war:
-		# Two parties may have met earlier under peaceful passage.
-		if path.size()==1 and join>=0 and forces[join].foreign and order.future.is_empty():
-			order.enemy=join
-			order.action="Бой с дозором"
-		intercept(order,nav,false)
+	# Two parties may have met earlier under peaceful passage.
+	if path.size()==1 and join>=0 and hostile(forces[join]) and order.future.is_empty():
+		order.enemy=join
+		order.action="Бой с дозором"
+	intercept(order,nav,false)
 	if not order.future.is_empty():
 		order.after=maxf(0.,left(u)-order.cost)
 		if join>=0 and forces[join].foreign: order.action="К дозору"
@@ -745,7 +766,7 @@ func safe_ground(p: Vector2,foreign: bool) -> bool:
 	if nav.reason(p): return false
 	if foreign and p.distance_to(Homes.GATE)<CONTACT+2.: return false
 	for u: Dictionary in forces.values():
-		if u.foreign!=foreign and p.distance_to(u.p)<=CONTACT+.01: return false
+		if u.foreign!=foreign and (foreign or hostile(u)) and p.distance_to(u.p)<=CONTACT+.01: return false
 	return true
 
 func backtrack(path: PackedVector2Array) -> PackedVector2Array:
@@ -779,7 +800,7 @@ func rout_path(origin: Vector2,foreign: bool) -> PackedVector2Array:
 			if not safe_ground(dest,foreign) or not is_finite(nav.line_cost(origin,dest)): continue
 			var clear:=true
 			for u: Dictionary in forces.values():
-				if u.foreign==foreign: continue
+				if u.foreign==foreign or (not foreign and not hostile(u)): continue
 				var nearest:=Geometry2D.get_closest_point_to_segment(u.p,origin,dest)
 				if nearest.distance_to(u.p)+.001<minf(CONTACT,origin.distance_to(u.p)):
 					clear=false
@@ -799,10 +820,11 @@ func defend(id: int,invader: Dictionary) -> void:
 	var ours:=leaders.leading(u)
 	var theirs:=leaders.leading(invader)
 	encounter=Battle.new(u,invader.id,invader.rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,ours,theirs)
+	encounter.theirs.title=patrol_title(invader)
 	encounter.incoming=true
 	encounter.at_home=at_home
 	if id>0:
-		encounter.duel=Commanders.Duel.new(ours,leaders.champions,theirs,leaders.rival_champion,season,number(u)>3*number(invader))
+		encounter.duel=Commanders.Duel.new(ours,leaders.champions,theirs,challenger(invader),season,number(u)>3*number(invader))
 		encounter.withdrawal=rout_path(point,false)
 	elif not at_home:
 		encounter.withdrawal=rout_path(point,false)
@@ -830,8 +852,9 @@ func contact_halt(u: Dictionary,order: Dictionary) -> void:
 	if region>=0:
 		encounter.region=region
 		encounter.theirs.title=("Охрана " if kin else "Гарнизон ")+Frontier.name_of(region)
+	if not settlement: encounter.theirs.title=patrol_title(forces[order.enemy])
 	if not settlement and u.id>0 and not rows.is_empty():
-		encounter.duel=Commanders.Duel.new(leaders.leading(u),leaders.champions,rival,leaders.rival_champion,season,number(u)>3*encounter.theirs.count)
+		encounter.duel=Commanders.Duel.new(leaders.leading(u),leaders.champions,rival,challenger(forces[order.enemy]),season,number(u)>3*encounter.theirs.count)
 	encounter.withdrawal=backtrack(order.path)
 	# The army may already be safe on the near bank of a blocked crossing.
 	if not settlement and encounter.withdrawal.is_empty() and safe_ground(u.p,false):

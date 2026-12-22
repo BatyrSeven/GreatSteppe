@@ -150,6 +150,10 @@ static func troops(d: Dictionary) -> bool:
 		if not structure(u,{"id":0,"p":Vector2.ZERO,"foreign":false,"share":0.,"source":0,"plan":{},"leader":-1,"captain":{},"horse":0,"foot":0}): return false
 		if key!=u.id or not point(u.p) or not fraction(u.share) or not character(u.captain): return false
 		if u.captain.id!=-1 or not itinerary(u.plan,u,base.serial) or u.source not in CENTRES: return false
+		if u.foreign:
+			if u.leader!=-1 or (u.source!=CITY and u.source not in Frontier.SEATS): return false
+			if u.source==CITY and r.owned: return false
+			if u.source!=CITY and d.lands.seats[u.source].attached: return false
 		if u.has("recovering") and (not character(u.recovering) or u.recovering.id!=-1): return false
 		for opt in ["caravan_return","wagon","raider"]:
 			if not u.get(opt,false) is bool: return false

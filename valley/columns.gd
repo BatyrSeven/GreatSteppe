@@ -45,7 +45,8 @@ static func group_size(u: Dictionary) -> int:
 	return 5 if u.get("foot",0)>0 else 3
 
 static func banner_id(u: Dictionary) -> int:
-	if u.id==0 or u.foreign or u.get("rows",[]).is_empty(): return 0
+	if u.id==0 or u.get("rows",[]).is_empty(): return 0
+	if u.foreign: return u.get("source",0)
 	var site: int=u.rows[0].get("clan",-1)
 	if site!=10 and site not in March.World.KIN: return 0
 	for row: Dictionary in u.rows:

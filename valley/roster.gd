@@ -90,5 +90,5 @@ func draw_list(host: Panel) -> int:
 		elif sim.partial(): hint="ПКМ  ·  отделить и отправить %d"%March.number(move)
 		game.label(host,hint,15,y,328,31,16,game.GOLD if sim.partial() else game.MUTED,game.strong)
 	else:
-		game.label(host,"Зона встречи  ·  3 ед." if sim.war else "Нейтральный дозор охраняет округ",16,y,324,31,16)
+		game.label(host,"Зона встречи  ·  3 ед." if sim.hostile(unit) else "Дозор охраняет свои земли",16,y,324,31,16)
 	return y+37
