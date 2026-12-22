@@ -94,24 +94,35 @@ void fragment(){
 		q.x+=.026*(d.x-.5);
 		q.z+=.019*(n.x-.5);
 		q.y+=.017*sin(q.x*3.1+q.z*4.17);
-		vec3 w=norm*norm;
-		w*=w;
-		w/=dot(w,vec3(1.));
-		vec2 face_x=vec2(q.z,-q.y);
-		vec2 face_z=vec2(q.x,-q.y)+vec2(.31,.74);
-		vec4 cliff_x=texture(strata,face_x);
-		vec4 cliff_y=texture(strata,q.xz);
-		vec4 cliff_z=texture(strata,face_z);
-		vec4 seam_x=texture(cleavage,face_x);
-		vec4 seam_y=texture(cleavage,q.xz);
-		vec4 seam_z=texture(cleavage,face_z);
-		vec4 strata_map=cliff_x*w.x+cliff_y*w.y+cliff_z*w.z;
-		vec3 stone_slope=vec3((seam_y.r-.5)*w.y+(seam_z.r-.5)*w.z,
-			(.5-seam_x.g)*w.x+(.5-seam_z.g)*w.z,
-			(seam_x.r-.5)*w.x+(seam_y.g-.5)*w.y)*2.;
-		float stone_roughness=dot(w,vec3(seam_x.a,seam_y.a,seam_z.a));
-		vec3 rock=strata_map.rgb*mix(vec3(.629,.769,.929),vec3(.989,.976,1.),n.x);
-		rock*=.882+.28*(d.x-.5)+.271*speckle;
+		// Take gradients before the branch to keep mip selection continuous at edges.
+		vec3 dx=dFdx(q);
+		vec3 dy=dFdy(q);
+		vec4 strata_map=vec4(1.);
+		vec3 rock=grass;
+		float stone_roughness=stems.a;
+		vec3 stone_slope=vec3(.0);
+		if (bio.g>.0) {
+			vec3 w=norm*norm;
+			w*=w;
+			w/=dot(w,vec3(1.));
+			vec2 face_x=vec2(q.z,-q.y);
+			vec2 face_z=vec2(q.x,-q.y)+vec2(.31,.74);
+			vec4 cliff_x=textureGrad(strata,face_x,vec2(dx.z,-dx.y),vec2(dy.z,-dy.y));
+			vec4 cliff_y=textureGrad(strata,q.xz,dx.xz,dy.xz);
+			vec4 cliff_z=textureGrad(strata,face_z,vec2(dx.x,-dx.y),vec2(dy.x,-dy.y));
+			vec4 seam_x=textureGrad(cleavage,face_x,vec2(dx.z,-dx.y),vec2(dy.z,-dy.y));
+			vec4 seam_y=textureGrad(cleavage,q.xz,dx.xz,dy.xz);
+			vec4 seam_z=textureGrad(cleavage,face_z,vec2(dx.x,-dx.y),vec2(dy.x,-dy.y));
+			strata_map=cliff_x*w.x+cliff_y*w.y+cliff_z*w.z;
+			stone_slope=vec3((seam_y.r-.5)*w.y+(seam_z.r-.5)*w.z,
+				(.5-seam_x.g)*w.x+(.5-seam_z.g)*w.z,
+				(seam_x.r-.5)*w.x+(seam_y.g-.5)*w.y)*2.;
+			stone_roughness=dot(w,vec3(seam_x.a,seam_y.a,seam_z.a));
+			rock=strata_map.rgb*mix(vec3(.629,.769,.929),vec3(.989,.976,1.),n.x);
+			rock*=.882+.28*(d.x-.5)+.271*speckle;
+		} else {
+			cliff=0.;
+		}
 		ice=clamp(ice+.293*(norm.y-.77)+.132*stone_slope.y+.112*(n.y-.5),0.,1.);
 		float ledge=smoothstep(.262,.756,norm.y+.146*stone_slope.y+.59*(n.x-.5));
 		float drift=.26*(d.y-.5)+.39*(n.y-.5)+.709*thatch;
@@ -128,28 +139,32 @@ void fragment(){
 		relief=mix(relief,relief*.213,snow);
 		// The same river gravel crosses the waterline and is ground finer on roads.
 		vec2 pebble_uv=p/5.7;
-		vec4 beach=texture(shingle,pebble_uv);
-		vec4 sand=texture(gravel,pebble_uv);
+		vec2 sx=dFdx(pebble_uv);
+		vec2 sy=dFdy(pebble_uv);
 		float bank=1.-smoothstep(.075,.51,world.y+speckle*.69+(n.x-.5)*.179);
 		bank*=1.-snow*.92;
-		float wet=1.-smoothstep(.018,.194,world.y+speckle*.284);
-		float track=trail.g*4.+speckle*.472+.169*(d.x-.5);
-		float ruts=smoothstep(.051,.174,abs(track-.397));
-		float upland=smoothstep(2.,6.,world.y);
-		vec3 dust=mix(vec3(.728,.541,.333),vec3(.838,.689,.472),ruts);
-		dust=mix(dust,vec3(.681,.556,.398)+speckle*.39,.85*upland);
-		dust*=mix(vec3(1.),beach.rgb*vec3(1.546,1.82,2.38),.439)*.728;
-		float road=smoothstep(.077,.928,trail.r+(n.y-.5)*.143+speckle*.815);
+		float road=smoothstep(.077,.928,trail.r+(n.y-.5)*.143+speckle*.815)*step(.001,trail.r);
 		road*=.946-.183*snow;
-		dust=mix(dust,dust*vec3(.713,.793,.927),frost);
-		ground=mix(ground,dust,road);
-		vec3 stones=beach.rgb*vec3(.678,.702,.785);
-		ground=mix(ground,stones*(1.-wet*.33),bank);
-		roughness=mix(roughness,sand.a,road);
-		roughness=mix(roughness,mix(sand.a,.242,wet),bank);
-		occlusion=mix(occlusion,beach.a,max(road,bank));
-		luster+=wet*.184;
-		relief=mix(relief,vec3(sand.r-.5,0.,sand.g-.5)*(.861+1.48*bank),max(road,bank));
+		if (max(bank,road)>.0) {
+			vec4 beach=textureGrad(shingle,pebble_uv,sx,sy);
+			vec4 sand=textureGrad(gravel,pebble_uv,sx,sy);
+			float wet=1.-smoothstep(.018,.194,world.y+speckle*.284);
+			float track=trail.g*4.+speckle*.472+.169*(d.x-.5);
+			float ruts=smoothstep(.051,.174,abs(track-.397));
+			float upland=smoothstep(2.,6.,world.y);
+			vec3 dust=mix(vec3(.728,.541,.333),vec3(.838,.689,.472),ruts);
+			dust=mix(dust,vec3(.681,.556,.398)+speckle*.39,.85*upland);
+			dust*=mix(vec3(1.),beach.rgb*vec3(1.546,1.82,2.38),.439)*.728;
+			dust=mix(dust,dust*vec3(.713,.793,.927),frost);
+			ground=mix(ground,dust,road);
+			vec3 stones=beach.rgb*vec3(.678,.702,.785);
+			ground=mix(ground,stones*(1.-wet*.33),bank);
+			roughness=mix(roughness,sand.a,road);
+			roughness=mix(roughness,mix(sand.a,.242,wet),bank);
+			occlusion=mix(occlusion,beach.a,max(road,bank));
+			luster+=wet*.184;
+			relief=mix(relief,vec3(sand.r-.5,0.,sand.g-.5)*(.861+1.48*bank),max(road,bank));
+		}
 		float clouds=smoothstep(.57,.92,texture(grain,p/204.+vec2(TIME*.0018,TIME*.0007)).x);
 		ground*=mix(vec3(1.),vec3(.795,.843,.927),clouds);
 	}
