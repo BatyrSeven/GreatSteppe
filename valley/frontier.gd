@@ -12,8 +12,7 @@ const PAY:=40
 const BREAK:=25
 const SERVICE:=45
 const THRESHOLD:=50
-const PACTS:=["Старший жуз","Средний жуз","Младший жуз"]
-const SHARES:=[[27,28],[29,30],[31,32]]
+const Unions=preload("res://valley/unions.gd")
 var seats: Dictionary={}
 var unions: Dictionary={}
 var season_paid:=0
@@ -336,6 +335,7 @@ func release(m: RefCounted,id: int,agreed:=false) -> bool:
 	return true
 
 func before_orders(m: RefCounted) -> void:
+	Unions.before_orders(m)
 	for id: int in World.KIN:
 		var s: Dictionary=seats[id]
 		if s.leaving>=0 and s.leaving<=m.season and s.loyalty<BREAK: release(m,id)
@@ -442,6 +442,7 @@ func settle(m: RefCounted,report: Dictionary) -> void:
 		if m.season%4==3 and s.summer: shift-=9
 		s.loyalty=clampi(s.loyalty+shift,0,100)
 		vigil(m,id,"Голод" if crisis else "Род недоволен управлением")
+	Unions.season(m)
 
 func vigil(m: RefCounted,id: int,cause: String) -> void:
 	var s: Dictionary=seats[id]
@@ -451,6 +452,8 @@ func vigil(m: RefCounted,id: int,cause: String) -> void:
 	if s.loyalty>=BREAK: s.leaving=-1
 
 func danger(m: RefCounted) -> int:
+	var split:=Unions.danger(m)
+	if split>=0: return split
 	for id: int in World.KIN:
 		var s: Dictionary=seats[id]
 		if s.leaving>=0 and s.leaving<=m.season and s.loyalty<BREAK and m.realm.support(id)>=0:
@@ -459,6 +462,7 @@ func danger(m: RefCounted) -> int:
 
 func leave_warning(m: RefCounted) -> String:
 	var id:=danger(m)
+	if id>=0 and id==Unions.danger(m): return "Бий "+leader(id)+" грозит расколом. Уладьте спор на вкладке «Жузы» в F6."
 	return name_of(id)+" готовы уйти. Помощь или передышка до конца сезона в F6." if id>=0 else ""
 
 func approach(m: RefCounted,id: int) -> Dictionary:

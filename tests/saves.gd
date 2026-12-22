@@ -250,6 +250,17 @@ func fixture() -> bool:
 	expect(not entry.has("error") and State.restore(m,entry.state),"Real v3 fixture")
 	expect(m.court.pending and m.court.senior==1 and m.court.alliances[1]==1,"Retain pending vote and marriage")
 	expect(m.court.elect(m,1) and m.court.title=="Жанибек","Conclude a pending vote after loading")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v4.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v4 fixture")
+	if not entry.has("state"): return false
+	var id:=m.selected
+	var n:=m.total()
+	expect(m.realm.lands.unions[0].leader==27 and m.season==4 and m.forces[id].source==28,"Keep seasonal oaths and active order")
+	m.end_season()
+	expect(m.forces[id].rows.size()==1 and m.forces[id].plan.due==5,"Still time to cancel the march")
+	m.end_season()
+	m.finish_meetings()
+	expect(m.forces[id].rows.size()==2 and m.forces[id].source==27 and m.total()==n,"Combined after load")
 	return true
 
 func cleanup() -> void:

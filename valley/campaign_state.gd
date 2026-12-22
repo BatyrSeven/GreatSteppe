@@ -320,7 +320,21 @@ static func regions(d: Dictionary) -> bool:
 		for key in ["gift","envoy","pledged","escort","muster","last_build","battle_turn","leaving"]:
 			if s[key]< -1 or s[key]>d.core.season+5: return false
 		if s.news.length()>600: return false
-	return lands.unions.is_empty()
+	for zone: Variant in lands.unions:
+		if not zone is int or zone<0 or zone>=Frontier.Unions.MEMBERS.size(): return false
+		var g: Variant=lands.unions[zone]
+		if not structure(g,Frontier.Unions.fresh(0,0)): return false
+		if g.leader not in Frontier.Unions.MEMBERS[zone]: return false
+		for id: int in Frontier.Unions.MEMBERS[zone]:
+			if not lands.seats[id].attached or lands.seats[id].coerced: return false
+		if g.influence<0 or g.influence>100 or g.tension<0 or g.tension>100: return false
+		if g.calls<0 or g.calls>d.core.season+1 or g.news.length()>600: return false
+		if g.established<0 or g.established>g.last_change or g.last_change>d.core.season: return false
+		if (g.warning!=-1)!=(g.tension>=Frontier.Unions.FRACTURE): return false
+		if g.warning!=-1 and (g.warning<d.core.season or g.warning>d.core.season+1): return false
+		for key in ["last_levy","last_feast"]:
+			if g[key]!=-4 and (g[key]<g.established or g[key]>d.core.season): return false
+	return true
 
 static func valid(d: Dictionary) -> bool:
 	if d.get("map")!=MAP or not pair(d.get("duels")) or not pair(d.get("councils")): return false
