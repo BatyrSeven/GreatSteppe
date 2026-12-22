@@ -41,7 +41,7 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
-	print("Shu valley loaded V4.0 ",field.steps," intervals")
+	print("Shu valley loaded V4.1 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
@@ -96,7 +96,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · Долина Шу · V4.0"
+		get_window().title="Великая степь · 1465 · V4.1"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -353,7 +353,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"ВЛАСТЬ ХАНА    /    V4.0",27,64,400,24,14,GOLD,strong)
+	label(help,"ТРИ ЖУЗА    /    V4.1",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
