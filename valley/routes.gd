@@ -16,6 +16,8 @@ const STEPS:=[1,-1,N,-N,N+1,N-1,1-N,-1-N]
 
 var guide:=Guide.new()
 var accelerated:=false
+var point_query:=false
+var itineraries: Array[Dictionary]=[]
 var terrain: PackedByteArray
 var fixed: PackedByteArray
 var weights:=PackedByteArray()
@@ -42,6 +44,7 @@ func add_link(a: Vector2,b: Vector2,ford: bool) -> void:
 		fords[cell(b)]=true
 
 func prepare(data: PackedByteArray) -> void:
+	itineraries.clear()
 	accelerated=Guide.load_tables(data,N)
 	terrain=data.duplicate()
 	for i in N:
@@ -123,6 +126,7 @@ func escape(start: Vector2,points: float,winter: bool) -> Dictionary:
 
 func spread(start: Vector2, points: float, winter: bool,escaping:=false,target_only:=false) -> void:
 	exit_cell=-1
+	point_query=target_only
 	source=start
 	season=1.25 if winter else 1.
 	limit=points/season
@@ -227,12 +231,30 @@ func line_cost(a: Vector2,b: Vector2) -> float:
 	if not weights[i]: return INF
 	return (sum+(1.-previous)*weights[i])*span*.25
 
+# Seasonal households and their escorts revisit the same ground. Cache only
+# completed point-to-point orders. Combat is checked afresh on each leg and
+# the player's live reachability map never reads these snapshots.
+func travel(a: Vector2,b: Vector2,points: float,winter: bool) -> Dictionary:
+	season=1.25 if winter else 1.
+	for i in itineraries.size():
+		var q: Dictionary=itineraries[i]
+		if q.a!=a or q.b!=b or q.limit!=points or q.winter!=winter or q.open!=allowed or q.blocks!=occupied: continue
+		if i>0: itineraries.push_front(itineraries.pop_at(i))
+		return q.order.duplicate(true)
+	spread(a,points,winter,false,true)
+	var result:=plan(b)
+	if not result.has("error") and not result.future:
+		itineraries.push_front({"a":a,"b":b,"limit":points,"winter":winter,"open":allowed,
+			"blocks":occupied.duplicate(),"order":result.duplicate(true)})
+		if itineraries.size()>96: itineraries.pop_back()
+	return result
+
 func plan(target: Vector2) -> Dictionary:
 	var explanation:=reason(target)
 	if not explanation.is_empty(): return {"error":explanation}
 	var cursor:=cell(target)
 	var root:=cell(source)
-	var directed:=accelerated and price[root]!=INF and price[cursor]*2.>=next_bin and source.distance_squared_to(target)>45.*45.
+	var directed:=accelerated and price[root]!=INF and price[cursor]*2.>=next_bin and source.distance_squared_to(target)>(14.*14. if point_query else 45.*45.)
 	if directed: guide.search(self,root,cursor,price[root])
 	else: expand_to(cursor)
 	var prices:=guide.price if directed else price

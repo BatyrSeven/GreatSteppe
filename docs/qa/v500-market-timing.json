@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-22",
+  "engine": "Godot 4.7.2 stable mono, headless script, i5-10400F",
+  "source": "tests/markets.gd traffic() via tools/verify_valley.ps1",
+  "seed": 3224,
+  "method": "One run per revision, each call to March.end_season() timed by Time.get_ticks_usec and rounded to ms. Excludes setup, interface and rendering. Sum of rounded samples. Not a frame test.",
+  "expected": "16 successive seasons at 28 gold from 11 regional treaties",
+  "runs": [
+    {
+      "phase": "full pathfinding",
+      "round_ms": [
+        186,
+        3,
+        187,
+        7,
+        210,
+        3,
+        180,
+        3,
+        209,
+        3,
+        185,
+        3,
+        221,
+        3,
+        182,
+        3
+      ],
+      "sum_ms": 1588
+    },
+    {
+      "phase": "four recurring roads per pair",
+      "round_ms": [
+        182,
+        3,
+        160,
+        9,
+        164,
+        4,
+        134,
+        3,
+        164,
+        4,
+        133,
+        3,
+        159,
+        3,
+        131,
+        3
+      ],
+      "sum_ms": 1259
+    },
+    {
+      "phase": "lower ALT threshold for point queries",
+      "round_ms": [
+        125,
+        3,
+        64,
+        5,
+        37,
+        4,
+        38,
+        4,
+        38,
+        4,
+        39,
+        4,
+        39,
+        4,
+        37,
+        4
+      ],
+      "sum_ms": 449
+    },
+    {
+      "phase": "96 patrol and migration orders",
+      "round_ms": [
+        115,
+        3,
+        61,
+        4,
+        27,
+        3,
+        10,
+        3,
+        10,
+        3,
+        10,
+        3,
+        10,
+        3,
+        10,
+        3
+      ],
+      "sum_ms": 278
+    },
+    {
+      "phase": "regression suite",
+      "round_ms": [
+        115,
+        4,
+        63,
+        5,
+        28,
+        3,
+        10,
+        4,
+        11,
+        3,
+        10,
+        3,
+        10,
+        3,
+        10,
+        3
+      ],
+      "sum_ms": 285
+    }
+  ]
+}

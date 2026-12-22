@@ -275,6 +275,14 @@ func fixture() -> bool:
 	expect(m.realm.pasture(m.realm.camp)==5 and not m.realm.packed,"Winter outside Shu")
 	for t in 3: m.end_season()
 	expect(m.realm.packed and not m.realm.can_graze(5) and m.forces.has(0),"Expired lease after load folds the camp")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v6.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v6 fixture")
+	if not entry.has("state"): return false
+	expect(m.previous_budget.regional_trade==5 and m.previous_budget.links.size()==5,"Preserve the ambush report")
+	expect(m.realm.lands.seats[15].war and m.previous_budget.links[0].blocked_by>0,"Preserve the hostile banner")
+	expect(m.realm.lands.act(m,15,"peace") and m.forecast().regional_trade==12,"Reopen all routes after loading")
+	m.end_season()
+	expect(m.previous_budget.regional_trade==12 and m.realm.lands.seats[12].deliveries==1,"First delivery to Taraz")
 	return true
 
 func cleanup() -> void:

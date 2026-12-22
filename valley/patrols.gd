@@ -239,8 +239,7 @@ static func move(m: RefCounted,s: Dictionary,u: Dictionary,motions: Array) -> St
 	# player's temporary passage merely because that player bought a permit.
 	var open:=grid.allowed
 	if not m.realm.owned: grid.access(false)
-	grid.spread(u.p,m.left(u),m.season%4==3,false,true)
-	var order:=grid.plan(intent.goal)
+	var order:=grid.travel(u.p,intent.goal,m.left(u),m.season%4==3)
 	if not order.has("error"):
 		order.enemy=-1
 		if s.war: m.intercept(order,grid,true)

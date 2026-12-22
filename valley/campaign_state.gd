@@ -235,6 +235,22 @@ static func report(q: Dictionary,sample: March) -> bool:
 	if not q: return true
 	var example:=sample.forecast()
 	if not structure(q,example) or not structure(q.freight,example.freight) or not structure(q.council,example.council): return false
+	if not q.get("regional_trade",0) is int or q.get("regional_trade",0)<0: return false
+	if q.has("links"):
+		if not q.links is Array or q.links.size()>Frontier.SEATS.size(): return false
+		var recorded: Dictionary={}
+		var sum:=0
+		for link: Variant in q.links:
+			if not structure(link,Frontier.Markets.blank(-1)) or link.id not in Frontier.SEATS or recorded.has(link.id): return false
+			if link.hub not in [-1,CITY,CAMP] and link.hub not in World.CAPITALS: return false
+			if link.cost<0 or link.deliveries<0 or link.face<2 or link.face>7: return false
+			if link.amount!=(0 if link.why else link.face) or link.enemy<0 or link.guard<0: return false
+			if not point(link.where) or link.line.size()>4096 or link.why.length()>180: return false
+			for p: Vector2 in link.line:
+				if not point(p): return false
+			recorded[link.id]=true
+			sum+=int(link.amount)
+		if sum!=q.get("regional_trade",0): return false
 	if q.freight.status not in range(March.Treaties.TERMS.size()): return false
 	if q.pastures.size() not in [3,Homes.Grazing.COUNT] or q.sites.size()>CENTRES.size() or q.armies.size()>MAX_FORCES+CENTRES.size(): return false
 	for field: Variant in q.pastures:

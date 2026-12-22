@@ -13,6 +13,8 @@ const BREAK:=25
 const SERVICE:=45
 const THRESHOLD:=50
 const Grazing=preload("res://valley/grazing.gd")
+const Markets=preload("res://valley/markets.gd")
+var markets:=Markets.new()
 const Patrols=preload("res://valley/patrols.gd")
 const Unions=preload("res://valley/unions.gd")
 var seats: Dictionary={}
@@ -365,21 +367,12 @@ func before_orders(m: RefCounted) -> void:
 		if s.leaving>=0 and s.leaving<=m.season and s.loyalty<BREAK: release(m,id)
 
 func trade_due(m: RefCounted,id: int) -> int:
-	var s: Dictionary=seats[id]
-	if not s.trade or s.war or s.occupied or s.attached: return 0
-	if not m.freight.checkpoint(m).is_empty(): return 0
-	if not m.realm.owned and not m.at_road() and not has_market(): return 0
-	return 2 if id in World.KIN else 2+floori(s.level*.5)
+	return markets.quote(m,id).amount
 
 func has_market() -> bool:
 	for id: int in World.CAPITALS:
 		if hands(id): return true
 	return false
-
-func trade_income(m: RefCounted) -> int:
-	var amount:=0
-	for id: int in seats: amount+=trade_due(m,id)
-	return amount
 
 func quote(m: RefCounted,id: int,herd: int,line: Dictionary) -> void:
 	var s: Dictionary=seats[id]
@@ -445,11 +438,14 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 		s.muster=m.season
 
 func settle(m: RefCounted,report: Dictionary) -> void:
+	var delivered: Dictionary={}
+	for contract: Dictionary in report.get("links",[]):
+		if contract.amount>0: delivered[contract.id]=true
 	for id: int in seats:
 		var s: Dictionary=seats[id]
 		s.share=1.
 		if not m.rivals.active and not s.attached and not s.trade and not s.war: continue
-		if s.trade and trade_due(m,id)>0:
+		if s.trade and delivered.has(id):
 			s.deliveries+=1
 			s.standing=mini(100,s.standing+3)
 			s.treasury=mini(5000,s.treasury+2)
@@ -511,8 +507,7 @@ func approach(m: RefCounted,id: int) -> Dictionary:
 	if not m.realm.lost_camp and m.realm.camp.distance_to(destination)<15.: return {}
 	m.migration.prepare(m)
 	var nav: Routes=m.migration.mesh
-	nav.spread(center(id),72.,m.season%4==3,false,true)
-	var travel:=nav.plan(destination)
+	var travel:=nav.travel(center(id),destination,72.,m.season%4==3)
 	if travel.has("error") or travel.future.size()>0: return {}
 	s.summer=summer
 	m.footprint()
@@ -532,7 +527,7 @@ func advance(m: RefCounted,id: int) -> Dictionary:
 			news="Род перешёл на летнее пастбище." if s.summer else "Обоз прибыл на зимнюю стоянку."
 			s.news=news
 	elif s.trade and s.deliveries==0 and trade_due(m,id)>0:
-		news="Первый караван достиг двора. Доход +%d."%trade_due(m,id)
+		news="Первый караван в пути. Ожидается +%d."%trade_due(m,id)
 		s.news=news
 	if not news: return {}
 	return {"site":id,"point":center(id),"title":name_of(id),"motive":"Кочёвка" if shift else "Посольство",
