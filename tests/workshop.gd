@@ -167,6 +167,89 @@ func character(figure: Node,budget: int,clips:=["Pace","Rest"]) -> void:
 			elif first is Vector3:
 				expect(first.distance_to(last)<.001,"Translation seam "+str(a.track_get_path(i)))
 
+func shade_index(shade: RefCounted,where: Vector2) -> int:
+	for i in shade.count:
+		var p: Vector4=shade.visible[i]
+		if Vector2(p.x,p.y).distance_to(where)<.001: return i
+	return -1
+
+func ground_shadows() -> void:
+	var sim: RefCounted=demo.march
+	var places: Node=demo.places
+	var terrain: RefCounted=demo.field
+	var shade: RefCounted=places.shade
+	var old:=shade.contact as ImageTexture
+	var cam: Camera3D=demo.view
+	var saved: Array=[cam.focus,cam.bearing,cam.scale_height,cam.tilt]
+	sim.campaign(1415)
+	places.update_camp(sim.realm,terrain,demo.scenery)
+	places.detail_for(71.)
+	expect(shade.anchors.size()==26 and shade.ids.size()==26,"All twenty six locations")
+	expect(old.get_width()==768 and old.get_height()==384 and shade.ink.is_empty(),"One mask atlas")
+	cam.scale_height=13.
+	for i in shade.anchors.size():
+		var body: Node3D=shade.anchors[i]
+		var p:=body.position
+		var id: int=shade.ids[i]
+		cam.focus=Vector2(p.x,p.z)
+		cam.bearing=.56+i*1.78
+		cam.tilt=34.+float(i%4)*12.
+		cam.aim()
+		places.lighting(cam)
+		var slot:=shade_index(shade,cam.focus)
+		expect(slot>=0,"Anchor visible "+str(id))
+		if slot>=0:
+			var q: Vector4=shade.visible[slot]
+			var kind:=3 if id==9 else (4 if id==10 or id>=27 else id%3)
+			expect(is_equal_approx(q.z*body.scale.x,1.) and floori(q.w)==kind,"Scale and tile "+str(id))
+			if kind>=3:
+				var sheep: Node=places.flocks[id]
+				var count:=roundi(16.*fposmod(q.w,1.))
+				expect(sheep.head_count==count,"Contact count "+str(id))
+		if id in places.World.KIN:
+			places.standard_at(id,true)
+			places.lighting(cam)
+			expect(shade_index(shade,cam.focus)<0,"No shadows from tents that have left")
+			places.standard_at(id,false)
+	var city: RefCounted=sim.realm
+	for n in [1,6000,0,711]:
+		city.livestock[9]=n
+		city.buildings[2]=0
+		places.update_camp(city,terrain,demo.scenery)
+		cam.focus=city.camp
+		cam.aim()
+		places.lighting(cam)
+		var k:=shade_index(shade,city.camp)
+		var heads:=ceili(n/300.)
+		expect(k>=0 and shade.visible[k].w==5.+.0625*mini(10,heads),"Royal market and flock "+str(n))
+	city.packed=true
+	places.update_camp(city,terrain,demo.scenery)
+	places.lighting(cam)
+	expect(shade_index(shade,city.camp)<0,"Vacated plot")
+	city.packed=false
+	var previous: Vector2=city.camp
+	city.pitch(Vector2(-85.,13.),sim.season)
+	places.update_camp(city,terrain,demo.scenery)
+	cam.bearing=0.
+	cam.focus=(city.camp+previous)*.5
+	cam.scale_height=64.
+	cam.aim()
+	places.lighting(cam)
+	expect(shade_index(shade,city.camp)>=0 and shade_index(shade,previous)<0,"Follow a camp beyond the original valley")
+	cam.scale_height=110.
+	cam.aim()
+	places.lighting(cam)
+	expect(shade.count==0 and terrain.land.get_shader_parameter("footprint_count")==0,"No survey pass in the distance")
+	expect(terrain.land.get_shader_parameter("contact")==old,"Moving a camp does not allocate new masks")
+	cam.focus=saved[0]
+	cam.bearing=saved[1]
+	cam.scale_height=saved[2]
+	cam.tilt=saved[3]
+	cam.aim()
+	sim.campaign(1465)
+	places.update_camp(sim.realm,terrain,demo.scenery)
+	places.lighting(cam)
+
 func held(body: Node3D,joint: String,point: Vector3) -> Vector3:
 	var bones: Skeleton3D=body.bones
 	var index:=bones.find_bone(joint)
@@ -965,6 +1048,7 @@ func test() -> void:
 	groves()
 	sites()
 	sheepfold()
+	ground_shadows()
 	cities()
 	rural()
 	craftsmanship()

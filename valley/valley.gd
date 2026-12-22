@@ -94,6 +94,7 @@ func _process(dt: float) -> void:
 	field.land.set_shader_parameter("autumn",scenery.autumn)
 	field.land.set_shader_parameter("summer",scenery.summer)
 	places.detail_for(get_window().size.y/view.size)
+	places.lighting(view)
 	columns.detail_for()
 	scenery.sightlines(view,columns)
 	places.art.guard(dt,march.realm,march.war)

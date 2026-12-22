@@ -11,6 +11,9 @@ uniform float summer = 0.;
 uniform float autumn = 0.;
 uniform sampler2D canopy : filter_linear_mipmap, repeat_disable;
 uniform sampler2D contact : filter_linear_mipmap, repeat_disable;
+uniform vec4 footprints[26];
+uniform int footprint_count=0;
+uniform float footprint_fade=1.;
 uniform vec4 herd[5];
 uniform sampler2D biome : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paths : filter_linear_mipmap, repeat_disable;
@@ -71,6 +74,23 @@ void fragment(){
 	vec3 ground=vec3(.0);
 	float roughness=.923;
 	float occlusion=1.;
+	float shade=0.;
+	vec2 ddx=dFdx(p);
+	vec2 ddy=dFdy(p);
+	for (int i=0;i<footprint_count;i++) {
+		vec4 site=footprints[i];
+		vec2 q=(p-site.xy)*site.z;
+		if (abs(q.x)>10.24 || abs(q.y)>7.82) continue;
+		float part=floor(site.w);
+		vec2 origin=vec2(mod(part,3.),floor(part/3.));
+		vec2 factor=vec2(1./64.,1./32.);
+		vec2 pos=(origin+.5)/vec2(3.,2.)+q*factor;
+		vec4 local=textureGrad(contact,pos,ddx*site.z*factor,ddy*site.z*factor);
+		float rank=fract(site.w)*1.6;
+		float animal=local.b*step(local.a,local.b*rank)*step(.01,rank);
+		shade=max(shade,max(local.r,animal)*footprint_fade);
+		trail.r=max(trail.r,local.g*footprint_fade);
+	}
 	float luster=.156;
 	vec3 relief=vec3(0.);
 	if(atlas<1.) {
@@ -234,7 +254,6 @@ void fragment(){
 	float light=.5+.5*sin((p.x-p.y)*1.79-TIME*1.41);
 	ground=mix(ground,vec3(.459,.179,.048),halo*commerce*.86);
 	ground=mix(ground,mix(vec3(.932,.493,.077),vec3(1.,.943,.53),light),route*commerce);
-	float shade=texture(contact,p/128.+.5).r;
 	float trees=texture(canopy,p/1024.+.5).r;
 	if (encampment.w>.5 && all(lessThan(abs(p-encampment.xy),vec2(5.8,3.9)))) trees=0.;
 	if (clan_camp.w>.5 && all(lessThan(abs(p-clan_camp.xy),vec2(4.32,3.13)))) trees=0.;

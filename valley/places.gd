@@ -15,6 +15,7 @@ var caravan:=Caravan.new()
 const Workshop=preload("res://valley/workshop.gd")
 var art:=Workshop.new()
 const Flock=preload("res://valley/flock.gd")
+var shade:=preload("res://valley/contact.gd").new()
 var life:=preload("res://valley/bazaar.gd").new()
 var flocks: Dictionary[int,Flock]={}
 var stall: MeshInstance3D
@@ -101,7 +102,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		colors.append(Vector4(ink.r,ink.g,ink.b,0.))
 	field.land.set_shader_parameter("districts",boundaries)
 	field.land.set_shader_parameter("allegiances",colors)
-	occlusion(field.land)
+	shade.setup(self,field.land)
 	life.setup(self)
 
 func gather(parent: MeshInstance3D,id: int) -> void:
@@ -132,31 +133,8 @@ func detail_for(pixels: float) -> void:
 		outposts[id].mesh=clan_cart if travel_wheels[id].visible else clan_tents
 	for camel: Node3D in teams.values(): camel.detail_for(art.level)
 
-func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
-	# Soft contact under painted miniatures. Coordinates are local to the central valley.
-	var width:=1536
-	var data:=PackedByteArray()
-	data.resize(width*width)
-	for model in models:
-		if not model.visible or (cart_moving and model==models[4]): continue
-		var feet: Array=model.mesh.get_meta("footprints")
-		if model==models[3] or model==models[4]:
-			var sheep:=flocks[9 if model==models[3] else 10]
-			if sheep.visible: feet=feet+sheep.local_ink
-		for foot: Vector4 in feet:
-			var r:=Vector2(foot.z,foot.w)*model.scale.x*12.
-			var pos:=model.position+Vector3(foot.x,0,foot.y)*model.scale.x
-			var c:=(Vector2(pos.x,pos.z)+Vector2(64,64))*12.
-			for y in range(floori(c.y-r.y*1.65),ceili(c.y+r.y*1.65)):
-				if y<0 or y>=width: continue
-				for x in range(floori(c.x-r.x*1.65),ceili(c.x+r.x*1.65)):
-					if x<0 or x>=width: continue
-					var d:=((Vector2(x,y)-c)/r).length()
-					var i:=y*width+x
-					data[i]=maxi(data[i],roundi(255.*(1.-smoothstep(.61,1.22,d))))
-	var tex:=Image.create_from_data(width,width,false,Image.FORMAT_R8,data)
-	tex.generate_mipmaps()
-	material.set_shader_parameter("contact",ImageTexture.create_from_image(tex))
+func lighting(view: Camera3D) -> void:
+	shade.project(self,view,terrain.land)
 
 func center(index: int) -> Vector3:
 	if index==CARAVAN: return caravan.center()
@@ -282,4 +260,3 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.stone]:
 		mat.set_shader_parameter("encampment",flat)
 		mat.set_shader_parameter("clan_camp",second)
-	occlusion(field.land,cart_moving)

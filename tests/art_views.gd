@@ -4,6 +4,11 @@ extends SceneTree
 var game: Node
 var shots: Dictionary={
 	"camp":[Vector2(-24,6.4),3.,13.,36.,-.33],
+	"ruins-free":[Vector2(-24,6.4),3.,13.,34.,.52],
+	"far-camp":[Vector2(-85,13),3.,13.,34.,.52],
+	"winter-far":[Vector2(-85,13),3.,13.,34.,.52],
+	"steppe-clan":[Vector2(151.,31.),3.5,13.,41.,.413],
+	"winter-steppe-clan":[Vector2(151.,31.),3.5,13.,41.,.413],
 	"market":[Vector2(-24,6.4),3.,13.,34.,.52],
 	"ewe":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
 	"lamb":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
@@ -158,6 +163,13 @@ func shoot() -> void:
 			quit(1)
 			return
 		var s: Array=shots[label].duplicate()
+		var moved:=label in ["ruins-free","far-camp","winter-far"]
+		if moved:
+			var target:=Vector2(-85.,13.)
+			game.march.realm.pitch(target,game.march.season)
+			game.march.realm.buildings[2]=0
+			game.places.update_camp(game.march.realm,game.field,game.scenery)
+			if label!="ruins-free": s[1]=game.places.models[3].position.y+.861
 		if label.begins_with("wagon"):
 			if not game.march.realm.packed:
 				game.march.campaign(950)
@@ -259,9 +271,10 @@ func shoot() -> void:
 			game.march.realm.livestock[9]=6000
 			game.places.update_camp(game.march.realm,game.field,game.scenery)
 			game.places.flocks[9].set_process(game.places.art.level<2)
-		if label=="mixed" or label=="leader":
+		if moved or label=="mixed" or label=="leader":
 			game.march.campaign(950)
 			army.refresh()
+			game.places.update_camp(game.march.realm,game.field,game.scenery)
 		var draws:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var prims:=RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		print("LOOK ",label," ",img.get_size()," draws ",draws," primitives ",prims)
