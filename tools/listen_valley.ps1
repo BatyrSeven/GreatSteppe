@@ -10,7 +10,7 @@ param(
     [string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
     [ValidatePattern('^[a-zA-Z][a-zA-Z0-9_]*$')][string] $Label = "reel_$((Get-Date).ToString('yyyyMMdd_HHmmss'))_$PID",
-    [ValidateSet('steps')][string] $Sequence = 'steps',
+    [ValidateSet('steps','ambience')][string] $Sequence = 'steps',
     [ValidateRange(20,240)][int] $FramesPerSecond = 75
 )
 $ErrorActionPreference='Stop'
@@ -49,7 +49,15 @@ try {
     $env:GREAT_STEPPE_QA_DIR=$old
 }
 try {
-    if (-not $proc.WaitForExit(320000)) { $proc.Kill($true); throw "Audio timeout $dir" }
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    while (-not $proc.WaitForExit(700)) {
+        if ($watch.Elapsed.TotalSeconds -gt 320 -or
+            ((Test-Path -LiteralPath $stderr) -and (Select-String -LiteralPath $stderr -Pattern 'SCRIPT ERROR:|FATAL ERROR:'))) {
+            $proc.Kill($true)
+            Get-Content -LiteralPath $stderr -Tail 24
+            throw "Audio timeout or script failure $dir"
+        }
+    }
     $proc.WaitForExit()
     $raw=Get-Content -LiteralPath $stdout,$stderr -Encoding utf8
     $notes=@("Mix $Sequence $FramesPerSecond fps limit | $hash")

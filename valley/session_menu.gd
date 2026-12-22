@@ -37,6 +37,7 @@ func start() -> void:
 	if not get_window().close_requested.is_connected(game.shutdown):
 		get_window().close_requested.connect(game.shutdown)
 	enabled=true
+	game.soundscape.weather.active=true
 	title()
 
 func title() -> void:

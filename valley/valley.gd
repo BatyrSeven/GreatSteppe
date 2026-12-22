@@ -57,6 +57,7 @@ func _ready() -> void:
 	soundscape.prepare(self)
 	print("Shu valley loaded V6.0 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
+		soundscape.weather.active=true
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
 

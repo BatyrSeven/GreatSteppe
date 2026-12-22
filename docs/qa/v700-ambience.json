@@ -1,0 +1,170 @@
+{
+  "created": "2026-12-23",
+  "project": "Great Steppe with OpenAI Codex",
+  "tools": [
+    "tools/audio/weather.py",
+    "tools/audio/press.py",
+    "tools/audio/stems.py"
+  ],
+  "source_ledger": "docs/recordings.json",
+  "root": "valley/audio",
+  "assets": {
+    "horizon.ogg": {
+      "frames": 2125872,
+      "seconds": 44.289,
+      "lufs": -22.13,
+      "peak_dbfs": -9.702,
+      "oversampled_db": -9.681,
+      "rms_dbfs": [
+        -24.435,
+        -24.42
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "dc1d823aa2de93c453b9d52339f1ab4fe08bc9e20f181e1374458c3ec6b7cd59",
+      "sha256": "9ab1f0df8180f6684f3f309769b634ee2ce0d8439b92e510b629d129c471e710",
+      "bytes": 772590,
+      "recordings": [],
+      "seam": 0.0094589,
+      "diff_q9999": 0.0234789
+    },
+    "grass.ogg": {
+      "frames": 1712256,
+      "seconds": 35.672,
+      "lufs": -22.23,
+      "peak_dbfs": -12.892,
+      "oversampled_db": -12.864,
+      "rms_dbfs": [
+        -25.535,
+        -25.859
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "62ab9102b27ab66500e00cea4e664005304ea06d6bad729d8d651839c44efa6e",
+      "sha256": "b87d6586b64923ef7a2c21710adeea6ed4d0d2fce3b34a41337e792638d3796f",
+      "bytes": 646665,
+      "recordings": [
+        "0908"
+      ],
+      "seam": 0.0075399,
+      "diff_q9999": 0.1176913
+    },
+    "gale.ogg": {
+      "frames": 1600320,
+      "seconds": 33.34,
+      "lufs": -22.15,
+      "peak_dbfs": -13.257,
+      "oversampled_db": -13.256,
+      "rms_dbfs": [
+        -24.554,
+        -24.588
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "dfae344db9b7701ed54c0d75bd5dc82e3315fd1295eb86f0ebc032693937c3db",
+      "sha256": "6a229fe2c3d9b60c31047da067519e925c5196c5de75e2d9fb8f774bbfdcbba4",
+      "bytes": 573194,
+      "recordings": [
+        "0146"
+      ],
+      "seam": 0.0046708,
+      "diff_q9999": 0.0256444
+    },
+    "river.ogg": {
+      "frames": 1847472,
+      "seconds": 38.489,
+      "lufs": -22.24,
+      "peak_dbfs": -9.943,
+      "oversampled_db": -9.942,
+      "rms_dbfs": [
+        -25.665,
+        -25.243
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "9a5320bc84472a1c4b0eb2a835da2129b28d12882872eda9b5ca8f778de5f95a",
+      "sha256": "9f2b6e6a6eb587ffa263e3c5e70d9048bd9e8bf7f1e8b0bb3243902e2092cb4b",
+      "bytes": 738635,
+      "recordings": [
+        "3218"
+      ],
+      "seam": 0.0162145,
+      "diff_q9999": 0.0639825
+    },
+    "shallows.ogg": {
+      "frames": 907488,
+      "seconds": 18.906,
+      "lufs": -22.34,
+      "peak_dbfs": -9.336,
+      "oversampled_db": -9.336,
+      "rms_dbfs": [
+        -25.584,
+        -28.662
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "210d9b84b9de111dac3dd5db3fbc7bcc4bdc51f2fe9f40ceb77a3e9102ab2ef6",
+      "sha256": "2aacd95d8ae1ef42c34b21f4189cc077081baa908a83f4b2f91ff43ab2ffaadc",
+      "bytes": 542633,
+      "recordings": [
+        "1354"
+      ],
+      "seam": 0.0213037,
+      "diff_q9999": 0.2263971
+    },
+    "hearth.ogg": {
+      "frames": 1092816,
+      "seconds": 22.767,
+      "lufs": -22.26,
+      "peak_dbfs": -6.094,
+      "oversampled_db": -4.948,
+      "rms_dbfs": [
+        -25.859,
+        -26.161
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "b1f10fdceff8a2b0ab2425bd6a724c44dba442242f86db714e7e3b97afbab6d5",
+      "sha256": "5739867cca4259749f5e4ae0a920635993210d4591b70b3db8b50ecd71ff3f5f",
+      "bytes": 721842,
+      "recordings": [
+        "0987"
+      ],
+      "seam": 0.0074095,
+      "diff_q9999": 0.4579971
+    },
+    "summer.ogg": {
+      "frames": 1232448,
+      "seconds": 25.676,
+      "lufs": -22.47,
+      "peak_dbfs": -5.017,
+      "oversampled_db": -4.956,
+      "rms_dbfs": [
+        -28.881,
+        -30.069
+      ],
+      "rate": 48000,
+      "channels": 2,
+      "codec": "Vorbis",
+      "quality": 5,
+      "input_pcm": "e53b6792f6d4a436a25c0a5a67cd7c4cc37ce8fa10482def4360db19c71f84e1",
+      "sha256": "d94a2572f15010acde004466b033be2677680d12ab5b6f084ea7197c64659b79",
+      "bytes": 443976,
+      "recordings": [],
+      "seam": 0.0320119,
+      "diff_q9999": 0.217049
+    }
+  }
+}

@@ -48,6 +48,53 @@ func bank_checks(stage: Node) -> void:
 	var before: int=bank.takes.size()
 	expect(not bank.load_reel(AudioStreamWAV.new(),"res://valley/audio/footfalls.json") and bank.takes.size()==before,"Reject mismatch without losing valid sounds")
 
+func valley_air(stage: Node) -> void:
+	var beds: Node=stage.weather
+	expect(beds.beds.size()==7,"Seven atmospheric layers")
+	for i in beds.beds.size():
+		var layer: AudioStreamPlayer=beds.beds[i]
+		var stream: AudioStreamOggVorbis=layer.stream
+		expect(stream.loop and stream.loop_offset==.0 and stream.get_length()>18.,"Long joined loop")
+		expect(layer.bus==beds.BUSES[i],"Route "+str(i))
+	for name in [&"Water",&"Hearth"]:
+		var idx:=AudioServer.get_bus_index(name)
+		expect(AudioServer.get_bus_send(idx)==&"Ambience" and AudioServer.get_bus_effect(idx,0) is AudioEffectPanner,"Shared area positioning")
+	var cam: Camera3D=demo.view
+	cam.preset(0,true)
+	beds.active=true
+	cam.focus=Vector2(-24.,4.9)
+	cam.aim()
+	beds.advance(1.,demo,1.)
+	expect(beds.fire>.7 and beds.water<.01,"Fire at a settled camp")
+	expect(demo.march.pack(),"Can pack")
+	demo.places.update_camp(demo.march.realm,demo.field,demo.scenery)
+	beds.advance(2.,demo,1.)
+	expect(beds.fire<.001 and not beds.beds[beds.FIRE].playing,"Packed camp has no fire")
+	cam.focus=Vector2(-6.,0.)
+	cam.bearing=.0
+	cam.aim()
+	beds.advance(1.,demo,1.)
+	expect(beds.water>.61 and beds.pans[0].pan>.44,"Water to the right")
+	cam.bearing=PI
+	cam.aim()
+	beds.advance(1.,demo,1.)
+	expect(beds.pans[0].pan<-.44,"Rotate over the river")
+	cam.scale_height=13.
+	cam.focus=Vector2(-4.,26.)
+	cam.aim()
+	beds.advance(2.,demo,1.)
+	var unfrozen: float=beds.gains[beds.RIPPLES]
+	demo.frost=1.
+	beds.advance(2.,demo,1.)
+	print("Open ford ",unfrozen," winter ",beds.gains[beds.RIPPLES])
+	expect(unfrozen>.5 and beds.gains[beds.RIPPLES]<unfrozen*.15,"Much less water noise under ice")
+	demo.frost=.0
+	demo.march.campaign(1465)
+	demo.places.update_camp(demo.march.realm,demo.field,demo.scenery)
+	stage.silence()
+	beds.active=false
+	for player: AudioStreamPlayer in beds.beds: expect(not player.playing,"Ambient drain")
+
 func cut(stage: Node) -> void:
 	var cam: Camera3D=demo.view
 	demo.places.caravan.playing=false
@@ -93,6 +140,7 @@ func test() -> void:
 		var id:=AudioServer.get_bus_index(group)
 		expect(id>0 and AudioServer.get_bus_send(id)==&"Mix","Bus "+str(group))
 	bank_checks(demo.soundscape)
+	valley_air(demo.soundscape)
 	await cut(demo.soundscape)
 	print("Listening: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

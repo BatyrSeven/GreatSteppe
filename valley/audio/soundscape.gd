@@ -6,6 +6,7 @@ const Surface=preload("res://valley/surface.gd")
 const LIMIT:=14
 const GROUND:=["grass","road","rock","water","timber","snow"]
 const STEPS:={"Rider":"rider","Guard":"guard","Camel":"camel","Draught":"camel"}
+var weather:=preload("res://valley/audio/weather.gd").new()
 var game: Node
 var bank:=Bank.new()
 var ear:=AudioListener3D.new()
@@ -26,6 +27,8 @@ func prepare(host: Node) -> void:
 	if not available:
 		push_error("Cannot load footfall reel")
 		return
+	add_child(weather)
+	weather.prepare()
 	add_child(ear)
 	ear.make_current()
 	for i in LIMIT:
@@ -40,6 +43,7 @@ func audible() -> bool:
 	return available and game.sounds.enabled and not game.sounds.closing
 
 func silence() -> void:
+	weather.halt()
 	for voice in voices: voice.stop()
 	next_step.clear()
 	next_beat=0
@@ -84,8 +88,9 @@ func footfall(p: Vector3,_forward: Vector3,walker: StringName,kind: int) -> void
 		next_step[actor]=now+gap+rng.randi_range(-14,21)
 		next_beat=now+42
 
-func advance(_dt: float) -> void:
+func advance(dt: float) -> void:
 	if not audible(): return
+	weather.advance(dt,game,1.)
 	aspect=get_viewport().get_visible_rect().size.aspect()
 	for voice in voices:
 		if voice.playing: voice.track(game.view,aspect,1.-game.atlas)

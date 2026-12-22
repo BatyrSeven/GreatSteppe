@@ -138,6 +138,48 @@ func march() -> void:
 					if key.begins_with("rider_"): both[1]=true
 				expect(both[0] and both[1],"Both actors in mixed march")
 
+func ambient() -> void:
+	var beds: Node=scene.weather
+	game.places.caravan.playing=false
+	beds.active=true
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	for entry in [
+		["meadow",Vector2(-35.,-29.),0,18.,.0,4.7],
+		["highsummer",Vector2(-35.,-29.),1,18.,.0,5.7],
+		["autumn",Vector2(-35.,-29.),2,18.,.0,3.7],
+		["hearth",Vector2(-24.,4.9),2,15.,.0,4.1],
+		["water_right",Vector2(-8.,0.),0,16.,.0,3.6],
+		["water_left",Vector2(-8.,0.),0,16.,PI,3.6],
+		["shoals",Vector2(-4.,26.),0,13.,.0,4.6],
+		["frost",Vector2(-4.,26.),3,13.,.0,5.4],
+		["overview",Vector2.ZERO,3,183.,.0,2.5],
+		["thaw",Vector2(-4.,26.),0,19.,.0,4.1]]:
+		var label: String=entry[0]
+		game.winter=entry[2]==3
+		game.march.season=entry[2]
+		aim(entry[1],entry[3],entry[4])
+		if label in ["water_left","water_right"]: await create_timer(.89).timeout
+		start()
+		await create_timer(entry[5]).timeout
+		var pair:=save(label)
+		print("AUDIO Gains ",label," ",beds.gains," water pan ",beds.pans[0].pan)
+		match label:
+			"meadow": expect(beds.gains[beds.GRASS]>.9 and beds.gains[beds.RIVER]<.05,"Open steppe")
+			"highsummer": expect(beds.gains[beds.CHIRR]>.94,"Summer insects")
+			"autumn": expect(beds.gains[beds.CHIRR]<.003,"No autumn insects")
+			"hearth": expect(beds.gains[beds.FIRE]>.71,"Living camp")
+			"water_right": expect(pair.y>1.15*pair.x and beds.pans[0].pan>.5,"Right bank in actual stereo mix")
+			"water_left": expect(pair.x>1.15*pair.y and beds.pans[0].pan<-.5,"Left bank in actual stereo mix")
+			"shoals","thaw":
+				expect(beds.gains[beds.RIPPLES]>.5 and beds.gains[beds.RIVER]>.8,"Flowing water")
+				expect(beds.gains[beds.GALE]<.03,"Warm wind")
+			"frost": expect(beds.gains[beds.GALE]>.92 and beds.gains[beds.RIPPLES]<.12,"Cold and muffled")
+			"overview":
+				expect(beds.gains[beds.GALE]<.01 and beds.gains[beds.RIVER]<.01,"Overview quiet")
+				for i in range(1,beds.beds.size()): expect(not beds.beds[i].playing,"Rest at high altitude "+str(i))
+	scene.silence()
+	for player: AudioStreamPlayer in beds.beds: expect(not player.playing,"All layers stopped")
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -168,8 +210,12 @@ func run() -> void:
 	print("AUDIO Device ",AudioServer.get_driver_name()," ",rate," Hz latency ",AudioServer.get_output_latency()," buses ",AudioServer.bus_count," effects ",index)
 	expect(index==1 and scene.available and scene.ear.is_current(),"Active limiter, reel and listener")
 	await create_timer(.25).timeout
-	await ear()
-	await march()
+	match args[1] if args.size()>1 else "steps":
+		"steps":
+			await ear()
+			await march()
+		"ambience": await ambient()
+		_: expect(false,"Unknown sequence")
 	expect(tap.get_discarded_frames()==0,"No discarded samples")
 	AudioServer.remove_bus_effect(0,index)
 	await game.sounds.drain()
