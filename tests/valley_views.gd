@@ -1400,6 +1400,69 @@ func grievance_check() -> void:
 	key(KEY_ESCAPE)
 	print("Gift restores loyalty and an unanswered protest leads to war")
 
+func story_bounds(panel: Panel) -> void:
+	for item: Label in panel.find_children("*","Label",true,false):
+		if not item.is_visible_in_tree(): continue
+		if item.has_meta("check_wrap"):
+			verify(item.get_line_count()<=item.get_visible_line_count(),"Wrapped petition fits "+item.text.left(28))
+		elif not item.autowrap_mode and item.clip_text:
+			var font:=item.get_theme_font("font")
+			var width:=font.get_string_size(item.text,HORIZONTAL_ALIGNMENT_LEFT,-1,item.get_theme_font_size("font_size")).x
+			verify(width<=item.size.x+2,"Line clipped "+item.text+"  %d / %d"%[width,item.size.x])
+
+func stories_check() -> void:
+	var m: Archives.March=demo.march
+	var orders: Control=demo.orders
+	m.campaign(0)
+	if not verify(m.accords.act(m,"trade"),"Enable road to Akkala"): return
+	orders.updated()
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not await until(func(): return m.season==1 and not m.ending and orders.visitor.visible,"A new visitor"): return
+	if not verify(m.petitions.current.id=="axle","Caravan on an open route"): return
+	await shot("visitor")
+	click(orders.visitor.get_global_rect().get_center())
+	if not verify(orders.open_book and orders.chronicle.page==1,"Visit via map"): return
+	key(KEY_T)
+	if not verify(m.season==1,"No season change behind panel"): return
+	await shot("petition")
+	story_bounds(orders.journal)
+	if not tagged(orders.journal,"response","lend"): return
+	if not verify(m.petitions.gold_delta==-9 and not orders.visitor.visible,"Single payment and alert cleared"): return
+	await shot("promise")
+	key(KEY_ESCAPE)
+	for t in 3:
+		key(KEY_T)
+		key(KEY_SPACE)
+		await process_frame
+	if not verify(m.season==4 and m.petitions.current.get("id")=="return","Merchant returns after three seasons"): return
+	key(KEY_F8)
+	await shot("payment")
+	if not tagged(orders.journal,"response","herd"): return
+	if not verify(m.petitions.history[0].applied.herd==680 and m.petitions.history.size()==2,"Reward and two outcomes"): return
+	await shot("reward")
+	story_bounds(orders.journal)
+	if not tagged(orders.journal,"entry",1): return
+	if not verify(orders.chronicle.selected==1 and m.petitions.history.size()==2,"Read earlier reply"): return
+	key(KEY_F8)
+	key(KEY_B)
+	await shot("chronicle")
+	key(KEY_ESCAPE)
+	# Render every body, receipt and alternative with real fonts at the chosen scale.
+	for id: String in m.Petitions.nodes:
+		m.reset()
+		var site:=9
+		for candidate: int in [9,27,12]:
+			if m.Petitions.legal_site(id,candidate):
+				site=candidate
+				break
+		m.petitions.issue(m,id,site)
+		key(KEY_F8)
+		await RenderingServer.frame_post_draw
+		story_bounds(orders.journal)
+		key(KEY_ESCAPE)
+	print("56 responses rendered, two accepted and a promise honoured after three seasons")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1468,6 +1531,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--grievance"):
 		await grievance_check()
 		print("Grievance captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--stories"):
+		await stories_check()
+		print("Stories captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

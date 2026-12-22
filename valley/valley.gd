@@ -374,7 +374,7 @@ func toggle_help(is_menu:=false) -> void:
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
 		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
-		["Пробел  /  F7","Пропуск  /  Дальние рынки"]]
+		["Пробел  /  F7  /  F8","Пропуск / Рынки / Просители"]]
 	for j in rows.size():
 		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
 		label(help,rows[j][1],212,108+j*26,288,28,16)
@@ -430,6 +430,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F6: land_window.open()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_F8:
+				orders.book(1)
+				return
 			if key==KEY_F7:
 				budget_window.open_markets()
 				return
@@ -462,6 +465,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if orders.open_book:
 			if key in [KEY_ESCAPE,KEY_B]: orders.book()
+			elif key==KEY_F8:
+				if orders.chronicle.page==1: orders.book()
+				else: orders.chronicle.show(1)
 			return
 		if key==KEY_ESCAPE:
 			if help.visible: toggle_help()

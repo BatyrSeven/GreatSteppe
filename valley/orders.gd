@@ -22,6 +22,9 @@ var notice: Panel
 var prompt: Label
 var shade: Panel
 var journal: Panel
+const Chronicle=preload("res://valley/chronicle_panel.gd")
+var chronicle: Chronicle
+var visitor: Button
 var last_order: Dictionary={}
 var badges: Dictionary={}
 var warning:=""
@@ -45,6 +48,7 @@ var hover:=-1
 func setup(root: Node, state: March, models: Columns) -> void:
 	game=root
 	sim=state
+	chronicle=Chronicle.new(self)
 	list=Roster.new(root,state)
 	center_card=Center.new(root,state)
 	figures=models
@@ -62,37 +66,28 @@ func layout(w: float,h: float) -> void:
 	end_turn=game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
 	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
+	visitor=game.button(game.hud,"Просьба к хану   ·   F8",w-268,96,248,42,book.bind(1),"people","active")
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
 	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	prompt=game.label(notice,"",14,2,598,36,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	prompt.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	shade=game.panel(game.hud,0,0,w,h,Color("0615157a"))
-	journal=game.panel(shade,(w-644)*.5,(h-436)*.5,644,436,game.DEEP,game.GOLD,7)
-	shade.visible=false
-	open_book=false
+	journal=game.panel(shade,(w-Chronicle.W)*.5,(h-Chronicle.H)*.5,Chronicle.W,Chronicle.H,game.DEEP,game.GOLD,7)
+	shade.visible=open_book
+	if open_book:
+		chronicle.panel=journal
+		chronicle.render()
 	refresh_text()
 
-func book() -> void:
+func book(tab:=0) -> void:
 	if game.help.visible: return
-	open_book=not open_book
-	shade.visible=open_book
-	if not open_book: return
-	game.view.drag=0
-	cancel_aim()
-	for n in journal.get_children(): n.queue_free()
-	game.label(journal,"Летопись похода",22,15,482,37,24,game.MILK,game.bold)
-	game.button(journal,"",581,14,44,39,book,"close","flat")
-	game.ornament(journal,19,67,604)
-	var rows: VBoxContainer=game.scroll_box(journal,22,82,602,274)
-	for i in range(sim.logbook.size()-1,-1,-1):
-		var line:=Label.new()
-		line.text=sim.logbook[i]
-		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		line.add_theme_color_override("font_color",game.MILK if i==sim.logbook.size()-1 else game.MUTED)
-		rows.add_child(line)
-	game.button(journal,"Заново",24,372,149,42,confirm.bind("reset"),"load","flat","Вернуться к весне 1465 года")
-	game.button(journal,"К карте",392,372,228,42,book,"map","active")
+	if open_book:
+		open_book=false
+		shade.hide()
+		return
+	if sim.encounter or sim.ending or warning: return
+	chronicle.show(tab)
 
 func refresh_text() -> void:
 	refresh_alert(game.resources.refresh())
@@ -120,6 +115,10 @@ func open_alert() -> void:
 	else: game.budget_window.open()
 
 func refresh_alert(q: Dictionary) -> void:
+	var v:=sim.petitions.current
+	visitor.visible=not v.is_empty() and not sim.realm.defeated and not sim.encounter and not sim.court.pending
+	if visitor.visible:
+		visitor.tooltip_text=March.Petitions.line(v.id,"title",v.site)+"   ·   До конца сезона «"+sim.calendar(v.expires)+"»"
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1
