@@ -15,6 +15,7 @@ var players: Dictionary={}
 var enabled:=true
 var closing:=false
 var quiet:=false
+signal stopping
 signal drained
 var rng:=RandomNumberGenerator.new()
 
@@ -60,12 +61,16 @@ func play(key: String) -> void:
 	player.pitch_scale=rng.randf_range(0.96,1.04)
 	player.play()
 
+func cut_march() -> void:
+	for key in ["horse","foot"]: players[key].stop()
+
 func drain() -> void:
 	if quiet: return
 	if closing:
 		await drained
 		return
 	closing=true
+	stopping.emit()
 	for p: AudioStreamPlayer in players.values(): p.stop()
 	# Stop reaches the audio thread at a mix boundary. Leave time for old
 	# voices to retire and the main thread to release their playback objects.
@@ -81,6 +86,7 @@ func toggle() -> void:
 	if closing: return
 	enabled=not enabled
 	if not enabled:
+		stopping.emit()
 		for p: AudioStreamPlayer in players.values(): p.stop()
 	else: play("accord")
 	var config:=ConfigFile.new()

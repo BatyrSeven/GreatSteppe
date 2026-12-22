@@ -2,6 +2,7 @@ extends "res://ui/kit.gd"
 
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
+var soundscape:=preload("res://valley/audio/soundscape.gd").new()
 var flight:=preload("res://valley/flight.gd").new()
 var air:=preload("res://valley/air.gd").new()
 var traces:=preload("res://valley/tread.gd").new()
@@ -52,6 +53,8 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
+	add_child(soundscape)
+	soundscape.prepare(self)
 	print("Shu valley loaded V6.0 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
@@ -109,6 +112,7 @@ func _process(dt: float) -> void:
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
 	frost=move_toward(frost,float(winter),dt*1.7)
+	soundscape.advance(dt)
 	flight.advance(dt,view,march.season,atlas)
 	air.advance(dt,view,frost,atlas)
 	traces.advance(dt,view.focus,view.size,frost,march.season)

@@ -200,6 +200,21 @@
       "frames": 5107271,
       "sha256": "a1c56f8add1e659a70ad88003f886c4b1021ff3b854f9e1e733b027510e703fe"
     },
+    "3363": {
+      "name": "Steps in the snow #3",
+      "url": "https://bigsoundbank.com/steps-in-the-snow-3-s3363.html",
+      "media": "https://bigsoundbank.com/UPLOAD/flac/3363.flac",
+      "author": "Joseph Sardin",
+      "date_obtained": "2026-12-23",
+      "license": "CC0-1.0",
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "credit": "Optional",
+      "size": 2651062,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 1459650,
+      "sha256": "9eabe6f438bbcc9d1ec52f521ed32c80979788f5f6d31b0626d3e382750d1c14"
+    },
     "3589": {
       "name": "Anvil #1",
       "url": "https://bigsoundbank.com/anvil-1-s3589.html",

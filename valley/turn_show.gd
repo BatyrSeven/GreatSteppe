@@ -126,6 +126,7 @@ func _process(dt: float) -> void:
 
 func skip() -> void:
 	if not visible: return
+	game.soundscape.cut_turn()
 	sim.rivals.observing=false
 	sim.finish_meetings()
 	game.columns.finish()

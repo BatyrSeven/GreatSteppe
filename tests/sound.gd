@@ -10,6 +10,7 @@ func test() -> void:
 	var fail:=false
 	var capture:=AudioEffectCapture.new()
 	capture.buffer_length=2.0
+	var hook:=AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0,capture)
 	for id: String in bank.players:
 		var p: AudioStreamPlayer=bank.players[id]
@@ -22,6 +23,7 @@ func test() -> void:
 		for sample: Vector2 in buffer: peak=maxf(peak,absf(sample.x))
 		print(id," frames ",buffer.size()," peak ",snappedf(peak,0.001))
 		if peak<0.002 or peak>=0.95 or p.playing: fail=true
-	AudioServer.remove_bus_effect(0,0)
+	AudioServer.remove_bus_effect(0,hook)
+	await bank.drain()
 	print("SOUND ","FAIL" if fail else "OK")
 	quit(1 if fail else 0)

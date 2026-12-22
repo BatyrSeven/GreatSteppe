@@ -1,0 +1,27 @@
+Mix steps 60 fps limit | 3085F6D71357E806C55E8866620F250A33B9C5AC232F706D98FBE20E89CBBEF8
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 6 effects 1
+AUDIO left frames 27648 peak 0.14937 RMS (0.015298, 0.006876) contacts 0 played { &"rider_timber": 1 }
+AUDIO right frames 28160 peak 0.14937 RMS (0.006814, 0.015159) contacts 0 played { &"rider_timber": 1 }
+AUDIO centre frames 28672 peak 0.15724 RMS (0.015836, 0.015836) contacts 0 played { &"rider_timber": 1 }
+AUDIO distant frames 27648 peak 0.0 RMS (0.0, 0.0) contacts 0 played {  }
+AUDIO Route timber [(-6.0, 0.0), (-5.0, 0.0), (5.0, 0.0), (10.0, 0.0)]
+AUDIO timber frames 77824 peak 0.13449 RMS (0.014841, 0.011809) contacts 30 played { &"rider_road": 3, &"rider_timber": 4 }
+AUDIO Route ford [(-12.0, 26.0), (4.0, 26.0)]
+AUDIO ford frames 77312 peak 0.17862 RMS (0.017011, 0.016597) contacts 30 played { &"rider_water": 7, &"rider_grass": 1 }
+AUDIO Route foot [(-27.0, 0.0), (-11.0, 0.0)]
+AUDIO foot frames 77312 peak 0.15908 RMS (0.014741, 0.014402) contacts 26 played { &"guard_road": 4, &"guard_grass": 3 }
+AUDIO Route winter [(-35.0, 14.0), (-23.0, 14.0), (-22.0, 15.0), (-20.0, 15.0), (-19.0, 14.0)]
+AUDIO winter frames 77824 peak 0.14018 RMS (0.011961, 0.012015) contacts 26 played { &"guard_snow": 7 }
+AUDIO Route mixed [(-6.0, 0.0), (-5.0, 0.0), (5.0, 0.0), (10.0, 0.0)]
+AUDIO mixed frames 77312 peak 0.13185 RMS (0.015535, 0.013911) contacts 33 played { &"rider_road": 2, &"guard_road": 1, &"rider_timber": 3, &"guard_timber": 3, &"rider_grass": 1 }
+Mixer 54 checks, 0 failed, 9 clips
+01E965B94879A3DDE3DC2C25B9EDAB81E393F327679D0E807DC955BB1DBAAB66 centre.wav
+8FE372D7F4F81ED58C086F54058847BEAE044676D0FDAE8982775CA2CF2017B3 distant.wav
+6487A7E9D3E06A44A687D3F5380769738BD6696A566C00CD7FC0DDA38B8A74CF foot.wav
+256208898A7A5DB19D1827AB5631729D0301AF3AE0790343ECA5A5E035418FA6 ford.wav
+4F9F70EE406851855A7C170524C04874B5C72302C8D8E15F52E9CDCD5ADD8D1C left.wav
+A7CF92D67A4E448676EB8B946CDE9A652372EC8377878612E8379620F0F20D72 mixed.wav
+C6A827F32A29EA184C4DC600C1CB963A262448D760D2C194E055090ED3882BEF right.wav
+755A9E26092AFFEE81CAD4FE8E931A4260038DA29DBC5234F350B07E2B043101 timber.wav
+1DA7BFAB11A2EA0C6DB7270CEB9B9E17F50C4902193CA4CBF9704739D9B1073E winter.wav

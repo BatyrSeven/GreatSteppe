@@ -1,0 +1,114 @@
+{
+  "run": "Mix steps 30 fps limit | source",
+  "clips": {
+    "left": {
+      "frames": 28672,
+      "seconds": 0.5973,
+      "lufs": -37.49,
+      "peak_dbfs": -16.516,
+      "oversampled_db": -16.514,
+      "rms_dbfs": [
+        -36.465,
+        -43.411
+      ]
+    },
+    "right": {
+      "frames": 28672,
+      "seconds": 0.5973,
+      "lufs": -37.67,
+      "peak_dbfs": -16.516,
+      "oversampled_db": -16.514,
+      "rms_dbfs": [
+        -43.411,
+        -36.465
+      ]
+    },
+    "centre": {
+      "frames": 28672,
+      "seconds": 0.5973,
+      "lufs": -35.15,
+      "peak_dbfs": -16.069,
+      "oversampled_db": -16.068,
+      "rms_dbfs": [
+        -36.007,
+        -36.007
+      ]
+    },
+    "distant": {
+      "frames": 28672,
+      "seconds": 0.5973,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "timber": {
+      "frames": 78336,
+      "seconds": 1.632,
+      "lufs": -33.57,
+      "peak_dbfs": -18.838,
+      "oversampled_db": -18.833,
+      "rms_dbfs": [
+        -37.426,
+        -37.236
+      ]
+    },
+    "ford": {
+      "frames": 78336,
+      "seconds": 1.632,
+      "lufs": -31.59,
+      "peak_dbfs": -15.917,
+      "oversampled_db": -15.887,
+      "rms_dbfs": [
+        -35.982,
+        -36.668
+      ]
+    },
+    "foot": {
+      "frames": 78848,
+      "seconds": 1.6427,
+      "lufs": -32.52,
+      "peak_dbfs": -17.768,
+      "oversampled_db": -17.707,
+      "rms_dbfs": [
+        -37.237,
+        -37.388
+      ]
+    },
+    "winter": {
+      "frames": 78336,
+      "seconds": 1.632,
+      "lufs": -35.44,
+      "peak_dbfs": -17.291,
+      "oversampled_db": -17.285,
+      "rms_dbfs": [
+        -39.524,
+        -38.91
+      ]
+    },
+    "mixed": {
+      "frames": 78336,
+      "seconds": 1.632,
+      "lufs": -33.56,
+      "peak_dbfs": -17.613,
+      "oversampled_db": -17.613,
+      "rms_dbfs": [
+        -36.516,
+        -37.507
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "ford",
+      "winter",
+      "mixed"
+    ],
+    "sha256": "aae77f95f89acf5a91fbe200537638c7072f2daa13729c7d30ede45467492d2b"
+  }
+}

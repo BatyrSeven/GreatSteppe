@@ -1,0 +1,6 @@
+# Reproduce the published audio bank indexes and unmodified legal text on Windows.
+valley/audio/*.json text eol=lf
+docs/licenses/*.txt text eol=lf
+*.wav binary
+*.ogg binary
+*.flac binary

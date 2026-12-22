@@ -1,0 +1,119 @@
+{
+  "run": "Mix steps 60 fps limit | 3085F6D71357E806C55E8866620F250A33B9C5AC232F706D98FBE20E89CBBEF8",
+  "clips": {
+    "left": {
+      "frames": 27648,
+      "seconds": 0.576,
+      "lufs": -37.81,
+      "peak_dbfs": -16.516,
+      "oversampled_db": -16.514,
+      "rms_dbfs": [
+        -36.307,
+        -43.253
+      ]
+    },
+    "right": {
+      "frames": 28160,
+      "seconds": 0.5867,
+      "lufs": -37.89,
+      "peak_dbfs": -16.516,
+      "oversampled_db": -16.514,
+      "rms_dbfs": [
+        -43.333,
+        -36.387
+      ]
+    },
+    "centre": {
+      "frames": 28672,
+      "seconds": 0.5973,
+      "lufs": -35.15,
+      "peak_dbfs": -16.069,
+      "oversampled_db": -16.068,
+      "rms_dbfs": [
+        -36.007,
+        -36.007
+      ]
+    },
+    "distant": {
+      "frames": 27648,
+      "seconds": 0.576,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "timber": {
+      "frames": 77824,
+      "seconds": 1.6213,
+      "lufs": -33.68,
+      "peak_dbfs": -17.426,
+      "oversampled_db": -17.426,
+      "rms_dbfs": [
+        -36.571,
+        -38.556
+      ]
+    },
+    "ford": {
+      "frames": 77312,
+      "seconds": 1.6107,
+      "lufs": -30.9,
+      "peak_dbfs": -14.961,
+      "oversampled_db": -14.961,
+      "rms_dbfs": [
+        -35.386,
+        -35.599
+      ]
+    },
+    "foot": {
+      "frames": 77312,
+      "seconds": 1.6107,
+      "lufs": -31.97,
+      "peak_dbfs": -15.969,
+      "oversampled_db": -15.788,
+      "rms_dbfs": [
+        -36.629,
+        -36.832
+      ]
+    },
+    "winter": {
+      "frames": 77824,
+      "seconds": 1.6213,
+      "lufs": -34.39,
+      "peak_dbfs": -17.067,
+      "oversampled_db": -17.067,
+      "rms_dbfs": [
+        -38.444,
+        -38.406
+      ]
+    },
+    "mixed": {
+      "frames": 77312,
+      "seconds": 1.6107,
+      "lufs": -32.84,
+      "peak_dbfs": -17.599,
+      "oversampled_db": -17.587,
+      "rms_dbfs": [
+        -36.174,
+        -37.133
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "left",
+      "right",
+      "centre",
+      "timber",
+      "ford",
+      "foot",
+      "winter",
+      "mixed"
+    ],
+    "sha256": "2e602d001916d5dd009c53711a755d628e1a2d55e352e697192ae088e6b215ea"
+  }
+}

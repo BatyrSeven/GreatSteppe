@@ -688,13 +688,16 @@ func footsteps() -> void:
 	army.refresh()
 	var types: Dictionary={}
 	for id in [1,2]:
-		for start in [Vector2(-6.,0.),Vector2(-12.,26.),Vector2(-27.,0.),Vector2(-14.,10.)]:
+		for start in [Vector2(-6.,0.),Vector2(-12.,26.),Vector2(-27.,0.),Vector2(-35.,14.)]:
 			var end: Vector2=start+Vector2(16.,0.)
 			events.clear()
 			fx.clear()
 			fx.advance(.1,(start+end)*.5,20.,.0,0)
 			demo.march.forces[id].p=end
-			army.play_orders([{"actor":id,"path":PackedVector2Array([start,end])}])
+			demo.march.nav.access(true)
+			var crossing: Dictionary=demo.march.nav.travel(start,end,90.,false)
+			expect(crossing.has("path"),"Get route for the real crossing")
+			army.play_orders([{"actor":id,"path":crossing.path}])
 			var maximum:=0
 			for frame in 103:
 				if army.active<0: break
@@ -708,7 +711,7 @@ func footsteps() -> void:
 			for event in events:
 				var kind: int=event[3]
 				types[kind]=types.get(kind,0)+1
-				if kind==S.Terrain.WATER: expect(event[0].y<-.01,"Splash just at river")
+				if kind==S.Terrain.WATER: expect(event[0].y<-.01 and start.y==26.,"Splash only in the ford")
 				if kind==S.Terrain.TIMBER: expect(event[0].y>.5,"Wood impact on deck")
 	for key in [S.Terrain.WATER,S.Terrain.TIMBER,S.Terrain.GRASS,S.Terrain.ROAD]:
 		expect(types.get(key,0)>6,"Audible surface "+str(key))
