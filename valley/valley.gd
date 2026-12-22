@@ -367,14 +367,14 @@ func toggle_help(is_menu:=false) -> void:
 		["Колесо","Масштаб к курсору"],
 		["Удерживать ПКМ","Путь  ·  отпустить для перехода"],
 		["ЛКМ по отрядам","Выбор для отправки  ·  Esc отмена"],
-		["Q  /  B  /  F2  /  F3","Войска / Записи / Дипл. / Казна"],
+		["Q / B / F2 / F3","Войска / Записи / Дипл. / Казна"],
 		["1  /  2  /  3  /  4","Высота обзора"],
 		["Home  /  N  /  V","Ставка  /  Север  /  Пастбища"],
 		["T  /  M","Конец сезона  /  Оформление"],
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
 		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
-		["Пробел  /  F7  /  F8","Пропуск / Рынки / Просители"]]
+		["Пробел / F7 / F8 / J","Пропуск / Рынки / Просители / Цели"]]
 	for j in rows.size():
 		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
 		label(help,rows[j][1],212,108+j*26,288,28,16)
@@ -430,6 +430,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F6: land_window.open()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_J:
+				orders.book(2)
+				return
 			if key==KEY_F8:
 				orders.book(1)
 				return
@@ -465,6 +468,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if orders.open_book:
 			if key in [KEY_ESCAPE,KEY_B]: orders.book()
+			elif key==KEY_J:
+				if orders.chronicle.page==2: orders.book()
+				else: orders.chronicle.show(2)
 			elif key==KEY_F8:
 				if orders.chronicle.page==1: orders.book()
 				else: orders.chronicle.show(1)

@@ -11,6 +11,9 @@ var host: Control
 var game: Node
 var sim: March
 var panel: Panel
+const Legacy=preload("res://valley/legacy_panel.gd")
+var legacy: Legacy
+var accolade:=0
 var page:=0
 var selected:=-1
 var scroll: ScrollContainer
@@ -20,8 +23,14 @@ func _init(o: Control) -> void:
 	host=o
 	game=host.game
 	sim=host.sim
+	legacy=Legacy.new(o)
+
+func result(id: int) -> void:
+	accolade=id
+	show(3)
 
 func show(tab: int) -> void:
+	if page==3 and tab!=3: sim.ambitions.continue_reign()
 	host.open_book=true
 	host.shade.show()
 	host.cancel_aim()
@@ -37,16 +46,21 @@ func render() -> void:
 	for child in panel.get_children():
 		child.hide()
 		child.queue_free()
+	if page==3:
+		legacy.finish(accolade)
+		return
 	game.art(panel,game.SEAL,20,15,54,54)
 	game.label(panel,"Летопись",85,15,215,34,26,game.MILK,game.bold)
 	game.label(panel,sim.date(),86,45,206,25,16,game.GOLD,game.strong)
 	game.button(panel,"Записи",349,21,170,45,show.bind(0),"book","active" if page==0 else "flat")
 	game.button(panel,"Просители",528,21,177,45,show.bind(1),"people","active" if page==1 else "flat","Слово хана   ·   F8")
+	game.button(panel,"Цели",714,21,158,45,show.bind(2),"flag","active" if page==2 else "flat","Цели похода   ·   J")
 	game.button(panel,"",970,21,46,45,host.book,"close","flat")
 	game.ornament(panel,20,83,W-40)
 	game.stripe(panel,24,617,W-48,1,game.DIM)
 	game.button(panel,"К карте",798,635,218,44,host.book,"map","active","Закрыть   ·   Esc")
 	if page==0: events()
+	elif page==2: legacy.cards()
 	else: visitors()
 
 func events() -> void:

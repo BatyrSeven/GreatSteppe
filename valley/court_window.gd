@@ -105,6 +105,7 @@ func elect(peace: bool) -> void:
 	game.sync()
 	game.orders.updated(court.news)
 	game.session.checkpoint(true)
+	game.orders.conclusion()
 
 func line(title: String,x: int,y: int,w: int,h:=28,fs:=17,tone:=Color.TRANSPARENT,emph:=false,align:=HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	return game.label(panel,title,x,y,w,h,fs,game.TEXT if tone==Color.TRANSPARENT else tone,game.strong if emph else game.sans,align)

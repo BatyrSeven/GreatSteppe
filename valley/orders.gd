@@ -25,6 +25,7 @@ var journal: Panel
 const Chronicle=preload("res://valley/chronicle_panel.gd")
 var chronicle: Chronicle
 var visitor: Button
+var goal: Button
 var last_order: Dictionary={}
 var badges: Dictionary={}
 var warning:=""
@@ -67,6 +68,7 @@ func layout(w: float,h: float) -> void:
 	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
 	visitor=game.button(game.hud,"Просьба к хану   ·   F8",w-268,96,248,42,book.bind(1),"people","active")
+	goal=game.button(game.hud,"Цели похода   ·   J",w-268,96,248,42,book.bind(2),"flag","flat")
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
 	notice.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -83,11 +85,21 @@ func layout(w: float,h: float) -> void:
 func book(tab:=0) -> void:
 	if game.help.visible: return
 	if open_book:
+		if chronicle.page==3: sim.ambitions.continue_reign()
 		open_book=false
+		refresh_text()
 		shade.hide()
 		return
 	if sim.encounter or sim.ending or warning: return
 	chronicle.show(tab)
+
+func conclusion() -> void:
+	if sim.encounter or sim.ending or sim.court.pending or open_book: return
+	if not sim.realm.defeated and not sim.ambitions.pending: return
+	game.hidden_ui=false
+	game.get_node("HUD").show()
+	game.sounds.play("low" if sim.realm.defeated else "accord")
+	chronicle.result(0 if sim.realm.defeated else sim.ambitions.pending)
 
 func refresh_text() -> void:
 	refresh_alert(game.resources.refresh())
@@ -119,6 +131,15 @@ func refresh_alert(q: Dictionary) -> void:
 	visitor.visible=not v.is_empty() and not sim.realm.defeated and not sim.encounter and not sim.court.pending
 	if visitor.visible:
 		visitor.tooltip_text=March.Petitions.line(v.id,"title",v.site)+"   ·   До конца сезона «"+sim.calendar(v.expires)+"»"
+	var a:=sim.ambitions
+	goal.visible=not sim.realm.defeated and not sim.encounter and (a.chosen>0 or sim.season<4)
+	goal.position.y=144 if visitor.visible else 96
+	goal.text="Цели похода   ·   J"
+	if a.chosen==March.Ambitions.OATH:
+		goal.text="Союз   ·   Роды %d / 3"%a.cohort(sim).size()
+	elif a.chosen==March.Ambitions.TRADE:
+		goal.text="Торговля   ·   %d / 8"%a.streak
+	goal.tooltip_text=March.Ambitions.NAMES[a.chosen]+"   ·   Цели похода   ·   J"
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1
@@ -264,6 +285,7 @@ func play_motions(motions: Array) -> void:
 		game.sounds.play("season")
 		game.session.checkpoint()
 		if sim.court.pending: game.court_window.open()
+	conclusion()
 
 func confirm(action: String) -> void:
 	if open_book: book()

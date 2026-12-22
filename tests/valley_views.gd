@@ -703,6 +703,10 @@ func rival_turns() -> void:
 	key(KEY_T)
 	if not verify(m.realm.defeated and m.season==4 and not m.ending and not show.visible,"No further season after loss"): return
 	await shot("loss")
+	if not verify(demo.orders.open_book and demo.orders.chronicle.page==3,"Loss summary"): return
+	story_bounds(demo.orders.journal)
+	button_in(demo.orders.journal,"К карте")
+	if not verify(not demo.orders.open_book and demo.orders.end_turn.disabled,"Inspect the map after defeat"): return
 	print("Raid defeated last Horde, stopped at ",m.date())
 
 func run_archive(resume: bool) -> void:
@@ -1463,6 +1467,130 @@ func stories_check() -> void:
 		key(KEY_ESCAPE)
 	print("56 responses rendered, two accepted and a promise honoured after three seasons")
 
+func step_campaign(turn: int) -> bool:
+	key(KEY_T)
+	if demo.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	return verify(demo.march.season==turn and not demo.march.ending,"Play season "+str(turn))
+
+func court_path() -> bool:
+	var m: Archives.March=demo.march
+	var o: Control=demo.orders
+	var win: Control=demo.land_window
+	var land:=m.realm.lands
+	click(o.goal.get_global_rect().get_center())
+	if not verify(o.open_book and o.chronicle.page==2,"Goals from the map"): return false
+	await shot("goals")
+	story_bounds(o.journal)
+	if not tagged(o.journal,"pursue",1): return false
+	key(KEY_ESCAPE)
+	key(KEY_F3)
+	button_in(demo.budget_window.panel,"Ярмарка")
+	for tap in 2:
+		if not tagged(demo.budget_window.panel,"supply",true): return false
+	key(KEY_ESCAPE)
+	key(KEY_F2)
+	button_in(demo.diplomacy.panel,"Торговля  +3")
+	key(KEY_ESCAPE)
+	demo.select(9)
+	button_in(demo.detail,"Постройки")
+	button_in(demo.detail,"30")
+	demo.select(-1)
+	if not verify(m.accords.trade and m.realm.provision==0 and m.realm.buildings.has(m.Homes.TENT) and m.ambitions.chosen==1,"Treaty, procurement and trade tent"): return false
+	key(KEY_F6)
+	for id: int in [27,28,29]:
+		if not tagged(win.panel,"land",id) or not tagged(win.panel,"treaty","envoy"): return false
+	key(KEY_ESCAPE)
+	for t in 20:
+		if not await step_campaign(t+1): return false
+		if t>=6: continue
+		key(KEY_F6)
+		for id: int in [27,28,29]:
+			if not land.seats[id].known or land.hands(id): continue
+			if not tagged(win.panel,"land",id): return false
+			if land.relation(id)<55 and not tagged(win.panel,"treaty","gift"): return false
+			if land.relation(id)>=55 and not tagged(win.panel,"treaty","oath"): return false
+		key(KEY_ESCAPE)
+	if not verify(demo.court_window.visible and m.ambitions.cohort(m).size()==3,"Three trusted partners at council"): return false
+	button_in(demo.court_window.panel,"Провозгласить ханом")
+	for t in 4:
+		if not await step_campaign(t+21): return false
+	if not verify(o.open_book and o.chronicle.page==3 and m.ambitions.pending==1,"Voluntary union achieved"): return false
+	await shot("horde-victory")
+	story_bounds(o.journal)
+	button_in(o.journal,"Продолжить")
+	if not verify(not o.open_book and not m.ambitions.pending,"Return to a living campaign"): return false
+	if not await step_campaign(25): return false
+	key(KEY_J)
+	if not tagged(o.journal,"pursue",1): return false
+	if not verify(o.chronicle.page==3 and m.ambitions.earned[1].season==24,"Original summary remains accessible"): return false
+	key(KEY_ESCAPE)
+	print("Unmodified start 1223 via UI. Oath ",m.ambitions.earned[1]," continued at ",m.date())
+	return true
+
+func city_path() -> bool:
+	var m: Archives.March=demo.march
+	var o: Control=demo.orders
+	var win: Control=demo.land_window
+	var land:=m.realm.lands
+	key(KEY_J)
+	if not tagged(o.journal,"pursue",2): return false
+	key(KEY_J)
+	key(KEY_F2)
+	button_in(demo.diplomacy.panel,"Торговля  +3")
+	key(KEY_ESCAPE)
+	key(KEY_F6)
+	for id: int in [15,18]:
+		if not tagged(win.panel,"land",id) or not tagged(win.panel,"treaty","envoy"): return false
+	key(KEY_ESCAPE)
+	for t in 14:
+		if t<5 and not m.realm.owned:
+			key(KEY_F2)
+			button_in(demo.diplomacy.panel,"Посольство")
+			if m.accords.standing<85: button_in(demo.diplomacy.panel,"Дар   ·   16")
+			if t==4:
+				button_in(demo.diplomacy.panel,"Пригласить город в ханство")
+				button_in(demo.diplomacy.panel,"Подтвердить")
+			key(KEY_ESCAPE)
+		if m.realm.owned and m.realm.level<6 and m.realm.gold>=m.realm.cost(m.Homes.UPGRADE):
+			demo.select(6)
+			button_in(demo.detail,"Постройки")
+			button_in(demo.detail,str(m.realm.cost(m.Homes.UPGRADE)))
+			demo.select(-1)
+		if t<5:
+			key(KEY_F6)
+			for id: int in [12,15,18]:
+				if not land.seats[id].known or land.seats[id].trade: continue
+				if not tagged(win.panel,"land",id): return false
+				if land.relation(id)<25 and not tagged(win.panel,"treaty","gift"): return false
+				if land.relation(id)>=25 and not tagged(win.panel,"treaty","trade"): return false
+			key(KEY_ESCAPE)
+		if not await step_campaign(t+1): return false
+		if t==12:
+			key(KEY_J)
+			await shot("goals-progress")
+			story_bounds(o.journal)
+			key(KEY_ESCAPE)
+	if not verify(o.open_book and o.chronicle.page==3 and m.ambitions.pending==2,"Merchant victory, level %d, payments %d"%[m.realm.level,m.ambitions.streak]): return false
+	await shot("cities-victory")
+	story_bounds(o.journal)
+	button_in(o.journal,"Продолжить")
+	if not await step_campaign(15): return false
+	print("Unmodified start 0 via UI. Trade ",m.ambitions.earned[2]," continued at ",m.date())
+	return true
+
+func ambitions_check() -> void:
+	var m: Archives.March=demo.march
+	for seed: int in [1223,0]:
+		m.campaign(seed)
+		demo.select(-1)
+		demo.columns.refresh()
+		demo.orders.updated()
+		demo.sync()
+		await RenderingServer.frame_post_draw
+		if seed==1223 and not await court_path(): return
+		if seed==0 and not await city_path(): return
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1536,6 +1664,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--stories"):
 		await stories_check()
 		print("Stories captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--ambitions"):
+		await ambitions_check()
+		print("Ambitions captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

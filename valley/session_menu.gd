@@ -221,6 +221,7 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	close()
 	game.orders.updated(notice)
 	game.sounds.play("accord")
+	game.orders.conclusion()
 
 func confirm() -> void:
 	match question:

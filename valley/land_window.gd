@@ -126,6 +126,7 @@ func run(action: String,confirmed:=false) -> void:
 	game.show_detail()
 	if sim.realm.defeated:
 		close()
+		game.orders.conclusion()
 		return
 	layout()
 
