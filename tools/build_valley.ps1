@@ -1,0 +1,113 @@
+#requires -Version 7.0
+<#
+.SYNOPSIS
+Build and test a self-contained Windows x64 campaign from the Valley x64 preset.
+.EXAMPLE
+pwsh -File tools/build_valley.ps1
+.NOTES
+The verified EXE and ZIP are copied out of an isolated staging folder last.
+Old milestones are never deleted. A repeated build uses the same versioned names.
+#>
+[CmdletBinding()]
+param([string] $Godot=$env:GODOT_BIN, [switch] $Profile)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'
+$project = Split-Path -Parent $PSScriptRoot
+$builds = Join-Path $project 'builds'
+if (-not $Godot) {
+    $Godot=Join-Path (Split-Path -Parent $project) 'Godot/Godot_v4.7.2-stable_mono_win64_console.exe'
+}
+$engine=(Get-Command $Godot -CommandType Application -ErrorAction Stop).Source
+$preset=Get-Content (Join-Path $project 'export_presets.cfg') -Encoding utf8 -Raw
+if ($preset -notmatch 'export_path="builds/GreatSteppe-Valley-(\d+(?:\.\d+)+)\.exe"') { throw 'Missing campaign export version' }
+$version=$Matches[1]
+$name="GreatSteppe-Valley-$version"
+$stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+$stage=Join-Path $builds "package-$version-$stamp-$PID"
+$inspect=Join-Path $stage 'unpacked'
+[void](New-Item -ItemType Directory -Path $stage)
+$exe=Join-Path $stage "$name.exe"
+$zip=Join-Path $stage "$name-Windows-x64.zip"
+$report=Join-Path $stage 'checks.txt'
+$readme=Join-Path $project 'docs/VALLEY.txt'
+$notices=Join-Path $builds 'Godot-licenses.txt'
+$expectedVersion=[regex]::Escape("V$version")
+if ((Get-Content $readme -Raw -Encoding utf8) -notmatch "$expectedVersion\s") { throw 'Player guide version mismatch' }
+
+function Invoke-ValleyEngine {
+    param([string] $Name, [string[]] $Arguments)
+    $log=Join-Path $stage "$Name.log"
+    $console=Join-Path $stage "$Name-console.txt"
+    & $engine --headless --path $project --log-file $log @Arguments *> $console
+    $exitCode=$LASTEXITCODE
+    if ($exitCode -ne 0 -or -not (Test-Path -LiteralPath $log)) { throw "$Name exited $exitCode. See $console" }
+    if (Select-String -Path $log,$console -Pattern '(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error):') {
+        throw "$Name failed. See $log and $console"
+    }
+    Write-Output "OK $Name"
+}
+
+Push-Location $project
+try {
+    $engineVersion=(& $engine --version | Out-String).Trim()
+    if ($engineVersion -notmatch '^4\.7\.2\.stable') { throw "Expected Godot 4.7.2. Found $engineVersion" }
+    $revision=(git rev-parse HEAD | Out-String).Trim()
+    $dirty=[bool](git status --porcelain --untracked-files=normal)
+    Invoke-ValleyEngine 'import' @('--import')
+    & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine | Tee-Object -FilePath $report
+    Invoke-ValleyEngine 'export' @('--export-release','Valley x64',$exe)
+    $exported=Get-Content (Join-Path $stage 'export.log') -Raw -Encoding utf8
+    if ($exported -match 'res://(?:(?:docs|builds|tests|sim|tools|screenshots|output|data)/|ui/(?:game|atlas)\.|main\.tscn)') {
+        throw 'Unexpected file in the Windows campaign. Inspect export.log'
+    }
+    foreach ($entry in 'valley/shu.bin','valley/sites.json','valley/valley.tscn') {
+        if (-not $exported.Contains("res://$entry")) { throw "Missing export resource $entry" }
+    }
+    & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Pack $exe -Godot $engine | Tee-Object -FilePath $report -Append
+    Invoke-ValleyEngine 'notices' @('--script','res://tools/notices.gd')
+    if ((Get-Content $notices -Raw -Encoding utf8) -notmatch 'Godot Engine 4\.7\.2-stable') { throw 'Invalid engine notices' }
+    $payload=@($exe,$readme,$notices)
+    $hashes=[ordered]@{}
+    $archive=[IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in $payload) {
+            $leaf=Split-Path -Leaf $file
+            $hashes[$leaf]=(Get-FileHash -LiteralPath $file).Hash
+            $entry=$archive.CreateEntry($leaf,[IO.Compression.CompressionLevel]::Optimal)
+            $entry.LastWriteTime=[DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+            $inputStream=[IO.File]::OpenRead($file)
+            try {
+                $outputStream=$entry.Open()
+                try { $inputStream.CopyTo($outputStream) } finally { $outputStream.Dispose() }
+            } finally { $inputStream.Dispose() }
+        }
+    } finally { $archive.Dispose() }
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip,$inspect)
+    if (@(Get-ChildItem -LiteralPath $inspect -Recurse -File).Count -ne $payload.Count) { throw 'Incorrect archive contents' }
+    foreach ($leaf in $hashes.Keys) {
+        if ((Get-FileHash -LiteralPath (Join-Path $inspect $leaf)).Hash -ne $hashes[$leaf]) { throw "Mismatched $leaf" }
+    }
+    $log=Join-Path $stage 'launch.log'
+    $game=Start-Process -FilePath (Join-Path $inspect "$name.exe") -ArgumentList @('--windowed','--resolution','1280x720','--quit-after','120','--log-file',('"' + $log + '"')) -WindowStyle Hidden -WorkingDirectory $inspect -PassThru
+    try {
+        if (-not $game.WaitForExit(90000)) { $game.Kill($true); throw 'Launch timeout' }
+        $startup=Get-Content -LiteralPath $log -Raw -Encoding utf8
+        if ($game.ExitCode -ne 0 -or $startup -notmatch "Shu valley loaded $expectedVersion " -or $startup -match '(?m)^(SCRIPT ERROR|FATAL ERROR|ERROR|WARNING):') {
+            throw "Unexpected output from installed EXE. See $log"
+        }
+    } finally { $game.Dispose() }
+    if ($Profile) { & (Join-Path $PSScriptRoot 'profile_valley.ps1') -Executable $exe }
+    $manifest=Join-Path $stage "$name-build.json"
+    [ordered]@{ version=$version; commit=$revision; dirty=$dirty; engine=$engineVersion
+        files=$hashes; archive_sha256=(Get-FileHash -LiteralPath $zip).Hash
+        tests=@(Get-Content $report | Where-Object {$_ -match 'checks'}); smoke=$startup.Trim()
+    } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifest -Encoding utf8
+    foreach ($file in $exe,$zip,$manifest) {
+        Copy-Item -LiteralPath $file -Destination $builds -Force
+        $copy=Join-Path $builds (Split-Path -Leaf $file)
+        if ((Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Publication copy differs: $copy" }
+    }
+    Write-Output "Verified $name in $stage"
+    Get-Content -LiteralPath $manifest -Encoding utf8
+} finally { Pop-Location }
