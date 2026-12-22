@@ -50,13 +50,13 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 
 	occlusion(field.land)
 
-func occlusion(material: ShaderMaterial) -> void:
+func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
 	# Soft contact under painted miniatures. Coordinates are local to the central valley.
 	var width:=1536
 	var data:=PackedByteArray()
 	data.resize(width*width)
 	for model in models:
-		if not model.visible: continue
+		if not model.visible or (cart_moving and model==models[4]): continue
 		for foot: Vector4 in model.mesh.get_meta("footprints"):
 			var r:=Vector2(foot.z,foot.w)*model.scale.x*12.
 			var pos:=model.position+Vector3(foot.x,0,foot.y)*model.scale.x
@@ -95,8 +95,8 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 			nearest=dist
 	return hit
 
-func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
-	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size(),r.clan.p,r.clan.zone]
+func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=false) -> void:
+	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size(),r.clan.p,r.clan.zone,cart_moving]
 	if camp_key==key: return
 	var node:=models[3]
 	var s: Dictionary=specs[3]
@@ -117,7 +117,7 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
 	var flat:=Vector4(s.x,s.z,ground,1. if standing and not start else 0.)
 	var c:=r.clan
 	var home:=c.zone==Homes.Clan.FOOTHILLS
-	var moving:=c.zone<0
+	var moving:=c.zone<0 or cart_moving
 	var other:=models[4]
 	other.mesh=clan_cart if moving else clan_tents
 	wheels.visible=moving
@@ -135,4 +135,4 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
 	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.timber]:
 		mat.set_shader_parameter("encampment",flat)
 		mat.set_shader_parameter("clan_camp",second)
-	occlusion(field.land)
+	occlusion(field.land,cart_moving)

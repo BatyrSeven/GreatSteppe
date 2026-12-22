@@ -94,6 +94,15 @@ func raise_guard(m: RefCounted,patrol: Dictionary) -> String:
 	m.deploy(Homes.GATE,company,true,0.)
 	return "Для охраны дороги собран новый дозор."
 
+func reconsider(m: RefCounted) -> void:
+	if not active: return
+	if m.war or m.realm.owned or m.accords.active(m.season) or m.accords.trade or m.accords.standing>=30:
+		if warning>=0 and not m.war: m.note("Город отозвал угрозу набега.")
+		warning=-1
+		m.realm.under_attack=m.war
+	if m.war or m.realm.owned or (offer=="trade" and m.accords.trade) or (offer=="pass" and m.accords.active(m.season)) or (offer=="alliance" and m.accords.allied(m.season)):
+		offer=""
+
 func pressure(m: RefCounted,patrol: Dictionary) -> String:
 	var a: Treaties=m.accords
 	var vulnerable: bool=patrol and m.guard<m.number(patrol) and m.total()<=m.number(patrol)+200
@@ -233,6 +242,8 @@ func clan_turn(m: RefCounted) -> void:
 		c.contact=true
 		reason="Арыстан прислал послов. Совет доступен в F2."
 	announce(m,TRIBE,reason,c.p)
+	if not c.p.is_equal_approx(before) and c.travel.has("path"):
+		scene.path=c.travel.path
 
 func settle(m: RefCounted) -> void:
 	if not active: return

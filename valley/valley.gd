@@ -5,6 +5,7 @@ const Orbit=preload("res://valley/orbit.gd")
 var scenery:=preload("res://valley/scenery.gd").new()
 const Places=preload("res://valley/places.gd")
 @onready var places: Places=$Settlements
+var turn_show:=preload("res://valley/turn_show.gd").new()
 var session:=preload("res://valley/session_menu.gd").new()
 var march:=preload("res://valley/march.gd").new()
 var columns:=preload("res://valley/columns.gd").new()
@@ -38,7 +39,7 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
-	print("Shu valley loaded V3.6 ",field.steps," intervals")
+	print("Shu valley loaded V3.7 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
@@ -47,7 +48,7 @@ func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -90,7 +91,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · Долина Шу · V3.6"
+		get_window().title="Великая степь · Долина Шу · V3.7"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -109,6 +110,8 @@ func setup() -> void:
 	budget_window.setup(self,march)
 	$HUD.add_child(command_window)
 	command_window.setup(self,march)
+	$HUD.add_child(turn_show)
+	turn_show.setup(self,march)
 	$HUD.add_child(battle_window)
 	battle_window.setup(self,march)
 	$HUD.add_child(session)
@@ -327,7 +330,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"ОБЪЕДИНЕНИЕ СТЕПИ    /    V3.6",27,64,400,24,14,GOLD,strong)
+	label(help,"КАМПАНИЯ    /    V3.7",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
@@ -341,10 +344,12 @@ func toggle_help(is_menu:=false) -> void:
 		["Home  /  N","Общий вид  /  Север вверх"],
 		["T  /  M","Конец сезона  /  Оформление"],
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
-		["H  /  F11","Скрыть панели  /  Полный экран"]]
+		["H  /  F11","Скрыть панели  /  Полный экран"],
+		["F5  /  F9","Запись  /  Загрузка похода"],
+		["Пробел","Пропустить ходы соседей"]]
 	for j in rows.size():
-		label(help,rows[j][0],26,113+j*30,188,28,16,GOLD,strong)
-		label(help,rows[j][1],212,113+j*30,288,28,16)
+		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
+		label(help,rows[j][1],212,108+j*26,288,28,16)
 	button(help,"Вернуться к карте",25,455,263,42,toggle_help,"","active")
 	button(help,"Меню похода",304,455,190,42,menu,"","flat")
 
@@ -352,6 +357,11 @@ func menu() -> void:
 	session.open()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if turn_show.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var code: Key=event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode
+			if code in [KEY_SPACE,KEY_ESCAPE]: turn_show.skip()
+		return
 	if session.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
 			session.shortcut(event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode)
@@ -447,7 +457,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
-	if session.visible: return
+	if turn_show.visible or session.visible: return
 	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
 		if event is InputEventMouseMotion:

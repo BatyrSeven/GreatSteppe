@@ -58,11 +58,12 @@ func panel(parent: Node,x: float,y: float,w: float,h: float,fill: Color,stroke:=
 	place(c,parent,x,y,w,h)
 	return c
 
-func stripe(parent: Node,x: float,y: float,w: float,h: float,col: Color) -> void:
+func stripe(parent: Node,x: float,y: float,w: float,h: float,col: Color) -> ColorRect:
 	var c := ColorRect.new()
 	c.color = col
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(c,parent,x,y,w,h)
+	return c
 
 func ornament(parent: Node,x: float,y: float,w: float) -> void:
 	stripe(parent,x,y,w*0.5-10,1,LINE)

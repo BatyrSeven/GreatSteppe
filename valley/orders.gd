@@ -16,6 +16,7 @@ var game: Node
 var sim: March
 var figures: Columns
 var top: Panel
+var end_turn: Button
 var alert: Button
 var notice: Panel
 var prompt: Label
@@ -51,7 +52,7 @@ func layout(w: float,h: float) -> void:
 	game.mode_button=game.button(top,"Авто",221,9,80,50,game.cycle_layer,"","flat","Авто → Рельеф → Атлас   ·   M")
 	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
 	game.button(top,"",352,9,43,50,game.menu,"menu","flat","Меню   ·   Esc")
-	game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
+	end_turn=game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
 	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
@@ -87,6 +88,8 @@ func book() -> void:
 
 func refresh_text() -> void:
 	refresh_alert(game.resources.refresh())
+	if is_instance_valid(end_turn): end_turn.disabled=sim.realm.defeated
+	game.month_button.disabled=sim.realm.defeated
 	game.month_button.text=sim.date()
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
@@ -102,6 +105,7 @@ func open_alert() -> void:
 func refresh_alert(q: Dictionary) -> void:
 	var r:=sim.realm
 	var risks:=PackedStringArray()
+	if sim.rivals.warning>=0: risks.append("Угроза набега · F2")
 	if sim.passage and sim.accords.status!=March.Treaties.VASSAL and sim.accords.remaining(sim.season)==1:
 		risks.append("Истекает проход · F2")
 	for id: int in sim.forces:
@@ -178,11 +182,16 @@ func cycle() -> void:
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
-	if game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
+	if sim.ending or game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
 	figures.finish()
-	play_motions(sim.end_season())
+	play_motions(sim.end_season(true))
 
 func play_motions(motions: Array) -> void:
+	if sim.ending and sim.rivals.observing and sim.rivals.scene:
+		figures.play_orders(motions)
+		game.turn_show.watch()
+		return
+	game.turn_show.restore_view()
 	var changed: bool=game.month_button.text!=sim.date()
 	if sim.realm.packed and game.map_text.selected==CAMP and sim.selected<0:
 		game.map_text.selected=-1

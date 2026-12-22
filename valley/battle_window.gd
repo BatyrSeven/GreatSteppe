@@ -66,7 +66,7 @@ func draw_window() -> void:
 	if report and fight.duel and fight.duel.morale: height+=32
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
 	var title:=fight.title
-	var caption: String=sim.date()+"    /    "+("Дальний переход" if sim.ending else "Долина Шу")
+	var caption: String=sim.date()+"    /    "+("Ход Аккалы" if fight.incoming else "Дальний переход" if sim.ending else "Долина Шу")
 	if duels.mode!=DuelPanel.CLOSED:
 		title="Жекпе-жек"
 		caption=sim.date()+"    /    "+("Вызов соперника" if fight.duel.incoming else "Поединок перед боем")

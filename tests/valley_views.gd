@@ -545,6 +545,90 @@ func verify(ok: bool,reason: String) -> bool:
 		failed=true
 	return ok
 
+func until(check: Callable,why: String) -> bool:
+	var due:=Time.get_ticks_msec()+12500
+	while not check.call() and Time.get_ticks_msec()<due:
+		await process_frame
+	return verify(check.call(),why)
+
+func rival_turns() -> void:
+	var m: Archives.March=demo.march
+	var show: Control=demo.turn_show
+	m.campaign(45)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	demo.sync()
+	demo.show_detail()
+	var before:=Archives.State.capture(m,demo.session.view_state())
+	key(KEY_T)
+	if not verify(m.ending and m.season==0 and show.visible and show.card.site==6,"First ruler"): return
+	key(KEY_T)
+	key(KEY_F2)
+	key(KEY_F3)
+	if not verify(not demo.diplomacy.visible and not demo.budget_window.visible and show.card.site==6,"Orders locked"): return
+	await shot("watch")
+	if not await until(func(): return show.visible and show.card.site==10,"Clan turn"): return
+	await shot("wagon")
+	if not await until(func(): return not m.ending and not show.visible,"Returns to map"): return
+	var after:=Archives.State.capture(m,demo.session.view_state())
+	verify(m.season==1 and after.view==before.view,"Restore camera and new season")
+	key(KEY_B)
+	await shot("record")
+	key(KEY_ESCAPE)
+	key(KEY_F2)
+	await shot("envoys")
+	key(KEY_ESCAPE)
+	if not verify(Archives.State.restore(m,before),"Reload opening for skip"): return
+	demo.columns.refresh()
+	demo.show_detail()
+	demo.sync()
+	key(KEY_T)
+	key(KEY_SPACE)
+	verify(not show.visible and m.season==1 and Archives.State.capture(m,demo.session.view_state())==after,"Compare full turn with skip")
+	print("Observed and skipped seasons agree ",m.date())
+	m.campaign(73)
+	m.rivals.start(m.Neighbours.CONQUEROR,m.Neighbours.TRADER)
+	m.treaty(true)
+	demo.columns.refresh()
+	demo.show_detail()
+	demo.sync()
+	key(KEY_T)
+	if not verify(m.encounter and m.encounter.incoming and show.visible and not demo.battle_window.visible,"Incoming patrol on map"): return
+	await shot("intercept")
+	button_in(show.panel,"Пропустить  ·  Пробел")
+	if not await until(func(): return demo.battle_window.visible and demo.battle_window.panel!=null,"Battle opens after skip"): return
+	await shot("defend")
+	button_in(demo.battle_window.panel,"Сбалансированная")
+	button_in(demo.battle_window.panel,"Вступить в бой")
+	if not verify(m.season==0 and m.encounter.result.won and m.ending,"Protect the camp without skipping choice"): return
+	await shot("repel")
+	button_in(demo.battle_window.panel,"Продолжить")
+	verify(m.season==1 and not m.ending and not m.encounter and m.freight.last_delivery==0,"Settle a single time")
+	m.campaign(67)
+	m.rivals.start(m.Neighbours.CONQUEROR,m.Neighbours.TRADER)
+	m.reserve.resize(1)
+	m.forces.erase(1)
+	demo.columns.refresh()
+	demo.show_detail()
+	demo.sync()
+	for i in 4:
+		key(KEY_T)
+		key(KEY_SPACE)
+	if not verify(m.rivals.warning==3 and not m.war,"Advance warning on map"): return
+	await shot("threat")
+	key(KEY_F2)
+	await shot("warning")
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not await until(func(): return m.encounter!=null and demo.battle_window.panel!=null,"Raid on home"): return
+	await shot("last-camp")
+	button_in(demo.battle_window.panel,"Вступить в бой")
+	button_in(demo.battle_window.panel,"К карте")
+	key(KEY_T)
+	if not verify(m.realm.defeated and m.season==4 and not m.ending and not show.visible,"No further season after loss"): return
+	await shot("loss")
+	print("Raid defeated last Horde, stopped at ",m.date())
+
 func run_archive(resume: bool) -> void:
 	var menu: Control=demo.session
 	var m=demo.march
@@ -566,8 +650,10 @@ func run_archive(resume: bool) -> void:
 		if not verify(m.selected==1,"Cycle after title"): return
 		key(KEY_ESCAPE)
 		key(KEY_T)
+		key(KEY_SPACE)
 		if not verify(m.season==1 and menu.saves.find(5).has("state"),"Summer automatic slot"): return
 		key(KEY_T)
+		key(KEY_SPACE)
 		if not verify(m.season==2 and menu.saves.find(6).has("state"),"Autumn automatic slot"): return
 		key(KEY_Q)
 		key(KEY_1)
@@ -605,6 +691,7 @@ func run_archive(resume: bool) -> void:
 	if not verify(Archives.State.capture(m,menu.view_state())==reference.autumn,"State differs after restarting process"): return
 	verify(m.forecast()==reference.forecast,"Economic prediction after restart")
 	key(KEY_T)
+	key(KEY_SPACE)
 	verify(Archives.State.capture(m)==reference.winter,"Winter after restart")
 	key(KEY_F9)
 	await shot("restore")
@@ -652,6 +739,11 @@ func capture() -> void:
 	if archive:
 		await run_archive(OS.get_cmdline_user_args().has("--resume"))
 		print("Archive captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--rivals"):
+		await rival_turns()
+		print("Rivals captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--clans"):

@@ -131,6 +131,7 @@ func act(m: RefCounted,action: String) -> bool:
 			m.note("Аккала выставила 200 пеших у ворот. Снабжение берёт на себя ханство.")
 		"union":
 			annex(m,true)
+	m.rivals.reconsider(m)
 	m.sync_access()
 	m.measure()
 	return true
@@ -177,6 +178,7 @@ func sign(m: RefCounted,terms: int) -> bool:
 		var outcome: String=TERMS[terms]
 		if terms!=WHITE: outcome+=" · %d золота за сезон"%PAYMENTS[terms]
 		m.note(outcome+". Аккала сохраняет местное управление. Проход открыт.")
+	m.rivals.reconsider(m)
 	m.sync_access()
 	m.choose(m.selected)
 	return true

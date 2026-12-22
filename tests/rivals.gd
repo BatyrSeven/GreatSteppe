@@ -115,6 +115,7 @@ func aggression() -> bool:
 func relief() -> bool:
 	weak()
 	expect(m.accords.act(m,"trade"),"Trade defuses the crisis")
+	expect(m.rivals.warning<0 and not m.realm.under_attack,"Withdraw the threat immediately")
 	m.end_season()
 	expect(not m.war and not m.realm.under_attack and m.accords.deliveries==1,"Pact is respected immediately")
 	m.campaign(451)

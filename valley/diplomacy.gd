@@ -166,6 +166,11 @@ func banner(host: Control,id: int,x: float,y: float,width: float) -> Button:
 	cell.add_theme_stylebox_override("normal",game.box(Color("1c4743") if active else Color("102526f9"),edge,6))
 	game.icon(cell,GLYPHS[id],14,17,32,accent)
 	game.label(cell,title_for(id),58,4,width-62,32,18,game.MILK,game.strong)
+	if width>=350 and sim.rivals.active and ((id==CITY and not sim.realm.owned) or (id==TRIBE and not sim.realm.clan.joined)):
+		var motive: String=sim.Neighbours.MOTIVES[sim.rivals.city if id==CITY else sim.rivals.clan]
+		game.label(cell,motive,width-127,7,111,26,14,game.GOLD,game.sans,HORIZONTAL_ALIGNMENT_RIGHT)
+		var news:=sim.rivals.city_news if id==CITY else sim.rivals.clan_news
+		if news: cell.tooltip_text=title_for(id)+" · "+motive+"\n"+news
 	game.label(cell,status(id),59,33,width-63,25,15,accent,game.strong)
 	return cell
 
@@ -267,7 +272,11 @@ func city_deals() -> void:
 	var why:=sim.grazing_error()
 	var title:="Зимовка оплачена" if sim.realm.grazing_until>sim.season else "Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE
 	game.button(panel,title,17,602,355,42,rent,"herd","flat",why if why else "Два сезона, включая этот. Истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
-	game.label(panel,"Подробности торговли   ·   F3, «Путь»",18,655,354,28,15,game.MUTED)
+	var tip: String={"pass":"Бекзат предлагает открыть проход","trade":"Купцы ждут торгового договора","escort":"Ищут охрану каравана за 5 золота","alliance":"Предложен союз · «Посольство»"}.get(sim.rivals.offer,"Подробности торговли   ·   F3, «Путь»")
+	if sim.rivals.offer=="pass" and sim.passage: tip="Проход действует ещё %d сез."%a.remaining(sim.season)
+	if sim.rivals.offer=="trade" and a.trade: tip="Договор о торговле заключён"
+	if sim.rivals.warning>=0: tip="Набег близко. Договор сохранит мир."
+	game.label(panel,tip,18,655,354,28,15,game.RED if sim.rivals.warning>=0 else game.MUTED)
 	action("revoke","Закрыть проход",17,703,166,"Отозвать проход и право выпаса")
 	game.button(panel,"Объявить войну",192,703,180,42,request_war,"","war")
 
