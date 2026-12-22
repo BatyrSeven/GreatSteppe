@@ -1,0 +1,147 @@
+23.12.2026 · Проверка остановки звука
+До. Короткий тест на базе UI. Три сигнала подряд, пять звонов монет и начало движения, затем выход без ожидания микшера.
+Run 1. Exit 0
+AUDIO voices 3 active true true true
+Leaked instance: AudioStreamWAV:9223372064184862176 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372064335857129 - Reference count: 2
+Leaked instance: AudioStreamWAV:9223372064436520431 - Reference count: 2
+Leaked instance: AudioStreamPlaybackWAV:9223372064604292595 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064553960949 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064772064761 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064704955898 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064721733115 - Reference count: 1
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Run 2. Exit 0
+AUDIO voices 3 active true true true
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Leaked instance: AudioStreamWAV:9223372064184862176 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372064335857129 - Reference count: 2
+Leaked instance: AudioStreamWAV:9223372064436520431 - Reference count: 2
+Leaked instance: AudioStreamPlaybackWAV:9223372064604292595 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064553960949 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064772064761 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064704955898 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064721733115 - Reference count: 1
+Run 3. Exit 0
+AUDIO voices 3 active true true true
+Leaked instance: AudioStreamWAV:9223372064184862176 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372064335857129 - Reference count: 2
+Leaked instance: AudioStreamWAV:9223372064436520431 - Reference count: 2
+Leaked instance: AudioStreamPlaybackWAV:9223372064604292595 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064772064756 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064553960949 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064704955898 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064721733115 - Reference count: 1
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Run 4. Exit 0
+AUDIO voices 3 active true true true
+Leaked instance: AudioStreamWAV:9223372064184862176 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372064335857129 - Reference count: 2
+Leaked instance: AudioStreamWAV:9223372064436520431 - Reference count: 2
+Leaked instance: AudioStreamPlaybackWAV:9223372064604292595 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064553960949 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064772064761 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064704955898 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064721733115 - Reference count: 1
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Run 5. Exit 0
+AUDIO voices 3 active true true true
+Leaked instance: AudioStreamWAV:9223372064184862176 - Reference count: 1
+Leaked instance: AudioStreamWAV:9223372064335857129 - Reference count: 2
+Leaked instance: AudioStreamWAV:9223372064436520431 - Reference count: 2
+Leaked instance: AudioStreamPlaybackWAV:9223372064604292595 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064772064756 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064553960949 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064704955898 - Reference count: 1
+Leaked instance: AudioStreamPlaybackWAV:9223372064721733115 - Reference count: 1
+WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+Run 6. Exit 0
+AUDIO voices 3 active true true true
+После. Та же последовательность с drain.
+Run 1. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 2. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 3. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 4. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 5. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 6. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 7. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Run 8. Exit 0
+AUDIO voices 3 active true true true
+STOP true
+Игра. Четыре процесса без графики и четыре с окном и WASAPI. Закрытие через подтверждение в меню или сигнал close_requested.
+shutdown-menu 1
+Shutdown wait 131 ms, output Dummy
+ExitTest: 15 checks, 0 failed
+Shutdown complete menu
+shutdown-menu 2
+Shutdown wait 132 ms, output Dummy
+ExitTest: 15 checks, 0 failed
+Shutdown complete menu
+shutdown-window 1
+Shutdown wait 131 ms, output Dummy
+ExitTest: 15 checks, 0 failed
+Shutdown complete window
+shutdown-window 2
+Shutdown wait 131 ms, output Dummy
+ExitTest: 15 checks, 0 failed
+Shutdown complete window
+sound-menu 1
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+WASAPI: mix_rate = 48000
+Shutdown wait 179 ms, output WASAPI
+ExitTest: 15 checks, 0 failed
+Shutdown complete menu
+sound-menu 2
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+WASAPI: mix_rate = 48000
+Shutdown wait 216 ms, output WASAPI
+ExitTest: 15 checks, 0 failed
+Shutdown complete menu
+sound-window 1
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+WASAPI: mix_rate = 48000
+Shutdown wait 146 ms, output WASAPI
+ExitTest: 15 checks, 0 failed
+Shutdown complete window
+sound-window 2
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+WASAPI: mix_rate = 48000
+Shutdown wait 140 ms, output WASAPI
+ExitTest: 15 checks, 0 failed
+Shutdown complete window
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+start-menu (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 344
+pause (1280, 720) labels [0, 2] draws 177
+write (1280, 720) labels [0, 2] draws 173
+Saved in process 11096 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+continue (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 347
+slots (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 378
+loaded (1280, 720) labels [9, 0, 2] draws 271
+restore (1280, 720) labels [9, 0, 2] draws 202
+quick (1280, 720) labels [0, 2] draws 307
+recovered (1280, 720) labels [0, 2] draws 307
+Restored in process 10752 from Осень 1465
+Council save, pause, load and election agree, Бурундук
+Archive captures complete, failed false

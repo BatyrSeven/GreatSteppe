@@ -22,6 +22,7 @@ var atlas:=0.0
 var winter:=false
 var frost:=0.0
 var solar_cycle:=Vector3.INF
+var quitting:=false
 var layer:=0
 var route_mode:=0
 
@@ -49,6 +50,14 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
+
+func shutdown(source: String="window") -> void:
+	if quitting: return
+	quitting=true
+	get_window().set_disable_input(true)
+	await sounds.drain()
+	print("Shutdown complete ",source)
+	get_tree().quit()
 
 func daylight() -> void:
 	var current:=Vector3(scenery.summer,scenery.autumn,frost)

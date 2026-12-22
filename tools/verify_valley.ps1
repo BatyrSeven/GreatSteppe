@@ -59,6 +59,7 @@ $suites = [ordered]@{
     occupation= '(?m)^Occupation: [1-9]\d* checks, 0 failed\r?$'
     stories = '(?m)^Stories: [1-9]\d* checks, 0 failed\r?$'
     ambitions= '(?m)^Ambitions: [1-9]\d* checks, 0 failed\r?$'
+    shutdown= '(?m)^ExitTest: [1-9]\d* checks, 0 failed\r?\nShutdown complete menu\r?$'
     workshop= '(?m)^Workshop: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
@@ -129,7 +130,7 @@ foreach ($suite in $suites.Keys) {
 
     # A script exception or --quit-after can leave an exit code of zero.
     $report = [IO.File]::ReadAllText($log)
-    $errorPattern = '(?im)^[ \t]*(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error):.*$'
+    $errorPattern = '(?im)^[ \t]*(?:(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error|Leaked instance):|WARNING: .*?(?:leak|still in use)).*$'
     $problem = [regex]::Match($report + [Environment]::NewLine + $console, $errorPattern)
     $done = [regex]::Match($report, $suites[$suite])
     if ($View) {
@@ -141,6 +142,7 @@ foreach ($suite in $suites.Keys) {
         Write-Output "$rendered frames in $captures"
     }
     if ($code -ne 0 -or $problem.Success -or -not $done.Success) {
+        [IO.File]::WriteAllText("$log.console.txt",$console)
         $failed += $suite
         Write-Warning "$suite failed (exit $code, success marker $($done.Success)) $($problem.Value)"
     } else {

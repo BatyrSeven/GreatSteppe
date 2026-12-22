@@ -55,7 +55,12 @@ func measure() -> void:
 		push_error("Caption focus")
 		quit(1)
 		return
+	await demo.sounds.drain()
 	quit()
+
+func finish() -> void:
+	await demo.sounds.drain()
+	quit(1 if failed else 0)
 
 func click(point: Vector2,b:=MOUSE_BUTTON_LEFT) -> void:
 	for down in [true,false]:
@@ -1638,96 +1643,96 @@ func capture() -> void:
 	if archive:
 		await run_archive(OS.get_cmdline_user_args().has("--resume"))
 		print("Archive captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--lands"):
 		await frontier_check()
 		print("Lands captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--unions"):
 		await unions_check()
 		print("Unions captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--grazing"):
 		await grazing_check()
 		print("Grazing captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--patrol"):
 		await patrol_check()
 		print("Patrol captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--markets"):
 		await markets_check()
 		print("Markets captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--provisions"):
 		await provisions_check()
 		print("Provisions captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--occupation"):
 		await occupation_check()
 		print("Occupation captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--grievance"):
 		await grievance_check()
 		print("Grievance captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--stories"):
 		await stories_check()
 		print("Stories captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--ambitions"):
 		await ambitions_check()
 		print("Ambitions captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--world"):
 		await world_check()
 		print("World captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--court"):
 		await court_check()
 		print("Court captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--rivals"):
 		await rival_turns()
 		print("Rivals captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--clans"):
 		await clan_council()
 		print("Clan captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--trade"):
 		await silk_road()
 		print("Silk Road captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--economy"):
 		await first_year()
 		print("Economy captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--duels"):
 		await duels()
 		print("Duels captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--leaders"):
 		await commanders()
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--battles"):
 		await create_timer(.8).timeout
@@ -1750,7 +1755,7 @@ func capture() -> void:
 		demo.orders.join(2)
 		await create_timer(1.5).timeout
 		if await battle("battle"): await occupation()
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--layouts"):
 		for extent in [Vector2i(1280,720),Vector2i(1440,850),Vector2i(2560,1080)]:
@@ -1761,7 +1766,7 @@ func capture() -> void:
 			await shot("guard-"+str(extent.x))
 			button_in(demo.detail,"Найм")
 			await shot("recruit-"+str(extent.x))
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--measure"):
 		await measure()
@@ -1773,7 +1778,7 @@ func capture() -> void:
 	await households()
 	if OS.get_cmdline_user_args().has("--camp-only"):
 		print("Camp captures complete, failed ",failed)
-		quit(1 if failed else 0)
+		await finish()
 		return
 	if not demo.orders.badges.has_all([1,2]):
 		push_error("Missing initial army badges")
@@ -1933,4 +1938,4 @@ func capture() -> void:
 		demo.toggle_help()
 		await shot("help")
 	print("Valley captures complete, failed ",failed)
-	quit(1 if failed else 0)
+	await finish()

@@ -33,6 +33,9 @@ func setup(root: Node,campaign: March) -> void:
 
 func start() -> void:
 	if get_tree().current_scene!=game or OS.get_cmdline_user_args().has("--benchmark"): return
+	get_tree().auto_accept_quit=false
+	if not get_window().close_requested.is_connected(game.shutdown):
+		get_window().close_requested.connect(game.shutdown)
 	enabled=true
 	title()
 
@@ -227,7 +230,7 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 
 func confirm() -> void:
 	match question:
-		"quit": get_tree().quit()
+		"quit": game.shutdown("menu")
 		"new": begin()
 		"load": load_from(selected)
 		"save": save_to(selected)

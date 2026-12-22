@@ -857,6 +857,6 @@ func test() -> void:
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	load_old_city()
-	await create_timer(1.05).timeout
+	await demo.sounds.drain()
 	print("Workshop: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)
