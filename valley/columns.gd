@@ -44,6 +44,9 @@ static func group_size(u: Dictionary) -> int:
 	if not u.horse: return 6
 	return 5 if u.get("foot",0)>0 else 3
 
+static func clan_banner(u: Dictionary) -> bool:
+	return u.id>0 and not u.foreign and u.has("rows") and not u.rows.is_empty() and u.rows.all(func(row: Dictionary) -> bool: return row.get("clan",-1)==10)
+
 func make(u: Dictionary) -> Node3D:
 	var group:=Node3D.new()
 	group.name="Company%d"%u.id
@@ -89,6 +92,8 @@ func make(u: Dictionary) -> Node3D:
 	var silk:=ShaderMaterial.new()
 	silk.shader=preload("res://valley/silk.gdshader")
 	silk.set_shader_parameter("ochre",u.foreign)
+	silk.set_shader_parameter("boztau",clan_banner(u))
+	group.set_meta("standard",[u.foreign,clan_banner(u)])
 	silk.set_shader_parameter("phase",float(u.id))
 	cloth.material_override=silk
 	cloth.position=Vector3(1.013,3.52,0)
@@ -157,7 +162,7 @@ func refresh() -> void:
 			columns.erase(id)
 			facing.erase(id)
 	for u: Dictionary in sim.forces.values():
-		if u.id in columns and group_size(u)+1!=columns[u.id].get_child_count():
+		if u.id in columns and (group_size(u)+1!=columns[u.id].get_child_count() or columns[u.id].get_meta("standard")!=[u.foreign,clan_banner(u)]):
 			columns[u.id].queue_free()
 			columns.erase(u.id)
 		if u.id not in columns: make(u)
@@ -181,7 +186,7 @@ func play_orders(orders: Array) -> void:
 		if not columns.has(order.actor):
 			# A detachment can return to reserve or lose its first encounter
 			# before it ever receives a field model.
-			make({"id":order.actor,"horse":int(order.mounted),"foreign":false})
+			make(sim.forces.get(order.actor,{"id":order.actor,"horse":int(order.mounted),"foreign":order.get("foreign",false),"rows":order.get("departing",[])}))
 			pose(order.actor,order.path[0],0.)
 		waiting[order.actor]=order.path
 	advance_order()

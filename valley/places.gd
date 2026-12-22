@@ -9,6 +9,9 @@ var clay:=ShaderMaterial.new()
 var models: Array[MeshInstance3D]=[]
 var specs: Array
 var camp_key: Array=[]
+var clan_tents: ArrayMesh
+var clan_cart: ArrayMesh
+var wheels:=MeshInstance3D.new()
 const Homes=preload("res://valley/households.gd")
 
 func build(field: RefCounted,scenery: RefCounted) -> void:
@@ -23,6 +26,13 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
 				node.mesh=Nomads.new().camp(s.id=="horde")
+				if s.id=="tribe":
+					clan_tents=node.mesh
+					clan_cart=Nomads.new().cart(true)
+					wheels.mesh=Nomads.new().axle()
+					wheels.material_override=clay
+					wheels.position.y=.57
+					node.add_child(wheels)
 				node.scale=Vector3.ONE*k
 				scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,s.id=="tribe")
 			"silk":
@@ -86,7 +96,7 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 	return hit
 
 func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
-	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size()]
+	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size(),r.clan.p,r.clan.zone]
 	if camp_key==key: return
 	var node:=models[3]
 	var s: Dictionary=specs[3]
@@ -105,6 +115,24 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted) -> void:
 	s.z=r.camp.y
 	s.top=5.9*k
 	var flat:=Vector4(s.x,s.z,ground,1. if standing and not start else 0.)
+	var c:=r.clan
+	var home:=c.zone==Homes.Clan.FOOTHILLS
+	var moving:=c.zone<0
+	var other:=models[4]
+	other.mesh=clan_cart if moving else clan_tents
+	wheels.visible=moving
+	other.scale=Vector3.ONE*(1. if moving else (.561 if home else .406))
+	var altitude: float=2.85 if home else field.altitude(c.p.x,c.p.y)
+	other.position=Vector3(c.p.x,altitude,c.p.y)
+	var data: Dictionary=specs[4]
+	data.title="Обоз Бозтау" if moving else c.TITLE
+	data.x=c.p.x
+	data.y=altitude
+	data.z=c.p.y
+	data.top=4. if moving else (3.655 if home else 2.65)
+	data.approach=[c.gate.x,c.gate.y]
+	var second:=Vector4(c.p.x,c.p.y,altitude,0. if home or moving else 1.)
 	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.timber]:
 		mat.set_shader_parameter("encampment",flat)
+		mat.set_shader_parameter("clan_camp",second)
 	occlusion(field.land)

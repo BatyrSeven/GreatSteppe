@@ -13,7 +13,8 @@ func shot(id: String) -> void:
 	await create_timer(.79).timeout
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
-	var name:="res://builds/v350-"+id+suffix
+	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v360-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -412,6 +413,120 @@ func silk_road() -> void:
 		failed=true
 		push_error("Vassal agreement did not apply")
 
+func clan_council() -> void:
+	var m=demo.march
+	var c=m.realm.clan
+	var dip: Control=demo.diplomacy
+	var ledger: Control=demo.budget_window
+	await create_timer(.92).timeout
+	dip.open()
+	click(dip.panel.get_global_rect().position+Vector2(172,285))
+	if dip.selection!=2:
+		failed=true
+		push_error("Tribe banner not clickable")
+		return
+	await shot("envoy")
+	button_in(dip.panel,"Отправить послов   ·   −3")
+	button_in(dip.panel,"Защита")
+	button_in(dip.panel,"Кочевья и выпас")
+	button_in(dip.panel,"Открытый луг")
+	await shot("grazing")
+	button_in(dip.panel,"Вести обоз")
+	if c.zone!=0 or c.standing!=45:
+		push_error("Failed to move the clan")
+		failed=true
+		return
+	dip.close()
+	demo.orders.next_season()
+	demo.orders.next_season()
+	await shot("invitation")
+	click(demo.orders.alert.get_global_rect().get_center())
+	await create_timer(.48).timeout
+	if not dip.visible or dip.selection!=2:
+		failed=true
+		push_error("Invitation alert did not reach the council")
+		return
+	button_in(dip.panel,"Принять присягу")
+	await shot("oath")
+	button_in(dip.panel,"Принять присягу")
+	await shot("council")
+	if not c.joined or m.total()!=1100:
+		failed=true
+		push_error("Missing oath")
+		return
+	dip.close()
+	demo.view.preset(0,true)
+	demo.view.goal=Vector2(-46,-4)
+	await create_timer(.72).timeout
+	demo.select(10)
+	await shot("boztau")
+	if not demo.detail.visible or not demo.places.models[4].visible:
+		push_error("Clan lost its camp or detail")
+		failed=true
+	button_in(demo.detail,"Совет рода")
+	button_in(dip.panel,"Собрать сотню   ·   −18")
+	dip.close()
+	if m.total()!=1200:
+		push_error("Clan muster not registered")
+		failed=true
+	m.accords.annex(m,true)
+	m.sync_access()
+	demo.orders.updated()
+	ledger.open()
+	await shot("three")
+	button_in(ledger.panel,"Ярмарка")
+	await shot("fairs")
+	ledger.close()
+	c.loyalty=18
+	demo.orders.next_season()
+	await shot("ultimatum")
+	click(demo.orders.alert.get_global_rect().get_center())
+	await shot("break")
+	if not dip.visible or dip.selection!=2 or not c.leaving(m):
+		failed=true
+		push_error("Missing warning")
+		return
+	button_in(dip.panel,"Дать 500 голов")
+	button_in(dip.panel,"Дар   ·   −16")
+	var unmet: int=m.forecast().council.value
+	if c.leaving(m) or not c.service or unmet>=35:
+		push_error("Gift should restore immediate service, with fresh grass needed through winter")
+		failed=true
+	button_in(dip.panel,"Кочевья и выпас")
+	button_in(dip.panel,"Жайлау")
+	await shot("relief")
+	button_in(dip.panel,"Вести обоз")
+	var new_value: int=m.forecast().council.value
+	print("Winter loyalty at exhausted pasture ",unmet,", with fresh grazing ",new_value)
+	dip.close()
+	demo.orders.next_season()
+	if c.leaving(m) or not c.joined or not c.service or c.zone!=1 or c.loyalty!=new_value:
+		push_error("Cannot avert departure")
+		failed=true
+		return
+	demo.view.goal=Vector2(-46,-20)
+	demo.select(10)
+	await create_timer(.86).timeout
+	var first: Button=demo.detail.find_child("Squad%d"%m.realm.kin[0].id,true,false)
+	if not first:
+		push_error("Missing clan company")
+		failed=true
+		return
+	click(first.get_global_rect().get_center())
+	await process_frame
+	if not m.dispatching():
+		push_error("Company did not respond")
+		failed=true
+		return
+	var end:=Vector2(-32,-13)
+	var point: Vector2=demo.view.unproject_position(Vector3(end.x,demo.field.altitude(end.x,end.y),end.y))
+	click(point,MOUSE_BUTTON_RIGHT)
+	await create_timer(.72).timeout
+	await shot("tamga")
+	if not m.forces.has(m.selected) or m.forces[m.selected].source!=10 or not demo.columns.columns[m.selected].get_meta("standard")[1]:
+		push_error("Clan banner or origin missing")
+		failed=true
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -428,6 +543,11 @@ func capture() -> void:
 	root.mode=Window.MODE_WINDOWED
 	root.size=expected
 	await process_frame
+	if OS.get_cmdline_user_args().has("--clans"):
+		await clan_council()
+		print("Clan captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
 	if OS.get_cmdline_user_args().has("--trade"):
 		await silk_road()
 		print("Silk Road captures complete, failed ",failed)

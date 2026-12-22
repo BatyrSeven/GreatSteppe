@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Runs the headless Shu economy and gameplay suites on a previously imported project or an export.
+Runs the headless campaign checks or one real GPU sequence on the project or an exported pack.
 .EXAMPLE
 .\tools\verify_valley.ps1
 .EXAMPLE
@@ -9,11 +9,14 @@ Runs the headless Shu economy and gameplay suites on a previously imported proje
 .NOTES
 -Godot overrides GODOT_BIN, the sibling Godot 4.7.2 install and PATH, in that order.
 -TimeoutSeconds applies to each suite. The game executable is read as data, never launched.
+-View opens an actual window and checks render dimensions, new captures, errors and completion.
 #>
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
+    [ValidateSet('clans','trade','economy','full')][string] $View,
+    [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
 
@@ -47,10 +50,21 @@ $suites = [ordered]@{
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'
 }
+if ($View) {
+    $run = "$run-$View-$Resolution"
+    $suites = [ordered]@{ valley_views = '(?m)^(?:Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
+    $viewArgs = @()
+    if ($View -ne 'full') { $viewArgs += "--$View" }
+    $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]
+    if ($sizeArg) { $viewArgs += $sizeArg }
+    $captures = Join-Path $builds $run
+    [void][IO.Directory]::CreateDirectory($captures)
+}
 $failed = @()
 foreach ($suite in $suites.Keys) {
     $log = Join-Path $builds "$run-$suite.log"
     $arguments = @('--headless', '--log-file', $log, '--quit-after', '600')
+    if ($View) { $arguments = @('--resolution',$Resolution,'--log-file',$log,'--quit-after','20000') }
     if ($Pack) {
         # Exported packs omit tests. Keep their res:// dependencies inside the selected pack.
         $arguments += @('--main-pack', $Pack, '--script', (Join-Path $project "tests/$suite.gd"))
@@ -66,6 +80,10 @@ foreach ($suite in $suites.Keys) {
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
+    if ($View) {
+        $info.EnvironmentVariables['GREAT_STEPPE_QA_DIR'] = $captures
+        $arguments += @('--') + $viewArgs
+    }
     $info.Arguments = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
     $process = [Diagnostics.Process]::Start($info)
     try {
@@ -89,6 +107,14 @@ foreach ($suite in $suites.Keys) {
     $errorPattern = '(?im)^[ \t]*(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error):.*$'
     $problem = [regex]::Match($report + [Environment]::NewLine + $console, $errorPattern)
     $done = [regex]::Match($report, $suites[$suite])
+    if ($View) {
+        $size = $Resolution.Split('x')
+        $pattern = '(?m)^\S+ \(' + $size[0] + ', ' + $size[1] + '\) labels '
+        $rendered = [regex]::Matches($report,$pattern).Count
+        $images = @(Get-ChildItem -LiteralPath $captures -Filter '*.png' -File | Where-Object { $_.Name -notmatch '-detail\.png$' -and $_.Length -gt 1024 })
+        if (!$rendered -or $rendered -ne $images.Count) { throw "Missing or unexpected GPU frames ($rendered reported, $($images.Count) images). See $log" }
+        Write-Output "$rendered frames in $captures"
+    }
     if ($code -ne 0 -or $problem.Success -or -not $done.Success) {
         $failed += $suite
         Write-Warning "$suite failed (exit $code, success marker $($done.Success)) $($problem.Value)"

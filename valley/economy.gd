@@ -59,7 +59,7 @@ static func proposal(m: RefCounted,index: int) -> Dictionary:
 		"growth":graze(other,rate,demand,stock) if index>=0 else roundi(other*rate*.01),
 		"own_growth":pastures(m,zone,herd,index)[zone].projected_growth if zone>=0 else 0}
 
-static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int) -> Dictionary:
+static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,clan_zone: int=-2) -> Dictionary:
 	var r: Homes=m.realm
 	var people: int=r.population[id]
 	var town:=id==Homes.CITY
@@ -68,10 +68,11 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int) -
 		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
 	if id==Homes.TRIBE:
 		var clan:=r.clan
-		var estimate:=proposal(m,clan.zone)
+		if clan_zone==-2: clan_zone=clan.zone
+		var estimate:=proposal(m,clan_zone)
 		s.title="Бозтау"
-		s.pasture=clan.zone
-		s.rate=rate_at(m.season,clan.zone,false)
+		s.pasture=clan_zone
+		s.rate=rate_at(m.season,clan_zone,false)
 		s.growth=estimate.growth
 		s.taxes=clan.dues
 	elif town:
@@ -130,23 +131,23 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 	return lines
 
 # Optional lot quotes change only the inputs of this calculation.
-static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
+static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2,fee: int=0) -> Dictionary:
 	var r: Homes=m.realm
 	var zone: int=-1 if r.packed or r.lost_camp else r.pasture(r.camp)
 	if not r.can_graze(zone): zone=-1
 	var stocks:=r.livestock.duplicate()
-	var treasury:=r.gold
+	var treasury:=r.gold-fee
 	if fair_site!=-1:
 		stocks[fair_site]+=Homes.LOT if buy else -Homes.LOT
 		treasury+=-Homes.BUY_PRICE if buy else Homes.SELL_PRICE
-	var fields:=pastures(m,zone,0 if r.lost_camp else stocks[Homes.CAMP])
+	var fields:=pastures(m,zone,0 if r.lost_camp else stocks[Homes.CAMP],clan_zone)
 	var q:={"date":m.date(),"season":m.season,"income":0,"upkeep":0,"taxes":0,"crafts":0,"market":0,
 		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
 	q.freight=m.freight.quote(m)
 	var sites: Dictionary={}
 	for id: int in [Homes.CAMP,Homes.CITY,Homes.TRIBE]:
 		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
-		var s:=household(m,id,zone,fields,stocks[id])
+		var s:=household(m,id,zone,fields,stocks[id],clan_zone)
 		if id==Homes.CITY: s.trade+=q.freight.toll
 		elif id==Homes.CAMP: s.trade+=q.freight.share
 		sites[id]=s
@@ -187,7 +188,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
 	q.herd_delta=q.herd-r.total(r.livestock)
 	q.authority=maxi(0,r.authority-8) if q.crisis else r.authority
 	q.authority_delta=q.authority-r.authority
-	q.council=r.clan.outlook(m,q)
+	q.council=r.clan.outlook(m,q,clan_zone)
 	return q
 
 static func attrition(rows: Array) -> void:

@@ -5,7 +5,7 @@ const March=preload("res://valley/march.gd")
 const KHAN:=0
 const CITY:=1
 const TRIBE:=2
-const NAMES:=["Казахское ханство","Владения Аккалы","Независимое племя"]
+const NAMES:=["Казахское ханство","Владения Аккалы","Род Бозтау"]
 const SITES:=[9,6,10]
 const GLYPHS:=["tent","city","flag"]
 const TINT:=[Color("64d0bd"),Color("ebb469"),Color("c5b9f1")]
@@ -15,6 +15,8 @@ var panel: Panel
 var chips: Array[Button]=[]
 var selection:=CITY
 const Pact=March.Treaties
+const Council=preload("res://valley/council.gd")
+var council:=Council.new()
 var embassy:=false
 var pending:=""
 var confirming:=false
@@ -25,6 +27,7 @@ var anchors: Array[Vector2]=[]
 func setup(root: Node,state: March) -> void:
 	game=root
 	sim=state
+	council.setup(self,state,root)
 	theme=game.skin
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -45,7 +48,8 @@ func open() -> void:
 	game.map_text.hide()
 	game.orders.hide()
 	game.field.land.set_shader_parameter("show_march",false)
-	selection=TRIBE if game.map_text.selected==10 else CITY
+	council.reset()
+	selection=TRIBE if game.map_text.selected==10 or sim.realm.clan.leaving(sim) else CITY
 	confirming=false
 	peace_choice=-1
 	pending=""
@@ -77,10 +81,12 @@ func close() -> void:
 	embassy=false
 
 func back() -> void:
-	if confirming or peace_choice>=0 or pending or embassy: choose(CITY)
+	if selection==TRIBE and council.tab: choose(TRIBE)
+	elif confirming or peace_choice>=0 or pending or embassy: choose(CITY)
 	else: close()
 
 func choose(id: int) -> void:
+	council.reset()
 	selection=id
 	confirming=false
 	peace_choice=-1
@@ -136,7 +142,7 @@ func title_for(id: int) -> String:
 
 func status(id: int) -> String:
 	if id==KHAN: return "Ваша держава"
-	if id==TRIBE: return "Мир   ·   +20"
+	if id==TRIBE: return sim.realm.clan.status()
 	if sim.realm.owned: return "В составе ханства"
 	if sim.realm.occupied: return "Оккупация"
 	if sim.war: return "Война"
@@ -145,6 +151,8 @@ func status(id: int) -> String:
 	return state+"   ·   %+d"%a.standing
 
 func color_for(id: int) -> Color:
+	if id==TRIBE and sim.realm.clan.hostile: return game.RED
+	if id==TRIBE and sim.realm.clan.joined: return TINT[KHAN]
 	if id==CITY and sim.realm.owned: return TINT[KHAN]
 	if id==CITY and sim.war: return game.RED
 	if id==CITY and sim.passage: return game.GREEN
@@ -169,7 +177,7 @@ func layout() -> void:
 	chips.clear()
 	anchors.clear()
 	var w:=size.x
-	panel=game.panel(self,24,24,389,768 if selection==CITY else 590,Color("0c2122f9"),game.GOLD,7)
+	panel=game.panel(self,24,24,389,782 if selection==TRIBE else (768 if selection==CITY else 590),Color("0c2122f9"),game.GOLD,7)
 	game.art(panel,game.SEAL,19,18,57,57)
 	game.label(panel,"Дипломатия",88,12,293,43,28,game.MILK,game.bold)
 	game.label(panel,sim.date().to_upper()+"    /    ДОЛИНА ШУ",90,53,277,22,14,game.GOLD,game.strong)
@@ -207,7 +215,7 @@ func confirm_row(title: String,accept: Callable,danger:=false) -> void:
 func details() -> void:
 	var r:=sim.realm
 	var a:=sim.accords
-	var headline:=title_for(selection)
+	var headline:=council.heading() if selection==TRIBE else title_for(selection)
 	if peace_choice>=0: headline=Pact.TERMS[peace_choice]
 	if confirming: headline="Объявить войну?"
 	if pending: headline={"union":"Присяга города","cancel":"Разрыв торговли","revoke":"Закрыть проход?"}[pending]
@@ -216,8 +224,7 @@ func details() -> void:
 		KHAN:
 			var home: String=("Обоз в пути" if r.packed else "Ханская ставка")+"   ·   %d жителей"%r.population[9]
 			lines_at(["Ваша держава","Орда утрачена" if r.lost_camp else home,"Войска ханства   ·   %d"%sim.total(),"Округ Аккалы" if r.owned else "Городов во владении нет."])
-		TRIBE:
-			lines_at(["Кочевая фракция   ·   Мир","Родовая ставка   ·   1 500 жителей","В охране 300 всадников.","Племя не контролирует провинцию.","Договоров пока нет."])
+		TRIBE: council.show()
 		CITY:
 			if sim.war:
 				war_terms()
@@ -289,11 +296,32 @@ func place_chips() -> void:
 	for i in 3:
 		var anchor: Vector2=game.view.unproject_position(game.map_text.world(SITES[i]))
 		anchors[i]=anchor
-		chips[i].position=(anchor+offsets[i]).round()
+		var pos: Vector2=anchor+offsets[i]
+		pos=pos.clamp(Vector2(431,108),size-Vector2(281,164))
+		if i==TRIBE:
+			for other in [CITY,KHAN]:
+				if chips[other].get_rect().grow(10.).intersects(Rect2(pos,chips[i].size)):
+					pos.y=chips[other].position.y-82.
+			if pos.y<104.: pos=Vector2(chips[CITY].position.x-284.,chips[CITY].position.y-20.)
+		chips[i].position=pos.round()
 		chips[i].visible=game.view.scale_height>184. and absf(game.view.bearing)<.12 and not (i==KHAN and sim.realm.lost_camp)
 	queue_redraw()
 
 func _draw() -> void:
+	if selection==TRIBE and council.tab=="move" and council.focus>=0:
+		var goal: Vector2=March.Homes.Clan.PITCHES[council.focus]
+		var target: Vector2=game.view.unproject_position(Vector3(goal.x,game.field.altitude(goal.x,goal.y),goal.y))
+		var route: Dictionary=council.preview
+		if route.has("path"):
+			var path: PackedVector2Array=route.path.duplicate()
+			path.append_array(route.future)
+			var points:=PackedVector2Array()
+			for p in path: points.append(game.view.unproject_position(Vector3(p.x,game.field.altitude(p.x,p.y),p.y)))
+			if points.size()>1:
+				draw_polyline(points,game.DEEP,5.,true)
+				draw_polyline(points,game.GOLD,2.,true)
+		draw_circle(target,11.,game.DEEP,true,-1,true)
+		draw_circle(target,8.,game.RED if route.has("error") else game.GOLD,false,3.,true)
 	for i in chips.size():
 		if not chips[i].visible: continue
 		var col:=color_for(i)

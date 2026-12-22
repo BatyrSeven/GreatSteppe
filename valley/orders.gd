@@ -27,6 +27,7 @@ var warning:=""
 var exit_line:=PackedVector2Array()
 var delivering:=false
 var border_warning:=false
+var council_warning:=false
 var last_key: Array=[]
 var age:=0.
 var feedback_pos:=Vector2.ZERO
@@ -90,7 +91,10 @@ func refresh_text() -> void:
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
 func open_alert() -> void:
-	if border_warning:
+	if council_warning:
+		game.diplomacy.open()
+		game.diplomacy.choose(2)
+	elif border_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(1)
 	else: game.budget_window.open()
@@ -109,16 +113,19 @@ func refresh_alert(q: Dictionary) -> void:
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
 		if s.shortage: risks.append("Нет еды · "+s.title)
-		if s.pasture>=0 and q.pastures[s.pasture].coverage<1.: risks.append("Мало корма на выпасе")
+		if s.pasture>=0 and s.pasture<q.pastures.size() and q.pastures[s.pasture].coverage<1. and not risks.has("Мало корма на выпасе"): risks.append("Мало корма на выпасе")
 	if not r.lost_camp:
 		if r.grazing_until==sim.season+1: risks.append("Истекает право выпаса")
 		if sim.season%4>=2 and (r.packed or r.pasture(r.camp)!=2): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
 		if sim.guard==0: risks.append("Орда без охраны")
 		if r.packed: risks.append("Обоз без выпаса")
+	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
+	if council_warning:
+		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text="\n".join(risks)+("\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
 		alert.add_theme_color_override("font_color",game.RED if q.crisis else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
@@ -206,8 +213,13 @@ func action_prompt(host: Panel) -> void:
 	if warning=="source":
 		game.label(host,"Снабжение армии",16,12,327,34,22,game.GOLD,game.bold)
 		game.label(host,"Какой центр будет снабжать войска?",16,51,326,30,16)
-		game.button(host,"Ханская ставка",15,91,175,42,source.bind(9),"tent","active")
-		game.button(host,"Аккала",198,91,145,42,source.bind(6),"city","flat")
+		var n:=0
+		for id: int in [9,6,10]:
+			if not sim.realm.controls(id): continue
+			var title_text: String={9:"Ханская ставка",6:"Аккала",10:"Бозтау"}[id]
+			game.button(host,title_text,15 if n!=1 else 198,91 if n<2 else 141,175 if n!=1 else 145,42,source.bind(id),"city" if id==6 else "tent","active" if not n else "flat")
+			n+=1
+		if n==3: host.size.y=200
 		game.button(host,"",306,9,40,34,updated,"close","bare")
 		return
 	var msg: String={"reset":"Все приказы и потери будут сброшены.","last":"Ставка останется без охраны." if sim.realm.owned else "Последняя ставка останется без охраны."}[warning]
@@ -297,7 +309,7 @@ func army_controls(host: Panel) -> void:
 		host.size.y=y+10
 		return
 	if sim.realm.owned:
-		game.label(host,"Снабжение   ·   "+("Аккала" if u.source==6 else "Ханская ставка"),15,y,329,26,15,game.MUTED)
+		game.label(host,"Снабжение   ·   "+({6:"Аккала",9:"Ханская ставка",10:"Бозтау"}.get(u.source,"Нет центра")),15,y,329,26,15,game.MUTED)
 		y+=31
 	if sim.exit_only(u.id):
 		exit_button(host,y)
@@ -433,7 +445,7 @@ func execute(action: Dictionary,confirmed:=false) -> void:
 			return
 	if action.join>0 and action.join in sim.forces and not action.has("supply"):
 		var to: Dictionary=sim.forces[action.join]
-		if not to.foreign and to.source!=sim.movers().source and sim.realm.owned and not sim.realm.lost_camp:
+		if not to.foreign and to.source!=sim.movers().source and sim.realm.controls(to.source) and sim.realm.controls(sim.movers().source):
 			if not sim.preview(action.p,action.join,action.back,site).has("error"):
 				pending_action=action
 				confirm("source")

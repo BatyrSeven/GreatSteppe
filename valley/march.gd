@@ -868,6 +868,7 @@ func commit(dest: Vector2, join: int=-1, back:=false, site: int=-1,supply: int=-
 	var u: Dictionary=forces[selected]
 	order.actor=u.id
 	order.mounted=u.horse>0
+	order.departing=u.rows.duplicate()
 	order.wagon=selected==0
 	u.plan={}
 	u.p=order.goal

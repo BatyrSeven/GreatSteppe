@@ -156,6 +156,7 @@ func pennant(root: Node3D, foot: Vector3, factor:=1., red:=false) -> void:
 	mat.shader=preload("res://valley/silk.gdshader")
 	mat.set_shader_parameter("phase",foot.x)
 	mat.set_shader_parameter("ochre",red)
+	mat.set_shader_parameter("boztau",red)
 	cloth.material=mat
 	fabric.mesh=cloth
 	fabric.position=foot+Vector3(.905*factor,2.84 if factor==1. else 4.93,0)

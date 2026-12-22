@@ -48,10 +48,11 @@ func display(host: Panel,site: int) -> void:
 	var r:=sim.realm
 	var city:=site==Homes.CITY
 	var caravan:=site==Homes.CAMP and r.packed
-	var mine:=r.controls(site)
+	var mine:=r.controls(site) and site!=Homes.TRIBE
 	var spec: Dictionary=game.field.sites[site-6]
 	var name_text: String="Орда в пути" if caravan else spec.title
 	var kind: String=spec.kind
+	if site==Homes.TRIBE: kind=r.clan.status()
 	if city:
 		kind="Оккупация   ·   мир не заключён" if r.occupied else ("Казахское ханство" if r.owned else "Владения Аккалы")
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
@@ -84,6 +85,16 @@ func display(host: Panel,site: int) -> void:
 		RECRUIT: y=recruitment(host,site,y)
 		BUILD: y=buildings(host,site,y)
 		_: y=armies(host,site,y)
+	if site==Homes.TRIBE:
+		var c:=r.clan
+		game.label(host,c.site_name()+("   ·   к "+c.GROUNDS[c.goal] if c.goal>=0 else ""),16,y,329,29,16,game.MUTED)
+		y+=33
+		if c.joined:
+			var text:="Сбор %d золота   ·   "%c.dues+("На службе" if c.service else "Служба приостановлена")
+			game.label(host,text,16,y,329,27,15,game.TEXT)
+			y+=31
+		game.button(host,"Совет рода" if c.contact else "Встретиться с родом",15,y,329,42,game.diplomacy.open,"dip","active")
+		y+=48
 	if city:
 		game.label(host,"Округ   ·   Сарыбулак и Кумдал",16,y,329,29,16,game.MUTED)
 		y+=36
@@ -179,7 +190,7 @@ func buildings(host: Panel,site: int,y: int) -> int:
 func armies(host: Panel,site: int,y: int) -> int:
 	var r:=sim.realm
 	var rows:=sim.stationed(site)
-	var mine:=r.controls(site)
+	var mine:=r.controls(site) and (site!=Homes.TRIBE or r.clan.service)
 	var total:=March.Squads.amount(rows)
 	var title: String="Гарнизон" if site==Homes.CITY else "Охрана"
 	if total>0 and not (site==Homes.CITY and r.occupied):
@@ -211,7 +222,7 @@ func armies(host: Panel,site: int,y: int) -> int:
 	var field: Array=[]
 	for unit: Dictionary in sim.forces.values():
 		if unit.id==0: continue
-		var stationed_here: bool=mine and not unit.foreign and unit.p.distance_to(Homes.GATE if site==Homes.CITY else (r.camp if r.packed else r.rally))<=2.5
+		var stationed_here: bool=mine and not unit.foreign and unit.p.distance_to(r.clan.gate if site==Homes.TRIBE else Homes.GATE if site==Homes.CITY else (r.camp if r.packed else r.rally))<=2.5
 		if unit.source==site or stationed_here: field.append(unit)
 	if not field.is_empty():
 		game.label(host,"В поле   ·   %d"%field.size(),16,y,320,25,15,game.MUTED,game.strong)

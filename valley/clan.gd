@@ -17,6 +17,7 @@ const BREAK:=25
 const CAMP_COST:=10.
 const BUDGET:=40.
 var treasury:=45
+var spent:=0
 var authority:=52
 var leader:="Арыстан"
 var standing:=20
@@ -60,7 +61,7 @@ func status() -> String:
 	if joined: return "Преданность   ·   %d / 100"%loyalty
 	if defeated: return "Совет ждёт условий"
 	if hostile: return "Война"
-	if other_lord: return "Под защитой Аккалы   ·   %+d"%standing
+	if other_lord: return "У Аккалы   ·   %+d"%standing
 	if not contact: return "Ещё не встречались"
 	return "Мир   ·   %+d"%standing
 
@@ -165,10 +166,12 @@ func act(m: RefCounted,action: String) -> bool:
 	match action:
 		"meet":
 			r.gold-=3
+			spent+=3
 			contact=true
 			m.note("Послы встретились с Арыстаном. Дорога обошлась в 3 золота.")
 		"gift":
 			r.gold-=GIFT
+			spent+=GIFT
 			treasury+=GIFT
 			gift_turn=m.season
 			if joined: loyalty=mini(100,loyalty+20)
@@ -222,12 +225,13 @@ func clear_warning() -> void:
 	ultimatum=-1
 	grievance=""
 
-func outlook(m: RefCounted,q: Dictionary) -> Dictionary:
+func outlook(m: RefCounted,q: Dictionary,index: int=-2) -> Dictionary:
+	if index==-2: index=zone
 	var shift:=0
 	var reason:=""
 	var local:=local_stock
 	var reclaim:=0 if m.season%4==2 else floori(LOCAL_CAP*.25)
-	if zone==FOOTHILLS and joined: local=maxi(0,local-m.realm.livestock[ID])
+	if index==FOOTHILLS and joined: local=maxi(0,local-m.realm.livestock[ID])
 	local=mini(LOCAL_CAP,local+reclaim)
 	if joined:
 		shift=1 if q.authority>=60 else 0
@@ -237,10 +241,10 @@ func outlook(m: RefCounted,q: Dictionary) -> Dictionary:
 		if q.authority<30:
 			shift-=14 if m.season%4==3 else 4
 			reason="Слабая власть хана"
-		if zone==2 and m.season%4==3: shift+=6
-		if zone>=0:
-			var stock: int=local_stock if zone==FOOTHILLS else q.pastures[zone].stock
-			var need: int=m.realm.livestock[ID] if zone==FOOTHILLS else q.pastures[zone].demand
+		if index==2 and m.season%4==3: shift+=6
+		if index>=0:
+			var stock: int=local_stock if index==FOOTHILLS else q.pastures[index].stock
+			var need: int=m.realm.livestock[ID] if index==FOOTHILLS else q.pastures[index].demand
 			if need>stock:
 				shift-=ceili(12.*(need-stock)/need)
 				reason="Не хватает корма"

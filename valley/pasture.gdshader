@@ -11,6 +11,7 @@ uniform bool closed = false;
 uniform int relations = 0;
 uniform int control_state = 0;
 uniform vec4 encampment;
+uniform vec4 clan_camp;
 uniform bool moving_camp = false;
 uniform vec4 convoy_frame;
 uniform vec4 pastures[3];
@@ -28,6 +29,8 @@ void vertex(){
 	vec2 plot=abs(world.xz-encampment.xy)-vec2(5.4,3.6);
 	float clearing=encampment.w*(1.-smoothstep(0.,1.2,max(plot.x,plot.y)));
 	world.y=mix(world.y,encampment.z,clearing);
+	vec2 ring=abs(world.xz-clan_camp.xy)-vec2(3.85,2.65);
+	world.y=mix(world.y,clan_camp.z,clan_camp.w*(1.-smoothstep(0.,.9,max(ring.x,ring.y))));
 	VERTEX.y = world.y;
 	vec2 a = vec2(texel,0.);
 	float west = textureLod(elevation,uv-a.xy,0.).r;

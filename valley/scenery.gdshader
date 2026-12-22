@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, ambient_light_disabled, specular_disabled;
 uniform vec4 encampment;
+uniform vec4 clan_camp;
 uniform bool timber = false;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform float atlas = 0.;
@@ -12,6 +13,8 @@ void vertex() {
 	float wind=sin(dot(world.xz, vec2(.68,.35))+TIME*2.62)+.35*sin(world.x*1.5+TIME*4.);
 	if (!timber) { VERTEX.x+=wind*UV.y; }
 	vec2 d=abs(MODEL_MATRIX[3].xz-encampment.xy);
+	vec2 q=abs(MODEL_MATRIX[3].xz-clan_camp.xy);
+	if(clan_camp.w>.5 && q.x<4.2 && q.y<3.) VERTEX.y-=50.;
 	if(encampment.w>.5 && d.x<5.7 && d.y<3.8) VERTEX.y-=50.;
 	tint=COLOR.rgb;
 }
