@@ -63,8 +63,11 @@ func _process(dt: float) -> void:
 		view.keyboard(dir,Input.is_key_pressed(KEY_SHIFT),minf(dt,.08))
 	view.step(dt)
 	field.detail_for(view.size)
+	scenery.detail_for(view.size,get_window().size.y/view.size)
+	scenery.weather(dt,march.season)
 	places.detail_for(get_window().size.y/view.size)
 	columns.detail_for()
+	scenery.sightlines(view,columns)
 	places.art.guard(dt,march.realm,march.war)
 	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()
@@ -74,7 +77,7 @@ func _process(dt: float) -> void:
 	places.caravan.palette(atlas)
 	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
-	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,places.art.fabric,places.art.livestock]:
+	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.stone,places.art.fabric,places.art.livestock]:
 		mat.set_shader_parameter("atlas",atlas)
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))

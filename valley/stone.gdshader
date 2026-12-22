@@ -1,0 +1,41 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+#include "res://valley/clearance.gdshaderinc"
+uniform vec4 encampment;
+uniform vec4 clan_camp;
+uniform sampler2D pigment : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D weave : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform sampler2D orm : filter_linear_mipmap, repeat_disable;
+uniform float atlas = 0.;
+uniform float frost = 0.;
+varying float altitude;
+varying float top;
+varying flat float dye;
+
+void vertex() {
+	vec2 p=MODEL_MATRIX[3].xz;
+	VERTEX.y-=company_cover(p,.12)*1.29;
+	vec2 dx=abs(p-encampment.xy);
+	vec2 dz=abs(p-clan_camp.xy);
+	if((encampment.w>.5 && dx.x<5.7 && dx.y<3.8) ||
+		(clan_camp.w>.5 && dz.x<4.2 && dz.y<3.)) VERTEX.y-=120.;
+	altitude=(MODEL_MATRIX*vec4(VERTEX,1.)).y;
+	top=(MODEL_NORMAL_MATRIX*NORMAL).y;
+	dye=fract(sin(dot(p,vec2(.632,1.841)))*637.29);
+}
+void fragment() {
+	vec3 base=texture(pigment,UV).rgb*COLOR.rgb;
+	vec3 surface=texture(orm,UV).rgb;
+	vec3 map=texture(weave,UV).rgb;
+	float wet=1.-smoothstep(.028,.149,altitude+(map.g-.5)*.053);
+	float snow=smoothstep(.344,.869,top+(surface.r-.872)*.36)*frost;
+	vec3 col=base*mix(vec3(.624,.642,.71),vec3(1.091,1.02,.976),dye);
+	col*=1.-.459*wet;
+	col=mix(col,vec3(.859,.892,.945)*surface.r,snow);
+	ALBEDO=mix(col,col*.68+vec3(.221,.169,.127),atlas*.692);
+	AO=surface.r;
+	ROUGHNESS=mix(surface.g,.218,wet*(1.-frost));
+	NORMAL_MAP=map;
+	NORMAL_MAP_DEPTH=.714*(1.-snow*.72);
+}

@@ -1,0 +1,124 @@
+23.12.2026. Сборка источников повторена в Blender 5.3, расстановка в NumPy. Совпали SHA-256. Godot 4.7.2, 1920×1080, OpenGL.
+13C792FB9F20988D10DE99297B795EA697B54746F9A49FBF7C02FEF3A3C0E826 woods.glb
+7EC21BCB5809A80F976C81930797FDE97AE4FAB727D1A974BDEAD1A71D3DD6DE outcrops.glb
+Cover 0 1.0
+Cover 1 0.565
+Cover 2 0.576
+Cover 3 0.481
+Cover 4 0.467
+Cover 5 0.408
+Cover 6 0.49
+Cover 7 0.54
+Cover 8 0.48
+Cover 9 0.378
+Cover 10 0.317
+Cover 11 0.386
+Cover 12 0.45
+Cover 13 0.559
+Cover 14 0.642
+Cover 15 0.621
+thicket 2048 x 2048 RGBA
+veins 2048 x 2048 RGBA
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh PineNear vertices 2431 triangles 2704 closed pieces 59
+Mesh PoplarNear vertices 1427 triangles 1720 closed pieces 43
+Mesh WillowNear vertices 1864 triangles 2194 closed pieces 36
+Mesh AppleNear vertices 1306 triangles 1618 closed pieces 36
+Mesh ShrubNear vertices 117 triangles 104 closed pieces 0
+Mesh RushNear vertices 36 triangles 24 closed pieces 0
+Mesh FlowersNear vertices 16 triangles 8 closed pieces 0
+Mesh GrassNear vertices 16 triangles 8 closed pieces 0
+Mesh PineVillage vertices 628 triangles 358 closed pieces 1
+Mesh PoplarVillage vertices 328 triangles 208 closed pieces 1
+Mesh WillowVillage vertices 654 triangles 550 closed pieces 11
+Mesh AppleVillage vertices 566 triangles 506 closed pieces 11
+Mesh ShrubVillage vertices 32 triangles 16 closed pieces 0
+Mesh RushVillage vertices 16 triangles 8 closed pieces 0
+Mesh FlowersVillage vertices 12 triangles 6 closed pieces 0
+Mesh GrassVillage vertices 12 triangles 6 closed pieces 0
+Mesh PineFar vertices 28 triangles 14 closed pieces 0
+Mesh PoplarFar vertices 28 triangles 14 closed pieces 0
+Mesh WillowFar vertices 28 triangles 14 closed pieces 0
+Mesh AppleFar vertices 28 triangles 14 closed pieces 0
+Mesh ShrubFar vertices 12 triangles 6 closed pieces 0
+Mesh RushFar vertices 8 triangles 4 closed pieces 0
+Mesh FlowersFar vertices 8 triangles 4 closed pieces 0
+Mesh GrassFar vertices 8 triangles 4 closed pieces 0
+
+woods 760284 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh CragNear vertices 512 triangles 1008 closed pieces 4
+Mesh PebbleNear vertices 158 triangles 308 closed pieces 2
+Mesh CragVillage vertices 136 triangles 256 closed pieces 4
+Mesh PebbleVillage vertices 60 triangles 112 closed pieces 2
+Mesh CragFar vertices 17 triangles 30 closed pieces 1
+Mesh PebbleFar vertices 17 triangles 30 closed pieces 1
+
+outcrops 121636 bytes 6 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Instances 216583 cells 1365
+Pine 5298 batches 186
+Poplar 852 batches 129
+Willow 957 batches 125
+Apple 255 batches 95
+Shrub 8274 batches 138
+Rush 2037 batches 39
+Flowers 17260 batches 126
+Grass 165723 batches 279
+Crag 8878 batches 191
+Pebble 7049 batches 57
+groves.bin 6659215 0247edd135ea86d6ed5074e91d3c192152434e9d5602dd7161462e316cc324d2
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 216583, occupied forest zones 36, max elevation error 0.00002972597078, in road 0
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Wagon samples 65 flag offset 0.00000135395726 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731319189072
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125362873077
+Duel win false unfit false ms 28.067 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 24.372 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.124 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.051 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1529 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2976, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK valley (1920, 1080) draws 314 primitives 4578466
+LOOK grass (1920, 1080) draws 114 primitives 3159698
+LOOK standing-wood (1920, 1080) draws 115 primitives 3249814
+LOOK forest-ride (1920, 1080) draws 117 primitives 3250910
+LOOK forest-turn (1920, 1080) draws 124 primitives 3487164
+LOOK winter-willow (1920, 1080) draws 108 primitives 3278756
+LOOK autumn-willow (1920, 1080) draws 108 primitives 3278756
+LOOK willow (1920, 1080) draws 108 primitives 3278756
+LOOK bracken (1920, 1080) draws 92 primitives 3031778
+LOOK orchard (1920, 1080) draws 97 primitives 3567898
+LOOK summer-farm (1920, 1080) draws 101 primitives 3397348
+LOOK capital (1920, 1080) draws 112 primitives 2349058
+LOOK city (1920, 1080) draws 114 primitives 2572786
+LOOK sygnak (1920, 1080) draws 61 primitives 1702760
+LOOK talas (1920, 1080) draws 74 primitives 2414114
+LOOK range (1920, 1080) draws 536 primitives 8384616
+LOOK atlas (1920, 1080) draws 1512 primitives 3594186
+STUDIO COMPLETE

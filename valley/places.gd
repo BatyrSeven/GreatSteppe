@@ -252,7 +252,7 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	data.top=4. if moving else (3.655 if home else 2.65)
 	data.approach=[c.gate.x,c.gate.y]
 	var second:=Vector4(c.p.x,c.p.y,altitude,0. if home or moving else 1.)
-	for mat: ShaderMaterial in [field.land,scenery.shader]:
+	for mat: ShaderMaterial in [field.land,scenery.shader,scenery.stone]:
 		mat.set_shader_parameter("encampment",flat)
 		mat.set_shader_parameter("clan_camp",second)
 	occlusion(field.land,cart_moving)

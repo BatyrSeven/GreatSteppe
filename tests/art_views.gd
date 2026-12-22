@@ -33,6 +33,14 @@ var shots: Dictionary={
 	"autumn-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"winter-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"grain":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
+	"autumn-willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
+	"winter-willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
+	"standing-wood":[Vector2(-7.12,-3.7),2.24,13.,34.,-.66],
+	"forest-ride":[Vector2(-7.12,-3.7),2.24,13.,34.,-.66],
+	"forest-turn":[Vector2(-7.12,-3.7),2.24,13.,34.,2.472],
+	"bracken":[Vector2(27.,-22.),4.,17.,34.,-.61],
+	"orchard":[Vector2(26.6,18.5),2.9,13.,34.,.87],
 	"ford":[Vector2(0,2),.9,22.,37.,-.28],
 	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
 	"grass":[Vector2(-10,5),1.2,13.,37.,.5],
@@ -110,6 +118,7 @@ func shoot() -> void:
 		if label=="marching": army.pose(1,Vector2(3.,0.),0.,true)
 		else: army.pose(1,game.march.forces[1].p,0.)
 		if label=="crossed": army.pose(1,Vector2(-.3,0.),PI,true)
+		if label.begins_with("forest-"): army.pose(1,Vector2(-7.12,-3.7),.516,true)
 		if label=="riders": army.pose(1,game.march.forces[1].p,0.,true)
 		if label=="mixed" or label=="leader":
 			var force: Dictionary=game.march.forces[1]
@@ -131,7 +140,8 @@ func shoot() -> void:
 			game.show_detail()
 		game.winter=label.begins_with("winter")
 		game.frost=float(game.winter)
-		game.march.season={"summer-farm":1,"autumn-farm":2,"winter-farm":3}.get(label,0)
+		game.march.season={"summer":1,"autumn":2,"winter":3}.get(label.get_slice("-",0),0)
+		game.scenery.weather(-1.,game.march.season)
 		game.places.art.weather(-1.,game.march.season,game.frost,0.,s[2])
 		game.atlas=smoothstep(84.,120.,s[2])
 		var focus: Vector2=s[0]-Vector2(0.,s[1]/tan(deg_to_rad(s[3]))).rotated(-s[4])

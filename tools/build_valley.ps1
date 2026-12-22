@@ -61,7 +61,7 @@ try {
     if ($exported -match 'res://(?:(?:docs|builds|tests|sim|tools|screenshots|output|data)/|ui/(?:game|atlas)\.|main\.tscn)') {
         throw 'Unexpected file in the Windows campaign. Inspect export.log'
     }
-    foreach ($entry in 'valley/shu.bin','valley/landmarks.bin','valley/sites.json','valley/regions.json','valley/valley.tscn') {
+    foreach ($entry in 'valley/shu.bin','valley/groves.bin','valley/landmarks.bin','valley/sites.json','valley/regions.json','valley/valley.tscn') {
         if (-not $exported.Contains("res://$entry")) { throw "Missing export resource $entry" }
     }
     & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Pack $exe -Godot $engine | Tee-Object -FilePath $report -Append

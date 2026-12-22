@@ -617,6 +617,225 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-duels.txt"
       }
+    },
+    {
+      "id": "woods-glb",
+      "path": "valley/art/workshop/woods.glb",
+      "role": "Schrenk-like spruce, poplar, willow, apple and four understorey types",
+      "status": "tested in Godot",
+      "sha256": "13C792FB9F20988D10DE99297B795EA697B54746F9A49FBF7C02FEF3A3C0E826",
+      "bytes": 760284,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "AppleFar": 14,
+          "AppleNear": 1618,
+          "AppleVillage": 506,
+          "FlowersFar": 4,
+          "FlowersNear": 8,
+          "FlowersVillage": 6,
+          "GrassFar": 4,
+          "GrassNear": 8,
+          "GrassVillage": 6,
+          "PineFar": 14,
+          "PineNear": 2704,
+          "PineVillage": 358,
+          "PoplarFar": 14,
+          "PoplarNear": 1720,
+          "PoplarVillage": 208,
+          "RushFar": 4,
+          "RushNear": 24,
+          "RushVillage": 8,
+          "ShrubFar": 6,
+          "ShrubNear": 104,
+          "ShrubVillage": 16,
+          "WillowFar": 14,
+          "WillowNear": 2194,
+          "WillowVillage": 550
+        },
+        "cutouts": "open two-sided leaf clusters only. Closed boles and main branches"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/woods.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
+    },
+    {
+      "id": "outcrops-glb",
+      "path": "valley/art/workshop/outcrops.glb",
+      "role": "Broken talus and waterworn stones",
+      "status": "tested in Godot",
+      "sha256": "7EC21BCB5809A80F976C81930797FDE97AE4FAB727D1A974BDEAD1A71D3DD6DE",
+      "bytes": 121636,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "CragFar": 30,
+          "CragNear": 1008,
+          "CragVillage": 256,
+          "PebbleFar": 30,
+          "PebbleNear": 308,
+          "PebbleVillage": 112
+        }
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/outcrops.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
+    },
+    {
+      "id": "thicket-png",
+      "path": "valley/art/workshop/thicket.png",
+      "role": "Bark and foliage cutouts, albedo with coverage in A",
+      "status": "tested in Godot",
+      "sha256": "414C26919F6EC037247CE40197E990DE87E995F85EA04866715CEB85BF2D8FD0",
+      "bytes": 3460688,
+      "technical": {
+        "format": "RGBA8",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "tiles": 16,
+        "padding": 16,
+        "mipmaps": true
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grove_maps.py, tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
+    },
+    {
+      "id": "veins-png",
+      "path": "valley/art/workshop/veins.png",
+      "role": "Leaf detail. Normal RGB and roughness A",
+      "status": "tested in Godot",
+      "sha256": "22B5FF672ACB7AF28AF915D68D517792922C31539A6792C174F4151D7042922F",
+      "bytes": 5313370,
+      "technical": {
+        "format": "RGBA8",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "tiles": 16,
+        "padding": 16,
+        "mipmaps": true
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grove_maps.py, tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
+    },
+    {
+      "id": "groves-bin",
+      "path": "valley/groves.bin",
+      "role": "World planting, loose rock and ambient contact map",
+      "status": "tested in Godot",
+      "sha256": "0247EDD135EA86D6ED5074E91D3C192152434E9D5602DD7161462E316CC324D2",
+      "bytes": 6659215,
+      "technical": {
+        "format": "GSF1",
+        "seed": 701465,
+        "instances": 216583,
+        "groups": 1365
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural placement on project terrain, AI-assisted authoring",
+        "url_or_tool": "Python and NumPy",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/groves.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
     }
   ]
 }

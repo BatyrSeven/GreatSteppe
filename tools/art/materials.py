@@ -250,13 +250,13 @@ def surface(tile):
 
 
 def png(path, rgb):
-    """Write a plain RGB texture with no display transform, metadata or time stamps."""
+    """Write a plain RGB or cutout RGBA texture with no display transform, metadata or time stamps."""
     def chunk(name, data):
         return (struct.pack(">I", len(data))+name+data
                 +struct.pack(">I", zlib.crc32(name+data)))
     height, width, channels = rgb.shape
-    assert channels==3 and rgb.dtype==np.uint8
-    ihdr = struct.pack(">2I5B", width, height, 8, 2, 0, 0, 0)
+    assert channels in (3,4) and rgb.dtype==np.uint8
+    ihdr = struct.pack(">2I5B", width, height, 8, 6 if channels==4 else 2, 0, 0, 0)
     scan = b"".join(b"\0"+row.tobytes() for row in rgb)
     path.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR", ihdr)
                      +chunk(b"IDAT", zlib.compress(scan, 8))+chunk(b"IEND", b""))

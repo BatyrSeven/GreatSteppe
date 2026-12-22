@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled, cull_back;
 #include "res://valley/field.gdshaderinc"
+uniform sampler2D canopy : filter_linear_mipmap, repeat_disable;
 uniform sampler2D contact : filter_linear_mipmap, repeat_disable;
 uniform vec4 herd[5];
 uniform sampler2D biome : filter_linear_mipmap, repeat_disable;
@@ -127,6 +128,10 @@ void fragment(){
 	route *= mix(.74,1.,sin((p.x-p.y)*4.8-TIME*2.0)*.5+.5);
 	ground = mix(ground,vec3(.99,.695,.18),route);
 	float shade=texture(contact,p/128.+.5).r;
+	float trees=texture(canopy,p/1024.+.5).r;
+	if (encampment.w>.5 && all(lessThan(abs(p-encampment.xy),vec2(5.8,3.9)))) trees=0.;
+	if (clan_camp.w>.5 && all(lessThan(abs(p-clan_camp.xy),vec2(4.32,3.13)))) trees=0.;
+	shade=max(shade,trees*.93);
 	if (length(p-herd[2].xy)<9.) {
 		for (int i=0;i<5;i++) {
 			vec2 q=p-herd[i].xy;

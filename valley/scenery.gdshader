@@ -1,35 +1,89 @@
 shader_type spatial;
-render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+
+#include "res://valley/clearance.gdshaderinc"
 uniform vec4 encampment;
 uniform vec4 clan_camp;
-uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+uniform sampler2D foliage : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D relief : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float atlas = 0.;
 uniform float frost = 0.;
-varying vec3 tint;
-varying vec3 world;
+uniform float autumn = 0.;
+uniform float bloom = 1.;
+uniform float meadow = 1.;
+uniform float summer = 0.;
+varying flat float screen;
+varying flat float dye;
+varying flat int tile;
+varying float top;
+
 void vertex() {
-	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-	float wind=sin(dot(world.xz, vec2(.68,.35))+TIME*2.62)+.35*sin(world.x*1.5+TIME*4.);
-	VERTEX.x+=wind*UV.y;
-	vec2 d=abs(MODEL_MATRIX[3].xz-encampment.xy);
-	vec2 q=abs(MODEL_MATRIX[3].xz-clan_camp.xy);
+	vec2 pivot=MODEL_MATRIX[3].xz;
+	ivec2 cell=ivec2(floor(UV*4.));
+	tile=cell.y*4+cell.x;
+	screen=(tile<8 || tile>11) ? company_cover(pivot,1.96) : 0.;
+	dye=fract(sin(dot(pivot,vec2(.433,1.768)))*398.23);
+	float tip=fract(UV.y*4.);
+	float tuft=float(tile>=8 && tile<12);
+	float leaf=float(tile!=0);
+	float phase=dot(pivot,vec2(.471,.96));
+	float breeze=sin(phase+TIME*1.176)+sin(phase*.42+TIME*2.4+VERTEX.y)*.232;
+	float sweep=sin(phase*1.6+TIME*2.79+VERTEX.x*.37);
+	vec2 tangent=vec2(MODEL_MATRIX[0].x,MODEL_MATRIX[2].x);
+	float flex=max(0.,VERTEX.y)*breeze*.012+leaf*tip*(.021+tuft*.049)*sweep;
+	if (tile==10 || tile==11 || tile==8) VERTEX.y*=mix(1.,.175,frost)*meadow;
+	VERTEX.xz+=tangent*flex*(1.-.81*atlas);
+	if (tile!=0) {
+		vec3 axis=vec3(VERTEX.x, mix(.456+.22*VERTEX.y,.492,tuft), VERTEX.z);
+		// Preserve a soft, rounded crown under both sides of a leaf cluster.
+		vec3 surface=sign(NORMAL.y+.00001)*NORMAL;
+		NORMAL=normalize(mix(normalize(axis),surface,.23));
+	}
+	top=clamp(NORMAL.y,0.,1.);
+	vec2 d=abs(pivot-encampment.xy);
+	vec2 q=abs(pivot-clan_camp.xy);
 	if(clan_camp.w>.5 && q.x<4.2 && q.y<3.) VERTEX.y-=50.;
 	if(encampment.w>.5 && d.x<5.7 && d.y<3.8) VERTEX.y-=50.;
-	tint=COLOR.rgb;
 }
 void fragment() {
-	float cover=smoothstep(.57,.9,(INV_VIEW_MATRIX*vec4(NORMAL,0.)).y);
-	vec3 color=tint;
-	float leaf=UV.x;
-	vec4 noise=texture(grain,vec2(world.x+world.z*.63,world.z-world.y*.71)*.18);
-	color*=1.+leaf*((noise.x-.5)*.28+(noise.y-.5)*.57+(noise.z-.5)*.41);
-	color+=leaf*vec3(.149,.155,.035)*smoothstep(.50,.69,noise.y);
-	color=mix(color,vec3(.62,.63,.59)*(.65+tint.g*.5),frost*leaf*.79);
-	color=mix(color,vec3(.91,.943,1.),cover*frost*.61);
-	color=mix(color,color*.52+vec3(.405,.31,.17),atlas*.85);
-	ALBEDO=color;
-}
-void light() {
-	float nl=max(dot(NORMAL,LIGHT),0.);
-	DIFFUSE_LIGHT+=vec3(.53,.56,.621)+vec3(.86,.77,.65)*nl*ATTENUATION;
+	vec4 leaf=texture(foliage,UV);
+	vec4 map=texture(relief,UV);
+	float span=max(length(dFdx(UV)),length(dFdy(UV)))*2048.;
+	float small=smoothstep(9.,104.,span);
+	float conifer=float(tile==1 || tile==2 || tile==12);
+	float deciduous=(1.-conifer)*float(tile!=0);
+	float stem=float(tile==0);
+	float winter=frost*deciduous;
+	float herb=float(tile>=8 && tile<=11);
+	float threshold=mix(.498,.419,small)+winter*(.167+.095*small)+herb*.078;
+	float stipple=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
+	if(leaf.a<threshold || stipple<smoothstep(.11,.731,screen)) discard;
+	if (!FRONT_FACING && tile!=0) NORMAL=-NORMAL;
+	vec3 color=leaf.rgb*mix(COLOR.rgb,vec3(1.),.29+herb*.653);
+	float pink=smoothstep(.07,.193,leaf.r-leaf.g)*float(tile==7 || tile==15 || tile==10);
+	vec3 green=vec3(.364,.517,.176)*(.864+dye*.24);
+	color=mix(color,green,pink*(1.-bloom));
+	float brightness=dot(color,vec3(.338,.552,.11));
+	color*=mix(vec3(.753,.813,.821),vec3(1.098,1.071,.984),dye);
+	color*=mix(vec3(1.),vec3(.894,.982,.776),summer*deciduous);
+	vec3 ochre=mix(vec3(1.644,.55,.174),vec3(1.289,1.058,.309),dye);
+	color=mix(color,brightness*ochre,autumn*deciduous*.954);
+	float snow=clamp(frost*(.221+.554*top-.216*stem+.286*(map.g-.5)),0.,1.);
+	color=mix(color,vec3(.343,.287,.212)*(.482+brightness),winter*.984);
+	color=mix(color,vec3(.759,.798,.822)*(.583+brightness*.775),snow);
+	ALBEDO=mix(color*.945,color*vec3(.571,.556,.531)+vec3(.235,.196,.143),atlas*.83);
+	vec3 grass=mix(vec3(.454,.443,.213),vec3(.631,.623,.272),dye);
+	vec3 dry=mix(grass,vec3(.767,.68,.342),smoothstep(.38,.795,leaf.r));
+	float seed=step(.71,leaf.r)*step(.55,leaf.g);
+	if (tile==11) {
+		ALBEDO=mix(mix(ALBEDO,dry,.763),vec3(.979,.87,.59),seed*.496);
+	} else if (tile==10) {
+		ALBEDO=mix(mix(ALBEDO,grass,.681),leaf.rgb,pink*bloom);
+	}
+	if (tile>=8 && tile<=11) ALBEDO=mix(ALBEDO*.84,vec3(.543,.495,.397),frost*.772);
+	EMISSION=ALBEDO*(mix(.078,.041,herb)+small*.05);
+	NORMAL_MAP=map.rgb;
+	NORMAL_MAP_DEPTH=.39*(1.-.63*small);
+	ROUGHNESS=mix(map.a,.902,snow);
+	SPECULAR=.242;
 }

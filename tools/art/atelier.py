@@ -234,11 +234,11 @@ class Sculpt:
         self.block((Vector(a)+Vector(b))*.5, (width,delta.length,depth), tile,
                    color, cut, frame(delta))
 
-    def finish(self, name, budget, material=None):
+    def finish(self, name, budget, material=None, *, sheets_from=None):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(self.points, [], self.faces)
         mesh.update()
-        assert len(mesh.polygons)==len(self.faces) and len(self.pieces)>0
+        assert len(mesh.polygons)==len(self.faces) and (self.pieces or sheets_from==0)
         assert not mesh.validate(verbose=True), name+" needed repair"
         mesh.polygons.foreach_set("use_smooth", self.smooth)
         uv_map = mesh.uv_layers.new(name="Atlas")
@@ -252,7 +252,12 @@ class Sculpt:
         assert triangles<=budget, (name, triangles, budget)
         bm = bmesh.new()
         bm.from_mesh(mesh)
-        assert all(e.is_manifold and e.is_contiguous for e in bm.edges), name+" open edge"
+        # Only explicitly designated leaf sheets have open borders. Solid
+        # components including the bole must still pass the closed-volume test.
+        bm.faces.index_update()
+        assert all((e.is_manifold and e.is_contiguous) or
+                   (sheets_from is not None and e.is_boundary and e.link_faces[0].index >= sheets_from)
+                   for e in bm.edges), name+" open edge"
         bm.free()
         volumes = [0.]*len(self.pieces)
         piece = 0
@@ -264,6 +269,8 @@ class Sculpt:
             a,b,c = self.uvs[i], self.uvs[j], self.uvs[k]
             uv_area = abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))
             assert uv_area>1e-12, (name, "degenerate UV", tri.polygon_index)
+            if sheets_from is not None and tri.polygon_index >= sheets_from:
+                continue
             v0,v1,v2 = (mesh.vertices[t].co for t in tri.vertices)
             volumes[piece] += v0.dot((v1-v0).cross(v2-v0))
         for index, volume in enumerate(volumes):

@@ -46,7 +46,7 @@ func settlements() -> void:
 	var group: Node=demo.places
 	expect(group.models.size()==5 and group.caravan.animals.size()==5,"Missing settlement or pack animal")
 	expect(demo.field.half>=300.,"Far view extent")
-	expect(demo.places.art.planks[0].material_override==demo.places.art.fabric and demo.get_node("Scenery/Pine").multimesh.mesh.get_faces().size()>1024,"Tree detail")
+	expect(demo.places.art.planks[0].material_override==demo.places.art.fabric and demo.scenery.counts.Pine>1000 and group.art.library.PineNear.get_faces().size()>1024,"Tree detail")
 	key(KEY_L)
 	await process_frame
 	for yaw in [0.,.84]:

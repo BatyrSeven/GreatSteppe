@@ -1,0 +1,254 @@
+"""River woods, orchards, upland conifers and steppe plants in Blender 5.3."""
+from pathlib import Path
+from random import Random
+from math import sin, cos, tau
+import sys
+
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(Path(__file__).parent))
+from atelier import bpy, Sculpt, Vector, UP, ORIGIN, begin, export, uv, scale_tint, DEST
+from grove_maps import (BARK, BOUGH, BRUSH, UPRIGHT, CASCADE, WISP, TWIG, BLOSSOM,
+                        SCRUB, REED, POPPY, PLUME, SPRUCE, SPIRE, CURTAIN, ORCHARD)
+
+
+def direction(angle):
+    return Vector((cos(angle),0.,sin(angle)))
+
+
+def preview():
+    mat=begin()
+    mat.name="River woods"
+    tree=mat.node_tree
+    for node in list(tree.nodes):
+        if node.type not in ("OUTPUT_MATERIAL","BSDF_PRINCIPLED"): tree.nodes.remove(node)
+    bsdf=tree.nodes.get("Principled BSDF")
+    def image(title, height):
+        n=tree.nodes.new("ShaderNodeTexImage")
+        n.location=(-730,height)
+        n.image=bpy.data.images.load(str(DEST/(title+".png")),check_existing=True)
+        n.image.alpha_mode="CHANNEL_PACKED"
+        return n
+    leaves=image("thicket",350)
+    veins=image("veins",0)
+    veins.image.colorspace_settings.name="Non-Color"
+    normal=tree.nodes.new("ShaderNodeNormalMap")
+    normal.location=(-365,-68)
+    link=tree.links.new
+    link(veins.outputs["Color"],normal.inputs["Color"])
+    link(normal.outputs["Normal"],bsdf.inputs["Normal"])
+    link(veins.outputs["Alpha"],bsdf.inputs["Roughness"])
+    link(leaves.outputs["Color"],bsdf.inputs["Base Color"])
+    link(leaves.outputs["Alpha"],bsdf.inputs["Alpha"])
+    return mat
+
+
+class Plant(Sculpt):
+    def __init__(self,level,seed):
+        super().__init__()
+        self.level=level
+        self.rand=Random(1465+seed).uniform
+        self.sheets=[]
+
+    def spray(self,tile,base,axis,side,width,bow=ORIGIN,fold=0.,tone=1.,divs=None):
+        # Fan the sides of a shoot away from its midrib. Fold and sag differ
+        # both between species and between the shaded and sunlit whorls.
+        columns,rows=divs or ((2,2),(1,1),(1,1))[self.level]
+        side=side.normalized()*(.5*width)
+        assert axis.cross(side).length>.0001
+        grid=[]
+        for j in range(rows+1):
+            t=j/rows
+            mid=base+axis*t+bow*(4.*t*(1.-t))
+            line=[]
+            for i in range(columns+1):
+                k=2.*i/columns-1.
+                p=mid+side*k-UP*(fold*k*k*(.27+.73*t))
+                line.append((p,uv(tile,(k+1.)*.5,t),scale_tint(tone,.574+.48*t)))
+            grid.append(line)
+        self.sheets.append(grid)
+
+    def build(self,name,mat,budget):
+        start=len(self.faces)
+        for grid in self.sheets:
+            rows=[[(self.point(p),coord,c) for p,coord,c in row] for row in grid]
+            for a,b in zip(rows,rows[1:]):
+                for i in range(len(a)-1):
+                    ids,coords,colors=zip(a[i],a[i+1],b[i+1],b[i])
+                    self.face(ids,coords,1.,smooth=True)
+                    self.palette[-4:]=colors
+        self.finish(name,budget,mat,sheets_from=start)
+
+    def far(self,tile,width,height,top,cap):
+        for i in range(3):
+            axis=direction(i*tau/3.)
+            self.spray(tile,-UP*.093,UP*(height+.093)+axis*.087,axis.cross(UP),width)
+        # The camera can look nearly vertically down at the crown.
+        for i in range(4):
+            arm=direction(i*tau/4.+.22)
+            self.spray(top,UP*(height*.624),arm*(width*.423)+UP*(height*cap),arm.cross(UP),width*.623)
+
+    def roots(self,radius,x=0.,z=0.):
+        if self.level: return
+        for i in range(5):
+            arm=direction(i*2.4)
+            foot=Vector((x,0,z))
+            self.pipe([foot+UP*radius*1.21,foot+arm*radius*1.251+UP*.043,
+                       foot+arm*radius*self.rand(1.9,3.3)-UP*.112],
+                      [radius*.66,radius*.56,radius*.213],BARK,.75,5)
+
+
+def pine(m):
+    if m.level==2:
+        return m.far(SPRUCE,2.15,3.48,BOUGH,-.071)
+    rnd=m.rand
+    m.pipe([UP*h for h in [-.44,.16,1.11,2.47,3.11]],[.157,.124,.082,.039,.016],BARK,.78,6 if m.level else 9)
+    m.roots(.102)
+    for layer in range(10):
+        h=.874+layer*.239
+        length=1.087-layer*.092
+        count=8-layer//4
+        for j in range(count):
+            theta=(j+rnd(-.191,.178))*tau/count+1.77*layer
+            arm=direction(theta)
+            side=arm.cross(UP)
+            start=UP*(h+rnd(-.118,.067))
+            span=length*rnd(.827,1.141)
+            bend=arm*span+UP*(-span*rnd(.36,.615)+.04)
+            bow=UP*(.042+span*.085)+side*rnd(-.062,.062)
+            tip=start+bend
+            if not m.level and layer<7:
+                m.pipe([start,start+bend*.391+bow*.68,tip-bend*.15],[.025,.017,.004],BARK,.731,4)
+            hue=.77+layer*.019+rnd(-.127,.165)
+            m.spray(BOUGH if (j+layer)%3 else BRUSH,start,bend,side,span*.94,bow,.216*span,hue)
+            for sign in (-1,1):
+                if m.level and sign<0: continue
+                offset=(.26 if sign<0 else .415)
+                axis=bend*(.77-offset)+side*sign*.321*span+UP*rnd(-.143,.116)
+                m.spray(BRUSH if sign<0 else BOUGH,start+bend*offset+bow*.81,axis,
+                        side-arm*sign*.541+UP*rnd(-.38,.38),.61*span,bow*.4,.097*span,hue,
+                        (1,1) if m.level else (2,1))
+    for j in range(5):
+        arm=direction(j*1.25)
+        m.spray(BRUSH,UP*2.84,UP*rnd(.401,.65)+arm*.156,arm.cross(UP),.404,arm*.084,.057)
+
+
+def poplar(m):
+    if m.level==2:
+        return m.far(SPIRE,1.33,4.29,UPRIGHT,.16)
+    rnd=m.rand
+    m.pipe([Vector(p) for p in [(0,-.38,0),(0,.2,0),(.074,1.6,-.019),(.056,2.24,.037),(-.025,3.96,.07)]],
+           [.155,.108,.071,.053,.016],BARK,(.88,.939,.984),6 if m.level else 9)
+    m.roots(.082)
+    for j in range(37):
+        f=j/37.
+        start=Vector((.068*sin(f*3.97),.532+2.75*f,.067*f))
+        if j==36: start.y=3.42
+        arm=direction(j*2.4+rnd(-.17,.27))
+        side=arm.cross(UP)
+        length=(.411+sin(f*3.14)*.158-f*.22)*rnd(.81,1.073)
+        axis=arm*length+UP*rnd(.739,1.051)
+        bow=arm*.113+side*rnd(-.066,.092)
+        joint=start+axis*.506+bow*.63
+        tint=rnd(.694,1.076)
+        if not m.level:
+            m.pipe([start,joint,start+axis*.87],[.036,.021,.004],BARK,.95,4)
+        m.spray(UPRIGHT,start,axis,side,.653,bow,.101,tint)
+        for s in (-1,1):
+            if m.level and s<0: continue
+            m.spray(UPRIGHT,joint-.123*UP,arm*.043+side*.192*s+UP*rnd(.381,.632),
+                    side+arm*.93*s,.447,arm*.073,.085,tint,(1,1) if m.level else (2,1))
+
+
+def orchard(m,willow):
+    if m.level==2:
+        return m.far(CURTAIN,2.731,2.718,WISP,.052) if willow else m.far(ORCHARD,2.22,2.31,BLOSSOM,.144)
+    rnd=m.rand
+    k=1. if willow else .837
+    trunk=[Vector(p)*k for p in [(.042,-.454,.064),(0,.114,0),(-.145,.566,.013),
+                                  (-.068,.864,-.058),(.097,1.231,.039),(-.081,1.805,.066)]]
+    m.pipe(trunk,[i*k for i in [.232,.209,.147,.134,.093,.038]],BARK,.95,6 if m.level else 11)
+    m.roots(.116*k)
+    for i in range(10):
+        angle=2.399*i+rnd(-.23,.211)
+        arm=direction(angle)
+        side=arm.cross(UP)
+        root=trunk[2+i//4]
+        reach=(1.183-i*.054)*rnd(.904,1.115)*k
+        high=(1.887+i*.082+rnd(-.21,.124))*k
+        elbow=root+arm*(reach*.47)+UP*rnd(.381,.754)*k+side*.145
+        tip=arm*reach+UP*high
+        joint=tip.lerp(elbow,.393)+side*rnd(-.213,.055)+UP*.156
+        if m.level:
+            m.pipe([root,elbow,tip],[.072*k,.052*k,.011*k],BARK,.81,4)
+        else:
+            m.pipe([root,elbow,joint,tip],[.091*k,.066*k,.042*k,.014*k],BARK,.81,6)
+        for j in (-1,0,1):
+            limb=tip if j==0 else joint+side*j*rnd(.17,.338)+UP*rnd(-.13,.175)
+            if j and not m.level: m.pole(joint,limb,.034*k,BARK,.89,4,.009)
+            hue=rnd(.731,1.044)
+            axis=(arm*.51+UP*rnd(.338,.61)+side*j*.23)*k
+            tile=BLOSSOM if (i+j)%3 else TWIG
+            if willow:
+                origin=limb-axis*.874+UP*.246
+                m.spray(WISP if j else CASCADE,origin,axis+UP*rnd(-.417,.03),
+                        side+arm*j*.587,.927*k,UP*.271,.123,hue)
+                m.spray(CASCADE,limb-axis*.41+UP*.241,arm*.211+side*j*.176-UP*.827,
+                        side-arm*j*.772,.733,arm*.159,.031,hue,
+                        (1,1) if m.level else (1,2))
+                drift=arm*rnd(.043,.324)+side*rnd(-.26,.232)
+                length=rnd(.67,.957)*min(limb.y-.21,1.727)
+                m.spray(CASCADE,limb,drift-UP*length,side+arm*j*.66,.934,
+                        arm*.141+side*.097,.0,hue,(1,1) if m.level else (2,3))
+                if not m.level or j==0:
+                    m.spray(WISP,limb,drift*.21-UP*length*.834,arm+side*j*.11,.784,
+                            arm*.095-side*.073,.0,hue)
+            else:
+                m.spray(tile,limb-axis*.88,axis+UP*.24,side,.924*k,UP*.154,.12,hue)
+                for s in (-1,1):
+                    m.spray(tile,limb-axis*.49,arm*.241+side*s*.316+UP*rnd(-.128,.326),
+                            side+arm*.64*(-s),.75,UP*.107,.092,hue,(1,1) if m.level else (2,1))
+        if i<7:
+            m.spray(WISP if willow else BLOSSOM,elbow,joint-elbow+UP*.471,side,.784,arm*.067,.078,.838)
+    if willow:
+        for i in range(12):
+            arm=direction(i*2.4)
+            mid=UP*rnd(2.302,2.734)+arm*.074
+            m.spray(CASCADE,mid,arm*rnd(.536,.854)-UP*rnd(.212,.587),arm.cross(UP),
+                    rnd(.675,.97),UP*.201,.107,.976)
+
+
+def shrub(m):
+    rnd=m.rand
+    for i in range([13,8,3][m.level]):
+        arm=direction(i*2.4)
+        axis=UP*rnd(.434,.79)+arm*rnd(.181,.647)
+        m.spray(SCRUB,-UP*.159+arm*.031,axis,arm.cross(UP)+arm*.135,.579,UP*.087,.144,rnd(.806,1.07))
+
+
+def tuft(m,tile):
+    rush=tile==REED
+    for i in range(([6,4,2] if rush else [4,3,2])[m.level]):
+        arm=direction(i*2.402)
+        base=-UP*(.255 if rush else .108)+arm*(.003+i*.023)
+        high=m.rand(.946,1.424) if rush else m.rand(.389,.653)
+        axis=UP*high+arm*high*.466
+        span=m.rand(.64,1.09) if rush else .788
+        m.spray(tile,base,axis,arm.cross(UP),span,UP*.092,0.,m.rand(.858,1.079),
+                (1,2) if not m.level and rush else (1,1))
+
+
+def author():
+    mat=preview()
+    shapes=[("Pine",pine),("Poplar",poplar),("Willow",lambda m:orchard(m,True)),
+            ("Apple",lambda m:orchard(m,False)),("Shrub",shrub),("Rush",lambda m:tuft(m,REED)),
+            ("Flowers",lambda m:tuft(m,POPPY)),("Grass",lambda m:tuft(m,PLUME))]
+    for level,grade in enumerate(("Near","Village","Far")):
+        for idx,(label,fn) in enumerate(shapes):
+            m=Plant(level,idx)
+            fn(m)
+            budget=(3250,620,16) if idx<4 else (125,26,6)
+            m.build(label+grade,mat,budget[level])
+    export("woods")
+
+
+if __name__=="__main__": author()

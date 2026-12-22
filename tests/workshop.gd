@@ -461,6 +461,74 @@ func duel_motion(won: bool,unfit: bool) -> void:
 	stage.free()
 
 
+func groves() -> void:
+	var forest: RefCounted=demo.scenery
+	var art: RefCounted=demo.places.art
+	for species: String in forest.SPECIES:
+		var previous:=3251*3
+		for grade: String in forest.GRADES:
+			var mesh: ArrayMesh=art.library[species+grade]
+			var flags:=Mesh.ARRAY_FORMAT_VERTEX|Mesh.ARRAY_FORMAT_NORMAL|Mesh.ARRAY_FORMAT_TANGENT|Mesh.ARRAY_FORMAT_TEX_UV|Mesh.ARRAY_FORMAT_COLOR
+			expect((mesh.surface_get_format(0)&flags)==flags and mesh.get_surface_count()==1, species+grade+" atlas")
+			var n:=mesh.surface_get_array_index_len(0)
+			expect(n>0 and n<previous,species+grade+" decreasing triangles")
+			previous=n
+			var bounds:=mesh.get_aabb()
+			expect(bounds.position.y<0. and bounds.end.y>.17,species+grade+" anchored")
+	for entry in [[22.,48.,0],[37.,27.,0],[45.,22.,1],[145.,8.,1],[157.,6.,2],[144.,9.,2],[120.,10.,1]]:
+		forest.detail_for(entry[0],entry[1])
+		expect(forest.level==entry[2],"Tree hysteresis "+str(entry))
+		for species: String in forest.SPECIES:
+			var band: Node3D=forest.bands[species]
+			var shown: bool=forest.level!=2 or species not in forest.FINE
+			expect(band.visible==shown,species+" visibility "+str(entry))
+			if not shown: continue
+			var count:=0
+			var model: ArrayMesh=art.library[species+forest.GRADES[forest.level]]
+			for cell: MultiMeshInstance3D in band.get_children():
+				if cell.multimesh.mesh==model: count+=cell.multimesh.instance_count
+			expect(count>80 and count==forest.counts[species],species+" all batches "+str(entry))
+	var field: RefCounted=demo.field
+	var file:=FileAccess.open(forest.DATA,FileAccess.READ)
+	file.seek(4)
+	var cells:=file.get_32()
+	var count:=file.get_32()
+	expect(file.get_32()==2048,"Ground contact resolution")
+	expect(file.get_buffer(32).hex_encode()==FileAccess.get_sha256(field.DATA),"Matching terrain")
+	for text_file in ["res://valley/sites.json","res://valley/regions.json"]:
+		var digest:=FileAccess.get_file_as_string(text_file).replace("\r\n","\n").sha256_text()
+		expect(digest==file.get_buffer(32).hex_encode(),"Matching "+text_file)
+	var table:=file.get_buffer(cells*8).to_int32_array()
+	var buf: PackedFloat32Array=field._read(file).to_float32_array()
+	var placed:=0
+	var max_error:=.0
+	var in_road:=0
+	var zones:={}
+	for i in cells:
+		var kind:=table[2*i]>>10
+		for j in table[i*2+1]:
+			var x:=buf[placed*12+3]
+			var y:=buf[placed*12+7]
+			var z:=buf[placed*12+11]
+			if kind<4: zones[Vector2i(int(floor(x/143.)),int(floor(z/124.)))]=true
+			max_error=maxf(max_error,absf(y-field.altitude(x,z)))
+			if field.routes[4*field.index(x,z)+1]<62: in_road+=1
+			placed+=1
+	print("Vegetation and stones ",placed,", occupied forest zones ",zones.size(),", max elevation error ",max_error,", in road ",in_road)
+	expect(placed==count and placed>100000 and zones.size()>=21,"Living regions")
+	expect(max_error<.001,"Heights after float conversion")
+	expect(in_road==0,"Road and bridge clearance")
+	for season in [0,1,2,3,4]:
+		forest.weather(-1.,season)
+		expect(forest.bloom==float(season%4==0) and forest.autumn==float(season==2),"Growing season "+str(season))
+	forest.detail_for(26.,52.)
+	forest.sightlines(demo.view,demo.columns)
+	expect(forest.centres.size()>=2,"Visible formations under the canopy")
+	forest.detail_for(500.,3.)
+	forest.sightlines(demo.view,demo.columns)
+	expect(forest.centres.is_empty(),"Distant map excludes individual openings")
+
+
 func load_old_city() -> void:
 	const Archive=preload("res://valley/archives.gd")
 	var session: Node=demo.session
@@ -495,6 +563,7 @@ func test() -> void:
 	group("Flock",24000)
 	group("Stall",8000)
 	group("Fold",8000)
+	groves()
 	sites()
 	cities()
 	rural()
