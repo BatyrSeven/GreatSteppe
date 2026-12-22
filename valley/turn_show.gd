@@ -69,7 +69,7 @@ func watch() -> void:
 	game.orders.tell("")
 	game.columns.ground.land.set_shader_parameter("show_march",false)
 	if distance>.001:
-		game.places.update_camp(sim.realm,game.field,game.scenery,true)
+		game.places.update_camp(sim.realm,game.field,game.scenery,card.site==March.Homes.TRIBE)
 		animate_cart(0.)
 	else: game.places.update_camp(sim.realm,game.field,game.scenery)
 	if distance>.001 or game.columns.active>=0: game.sounds.play("horse" if distance else "foot")
@@ -77,11 +77,14 @@ func watch() -> void:
 
 func animate_cart(t: float) -> void:
 	var at:=t*distance
-	var model: MeshInstance3D=game.places.models[4]
+	var remote: bool=card.site in March.World.KIN
+	var model: MeshInstance3D=game.places.outposts[card.site] if remote else game.places.models[4]
+	var wheels: MeshInstance3D=game.places.travel_wheels[card.site] if remote else game.places.wheels
 	model.mesh=game.places.clan_cart
+	game.places.standard_at(card.site,true)
 	model.scale=Vector3.ONE
-	game.places.wheels.visible=true
-	game.places.wheels.rotation.z=-at/.525
+	wheels.visible=true
+	wheels.rotation.z=-at/.525
 	for i in range(1,path.size()):
 		var delta:=path[i]-path[i-1]
 		var length:=delta.length()
@@ -90,20 +93,21 @@ func animate_cart(t: float) -> void:
 			var pos: Vector3=game.columns.surface(p)
 			model.position=pos
 			model.rotation.y=atan2(-delta.y,delta.x)
-			var data: Dictionary=game.places.specs[4]
+			var data: Dictionary=game.places.specs[card.site-6]
 			data.x=pos.x
 			data.y=pos.y
 			data.z=pos.z
 			data.top=4.
-			data.title="Обоз Бозтау"
+			data.title="Обоз "+(March.Frontier.name_of(card.site) if remote else "Бозтау")
 			game.view.goal=p
 			break
 		at-=length
 
 func arrive() -> void:
 	if path.size()>=2:
-		game.places.models[4].rotation.y=0.
-		game.places.wheels.rotation.z=0.
+		if card.site==March.Homes.TRIBE:
+			game.places.models[4].rotation.y=0.
+			game.places.wheels.rotation.z=0.
 		game.places.update_camp(sim.realm,game.field,game.scenery)
 		path.clear()
 		distance=0.

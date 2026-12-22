@@ -221,6 +221,8 @@ func area(caption: String, p: Vector3, fs: int, opacity: float, color: Color, id
 func emblem(p: Vector2,id: int,opacity: float) -> void:
 	var ochre:=Color("fce4ae",opacity)
 	var fill:=Color(World.color(id),opacity)
+	if game.march.realm.controls(id): fill=Color("146456",opacity)
+	elif id in game.march.realm.lands.seats and game.march.realm.lands.seats[id].war: fill=Color("d64827",opacity)
 	var shade:=Color("18201f",opacity)
 	draw_circle(p,14,shade)
 	draw_circle(p,12,fill)

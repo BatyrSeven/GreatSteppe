@@ -103,7 +103,11 @@ func camel(variant: int) -> ArrayMesh:
 		beam(Vector3(.961,1.136,.14*side),Vector3(1.366,1.822,.113*side),.023,RED)
 	return mesh()
 
-func cart(royal: bool) -> ArrayMesh:
+const WAGON_POST:=Vector3(-1.,.68,-.70)
+func cart(royal: bool,post:=false) -> ArrayMesh:
+	if post:
+		turn(WAGON_POST,3.52,.049,.042,WOOD,10)
+		oval(WAGON_POST+Vector3.UP*3.555,Vector3(.082,.129,.082),GOLD)
 	box(Vector3(0,.65,0),Vector3(2.21,.19,1.78),WOOD)
 	for side in [-1,1]:
 		box(Vector3(1.47,.73,.53*side),Vector3(2.15,.096,.12),WOOD)

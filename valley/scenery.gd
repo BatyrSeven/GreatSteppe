@@ -159,7 +159,7 @@ func reserved(x: float,z: float) -> bool:
 		if s.id!="silk" and absf(x-s.x)<s.w+.47 and absf(z-s.z)<s.d+.4: return true
 	return false
 
-func pennant(root: Node3D, foot: Vector3, factor:=1., red:=false) -> void:
+func pennant(root: Node3D, foot: Vector3, factor:=1., red:=false,crest:=0) -> MeshInstance3D:
 	var fabric:=MeshInstance3D.new()
 	var cloth:=PlaneMesh.new()
 	cloth.size=Vector2(1.81,.98)*factor
@@ -170,9 +170,11 @@ func pennant(root: Node3D, foot: Vector3, factor:=1., red:=false) -> void:
 	mat.shader=preload("res://valley/silk.gdshader")
 	mat.set_shader_parameter("phase",foot.x)
 	mat.set_shader_parameter("ochre",red)
-	mat.set_shader_parameter("boztau",red)
+	mat.set_shader_parameter("boztau",red and not crest)
+	mat.set_shader_parameter("crest",crest)
 	cloth.material=mat
 	fabric.mesh=cloth
-	fabric.position=foot+Vector3(.905*factor,2.84 if factor==1. else 4.93,0)
 	fabric.rotation.y=-.34
+	fabric.position=foot+fabric.basis*Vector3(.905*factor,2.84 if factor==1. else 4.93,0)
 	root.add_child(fabric)
+	return fabric

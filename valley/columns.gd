@@ -44,8 +44,13 @@ static func group_size(u: Dictionary) -> int:
 	if not u.horse: return 6
 	return 5 if u.get("foot",0)>0 else 3
 
-static func clan_banner(u: Dictionary) -> bool:
-	return u.id>0 and not u.foreign and u.has("rows") and not u.rows.is_empty() and u.rows.all(func(row: Dictionary) -> bool: return row.get("clan",-1)==10)
+static func banner_id(u: Dictionary) -> int:
+	if u.id==0 or u.foreign or u.get("rows",[]).is_empty(): return 0
+	var site: int=u.rows[0].get("clan",-1)
+	if site!=10 and site not in March.World.KIN: return 0
+	for row: Dictionary in u.rows:
+		if row.get("clan",-1)!=site: return 0
+	return site
 
 func make(u: Dictionary) -> Node3D:
 	var group:=Node3D.new()
@@ -92,8 +97,9 @@ func make(u: Dictionary) -> Node3D:
 	var silk:=ShaderMaterial.new()
 	silk.shader=preload("res://valley/silk.gdshader")
 	silk.set_shader_parameter("ochre",u.foreign)
-	silk.set_shader_parameter("boztau",clan_banner(u))
-	group.set_meta("standard",[u.foreign,clan_banner(u)])
+	silk.set_shader_parameter("boztau",banner_id(u)==10)
+	silk.set_shader_parameter("crest",March.World.KIN.find(banner_id(u))+1)
+	group.set_meta("standard",[u.foreign,banner_id(u)])
 	silk.set_shader_parameter("phase",float(u.id))
 	cloth.material_override=silk
 	cloth.position=Vector3(1.013,3.52,0)
@@ -163,7 +169,7 @@ func refresh() -> void:
 			columns.erase(id)
 			facing.erase(id)
 	for u: Dictionary in sim.forces.values():
-		if u.id in columns and (group_size(u)+1!=columns[u.id].get_child_count() or columns[u.id].get_meta("standard")!=[u.foreign,clan_banner(u)]):
+		if u.id in columns and (group_size(u)+1!=columns[u.id].get_child_count() or columns[u.id].get_meta("standard")!=[u.foreign,banner_id(u)]):
 			columns[u.id].queue_free()
 			columns.erase(u.id)
 		if u.id not in columns: make(u)

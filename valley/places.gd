@@ -4,6 +4,9 @@ const Nomads=preload("res://valley/nomads.gd")
 const Caravan=preload("res://valley/caravan.gd")
 const World=preload("res://valley/geography.gd")
 var outposts: Dictionary={}
+var standards: Dictionary={}
+var travel_wheels: Dictionary={}
+var ink_key: Array=[]
 const FIRST:=6
 const CARAVAN:=11
 var caravan:=Caravan.new()
@@ -30,13 +33,13 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 				node.mesh=Nomads.new().camp(s.id=="horde")
 				if s.id=="tribe":
 					clan_tents=node.mesh
-					clan_cart=Nomads.new().cart(true)
+					clan_cart=Nomads.new().cart(true,true)
 					wheels.mesh=Nomads.new().axle()
 					wheels.material_override=clay
 					wheels.position.y=.57
 					node.add_child(wheels)
 				node.scale=Vector3.ONE*k
-				scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,s.id=="tribe")
+				standards[10 if s.id=="tribe" else 9]=scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,s.id=="tribe")
 			"silk":
 				node.free()
 				var animal:=clay.duplicate() as ShaderMaterial
@@ -60,7 +63,15 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		node.position=Vector3(data.x,data.y,data.z)
 		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
 		node.material_override=clay
-		if id in World.KIN: scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,true)
+		if id in World.KIN:
+			standards[id]=scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,true,World.KIN.find(id)+1)
+			var axle:=MeshInstance3D.new()
+			axle.mesh=wheels.mesh
+			axle.material_override=clay
+			axle.position.y=.57
+			axle.visible=false
+			node.add_child(axle)
+			travel_wheels[id]=axle
 		outposts[id]=node
 		add_child(node)
 	var boundaries:=PackedVector4Array()
@@ -120,7 +131,43 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 			nearest=dist
 	return hit
 
+func standard_at(id: int,moving: bool) -> void:
+	var flag: MeshInstance3D=standards[id]
+	flag.scale=Vector3.ONE*(.61 if moving else 1.)
+	var base:=Nomads.WAGON_POST if moving else Vector3(-1.8,0,-.67)
+	flag.position=base+flag.basis*Vector3(.905*1.72,4.56 if moving else 4.93,0.)
+
+func update_regions(r: Homes,field: RefCounted) -> void:
+	var key: Array=[]
+	for id: int in World.KIN:
+		var pos:=r.lands.center(id)
+		var tents: MeshInstance3D=outposts[id]
+		var data: Dictionary=specs[id-FIRST]
+		tents.position=Vector3(pos.x,World.info[id].h,pos.y)
+		tents.mesh=clan_tents
+		tents.rotation.y=0.
+		tents.scale=Vector3.ONE*.561
+		travel_wheels[id].visible=false
+		standard_at(id,false)
+		data.top=3.655
+		data.x=pos.x
+		data.y=tents.position.y
+		data.z=pos.y
+		data.title="Род "+World.info[id].title
+		data.approach=[pos.x,pos.y+6]
+	var colors:=PackedVector4Array()
+	for id: int in World.CAPITALS:
+		var seat: Dictionary=r.lands.seats[id]
+		var hue:=Color("28847c") if seat.attached else (Color("b72e1c") if seat.war else World.color(id))
+		var ink:=Vector4(hue.r,hue.g,hue.b,1. if seat.occupied else 0.)
+		colors.append(ink)
+		key.append(ink)
+	if ink_key!=key:
+		field.land.set_shader_parameter("allegiances",colors)
+		ink_key=key
+
 func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=false) -> void:
+	if r.lands.seats: update_regions(r,field)
 	var key:=[r.camp,r.packed,r.lost_camp,r.buildings.size(),r.clan.p,r.clan.zone,cart_moving]
 	if camp_key==key: return
 	var node:=models[3]
@@ -146,6 +193,7 @@ func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=fal
 	var other:=models[4]
 	other.mesh=clan_cart if moving else clan_tents
 	wheels.visible=moving
+	standard_at(10,moving)
 	other.scale=Vector3.ONE*(1. if moving else (.561 if home else .406))
 	var altitude: float=2.85 if home else field.altitude(c.p.x,c.p.y)
 	other.position=Vector3(c.p.x,altitude,c.p.y)
