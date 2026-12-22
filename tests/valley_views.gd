@@ -1162,6 +1162,62 @@ func patrol_check() -> void:
 	await shot("fallen")
 	print("Evasion by gift and defeat after ignoring a warning from the same save")
 
+func markets_check() -> void:
+	var m: Archives.March=demo.march
+	var win: Control=demo.budget_window
+	m.reset()
+	demo.sync()
+	key(KEY_F7)
+	if not verify(win.visible and win.contracts and win.markets.seats.size()==11,"View opportunities without a treaty"): return
+	await shot("partners")
+	key(KEY_ESCAPE)
+	for id: int in [12,18,24,27,31]:
+		var s: Dictionary=m.realm.lands.seats[id]
+		s.standing=40
+		s.known=true
+		m.realm.lands.act(m,id,"trade")
+	var foe:=m.spawn(Vector2(-68,0),100,0,true)
+	m.forces[foe].source=15
+	m.realm.lands.seats[15].known=true
+	m.realm.lands.act(m,15,"war")
+	demo.columns.refresh()
+	demo.orders.updated()
+	if not verify(demo.orders.blocked_partner==12,"Flag a disrupted contract"): return
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(win.visible and win.contracts and win.markets.active==12 and win.report.regional_trade==5,"Lost income by market"): return
+	await shot("ambush")
+	key(KEY_PAGEDOWN)
+	if not verify(win.markets.active==18,"Cycle through contracts"): return
+	if not tagged(win.panel,"leg",24): return
+	await shot("eastern-trade")
+	if not tagged(win.panel,"leg",12): return
+	button_in(win.panel,"На карте")
+	if not verify(not win.visible and demo.orders.contract==12 and demo.route_visible(),"Reveal the chosen route"): return
+	await shot("cut-road")
+	demo.orders.choose(1)
+	await create_timer(.35).timeout
+	var patrol: Vector2=demo.view.unproject_position(demo.field.point(-63,3))
+	click(patrol,MOUSE_BUTTON_RIGHT)
+	if not await until(func():return demo.columns.active<0,"Send the guard"): return
+	if not verify(m.forecast().trade==12 and not m.encounter and demo.orders.blocked_partner<0,"Protect three roads without triggering a fight"): return
+	key(KEY_F3)
+	button_in(win.panel,"Путь")
+	var button: Button
+	for child: Node in win.panel.find_children("*","Button",true,false):
+		if child.text.begins_with("Дальние рынки"): button=child
+	if not verify(is_instance_valid(button),"Link from the Silk Road account"): return
+	click(button.get_global_rect().get_center())
+	await shot("escort")
+	if not verify(win.contracts and win.markets.entries[12].guard==200 and win.report.regional_trade==12,"Compare irregular guard strength"): return
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	key(KEY_F7)
+	button_in(win.panel,"Итоги сезона")
+	await shot("contracts")
+	if not verify(win.previous and win.markets.entries[12].deliveries==1 and win.report.regional_trade==12,"Settled routes from previous report"): return
+	key(KEY_ESCAPE)
+	print("Protected the Talas road and reopened three of five treaties worth seven gold")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1210,6 +1266,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--patrol"):
 		await patrol_check()
 		print("Patrol captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--markets"):
+		await markets_check()
+		print("Markets captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

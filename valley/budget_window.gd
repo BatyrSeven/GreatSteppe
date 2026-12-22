@@ -11,6 +11,8 @@ const END:=HORIZONTAL_ALIGNMENT_RIGHT
 var game: Node
 var sim: March
 var panel: Panel
+var contracts:=false
+var markets:=preload("res://valley/market_panel.gd").new()
 var ranges:=false
 var survey:=preload("res://valley/range_panel.gd").new()
 var previous:=false
@@ -27,6 +29,7 @@ func setup(root: Node,state: March) -> void:
 	game=root
 	sim=state
 	survey.setup(self)
+	markets.setup(self)
 	theme=game.skin
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
@@ -44,10 +47,21 @@ func open() -> void:
 	sheet=0
 	select_tab(false)
 
+func open_markets(id: int=-1) -> void:
+	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
+	if not visible: open()
+	if not visible: return
+	contracts=true
+	ranges=false
+	fair=false
+	road=false
+	markets.start(previous,id)
+
 func plan_ranges() -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
 	if not visible: open()
 	if not visible: return
+	contracts=false
 	ranges=true
 	fair=false
 	road=false
@@ -67,6 +81,7 @@ func close() -> void:
 
 func select_tab(history: bool,market:=false,freight:=false) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	contracts=false
 	ranges=false
 	if fair!=market or previous!=history or road!=freight: sheet=0
 	fair=market
@@ -79,7 +94,8 @@ func _input(event: InputEvent) -> void:
 	if not visible or fair or road or not event is InputEventKey or not event.pressed: return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		var direction: int=-1 if event.keycode==KEY_PAGEUP else 1
-		if ranges: survey.change(survey.area+direction)
+		if contracts: markets.move(direction)
+		elif ranges: survey.change(survey.area+direction)
 		else: roster.scroll_vertical+=direction*90
 		get_viewport().set_input_as_handled()
 
@@ -93,6 +109,9 @@ func layout() -> void:
 	shown=report.sites.slice(sheet*3,sheet*3+3)
 	var height: int=H if not fair else 333+166*shown.size()
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
+	if contracts:
+		markets.layout()
+		return
 	if ranges:
 		survey.layout()
 		return
@@ -146,9 +165,10 @@ func route_row(box: Panel,index: int,title: String,amount: int) -> void:
 func show_road() -> void:
 	var f: Dictionary=report.freight
 	var strip: Panel=game.panel(panel,24,196,W-48,145,game.DARK,game.DIM,6)
-	game.label(strip,"Великий шёлковый путь",18,6,470,39,22,game.GOLD,game.bold)
+	game.label(strip,"Великий шёлковый путь",18,6,335,39,22,game.GOLD,game.bold)
+	game.button(strip,"Дальние рынки   ·   F7",372,5,294,41,open_markets,"trade","active")
 	var state: String=f.reason if not f.open else ("Рейс завершён" if previous else "Путь открыт")
-	game.label(strip,state,530,9,490,31,18,game.GREEN if f.open else game.RED,game.strong,END)
+	game.label(strip,state,679,9,341,31,18,game.GREEN if f.open else game.RED,game.strong,END)
 	var stopped: int=["Нет дороги","Мост перекрыт","Рынок занят","Перевал перекрыт"].find(f.reason)
 	for i in 4:
 		var x:=130+260*i

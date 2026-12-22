@@ -334,6 +334,7 @@ func site(id: int) -> void:
 	draw_string(font,rect.position+Vector2(0,23 if primary else 22),name_text,HORIZONTAL_ALIGNMENT_CENTER,width,fs,Color("fff0cb",fade))
 
 func _draw() -> void:
+	game.orders.draw_commerce(self)
 	var w:=size.x
 	var h:=size.y
 	shapes.assign([Rect2(0,10,w,79),Rect2(0,h-81,w,81)])

@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+partners (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 746
+ambush (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 815
+eastern-trade (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 813
+cut-road (1280, 720) labels [9, 11, 10, 12, 13, 14] draws 581
+escort (1280, 720) labels [9, 11, 10] draws 753
+contracts (1280, 720) labels [9, 11, 10] draws 701
+Protected the Talas road and reopened three of five treaties worth seven gold
+Markets captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+partners (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 746
+ambush (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 815
+eastern-trade (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 813
+cut-road (1920, 1080) labels [9, 11, 10, 12, 13, 14] draws 581
+escort (1920, 1080) labels [9, 11, 10] draws 753
+contracts (1920, 1080) labels [9, 11, 10] draws 701
+Protected the Talas road and reopened three of five treaties worth seven gold
+Markets captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+partners (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 781
+ambush (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 850
+eastern-trade (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 848
+cut-road (2560, 1080) labels [9, 11, 7, 10, 12, 13, 14, 33, 0, 2] draws 671
+escort (2560, 1080) labels [9, 11, 7, 10, 13, 14, 0, 2] draws 846
+contracts (2560, 1080) labels [9, 11, 7, 10, 13, 14, 0, 2] draws 794
+Protected the Talas road and reopened three of five treaties worth seven gold
+Markets captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+partners (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 746
+ambush (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 815
+eastern-trade (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 813
+cut-road (3840, 2160) labels [9, 11, 10, 12, 13, 14] draws 581
+escort (3840, 2160) labels [9, 11, 10] draws 753
+contracts (3840, 2160) labels [9, 11, 10] draws 701
+Protected the Talas road and reopened three of five treaties worth seven gold
+Markets captures complete, failed false

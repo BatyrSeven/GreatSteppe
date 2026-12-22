@@ -337,7 +337,9 @@ func zoom_view(k: float) -> void:
 func option(i: int) -> void:
 	match i:
 		0: edges=2 if borders_visible() else 1
-		1: route_mode=2 if route_visible() else 1
+		1:
+			route_mode=2 if route_visible() else 1
+			orders.contract=-1
 		2: map_text.show_names=not map_text.show_names
 	sync()
 
@@ -372,7 +374,7 @@ func toggle_help(is_menu:=false) -> void:
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
 		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
-		["Пробел","Пропустить ходы соседей"]]
+		["Пробел  /  F7","Пропуск  /  Дальние рынки"]]
 	for j in rows.size():
 		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
 		label(help,rows[j][1],212,108+j*26,288,28,16)
@@ -410,7 +412,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key in [KEY_ESCAPE,KEY_F4]: court_window.close()
 			return
 		if budget_window.visible:
-			if key==KEY_V and not budget_window.ranges: budget_window.plan_ranges()
+			if key==KEY_F7 and not budget_window.contracts: budget_window.open_markets()
+			elif key==KEY_F7 and budget_window.contracts: budget_window.close()
+			elif key==KEY_F3 and budget_window.contracts: budget_window.select_tab(false)
+			elif key==KEY_V and not budget_window.ranges: budget_window.plan_ranges()
 			elif key in [KEY_ESCAPE,KEY_F3,KEY_V]: budget_window.close()
 			return
 		if command_window.visible:
@@ -425,6 +430,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F6: land_window.open()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_F7:
+				budget_window.open_markets()
+				return
 			if key==KEY_V:
 				budget_window.plan_ranges()
 				return

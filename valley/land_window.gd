@@ -315,7 +315,10 @@ func decisions() -> void:
 			actions.append("oath")
 		if March.Homes.Grazing.linked.has(active): actions.append("graze")
 		actions.append("war")
-		if s.trade: caption="Караваны   ·   +%d за сезон   /   Поставок %d"%[land.trade_due(sim,active),s.deliveries]
+		if s.trade:
+			var route:=land.markets.quote(sim,active)
+			if route.amount: caption="Рынок   ·   %s     /     +%d за сезон     /     Поставок %d"%[Frontier.Markets.name_of(route.hub),route.amount,s.deliveries]
+			else: caption=route.why+"     /     Нет дохода     ·     F3"
 		elif kin: caption="Для присяги нужны отношения 55 и авторитет 50"
 	game.label(panel,caption,388,412,735,32,17,game.GOLD,game.strong)
 	for i in actions.size():

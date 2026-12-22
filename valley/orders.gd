@@ -28,6 +28,9 @@ var warning:=""
 var exit_line:=PackedVector2Array()
 var delivering:=false
 var border_warning:=false
+var contract:=-1
+var blocked_partner:=-1
+var market_lines: Array=[]
 var raid_alert:=-1
 var lease_alert:=-1
 var land_alert:=-1
@@ -110,12 +113,20 @@ func open_alert() -> void:
 	elif border_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(1)
+	elif blocked_partner>=0: game.budget_window.open_markets(blocked_partner)
 	else: game.budget_window.open()
 
 func refresh_alert(q: Dictionary) -> void:
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1
+	market_lines=q.get("links",[])
+	blocked_partner=-1
+	var focus_alive:=false
+	for shipment: Dictionary in market_lines:
+		if shipment.id==contract: focus_alive=true
+		if shipment.why and blocked_partner<0: blocked_partner=shipment.id
+	if not focus_alive: contract=-1
 	if sim.rivals.warning>=0: risks.append("Угроза набега · F2")
 	if sim.passage and sim.accords.status!=March.Treaties.VASSAL and sim.accords.remaining(sim.season)==1:
 		risks.append("Истекает проход · F2")
@@ -125,6 +136,8 @@ func refresh_alert(q: Dictionary) -> void:
 			break
 	border_warning=not risks.is_empty() and not q.crisis
 	if not q.freight.open: risks.append(q.freight.reason)
+	if blocked_partner>=0 and not q.crisis: risks.append("Нет поставки · F7")
+	if q.crisis: blocked_partner=-1
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
 		if s.shortage: risks.append("Нет еды · "+s.title)
@@ -150,7 +163,7 @@ func refresh_alert(q: Dictionary) -> void:
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
 		alert.add_theme_color_override("font_color",game.RED if q.crisis or land_alert>=0 or raid_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
@@ -680,6 +693,23 @@ func destination_pin() -> void:
 	draw_line(pin,pin-Vector2(0.,31.),game.DEEP,4.,true)
 	draw_line(pin,pin-Vector2(0.,31.),game.GOLD,2.,true)
 	draw_colored_polygon([pin-Vector2(0,31),pin+Vector2(19,-25),pin-Vector2(0,19)],game.GOLD)
+
+func draw_commerce(canvas: Control) -> void:
+	if game.route_mode!=1 or aiming or game.diplomacy.visible: return
+	for leg: Dictionary in market_lines:
+		if contract>=0 and contract!=leg.id: continue
+		if leg.line.size()<2: continue
+		var points:=PackedVector2Array()
+		for p: Vector2 in leg.line: points.append(project(p))
+		var tint: Color=game.RED if leg.why else game.GOLD
+		var thickness:=3.1 if contract>=0 else 1.6
+		canvas.draw_polyline(points,Color("142522cf"),thickness+2.8,true)
+		canvas.draw_polyline(points,Color(tint,.87),thickness,true)
+		if leg.why or leg.enemy:
+			var p:=project(leg.where)
+			canvas.draw_circle(p,13.,game.DEEP,true,-1,true)
+			canvas.draw_line(p-Vector2.ONE*6,p+Vector2.ONE*6,tint,3.,true)
+			canvas.draw_line(p+Vector2(6,-6),p+Vector2(-6,6),tint,3.,true)
 
 func _draw() -> void:
 	destination_pin()
