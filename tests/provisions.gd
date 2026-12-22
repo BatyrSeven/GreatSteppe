@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[priority,limits,danger,relief,persist,years]
+	var scenarios: Array[Callable]=[priority,limits,danger,relief,persist,years,reserves,relocation]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -154,4 +154,64 @@ func years() -> bool:
 	expect(hunger==0 and spend>0 and m.total()==800 and m.season==200,"Fifty years without a supply collapse")
 	expect(r.population[CAMP]==5250 and r.population[Homes.CITY]<=4000,"No exponential growth")
 	print("50 years, seed 948. Gold ",r.gold,", purchased ",spend," gold, herd ",r.livestock[CAMP],", households ",r.population[CAMP],", strength ",m.total(),", crises ",hunger)
+	return true
+
+func reserves() -> bool:
+	var r:=m.realm
+	expect(not Provisions.change_target(m),"Manual trade has no standing target")
+	r.provision=24
+	r.livestock[CAMP]=800
+	for wanted: int in [1,4,8,0]:
+		expect(Provisions.change_target(m) and r.stockpile==wanted,"Cycle through actual stockpile options")
+		var q:=m.forecast()
+		expect(q.has("purchase_cost")==bool(wanted>=4) and not q.crisis,"Preemptive purchase at "+str(wanted))
+	r.stockpile=8
+	var saved:=State.capture(m)
+	expect(State.restore(m,saved) and m.realm.stockpile==8,"Persistent target")
+	saved.centres.stockpile=99
+	expect(not State.valid(saved),"Reject invalid target")
+	r=m.realm
+	r.provision=0
+	r.clan.joined=true
+	r.clan.contact=true
+	r.clan.loyalty=65
+	r.livestock[10]=0
+	r.gold=12+m.forecast().upkeep-m.forecast().income
+	var q:=m.forecast()
+	expect(q.sites[1].purchase==500 and not q.sites[0].has("purchase"),"A small real shortage takes priority over a large reserve")
+	expect(q.sites[0].no_purchase.contains("золота"),"Budget explained")
+	r.gold=145
+	expect(m.exchange(CAMP,false) and not m.forecast().sites[0].has("purchase"),"No repurchase after direct sale")
+	return true
+
+func relocation() -> bool:
+	const Archives=preload("res://valley/archives.gd")
+	var path:=OS.get_environment("GREAT_STEPPE_FIXTURES")
+	if not path: path="res://tests/fixtures"
+	var old:=Archives.read_one(path.path_join("valley-v11.json"))
+	var seasons: Array=[]
+	for target: int in Provisions.TARGETS:
+		if not old.has("state") or not State.restore(m,old.state): return false
+		var r:=m.realm
+		r.stockpile=target
+		var cost:=0
+		for t in range(m.season,200):
+			m.end_season()
+			if m.encounter or m.realm.defeated or m.season!=t+1: return false
+			cost+=m.previous_budget.get("purchase_cost",0)
+			if m.ambitions.pending: m.ambitions.continue_reign()
+			if m.court.pending and not m.court.elect(m,m.court.ranking(m).front().id): return false
+		expect(m.ambitions.hunger==0 and m.total()==1200 and State.valid(State.capture(m)),"Healthy long-term settlement")
+		var camp: int=r.livestock[CAMP]
+		var city: int=r.livestock[6]
+		var gold:=r.gold
+		if not m.pack(): return false
+		var length:=0
+		for t in 10:
+			m.end_season()
+			if m.previous_budget.crisis: break
+			length+=1
+		seasons.append(length)
+		print("Reserve ",target,"   seed 0 from t=13 to t=200, gold ",gold,", spent ",cost,", camp ",camp,", city ",city,", supplied seasons after packing ",length)
+	expect(seasons==[1,2,5,7],"Travel time includes cattle lost to frost")
 	return true

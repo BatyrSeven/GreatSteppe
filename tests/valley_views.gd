@@ -1295,7 +1295,20 @@ func provisions_check() -> void:
 	if not tagged(win.panel,"supply",true): return
 	if not verify(m.realm.provision==-1 and win.report.crisis,"Cancel standing order before the season ends"): return
 	key(KEY_ESCAPE)
-	print("Starvation, standing order, recovery and settlement across three households")
+	m.reset()
+	m.realm.livestock[9]=800
+	demo.orders.updated()
+	key(KEY_F3)
+	button_in(win.panel,"Ярмарка")
+	if not tagged(win.panel,"supply",true): return
+	if not tagged(win.panel,"stock",true) or not tagged(win.panel,"stock",true): return
+	if not verify(m.realm.stockpile==4 and win.report.purchase_cost==12,"Prepare an annual reserve before hunger sets in"): return
+	await shot("reserve")
+	var next: Dictionary=win.report
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if not verify(m.previous_budget==next,"Real reserve purchased for the shown price"): return
+	print("Starvation, standing order, recovery, settlement across three households and advance reserve")
 
 func occupation_check() -> void:
 	var m: Archives.March=demo.march

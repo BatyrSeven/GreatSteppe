@@ -2,47 +2,51 @@ Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
 
 Shu valley loaded V5.0 3072 intervals
-famine (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-provision (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-planned (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-receipt (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 795
-stock (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 809
-three (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-Starvation, standing order, recovery and settlement across three households
+famine (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+provision (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+planned (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+receipt (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 798
+stock (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 812
+three (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+reserve (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 727
+Starvation, standing order, recovery, settlement across three households and advance reserve
 Provisions captures complete, failed false
 Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
 
 Shu valley loaded V5.0 3072 intervals
-famine (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-provision (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-planned (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-receipt (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 795
-stock (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 809
-three (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-Starvation, standing order, recovery and settlement across three households
+famine (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+provision (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+planned (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+receipt (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 798
+stock (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 812
+three (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+reserve (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 727
+Starvation, standing order, recovery, settlement across three households and advance reserve
 Provisions captures complete, failed false
 Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
 
 Shu valley loaded V5.0 3072 intervals
-famine (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 828
-provision (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 758
-planned (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 828
-receipt (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 830
-stock (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 844
-three (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 758
-Starvation, standing order, recovery and settlement across three households
+famine (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 831
+provision (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 763
+planned (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 831
+receipt (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 833
+stock (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 847
+three (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 763
+reserve (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 762
+Starvation, standing order, recovery, settlement across three households and advance reserve
 Provisions captures complete, failed false
 Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
 OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
 
 Shu valley loaded V5.0 3072 intervals
-famine (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-provision (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-planned (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 793
-receipt (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 795
-stock (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 809
-three (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 723
-Starvation, standing order, recovery and settlement across three households
+famine (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+provision (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+planned (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 796
+receipt (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 798
+stock (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 812
+three (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 728
+reserve (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 727
+Starvation, standing order, recovery, settlement across three households and advance reserve
 Provisions captures complete, failed false

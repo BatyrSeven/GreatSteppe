@@ -218,25 +218,39 @@ func cycle_provision() -> void:
 	select_tab(false,true)
 	panel.get_node("Provision").grab_focus()
 
+func cycle_stock() -> void:
+	if not fair or not visible or not Provisions.change_target(sim): return
+	game.sync()
+	select_tab(false,true)
+	panel.get_node("Stock").grab_focus()
+
 func show_fair(height: int) -> void:
 	var mode:=sim.realm.provision
-	var hint:="Сменить правило для всех хозяйств. Для ставки нужны мир и стоянка у тракта. После выплаты жалованья при нехватке еды покупают по 500 голов за 12 золота. Сначала помогают тем, кому не хватает больше всего."
-	game.label(panel,"При нехватке еды",25,192,225,38,21,game.MILK,game.bold)
-	var option: Button=game.button(panel,Provisions.title(mode),254,190,268,42,cycle_provision,"herd","flat" if mode<0 else "active",hint)
+	var target:=sim.realm.stockpile
+	var hint:="После жалованья казначей может купить каждому хозяйству 500 голов за 12 золота. Первыми помощь получат голодающие. Для ставки нужны мир и стоянка у тракта."
+	game.label(panel,"Снабжение",25,192,142,38,20,game.MILK,game.bold)
+	var option: Button=game.button(panel,Provisions.title(mode),168,190,256,42,cycle_provision,"herd","flat" if mode<0 else "active",hint)
 	option.name="Provision"
 	option.set_meta("supply",true)
-	var decision: String="Смените правило для автоматической закупки."
+	var rule: String="Сначала разрешите казначейству покупки." if mode<0 else "Запас после расходов сезона. Считаем по нынешнему расходу каждого хозяйства. На восполнение может уйти несколько сезонов. Переезд и закрытие пути мешают закупке."
+	var target_btn: Button=game.button(panel,Provisions.preference(target),435,190,243,42,cycle_stock,"","active" if mode>=0 and target else "flat",rule,mode<0)
+	target_btn.name="Stock"
+	target_btn.set_meta("stock",true)
+	var decision: String="Закупки казначея отключены."
 	if mode>=0:
-		decision="После жалованья   ·   500 голов за 12 золота"
-		if report.has("purchase_cost"): decision="К концу сезона закупки обойдутся в %d золота."%report.purchase_cost
-	game.label(panel,decision,530,193,533,36,17,game.GREEN if mode>=0 else game.MUTED,game.sans,END)
+		decision="500 голов за 12 золота"
+		if report.has("purchase_cost"): decision="В этом сезоне   −%d золота"%report.purchase_cost
+	game.label(panel,decision,688,193,W-715,36,17,game.GREEN if mode>=0 else game.MUTED,game.sans,END)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var box: Panel=game.panel(panel,24,242+166*i,W-48,151,game.DARK,game.DIM,6)
 		game.icon(box,"city" if site.id==March.Homes.CITY or site.id in March.World.CAPITALS else "tent",18,18,37)
 		game.label(box,short_name(site) if site.get("held",false) else site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
-		game.label(box,"Сейчас   "+game.num(herd)+" голов",21,59,302,32,18,game.TEXT,game.strong)
+		var stock_text: String="Сейчас   "+game.num(herd)+" голов"
+		if target and mode>=0 and not site.get("held",false):
+			stock_text="Стадо %s   ·   цель %s"%[game.num(herd),game.num(Provisions.demand(site)*target)]
+		game.label(box,stock_text,21,59,302,32,17,game.TEXT,game.strong)
 		var end_text: String="К концу сезона   "+game.num(site.herd)
 		if site.has("purchase"): end_text+="   ·   закупка +500"
 		if site.has("no_purchase"): end_text=site.no_purchase

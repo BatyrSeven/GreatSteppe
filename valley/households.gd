@@ -24,6 +24,7 @@ const GRAZING_FEE:=8
 const WINTER_CAMP:=Grazing.WINTER_CAMP
 var last_fair: Dictionary={}
 var provision:=-1
+var stockpile:=0
 var exchange_gold:=0
 var rent_paid:=0
 var grazing_until:=-1

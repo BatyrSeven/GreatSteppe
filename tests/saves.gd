@@ -301,6 +301,12 @@ func fixture() -> bool:
 	expect(m.ambitions.began==1 and m.ambitions.earned.is_empty() and m.petitions.follow.id=="return","No invented earlier credit")
 	for i in 3: m.end_season()
 	expect(m.petitions.answer(m,"return",4,"herd") and m.petitions.history.size()==2,"Honour the existing pledge after conversion")
+	entry=Archive.read_one(path.get_base_dir().path_join("valley-v11.json"))
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v11 fixture")
+	if not entry.has("state"): return false
+	expect(m.ambitions.streak==7 and m.realm.stockpile==0 and m.realm.provision==0,"Keep emergency spending and the seven seasons already earned")
+	m.end_season()
+	expect(m.ambitions.pending==2 and m.ambitions.earned[2].season==14,"Complete the eighth season after conversion")
 	return true
 
 func cleanup() -> void:
