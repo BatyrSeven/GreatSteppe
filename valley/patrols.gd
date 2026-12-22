@@ -5,6 +5,7 @@ const World=preload("res://valley/geography.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
 const Commanders=preload("res://valley/commanders.gd")
+const Markets=preload("res://valley/markets.gd")
 const TRADER:=0
 const ENVOY:=1
 const PROTECTOR:=2
@@ -175,6 +176,32 @@ static func watch(m: RefCounted,s: Dictionary) -> Vector2:
 	if s.motive==PROTECTOR: return gate+Vector2(0,3)
 	return World.approach(s.id+1+(floori((m.season+s.id)*.5)%2 if s.motive==TRADER else 0))
 
+# A ruler already at war can interdict a nearby caravan. Prefer a junction
+# over a single target. Do not pursue a route that has adequate protection.
+static func blockade(m: RefCounted,s: Dictionary,u: Dictionary,reach: float) -> Dictionary:
+	var markets: Markets=m.realm.lands.markets
+	var links:=markets.manifest(m)
+	var anchor: Vector2=m.realm.lands.gate(s.id)
+	var best:=-INF
+	var pick:={}
+	var size: int=m.number(u)
+	for leg: Dictionary in links:
+		if not leg.line or (leg.why and leg.blocked_by!=u.id): continue
+		var p:=Markets.nearest(anchor,leg.line)
+		var d:=p.distance_to(anchor)
+		if d>reach or m.transit.reason(p): continue
+		if Markets.defenders(m,p)>=size: continue
+		var prize:=0
+		for other: Dictionary in links:
+			if not other.line or (other.why and other.blocked_by!=u.id): continue
+			if p.distance_to(Markets.nearest(p,other.line))<=Markets.RISK_RADIUS: prize+=other.face
+		var score: float=prize*20.-d*.6-u.p.distance_to(p)*.3
+		if score>best:
+			best=score
+			pick={"goal":p,"text":"Дозор перехватывает караваны. "+Markets.name_of(leg.id)+".",
+				"unit":-1,"seat":-1,"recall":false}
+	return pick
+
 static func target(m: RefCounted,s: Dictionary,u: Dictionary) -> Dictionary:
 	var gate: Vector2=m.realm.lands.gate(s.id)
 	var intent:={"goal":gate,"text":"Дозор возвращается к своим.","unit":-1,"seat":-1,"recall":true}
@@ -219,6 +246,9 @@ static func target(m: RefCounted,s: Dictionary,u: Dictionary) -> Dictionary:
 			intent.seat=id
 			intent.goal=p
 			intent.text="Поход на владение хана. "+title(id)+"."
+	if intent.unit<0 and intent.seat<0 and s.motive in [TRADER,CONQUEROR]:
+		var order:=blockade(m,s,u,reach)
+		if order: return order
 	return intent
 
 static func title(id: int) -> String:

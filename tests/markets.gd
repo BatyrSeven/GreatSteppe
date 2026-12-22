@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[profits,detours,archive,repeated,traffic]
+	var scenarios: Array[Callable]=[profits,detours,archive,repeated,traffic,interdiction]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -162,4 +162,34 @@ func traffic() -> bool:
 	print("11 treaties / 16 end turns, ms ",times)
 	for income: int in incomes: expect(income==28,"Stable revenue across the four pastures")
 	expect(m.season==16 and State.valid(State.capture(m)),"Trade and patrols after four years")
+	return true
+
+func interdiction() -> bool:
+	m.campaign(7788)
+	m.rivals.start(March.Neighbours.ENVOY,March.Neighbours.PROTECTOR)
+	var land:=m.realm.lands
+	for id: int in [18,21,31]:
+		var s: Dictionary=land.seats[id]
+		s.known=true
+		s.standing=48
+		land.act(m,id,"trade")
+	var seat:Dictionary=land.seats[12]
+	seat.motive=March.Patrols.TRADER
+	expect(land.act(m,12,"war"),"Open war with Taraz alone")
+	expect(m.forecast().regional_trade==9,"Three valuable routes")
+	for i in 4: m.end_season()
+	var patrol:=March.Patrols.field(m,12)
+	if not patrol: return false
+	var report:=m.previous_budget
+	expect(report.regional_trade==2 and report.links[0].blocked_by==patrol.id and report.links[1].blocked_by==patrol.id,"Taraz chose the higher-value unguarded fork")
+	expect(report.links[2].amount==2 and not m.war,"Leave the third cargo and local trade alone")
+	var fired:=m.spawn(patrol.p+Vector2(4.,4.),300,0,false)
+	expect(m.forecast().regional_trade==9,"Send a stronger escort")
+	var changed:=March.Patrols.target(m,seat,patrol)
+	expect(changed.goal.distance_to(patrol.p)>9. and changed.unit<0,"Reroute away from the large guard")
+	m.forces.erase(fired)
+	seat.motive=March.Patrols.PROTECTOR
+	expect(March.Patrols.target(m,seat,patrol).goal==land.gate(12),"A defender would stay at home")
+	expect(land.act(m,12,"peace") and m.forecast().regional_trade==9,"Peace ends the embargo")
+	expect(State.valid(State.capture(m)),"Trade ledger after a war")
 	return true

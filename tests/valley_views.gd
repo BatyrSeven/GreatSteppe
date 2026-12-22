@@ -1217,6 +1217,35 @@ func markets_check() -> void:
 	if not verify(win.previous and win.markets.entries[12].deliveries==1 and win.report.regional_trade==12,"Settled routes from previous report"): return
 	key(KEY_ESCAPE)
 	print("Protected the Talas road and reopened three of five treaties worth seven gold")
+	m.campaign(7788)
+	m.rivals.start(m.Neighbours.ENVOY,m.Neighbours.PROTECTOR)
+	var land:=m.realm.lands
+	for id: int in [18,21,31]:
+		var s: Dictionary=land.seats[id]
+		s.known=true
+		s.standing=48
+		land.act(m,id,"trade")
+	var seat:Dictionary=land.seats[12]
+	seat.motive=m.Patrols.TRADER
+	land.act(m,12,"war")
+	demo.columns.refresh()
+	demo.home_view()
+	demo.orders.updated()
+	for t in 4:
+		key(KEY_T)
+		key(KEY_SPACE)
+		if not verify(m.season==t+1,"Let the district muster"): return
+	if not verify(demo.orders.blocked_partner==18 and m.previous_budget.regional_trade==2,"Enemy chose the crossroads on its own"): return
+	key(KEY_F7)
+	button_in(win.panel,"Итоги сезона")
+	await shot("blockade")
+	button_in(win.panel,"К прогнозу")
+	button_in(win.panel,"Переговоры")
+	if not tagged(demo.land_window.panel,"land",12): return
+	if not tagged(demo.land_window.panel,"treaty","peace"): return
+	key(KEY_ESCAPE)
+	if not verify(not seat.war and m.forecast().regional_trade==9,"Peace via the council ends the blockade"): return
+	print("Autonomous regional interdiction and recovery by treaty")
 
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
