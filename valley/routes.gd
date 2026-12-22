@@ -183,6 +183,10 @@ func expand_to(target: int) -> void:
 func crossing_target(bank_pair: Array) -> Vector2:
 	var a: Vector2=bank_pair[0]
 	var b: Vector2=bank_pair[1]
+	if accelerated and source.distance_to(a)>45.:
+		var near:=plan(a)
+		var far:=plan(b)
+		return b if near.get("full_cost",INF)<=far.get("full_cost",INF) else a
 	expand_to(cell(a))
 	expand_to(cell(b))
 	return b if price[cell(a)]<=price[cell(b)] else a

@@ -172,6 +172,8 @@ func choose(id: int,focus:=false) -> void:
 	sim.choose(id)
 	figures.refresh()
 	updated()
+	if not focus and game.view.zoom_goal>=380. and game.view.goal.length()<24.:
+		game.view.goal=game.overview_center()
 	if focus:
 		var p: Vector2=sim.forces[id].p
 		game.view.preset(1)
@@ -444,10 +446,14 @@ func intent(pos: Vector2) -> Dictionary:
 		var pasture: Vector3=game.map_text.world(site)
 		point=Vector2(pasture.x,pasture.z)
 	if site==CAMP: point=sim.realm.rally
+	elif site>=Places.World.SPAN:
+		var span: Dictionary=Places.World.crossings[site-Places.World.SPAN]
+		point=sim.nav.crossing_target([span.a,span.b])
+		approach="Через брод" if span.ford else "Через мост"
 	elif site>=Places.FIRST:
 		var entry: Array=game.field.sites[site-Places.FIRST].approach
 		point=Vector2(entry[0],entry[1])
-		approach="К воротам" if site==6 else ("К кочевью" if site==10 else "К деревне")
+		approach="К воротам" if site==6 or site in Places.World.CAPITALS else ("К кочевью" if site==10 or site in Places.World.KIN else "К деревне")
 	return {"p":point,"join":-1 if id==0 else id,"back":site==CAMP or id==0,"approach":approach,"target":site}
 
 func click(pos: Vector2) -> void:

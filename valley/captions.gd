@@ -1,6 +1,7 @@
 extends Control
 
 const Places=preload("res://valley/places.gd")
+const World=Places.World
 const March=preload("res://valley/march.gd")
 const Homes=March.Homes
 const Sites := [
@@ -16,6 +17,7 @@ var selected: int=-1
 var hovered: int=-1
 var show_names:=true
 var targets: Dictionary={}
+var badges: Dictionary={}
 var shapes: Array[Rect2]=[]
 var alpha: Array[float]=[1.,1.,1.,0.,0.,0.]
 var plaque:=StyleBoxFlat.new()
@@ -35,12 +37,16 @@ func world(id: int) -> Vector3:
 
 func locate(pos: Vector2) -> int:
 	if show_names:
+		for index: int in badges:
+			if badges[index].has_point(pos): return index
 		for index: int in targets:
 			if targets[index].has_point(pos): return index
 	var settlement: int=game.places.pick(game.view,pos)
 	if settlement!=-1: return settlement
 	for index in 3:
 		if game.view.unproject_position(world(index)).distance_to(pos)<20: return index
+	for index in range(World.SPAN,World.LAST+1):
+		if game.view.unproject_position(world(index)).distance_to(pos)<16: return index
 	return -1
 
 # A rotation or a zoom only moves labels. Recalculate once per change of orders,
@@ -63,7 +69,9 @@ func _process(dt: float) -> void:
 			if point.distance_to(get_local_mouse_position())<72. or (targets.has(i) and targets[i].has_point(get_local_mouse_position())): hovered=i
 	for i in alpha.size():
 		var amount: float=1.0 if i<3 else 0.
-		if i>=Places.FIRST: amount=1. if i==6 or i==9 else 1.-smoothstep(130.,196.,game.view.scale_height)
+		if i>=Places.FIRST: amount=1. if i in [6,9,10] else 1.-smoothstep(130.,196.,game.view.scale_height)
+		if i in World.CAPITALS or i in World.KIN: amount=1.
+		if i>=World.SPAN: amount=1.-smoothstep(104.,170.,game.view.scale_height)
 		if i==selected or i==hovered or (i in [3,4,5] and comparing): amount=1.
 		elif i<3:
 			amount*=1.-.12*game.atlas
@@ -210,6 +218,65 @@ func area(caption: String, p: Vector3, fs: int, opacity: float, color: Color, id
 	draw_string_outline(font,baseline,caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,5,rim)
 	draw_string(font,baseline,caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,Color(color,opacity))
 
+func emblem(p: Vector2,id: int,opacity: float) -> void:
+	var ochre:=Color("fce4ae",opacity)
+	var fill:=Color(World.color(id),opacity)
+	var shade:=Color("18201f",opacity)
+	draw_circle(p,14,shade)
+	draw_circle(p,12,fill)
+	draw_arc(p,12,0,TAU,32,ochre,1.3,true)
+	if id in World.CAPITALS or id==6:
+		draw_rect(Rect2(p+Vector2(-8,-2),Vector2(16,8)),ochre)
+		for side in [-1,1]:
+			draw_rect(Rect2(p+Vector2(6*side-2,-6),Vector2(4,9)),ochre)
+			draw_rect(Rect2(p+Vector2(6*side-1,-7),Vector2(2,2)),fill)
+		if id in [6,15,21]:
+			draw_circle(p+Vector2(0,-3),3.6,ochre)
+			draw_line(p+Vector2(0,-7),p+Vector2(0,-9),ochre,1.3,true)
+		else:
+			draw_rect(Rect2(p+Vector2(-2,-5),Vector2(4,4)),ochre)
+		draw_circle(p+Vector2(0,2),2.4,shade)
+		draw_rect(Rect2(p+Vector2(-2,2),Vector2(4,4)),shade)
+	else:
+		draw_colored_polygon([p+Vector2(-9,-1),p+Vector2(0,-7),p+Vector2(9,-1)],ochre)
+		draw_rect(Rect2(p+Vector2(-8,0),Vector2(16,6)),ochre)
+		draw_rect(Rect2(p+Vector2(-2,1),Vector2(4,5)),shade)
+		draw_line(p+Vector2(-3,-7),p+Vector2(3,-7),ochre,2.,true)
+
+func overview_site(id: int,at: Vector2,name_text: String) -> void:
+	var fade:=alpha[id]
+	var font: Font=game.bold
+	var fs:=17
+	var width:=ceilf(font.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)+21.
+	var seat:=Rect2(at-Vector2.ONE*14.,Vector2.ONE*28.)
+	var ink:=Color("182220",fade)
+	var border:=Color("fff0c9",fade)
+	if not clear_at(seat):
+		var shifted:=false
+		for off in [Vector2(0,31),Vector2(-31,0),Vector2(31,0),Vector2(0,-31),Vector2(0,50),Vector2(-47,-20),Vector2(47,20)]:
+			seat.position=at+off-Vector2.ONE*14.
+			if not clear_at(seat): continue
+			draw_line(at,seat.get_center(),ink,1.7,true)
+			at=seat.get_center()
+			shifted=true
+			break
+		if not shifted: return
+	badges[id]=seat
+	targets[id]=seat
+	emblem(at,id,fade)
+	for shift in [Vector2(-width*.5,-48),Vector2(-width*.5,20),Vector2(23,-13),Vector2(-width-23,-13)]:
+		var rect:=Rect2((at+shift).round(),Vector2(width,27))
+		if not clear_at(rect): continue
+		# The leader line links a label with its shield in crowded valleys.
+		var cursor:=at.clamp(rect.position,rect.end)
+		draw_line(at+at.direction_to(cursor)*13.,cursor,ink,1.6,true)
+		plaque.bg_color=Color("17544d" if id==selected else "192e2b",.92*fade)
+		plaque.border_color=Color("e4bd78",fade)
+		draw_style_box(plaque,rect)
+		draw_string(font,rect.position+Vector2(0,20),name_text,HORIZONTAL_ALIGNMENT_CENTER,width,fs,border)
+		targets[id]=rect
+		break
+
 func site(id: int) -> void:
 	if id==9 and not game.places.models[3].visible: return
 	if alpha[id]<.01: return
@@ -219,7 +286,11 @@ func site(id: int) -> void:
 	var pos:=world(id)
 	var px: Vector2=game.view.unproject_position(pos).round()
 	if not Rect2(Vector2.ZERO,size).has_point(px): return
-	var primary:=id==6 or id==9
+	if World.marker(id) and game.view.size>=198.:
+		if id in World.KIN: name_text=World.info[id].title
+		overview_site(id,px,name_text)
+		return
+	var primary:=id==6 or id==9 or id in World.CAPITALS
 	var font: Font=game.bold if primary else game.strong
 	var fs:=20 if primary else 16
 	var width:=ceilf(font.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)+27
@@ -246,6 +317,7 @@ func _draw() -> void:
 	var h:=size.y
 	shapes.assign([Rect2(0,10,w,79),Rect2(0,h-81,w,81)])
 	targets.clear()
+	badges.clear()
 	if game.detail.visible: shapes.append(game.detail.get_rect())
 	if game.orders.alert.visible: shapes.append(game.orders.alert.get_rect())
 	# Keep nearby village labels off the tents after pitching close to Kumdal.
@@ -254,7 +326,15 @@ func _draw() -> void:
 		var span: Vector2=Vector2(5.,2.5)*h/game.view.size
 		shapes.append(Rect2(camp-span,span*2.))
 	if game.orders:
+		var pinned: Array[Rect2]=[]
+		if show_names and game.view.size>=198.:
+			for id: int in [6,9,10]+World.CAPITALS+World.KIN:
+				if id==9 and not game.places.models[3].visible: continue
+				var center: Vector2=game.view.unproject_position(world(id))
+				pinned.append(Rect2(center.round()-Vector2.ONE*16.,Vector2.ONE*32.))
+			shapes.append_array(pinned)
 		game.orders.reserve(shapes)
+		for icon in pinned: shapes.erase(icon)
 	var comparing: bool=game.pastures_visible()
 	if comparing:
 		refresh_pastures()
@@ -272,7 +352,16 @@ func _draw() -> void:
 			if i!=selected: pasture_plate(i)
 	for i in [6,9,11,7,8,10]:
 		if selected!=i: site(i)
+	for i: int in World.CAPITALS+World.KIN:
+		if selected!=i: site(i)
+	for i in range(12,World.LAST+1):
+		if selected!=i and not World.marker(i): site(i)
 	if show_names:
+		if game.view.size>220.:
+			area("С А Р Ы А Р К А",game.field.point(-7,-177),21,game.atlas,Color("624a39"))
+			area("С Е М И Р Е Ч Ь Е",game.field.point(217,-32),21,game.atlas,Color("573b2a"))
+			area("С Ы Р Д А Р Ь Я",game.field.point(-242,159),20,game.atlas,Color("70452d"))
+			area("Т А Л А С",game.field.point(-135,37),19,game.atlas,Color("684130"))
 		area("СВОБОДНАЯ СТЕПЬ",game.field.point(-62,23),25,game.atlas,Color("503b30"))
 		if game.borders_visible():
 			area("КАЗАХСКОЕ ХАНСТВО" if game.march.realm.owned else "ГОРОДСКОЙ ОКРУГ",game.field.point(61,22),24,game.atlas,Color("68382a"))

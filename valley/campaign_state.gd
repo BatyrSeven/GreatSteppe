@@ -121,7 +121,7 @@ static func leadership(group: Dictionary,base: RefCounted) -> bool:
 static func itinerary(plan: Dictionary,unit: Dictionary,serial: int) -> bool:
 	if not plan: return true
 	if not structure(plan,{"p":Vector2.ZERO,"site":0,"join":0,"back":false,"due":0,"assault":false,"supply":0,"line":PackedVector2Array()}): return false
-	if not point(plan.p) or plan.due<0 or plan.due>MAX_TURN or plan.site< -1 or plan.site>11: return false
+	if not point(plan.p) or plan.due<0 or plan.due>MAX_TURN or plan.site< -1 or plan.site>March.Routes.World.LAST: return false
 	if plan.join==unit.id or plan.join< -1 or plan.join>serial or plan.line.size()>4096: return false
 	for position: Vector2 in plan.line:
 		if not point(position): return false
@@ -224,7 +224,7 @@ static func view_ok(v: Dictionary) -> bool:
 	if not v: return true
 	if not structure(v,{"goal":Vector2.ZERO,"zoom":0.,"yaw":0.,"tilt":0.,"site":-1,"layer":0,"borders":0,"trade":0,"labels":true}): return false
 	if not v.goal.is_finite() or v.goal.length()>520. or v.zoom<13. or v.zoom>510. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
-	return v.site>=-1 and v.site<=11 and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
+	return v.site>=-1 and v.site<=March.Routes.World.LAST and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]
 
 static func government(d: Dictionary,sample: March) -> bool:
 	if not structure(d.get("court"),take(sample.court,COURT)): return false

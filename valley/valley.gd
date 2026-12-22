@@ -62,6 +62,7 @@ func _process(dt: float) -> void:
 		view.keyboard(dir,Input.is_key_pressed(KEY_SHIFT),minf(dt,.08))
 	view.step(dt)
 	field.detail_for(view.size)
+	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
@@ -88,6 +89,7 @@ var help: Panel
 var curtain: Panel
 var mode_button: Button
 var month_button: Button
+var region_label: Label
 var hidden_ui:=false
 var edges:=0
 
@@ -135,7 +137,7 @@ func layout() -> void:
 	var h:=rect.y
 	var plaque:=panel(hud,20,18,235,68,Color("0d2525f7"),GOLD,6)
 	art(plaque,SEAL,11,9,50,50)
-	label(plaque,"Долина Шу",72,3,157,34,23,MILK,bold)
+	region_label=label(plaque,"Долина Шу",69,3,161,34,19,MILK,bold)
 	month_button=button(plaque,"",64,34,161,30,toggle_season,"spring","bare","Завершить сезон   ·   T")
 	month_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	month_button.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -189,9 +191,16 @@ func sync() -> void:
 	orders.refresh_text()
 	mode_button.text=["Авто","Рельеф","Атлас"][layer]
 
+func overview_center() -> Vector2:
+	if not detail.visible: return Vector2.ZERO
+	var side:=detail.get_rect().end.x
+	var height:=get_viewport().get_visible_rect().size.y
+	return Vector2(-.5*side*view.zoom_goal/height,0.).rotated(-view.yaw_goal)
+
 func go(level: int) -> void:
 	view.preset(level)
-	if march.selected>=0: view.goal=march.forces[march.selected].p
+	if level==3: view.goal=overview_center()
+	elif march.selected>=0: view.goal=march.forces[march.selected].p
 	elif map_text.selected>=0:
 		var at:=map_text.world(map_text.selected)
 		view.goal=Vector2(at.x,at.z)-Vector2(0.,at.y/tan(deg_to_rad(view.tilt_goal))).rotated(-view.yaw_goal)

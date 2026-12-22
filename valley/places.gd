@@ -2,6 +2,8 @@ extends Node3D
 const Town=preload("res://valley/town.gd")
 const Nomads=preload("res://valley/nomads.gd")
 const Caravan=preload("res://valley/caravan.gd")
+const World=preload("res://valley/geography.gd")
+var outposts: Dictionary={}
 const FIRST:=6
 const CARAVAN:=11
 var caravan:=Caravan.new()
@@ -48,6 +50,28 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		models.append(node)
 		add_child(node)
 
+	World.build_sites(specs)
+	for id: int in World.info:
+		var data: Dictionary=specs[id-FIRST]
+		var base: MeshInstance3D=models[{"city":0,"grain":1,"craft":2,"tribe":4}[data.id]]
+		var node:=MeshInstance3D.new()
+		node.name=World.info[id].title
+		node.mesh=base.mesh
+		node.position=Vector3(data.x,data.y,data.z)
+		node.scale=Vector3.ONE*float(data.scale)*(.66 if id in World.KIN else 1.)
+		node.material_override=clay
+		if id in World.KIN: scenery.pennant(node,Vector3(-1.8,0,-.67),1.72,true)
+		outposts[id]=node
+		add_child(node)
+	var boundaries:=PackedVector4Array()
+	var colors:=PackedVector4Array()
+	for id: int in World.CAPITALS:
+		var p:=World.point(id)
+		var ink:=World.color(id)
+		boundaries.append(Vector4(p.x,p.y,29.,25.))
+		colors.append(Vector4(ink.r,ink.g,ink.b,0.))
+	field.land.set_shader_parameter("districts",boundaries)
+	field.land.set_shader_parameter("allegiances",colors)
 	occlusion(field.land)
 
 func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
@@ -83,15 +107,16 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 	if caravan.pick(origin,dir): return CARAVAN
 	var nearest:=INF
 	var hit:=-1
-	for i in models.size():
-		var node:=models[i]
+	for id in range(FIRST,World.SPAN):
+		if id==CARAVAN: continue
+		var node: MeshInstance3D=models[id-FIRST] if id<CARAVAN else outposts[id]
 		if not node.visible: continue
 		var inverse:=node.transform.affine_inverse()
 		var local: Variant=node.get_aabb().intersects_ray(inverse*origin,inverse.basis*dir)
 		if local==null: continue
 		var dist:=origin.distance_to(node.transform*local)
 		if dist<nearest:
-			hit=FIRST+i
+			hit=id
 			nearest=dist
 	return hit
 

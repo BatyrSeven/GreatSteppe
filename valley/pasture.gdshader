@@ -10,6 +10,8 @@ uniform bool show_march = false;
 uniform bool closed = false;
 uniform int relations = 0;
 uniform int control_state = 0;
+uniform vec4 districts[5];
+uniform vec4 allegiances[5];
 uniform vec4 encampment;
 uniform vec4 clan_camp;
 uniform bool moving_camp = false;
@@ -99,6 +101,28 @@ void fragment(){
 	float line=(1.-smoothstep(.15,.22+aa,abs(edge)))*borders*mix(.5,1.,atlas);
 	ground=mix(ground,vec3(.44,.162,.082),line);
 	ground=mix(ground,vec3(1.,.83,.43),line*(1.-smoothstep(.035,.09+aa*.25,abs(edge))));
+	if(borders>0. && (abs(p.x)>75. || p.y>70.)) {
+		// The surrounding oasis and two villages share the city's policy.
+		vec2 warped=p+texture(grain,p/78.).xy*5.4-2.7+(d.xy-.5)*.58;
+		for(int i=0;i<5;i++) {
+			vec4 district=districts[i];
+			vec2 dst=(warped-district.xy)/district.zw;
+			float frontier=(length(dst)-1.)*district.w;
+			float px=max(.08,fwidth(frontier));
+			vec4 politics=allegiances[i];
+			vec3 tint=politics.rgb;
+			float inside=1.-smoothstep(-px,px,frontier);
+			float thickness=.3+.48*px;
+			float bound=1.-smoothstep(thickness*.4,thickness+px,abs(frontier));
+			if(politics.a>.5) {
+				float occupation=1.-smoothstep(.17,.24,abs(fract((p.x+p.y)*.097)-.5));
+				tint=mix(tint,vec3(.18,.70,.61),occupation*.82);
+			}
+			ground=mix(ground,tint,inside*borders*mix(.07,.36,atlas));
+			ground=mix(ground,tint*.64,bound*borders*.92);
+			ground=mix(ground,vec3(1.,.80,.43),bound*bound*borders*.62);
+		}
+	}
 	float route = (1.-smoothstep(.13,.28+aa,trail.b*4.))*commerce;
 	route *= mix(.74,1.,sin((p.x-p.y)*4.8-TIME*2.0)*.5+.5);
 	ground = mix(ground,vec3(.99,.695,.18),route);

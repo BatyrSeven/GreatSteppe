@@ -809,11 +809,45 @@ func run_archive(resume: bool) -> void:
 	if not verify(Archives.State.capture(m)==elected,"Repeated election reproduces result"): return
 	print("Council save, pause, load and election agree, ",m.court.title)
 
+const World=preload("res://valley/geography.gd")
+
 func world_check() -> void:
 	demo.view.goal=Vector2.ZERO
 	demo.view.preset(3,true)
 	await shot("whole")
 	verify(demo.view.size>=395.,"Wide overview")
+	for id: int in [6,9,10]+World.CAPITALS+World.KIN:
+		if not verify(demo.map_text.targets.has(id),"No badge on world map %d"%id): continue
+		var anchor: Vector2=demo.map_text.targets[id].get_center()
+		verify(demo.map_text.locate(anchor)==id and demo.orders.pick(anchor)==-1,"Map target conflict %d"%id)
+	for id: int in World.info:
+		var point:=World.point(id)
+		demo.view.goal=point
+		demo.view.preset(0,true)
+		await RenderingServer.frame_post_draw
+		var anchor: Vector2=demo.view.unproject_position(demo.places.center(id))
+		verify(demo.places.pick(demo.view,anchor)==id,"Ray into remote 3D model %d"%id)
+		click(anchor)
+		await RenderingServer.frame_post_draw
+		verify(demo.map_text.selected==id and demo.detail.visible,"Remote selection %d"%id)
+		demo.select(-1)
+		await RenderingServer.frame_post_draw
+	demo.orders.choose(1)
+	demo.go(3)
+	demo.view.preset(3,true)
+	await shot("range")
+	for id: int in World.CAPITALS+World.KIN:
+		verify(demo.map_text.targets.has(id),"Army panel blocks %d"%id)
+	if verify(demo.map_text.targets.has(15),"Available shield"):
+		var goal: Vector2=demo.map_text.targets[15].get_center()
+		click(goal,MOUSE_BUTTON_RIGHT)
+		await RenderingServer.frame_post_draw
+		var plan: Dictionary=demo.march.forces[1].plan
+		verify(plan.get("p")==World.approach(15) and plan.get("site")==15,"Right click shields to march")
+		if demo.columns.active>=0: demo.columns.finish()
+		await shot("planned")
+	demo.march.reset()
+	demo.select(-1)
 	for place: Array in [["talas",Vector2(-148,-5),0],["syr",Vector2(-197,115),2],
 			["steppe",Vector2(-152,-131),1],["east",Vector2(214,-130),1],
 			["town",Vector2(-267,53),0],["delta",Vector2(-171,159),0]]:
