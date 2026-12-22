@@ -6,8 +6,8 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
-from atelier import Sculpt, Vector, ORIGIN, RIGHT, BACK, UP, ry, rx, rz, begin, export, scale_tint
-from materials import FELT, MADDER, LAKE, RUG, CEDAR, HIDE, CLOTH, GATE, STEEL, WOOL, COAT, STONE
+from atelier import Sculpt, Vector, ORIGIN, RIGHT, BACK, UP, ry, rz, begin, export, scale_tint
+from materials import FELT, MADDER, LAKE, RUG, CEDAR, HIDE, CLOTH, GATE, STEEL, STONE
 
 BRASS = "ffbf60"
 DARK = "392116"
@@ -145,71 +145,6 @@ def standard(m, level):
             m.pole((0,-.04,0),(0,.49,0),.119,HIDE,.78,10,end=.084)
 
 
-def sheep(m, p, scale, yaw, fleece, level, phase, ram=False):
-    """A broad rump, high withers, separated legs and an articulated grazing pose."""
-    n = (12,8,5)[level]
-    head = (.58,.18,1.01,.81,-.13)[phase%5]
-    hair = .72 if phase%3==0 else .37
-    if phase%4==3: hair=1.
-    with m.local(p,scale,ry(yaw)):
-        with m.local((0,.411,0),rotation=rz(-pi*.5)):
-            if level==0:
-                profile=[(-.353,.056,.062),(-.311,.157,.134),(-.216,.199,.171),
-                         (-.08,.194,.169),(.078,.184,.164),(.173,.207,.155,-.017),
-                         (.246,.189,.136,-.025),(.304,.129,.113,-.021),(.34,.059)]
-            else:
-                profile=[(-.328,.113),(-.215,.209,.172),(.176,.193,.154),(.316,.128)]
-            m.lathe(ORIGIN,profile,WOOL,fleece,n)
-        if level<2:
-            m.egg((-.318,.38,0),(.071,.107,.076),WOOL,fleece*.93,n-1,4,rz(-.24))
-        with m.local((.211,.451,0.),rotation=rz(-head)):
-            m.lathe(ORIGIN,[(.006,.128),(.122,.136,.115,.074),(.19,.091,.084,.164)],
-                    WOOL,fleece,n,hard=True)
-            with m.local((.175,.144,0.),rotation=rz(-.93)):
-                m.lathe(ORIGIN,[(-.052,.059),(.019,.108,.097),(.112,.089,.073),(.213,.055,.055)],
-                        COAT,hair,n,hard=True)
-                if level<2:
-                    m.egg((.021,.202,0),(.056,.037,.057),HIDE,.38 if hair>.8 else .225,7,4)
-                    m.egg((-.048,.002,0.),(.084,.079,.081),WOOL,fleece,n,5)
-                    for side in [-1,1]:
-                        m.egg((.052,-.006,side*.113),(.043,.031,.089),COAT,hair,7,4,rx(side*-.35))
-                        if level==0:
-                            m.egg((-.021,.081,.083*side),(.017,.023,.009),HIDE,.025,6,4)
-                            if ram:
-                                m.pipe([(-.061,.013,.068*side),(-.092,-.061,.119*side),
-                                        (.024,-.082,.153*side),(.079,-.006,.157*side),
-                                        (.059,.064,.163*side),(.015,.061,.153*side)],
-                                       [.041,.044,.04,.036,.023,.009],CLOTH,"c2a17c",6)
-        for end in [-1,1]:
-            for side in [-1,1]:
-                hip = end*.209
-                ankle = hip+.055*sin(1.6*phase+side*.68+end)
-                knee = ankle - .045*end
-                depth = side*.091
-                if level==0:
-                    m.pipe([(ankle,.032,depth),(knee,.139,depth),(hip,.296,depth),(hip,.371,depth)],
-                           [.026,.031,.064,.062],COAT,hair*.86,6)
-                    m.egg((ankle+.012,.027,depth),(.043,.037,.032),HIDE,.33,6,3)
-                    m.egg((hip,.301,depth),(.082,.105,.07),WOOL,fleece*.78,7,4)
-                else:
-                    m.pole((ankle,-.008,depth),(hip,.367,depth),.028,COAT,hair*.79,5,end=.052)
-
-
-def flock(m, level):
-    spots = [(5.88,1.85,-.25,1.01), (6.92,2.31,1.02,.91), (7.96,1.98,.02,.75),
-             (5.68,2.68,-1.24,.73), (7.86,2.86,2.58,1.09), (6.53,3.07,-1.89,.98),
-             (5.88,3.89,-.65,1.06), (7.16,3.92,-1.74,1.), (7.91,4.23,-2.24,.69),
-             (6.45,4.59,.81,.67)]
-    rng = Random(1567)
-    for i,(x,z,yaw,size) in enumerate(spots):
-        if level==2 and size<.8:
-            continue
-        start = len(m.palette)
-        sheep(m,(x,0,z),size,yaw,rng.uniform(.82,1.) if i!=4 else .58,level,i,ram=i==4)
-        # Keep the same frost mask for sheep in the clan mesh as the separate royal flock.
-        m.palette[start:] = [(r,g,b,0.) for r,g,b,_ in m.palette[start:]]
-
-
 def fence(m, level):
     # The keeper can enter through the gap on the west side.
     rows = [[(x,z) for x in [5.13,6.81,8.48]] for z in [1.34,5.19]]
@@ -341,15 +276,13 @@ def camp(m, level, player):
         for i,h in enumerate([.16,.16,.38]):
             z = (1.25,1.58,1.43)[i]
             m.pole((-3.491,h,z),(-4.71,h,z-.11),.166,[RUG,MADDER,LAKE][i],.95,12)
-    if not player:
-        flock(m,level)
 
 
 def author():
     material = begin()
     for level,grade in enumerate(("Near","Village","Far")):
         for name,fn in [("Royal",lambda g,l: camp(g,l,True)), ("Clan",lambda g,l: camp(g,l,False)),
-                        ("Stall",stall), ("Fold",fence), ("Flock",flock)]:
+                        ("Stall",stall), ("Fold",fence)]:
             m = Sculpt()
             fn(m,level)
             m.finish(name+grade, (100000,30000,9000)[level], material)

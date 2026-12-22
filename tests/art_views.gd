@@ -5,6 +5,11 @@ var game: Node
 var shots: Dictionary={
 	"camp":[Vector2(-24,6.4),3.,13.,36.,-.33],
 	"market":[Vector2(-24,6.4),3.,13.,34.,.52],
+	"ewe":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
+	"lamb":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
+	"low-flock":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
+	"no-flock":[Vector2(-18.25,9.23),2.33,13.,36.,-.64],
+	"winter-pen":[Vector2(-19.12,9.08),2.33,13.,36.,.23],
 	"clan":[Vector2(-51,-14),3.5,13.,39.,.42],
 	"city":[Vector2(26,-8.8),3.1,13.,34.,-.48],
 	"gate":[Vector2(26,-8.8),3.1,13.,34.,.59],
@@ -200,6 +205,13 @@ func shoot() -> void:
 			game.march.purchase(9,2)
 			game.march.purchase(9,3)
 			game.show_detail()
+		var fenced:=label in ["ewe","lamb","low-flock","no-flock","winter-pen"]
+		if fenced:
+			game.march.realm.buildings[3]=0
+			game.march.realm.livestock[9]={"low-flock":610,"no-flock":0}.get(label,6000)
+			game.places.update_camp(game.march.realm,game.field,game.scenery)
+			game.places.flocks[9].set_process(false)
+			game.places.flocks[9].player.seek(4.07 if label=="lamb" else 1.89,true)
 		game.winter=label.begins_with("winter")
 		game.frost=float(game.winter)
 		game.march.season={"summer":1,"autumn":2,"winter":3}.get(label.get_slice("-",0),0)
@@ -228,6 +240,11 @@ func shoot() -> void:
 			push_error("Image capture "+label)
 			quit(1)
 			return
+		if fenced:
+			game.march.realm.buildings.erase(3)
+			game.march.realm.livestock[9]=6000
+			game.places.update_camp(game.march.realm,game.field,game.scenery)
+			game.places.flocks[9].set_process(game.places.art.level<2)
 		if label=="mixed" or label=="leader":
 			game.march.campaign(950)
 			army.refresh()

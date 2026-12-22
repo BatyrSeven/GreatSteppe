@@ -39,11 +39,11 @@ func sites() -> void:
 	for entry in [[40.,0],[25.,0],[18.,1],[5.,2],[7.,2],[27.,1],[44.,0]]:
 		places.detail_for(entry[0])
 		expect(places.art.level==entry[1],"LOD hysteresis "+str(entry))
-		expect(camp.mesh==places.art.model("Royal") and places.herd.mesh==places.art.model("Flock"),"Royal camp details")
+		expect(camp.mesh==places.art.model("Royal") and places.flocks[9].skins[entry[1]].mesh==places.art.model("Flock"),"Royal camp details")
 		expect(tribe.mesh==places.art.model("Clan") and places.clan_tents==tribe.mesh,"Clan camp details")
 		for id in places.World.KIN:
 			expect(places.outposts[id].mesh==tribe.mesh,"Shared seasonal lodges "+str(id))
-	for changes in [{2:true},{3:true},{2:true,3:true},{}]:
+	for changes in [{2:0},{3:0},{2:0,3:0},{}]:
 		realm.buildings=changes
 		places.update_camp(realm,demo.field,demo.scenery)
 		expect(places.stall.visible==(2 in changes) and places.fold.visible==(3 in changes),"Changed buildings "+str(changes))
@@ -141,7 +141,7 @@ func rural() -> void:
 	for veil: MeshInstance3D in art.wisps: expect(not veil.visible,"No distant smoke")
 
 
-func character(figure: Node,budget: int) -> void:
+func character(figure: Node,budget: int,clips:=["Pace","Rest"]) -> void:
 	var rig: Skeleton3D=figure.bones
 	var player: AnimationPlayer=figure.player
 	var previous:=budget*3+1
@@ -154,7 +154,7 @@ func character(figure: Node,budget: int) -> void:
 		var indices: int=body.mesh.surface_get_array_index_len(0)
 		expect(body.mesh.get_surface_count()==1 and indices<previous,"One surface with decreasing budget")
 		previous=indices
-	for clip in ["Pace","Rest"]:
+	for clip: String in clips:
 		var a:=player.get_animation(clip)
 		expect(a.loop_mode==Animation.LOOP_LINEAR and a.length>=.5 and a.get_track_count()>9,"Loop "+clip)
 		for i in a.get_track_count():
@@ -166,6 +166,70 @@ func character(figure: Node,budget: int) -> void:
 				expect(absf(first.dot(last))>.99999,"Rotation seam "+str(a.track_get_path(i)))
 			elif first is Vector3:
 				expect(first.distance_to(last)<.001,"Translation seam "+str(a.track_get_path(i)))
+
+func sheepfold() -> void:
+	var places: Node=demo.places
+	var sheep: Node3D=places.flocks[9]
+	var sim: RefCounted=demo.march
+	var city: RefCounted=sim.realm
+	var original: Dictionary=city.livestock.duplicate()
+	expect(places.flocks.size()==8,"All eight nomad camps have a flock")
+	character(sheep,17000,["Graze"])
+	expect(sheep.bones.get_bone_count()==61 and is_equal_approx(sheep.player.current_animation_length,15.),"Ten animated animals")
+	const SCALE:=[1.01,.91,.75,.73,1.09,.98,1.06,1.,.69,.67]
+	var lo:=PackedFloat32Array()
+	var hi:=PackedFloat32Array()
+	for index in 10:
+		lo.append(10.)
+		hi.append(-10.)
+	for frame in 155:
+		sheep.player.seek(15.*frame/155.,true)
+		for index in 10:
+			var bone: int=sheep.bones.find_bone("Head"+str(index))
+			var q: Transform3D=sheep.bones.get_bone_global_pose(bone)
+			var y: float=(q*Vector3(0.,.20309*SCALE[index],0.)).y
+			lo[index]=minf(lo[index],y)
+			hi[index]=maxf(hi[index],y)
+	for i in 10: expect(lo[i]>.03 and lo[i]<.078 and hi[i]-lo[i]>.289,"Variable head height "+str(i))
+	print("Grazing head samples ",lo," to ",hi)
+	for i in 3:
+		var pieces: Dictionary={}
+		var arrays: Array=sheep.skins[i].mesh.surface_get_arrays(0)
+		for col: Color in arrays[Mesh.ARRAY_COLOR]: pieces[floori(col.a*10.)]=true
+		expect(pieces.size()==(6 if i==2 else 10),"Flock tiers "+str(i))
+		for rank in pieces.size(): expect(pieces.has(rank),"Ram and ewes precede lambs")
+	for check in [[6000,10],[0,0],[1,1],[300,1],[610,3],[2700,9],[2701,10]]:
+		city.livestock[9]=check[0]
+		places.update_camp(city,demo.field,demo.scenery)
+		expect(sheep.head_count==check[1] and sheep.visible==(check[1]>0),"Stock changes "+str(check))
+		expect(sheep.local_ink.size()==check[1],"Only present animals cast contact shadows")
+		expect(is_equal_approx(sheep.wool.get_shader_parameter("flock"),check[1]*.1),"Shader matches herd size")
+	for id: int in places.flocks:
+		if id==9: continue
+		city.livestock[id]=0
+		places.update_camp(city,demo.field,demo.scenery)
+		var group: Node3D=places.flocks[id]
+		expect(not group.visible and sheep.visible,"Independent flocks "+str(id))
+		city.livestock[id]=original[id]
+		places.update_camp(city,demo.field,demo.scenery)
+		expect(group.visible,"Stock restored "+str(id))
+		if id!=10:
+			places.standard_at(id,true)
+			expect(not group.visible,"Pack clan "+str(id))
+			places.standard_at(id,false)
+			expect(group.visible,"Return clan "+str(id))
+	city.livestock[9]=original[9]
+	places.update_camp(city,demo.field,demo.scenery,true)
+	expect(not places.flocks[10].visible and sheep.visible,"Boztau on the move")
+	places.update_camp(city,demo.field,demo.scenery)
+	expect(places.flocks[10].visible,"Boztau arrives")
+	sim.campaign(1465)
+	expect(sim.pack(),"Load royal carts")
+	places.update_camp(sim.realm,demo.field,demo.scenery)
+	expect(not sheep.visible and not sheep.is_visible_in_tree(),"No stationary herd during travel")
+	sim.campaign(1465)
+	places.update_camp(sim.realm,demo.field,demo.scenery)
+	expect(sheep.visible and sheep.is_visible_in_tree(),"New campaign restores stock")
 
 func caravans() -> void:
 	var group: Node=demo.places.caravan
@@ -782,6 +846,7 @@ func test() -> void:
 	materials()
 	groves()
 	sites()
+	sheepfold()
 	cities()
 	rural()
 	caravans()

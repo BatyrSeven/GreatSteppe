@@ -197,6 +197,8 @@ func invalid() -> bool:
 		func(d: Dictionary) -> void: d.leaders.champions[1].erase("name"),
 		func(d: Dictionary) -> void: d.silk.guard=100,
 		func(d: Dictionary) -> void: d.centres.packed=true,
+		func(d: Dictionary) -> void: d.centres.buildings[3]=true,
+		func(d: Dictionary) -> void: d.centres.buildings[3]=d.core.season+2,
 		func(d: Dictionary) -> void: d.centres.population[9]=-10,
 		func(d: Dictionary) -> void: d.centres.livestock.erase(6),
 		func(d: Dictionary) -> void: d.core.station=22,

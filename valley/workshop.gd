@@ -18,7 +18,7 @@ const GROUND: Array[Vector4]=[
 	Vector4(3.03,-2.74,1.22,1.22),Vector4(5.89,-.273,1.26,1.26),
 	Vector4(3.42,2.34,1.12,1.12),Vector4(-5.43,2.89,1.12,1.12),
 	Vector4(-2.33,1.69,.72,.42),Vector4(-4.11,1.41,.77,.52),
-	Vector4(5.88,1.85,.54,.31),Vector4(6.92,2.31,.33,.51),Vector4(7.96,1.98,.41,.25),
+	Vector4(5.88,1.85,.54,.31),Vector4(6.92,2.31,.33,.51),Vector4(7.827,1.96,.41,.25),
 	Vector4(5.68,2.68,.25,.39),Vector4(7.86,2.86,.52,.36),Vector4(6.53,3.07,.31,.47),
 	Vector4(5.88,3.89,.48,.37),Vector4(7.16,3.92,.30,.52),Vector4(7.91,4.23,.35,.31),
 	Vector4(6.45,4.59,.28,.25)]
@@ -66,11 +66,11 @@ func _init() -> void:
 	for i in range(-7,8):
 		for z in [-5.59,5.59]:
 			enclosure.append(Vector4(i,z,1.55,.68))
-	var fewer:=GROUND.duplicate()
+	var fewer:=GROUND.slice(0,10)
 	fewer.remove_at(3)
 	fewer.remove_at(1)
 	for lod: String in LEVELS:
-		library["Royal"+lod].set_meta("footprints",GROUND)
+		library["Royal"+lod].set_meta("footprints",GROUND.slice(0,10))
 		library["ClanCart"+lod].set_meta("footprints",[Vector4(.0,.0,1.124,.843),Vector4(2.47,.0,.775,.447)])
 		library["Clan"+lod].set_meta("footprints",fewer)
 		library["Pottery"+lod].set_meta("footprints",[Vector4(-3.226,.009,1.181,1.043),

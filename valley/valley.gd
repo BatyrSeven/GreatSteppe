@@ -95,7 +95,7 @@ func _process(dt: float) -> void:
 	frost=move_toward(frost,float(winter),dt*1.7)
 	traces.advance(dt,view.focus,view.size,frost,march.season)
 	daylight()
-	places.caravan.palette(atlas)
+	places.palette(atlas)
 	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
 	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.stone,places.art.fabric,places.art.livestock]:

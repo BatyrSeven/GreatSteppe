@@ -7,6 +7,7 @@ uniform sampler2D orm : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float frost = 0.;
 uniform float atlas = 0.;
 uniform float haze = 0.;
+uniform float flock = -1.;
 uniform bool sheltered = false;
 uniform vec3 coat : source_color = vec3(.072,.401,.451);
 uniform vec3 facing : source_color = vec3(.056,.263,.29);
@@ -19,6 +20,8 @@ varying vec3 local_point;
 varying float up;
 
 void vertex() {
+	// Off-range animals carry no coverage in either the colour or shadow pass.
+	if(flock>=0. && COLOR.a>flock) VERTEX=vec3(0.);
 	local_point=VERTEX;
 	up=(MODEL_NORMAL_MATRIX*NORMAL).y;
 }
@@ -26,7 +29,7 @@ void vertex() {
 void fragment() {
 	vec3 color=texture(pigment,UV).rgb*COLOR.rgb;
 	ivec2 tile=ivec2(floor(UV*4.));
-	if (sheltered) {
+	if (sheltered && flock<0.) {
 		if ((tile==ivec2(1,3) && COLOR.a>.98) || abs(COLOR.a-.617)<.009) color*=hair;
 		if (abs(COLOR.a-.452)<.009) color*=coat;
 		if (abs(COLOR.a-.531)<.009) color*=facing;
@@ -55,7 +58,7 @@ void fragment() {
 	ROUGHNESS=mix(surface.g,.904,snow);
 	ALBEDO*=1.-haze;
 	EMISSION=vec3(.712,.581,.492)*haze;
-	if (COLOR.a>.026 && COLOR.a<.06) {
+	if (flock<0. && COLOR.a>.026 && COLOR.a<.06) {
 		float pulse=sin(TIME*11.+local_point.x*8.)*.146+cos(TIME*19.-local_point.y*17.)*.091;
 		EMISSION=COLOR.rgb*(.643+pulse);
 	}

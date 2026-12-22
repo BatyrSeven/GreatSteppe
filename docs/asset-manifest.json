@@ -119,20 +119,17 @@
     {
       "id": "ordas-glb",
       "path": "valley/art/workshop/ordas.glb",
-      "role": "Royal camp, tribal camp, royal flock, stall and paddock with three detail levels",
+      "role": "Felt lodges, banners on poles, trading stall and enclosure",
       "status": "tested in Godot",
-      "sha256": "9BC0672F55F60D3392E6FC798AF2843315ED670DA68E421ABAFAE1E73210AC1B",
-      "bytes": 8227868,
+      "sha256": "12EA8DD8D87B2A35419B758065EA46A0237EF63572473F5CCA10DFAE21C60C2D",
+      "bytes": 5896260,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
-          "ClanFar": 2996,
-          "ClanNear": 40644,
-          "ClanVillage": 13472,
-          "FlockFar": 1140,
-          "FlockNear": 14304,
-          "FlockVillage": 5600,
+          "ClanFar": 1856,
+          "ClanNear": 26340,
+          "ClanVillage": 7872,
           "FoldFar": 496,
           "FoldNear": 1992,
           "FoldVillage": 712,
@@ -154,7 +151,7 @@
         "kind": "Original procedural material or model, AI-assisted authoring",
         "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
         "creator": "Great Steppe project with OpenAI Codex",
-        "created_at": "2026-12-22",
+        "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
         "attribution": "No external asset credits",
         "prompt_or_source_record": "tools/art/steppe.py, tools/art/atelier.py"
@@ -164,7 +161,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-workshop.txt"
+        "evidence": "docs/qa/v700-flocks.txt"
       }
     },
     {
@@ -1209,6 +1206,52 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-water.txt",
         "relief_checked_via": "Live river material at 1920x1080 near camera and atlas, with and without frost"
+      }
+    },
+    {
+      "id": "grazing-glb",
+      "path": "valley/art/workshop/grazing.glb",
+      "role": "Animated ewes, ram and lambs around the lodges",
+      "status": "tested in Godot",
+      "sha256": "709521E3E3B8EDF5F77326FF0B75B7CDC56B1DBC9C66BA6EFB0BF098925F68B8",
+      "bytes": 2086404,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "FlockFar": 1140,
+          "FlockNear": 14304,
+          "FlockVillage": 5600
+        },
+        "clips": [
+          "Graze"
+        ],
+        "rig": "tools/art/rig.py",
+        "joints": 61,
+        "seconds": 15,
+        "count_mask": "Vertex colour A. Visible below the stock threshold."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grazing.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-flocks.txt"
       }
     }
   ]

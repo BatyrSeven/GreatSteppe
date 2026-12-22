@@ -8,12 +8,14 @@ var outposts: Dictionary={}
 var standards: Dictionary={}
 var travel_wheels: Dictionary={}
 var ink_key: Array=[]
+var last_atlas:=-1.
 const FIRST:=6
 const CARAVAN:=11
 var caravan:=Caravan.new()
 const Workshop=preload("res://valley/workshop.gd")
 var art:=Workshop.new()
-var herd: MeshInstance3D
+const Flock=preload("res://valley/flock.gd")
+var flocks: Dictionary[int,Flock]={}
 var stall: MeshInstance3D
 var fold: MeshInstance3D
 var models: Array[MeshInstance3D]=[]
@@ -37,9 +39,9 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 			"horde","tribe":
 				var k:=1. if s.id=="horde" else .66
 				node.mesh=art.model("Royal" if s.id=="horde" else "Clan")
+				gather(node,9 if s.id=="horde" else 10)
 				if s.id=="horde":
 					art.smoke(node,Vector3(0.,2.54,-.36),1.223,true)
-					herd=art.part(node,"Flock",true)
 					stall=art.part(node,"Stall")
 					fold=art.part(node,"Fold")
 					stall.hide()
@@ -78,6 +80,7 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 		if id in World.CAPITALS: art.city(node,id)
 		elif data.id in ["grain","craft"]: art.village(node,data.id=="grain")
 		if id in World.KIN:
+			gather(node,id)
 			standards[id]=scenery.pennant(node,Workshop.FLAGS_AT,Workshop.SIZE,true,World.KIN.find(id)+1)
 			var axle:=MeshInstance3D.new()
 			axle.mesh=wheels.mesh
@@ -99,12 +102,25 @@ func build(field: RefCounted,scenery: RefCounted) -> void:
 	field.land.set_shader_parameter("allegiances",colors)
 	occlusion(field.land)
 
+func gather(parent: MeshInstance3D,id: int) -> void:
+	var sheep:=Flock.new()
+	parent.add_child(sheep)
+	flocks[id]=sheep
+	sheep.dress(art,id)
+
+func palette(atlas: float) -> void:
+	if is_equal_approx(atlas,last_atlas): return
+	last_atlas=atlas
+	caravan.palette(atlas)
+	for sheep: Flock in flocks.values(): sheep.wool.set_shader_parameter("atlas",atlas)
+
 func detail_for(pixels: float) -> void:
 	if not art.choose(pixels): return
 	caravan.detail_for(art.level)
 	models[3].mesh=art.model("Royal")
 	clan_tents=art.model("Clan")
-	for child: MeshInstance3D in [stall,fold,herd]:
+	for sheep: Flock in flocks.values(): sheep.detail_for(art.level)
+	for child: MeshInstance3D in [stall,fold]:
 		child.mesh=art.model(child.name)
 	clan_cart=art.model("ClanCart")
 	wheels.mesh=art.model("Axle")
@@ -121,7 +137,11 @@ func occlusion(material: ShaderMaterial,cart_moving:=false) -> void:
 	data.resize(width*width)
 	for model in models:
 		if not model.visible or (cart_moving and model==models[4]): continue
-		for foot: Vector4 in model.mesh.get_meta("footprints"):
+		var feet: Array=model.mesh.get_meta("footprints")
+		if model==models[3] or model==models[4]:
+			var sheep:=flocks[9 if model==models[3] else 10]
+			if sheep.visible: feet=feet+sheep.local_ink
+		for foot: Vector4 in feet:
 			var r:=Vector2(foot.z,foot.w)*model.scale.x*12.
 			var pos:=model.position+Vector3(foot.x,0,foot.y)*model.scale.x
 			var c:=(Vector2(pos.x,pos.z)+Vector2(64,64))*12.
@@ -156,8 +176,9 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 		if id in teams and teams[id].visible:
 			bounds=bounds.merge(inverse*teams[id].transform*AABB(Vector3(-1.1,-.055,-.48),Vector3(2.625,2.381,.96)))
 		if art.palaces.has(id): bounds=bounds.merge(art.palaces[id].get_aabb())
+		if flocks.has(id) and flocks[id].visible: bounds=bounds.merge(flocks[id].bounds)
 		if id==Homes.CAMP:
-			for part: MeshInstance3D in [herd,stall,fold]:
+			for part: MeshInstance3D in [stall,fold]:
 				if part.visible: bounds=bounds.merge(part.get_aabb())
 		var local: Variant=bounds.intersects_ray(inverse*origin,inverse.basis*dir)
 		if local==null: continue
@@ -168,6 +189,7 @@ func pick(cam: Camera3D,point: Vector2) -> int:
 	return hit
 
 func standard_at(id: int,moving: bool) -> void:
+	flocks[id].pack(moving)
 	var flag: MeshInstance3D=standards[id]
 	var model: MeshInstance3D=models[4] if id==10 else outposts[id]
 	model.material_override=art.fabric
@@ -211,8 +233,11 @@ func update_regions(r: Homes,field: RefCounted) -> void:
 		ink_key=key
 
 func update_camp(r: Homes,field: RefCounted,scenery: RefCounted,cart_moving:=false) -> void:
+	for id: int in flocks:
+		flocks[id].populate(r.livestock.get(id,0))
+	flocks[9].pack(r.packed or r.lost_camp)
 	if r.lands.seats: update_regions(r,field)
-	var key:=[r.camp,r.packed,r.lost_camp,2 in r.buildings,3 in r.buildings,r.clan.p,r.clan.zone,cart_moving]
+	var key:=[flocks[9].head_count,flocks[10].head_count,r.camp,r.packed,r.lost_camp,2 in r.buildings,3 in r.buildings,r.clan.p,r.clan.zone,cart_moving]
 	if camp_key==key: return
 	var node:=models[3]
 	var s: Dictionary=specs[3]
