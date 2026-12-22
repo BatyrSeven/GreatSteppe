@@ -28,6 +28,7 @@ var warning:=""
 var exit_line:=PackedVector2Array()
 var delivering:=false
 var border_warning:=false
+var lease_alert:=-1
 var land_alert:=-1
 var council_warning:=false
 var last_key: Array=[]
@@ -98,6 +99,8 @@ func refresh_text() -> void:
 func open_alert() -> void:
 	if land_alert>=0:
 		game.land_window.open(land_alert)
+	elif lease_alert>=0:
+		game.land_window.open(lease_alert)
 	elif council_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(2)
@@ -109,6 +112,7 @@ func open_alert() -> void:
 func refresh_alert(q: Dictionary) -> void:
 	var r:=sim.realm
 	var risks:=PackedStringArray()
+	lease_alert=-1
 	if sim.rivals.warning>=0: risks.append("Угроза набега · F2")
 	if sim.passage and sim.accords.status!=March.Treaties.VASSAL and sim.accords.remaining(sim.season)==1:
 		risks.append("Истекает проход · F2")
@@ -124,18 +128,23 @@ func refresh_alert(q: Dictionary) -> void:
 		if s.pasture>=0 and s.pasture<q.pastures.size() and q.pastures[s.pasture].coverage<1. and not risks.has("Мало корма на выпасе"): risks.append("Мало корма на выпасе")
 	if not r.lost_camp:
 		if r.grazing_until==sim.season+1: risks.append("Истекает право выпаса")
-		if sim.season%4>=2 and (r.packed or r.pasture(r.camp)!=2): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
+		var land:=r.pasture(r.camp)
+		if not r.packed and land>=3:
+			var owner: int=March.Homes.Grazing.owners[land]
+			if owner>=0 and r.lands.seats[owner].lease==sim.season+1: lease_alert=owner
+		if sim.season%4>=2 and (r.packed or not March.Homes.Grazing.shelter(land)): risks.append("Зима без укрытия" if sim.season%4==3 else "Впереди зима")
 		if sim.guard==0: risks.append("Орда без охраны")
 		if r.packed: risks.append("Обоз без выпаса")
 	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
+	if lease_alert>=0: risks.insert(0,"Истекает выпас · F6")
 	land_alert=r.lands.danger(sim)
 	if land_alert>=0: risks.insert(0,"Риск раскола · F6" if March.Frontier.Unions.danger(sim)>=0 else March.Frontier.name_of(land_alert)+" уходит · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if land_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
 		alert.add_theme_color_override("font_color",game.RED if q.crisis or land_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
@@ -448,10 +457,10 @@ func intent(pos: Vector2) -> Dictionary:
 		var pass_at: Vector3=game.map_text.world(1)
 		point=Vector2(pass_at.x,pass_at.z)
 	var approach:=""
-	if site>=3 and site<=5:
+	if March.Homes.Grazing.index(site)>=0:
 		var pasture: Vector3=game.map_text.world(site)
 		point=Vector2(pasture.x,pasture.z)
-	if site==CAMP: point=sim.realm.rally
+	elif site==CAMP: point=sim.realm.rally
 	elif site>=Places.World.SPAN:
 		var span: Dictionary=Places.World.crossings[site-Places.World.SPAN]
 		point=sim.nav.crossing_target([span.a,span.b])

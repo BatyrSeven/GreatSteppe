@@ -11,6 +11,8 @@ const END:=HORIZONTAL_ALIGNMENT_RIGHT
 var game: Node
 var sim: March
 var panel: Panel
+var ranges:=false
+var survey:=preload("res://valley/range_panel.gd").new()
 var previous:=false
 var fair:=false
 var road:=false
@@ -24,6 +26,7 @@ var return_focus: Control
 func setup(root: Node,state: March) -> void:
 	game=root
 	sim=state
+	survey.setup(self)
 	theme=game.skin
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
@@ -41,6 +44,18 @@ func open() -> void:
 	sheet=0
 	select_tab(false)
 
+func plan_ranges() -> void:
+	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
+	if not visible: open()
+	if not visible: return
+	ranges=true
+	fair=false
+	road=false
+	previous=false
+	report=sim.forecast()
+	survey.start()
+	layout()
+
 func close() -> void:
 	hide()
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
@@ -52,6 +67,7 @@ func close() -> void:
 
 func select_tab(history: bool,market:=false,freight:=false) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	ranges=false
 	if fair!=market or previous!=history or road!=freight: sheet=0
 	fair=market
 	road=freight
@@ -62,7 +78,9 @@ func select_tab(history: bool,market:=false,freight:=false) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible or fair or road or not event is InputEventKey or not event.pressed: return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
-		roster.scroll_vertical+=(-1 if event.keycode==KEY_PAGEUP else 1)*90
+		var direction: int=-1 if event.keycode==KEY_PAGEUP else 1
+		if ranges: survey.change(survey.area+direction)
+		else: roster.scroll_vertical+=direction*90
 		get_viewport().set_input_as_handled()
 
 func layout() -> void:
@@ -75,6 +93,9 @@ func layout() -> void:
 	shown=report.sites.slice(sheet*3,sheet*3+3)
 	var height: int=H if not fair else 333+166*shown.size()
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
+	if ranges:
+		survey.layout()
+		return
 	game.art(panel,game.SEAL,24,15,58,58)
 	var caption: String=report.date.to_upper()+("    /    ИТОГИ СЕЗОНА" if previous else "    /    ПРОГНОЗ НА КОНЕЦ СЕЗОНА")
 	game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
@@ -291,13 +312,14 @@ func camp_index() -> int:
 
 func pasture_table() -> void:
 	var box: Panel=game.panel(panel,24,448,LEFT,184,game.DARK,game.DIM,5)
-	game.label(box,"Пастбища",16,5,147,31,19,game.GOLD,game.bold)
+	game.button(box,"Пастбища  ·  V",8,3,149,33,plan_ranges,"","active","Сравнить все стоянки прямо сейчас")
 	for i in 3: game.label(box,["Корм","Остаток","Прирост"][i],158+90*i,5,90,31,15,game.MUTED,game.strong,END)
 	game.stripe(box,16,39,LEFT-32,1,game.DIM)
 	var active:=camp_index()
-	for i in report.pastures.size():
+	var first:=floori(maxi(0,active)/3.)*3
+	for i in range(first,first+3):
 		var field: Dictionary=report.pastures[i]
-		var row: Panel=game.panel(box,7,43+i*33,LEFT-14,32,Color("20504a") if i==active else Color.TRANSPARENT,Color.TRANSPARENT,4)
+		var row: Panel=game.panel(box,7,43+(i-first)*33,LEFT-14,32,Color("20504a") if i==active else Color.TRANSPARENT,Color.TRANSPARENT,4)
 		if i==active: game.stripe(row,0,4,3,24,game.GOLD)
 		var tint: Color=game.MILK if i==active else (game.TEXT if field.allowed else game.MUTED)
 		game.label(row,field.title,9,0,140,32,16,tint,game.strong if i==active else game.sans)
@@ -372,7 +394,9 @@ func guidance() -> void:
 			advice+="От нехватки корма часть стада гибнет."
 			tint=game.RED
 		elif rate<0: advice+="Зимовка защищает стадо от мороза."
-		else: advice+="Зимой запас корма не пополняется."
+		elif report.season%4==3: advice+="Укрытие защищает стадо от потерь из-за мороза."
+		elif report.season%4==2: advice+="До весны трава не отрастёт."
+		else: advice+="К новому сезону отрастёт до четверти запаса."
 	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
 	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.tooltip_text=title

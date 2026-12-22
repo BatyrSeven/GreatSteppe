@@ -34,7 +34,7 @@ func _ready() -> void:
 	scenery.build($Scenery,field)
 	places.build(field,scenery)
 	march.start(field.navigation,field.trail)
-	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.PASTURES))
+	field.land.set_shader_parameter("pastures",PackedVector4Array(march.Homes.Grazing.spots))
 	add_child(columns)
 	columns.setup(field,march,places.clay)
 	view.ground=field
@@ -215,7 +215,7 @@ func go(level: int) -> void:
 	sync()
 
 func pastures_visible() -> bool:
-	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or map_text.selected in [3,4,5])
+	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or march.Homes.Grazing.index(map_text.selected)>=0)
 
 func show_detail() -> void:
 	places.update_camp(march.realm,field,scenery)
@@ -253,7 +253,9 @@ func show_detail() -> void:
 		orders.center_card.display(detail,id)
 		return
 	detail.size.y=88
-	if id>=Places.FIRST:
+	if march.Homes.Grazing.index(id)>=0:
+		map_text.pasture_detail(detail,id)
+	elif id>=Places.FIRST:
 		var data: Dictionary=field.sites[id-Places.FIRST]
 		detail.size.y=320 if id==Places.CARAVAN else 173
 		label(detail,data.title,18,10,278,30,23,MILK,bold)
@@ -282,8 +284,6 @@ func show_detail() -> void:
 			button(detail,"Сводка по рейсу   ·   F3",16,226,326,38,road_report,"gold","active")
 			button(detail,action,16,271,326,38,preview,"trade","flat","Предпросмотр без смены сезона · Пробел")
 
-	elif id in [3,4,5]:
-		map_text.pasture_detail(detail,id)
 	else:
 		var info: Array=MapText.Sites[id]
 		label(detail,info[0],16,8,280,30,20,GOLD,bold)
@@ -320,6 +320,9 @@ func home_view() -> void:
 	route_mode=0
 	layer=0
 	view.home()
+	var center:=march.realm.support()
+	if center>=0 and (center!=march.Homes.CAMP or march.realm.camp!=march.Homes.START):
+		view.goal=march.realm.camp if center==march.Homes.CAMP else march.realm.place(center)
 	sync()
 
 func north() -> void:
@@ -364,7 +367,7 @@ func toggle_help(is_menu:=false) -> void:
 		["ЛКМ по отрядам","Выбор для отправки  ·  Esc отмена"],
 		["Q  /  B  /  F2  /  F3","Войска / Записи / Дипл. / Казна"],
 		["1  /  2  /  3  /  4","Высота обзора"],
-		["Home  /  N","Общий вид  /  Север вверх"],
+		["Home  /  N  /  V","Ставка  /  Север  /  Пастбища"],
 		["T  /  M","Конец сезона  /  Оформление"],
 		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
 		["H  /  F11","Скрыть панели  /  Полный экран"],
@@ -407,7 +410,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key in [KEY_ESCAPE,KEY_F4]: court_window.close()
 			return
 		if budget_window.visible:
-			if key in [KEY_ESCAPE,KEY_F3]: budget_window.close()
+			if key==KEY_V and not budget_window.ranges: budget_window.plan_ranges()
+			elif key in [KEY_ESCAPE,KEY_F3,KEY_V]: budget_window.close()
 			return
 		if command_window.visible:
 			if key==KEY_ESCAPE: command_window.close()
@@ -421,6 +425,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F6: land_window.open()
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+			if key==KEY_V:
+				budget_window.plan_ranges()
+				return
 			if key==KEY_F6:
 				land_window.open()
 				return

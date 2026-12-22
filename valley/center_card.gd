@@ -70,10 +70,11 @@ func display(host: Panel,site: int) -> void:
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
 	if site==Homes.CAMP:
 		var zone:=r.pasture(r.camp)
-		kind=("%.1f / 40 ОД   ·   Обоз"%March.left(sim.forces[0])).replace(".",",") if caravan else "Стоянка   ·   "+Homes.NAMES[maxi(0,zone)]
+		kind=("%.1f / 40 ОД   ·   Обоз"%March.left(sim.forces[0])).replace(".",",") if caravan else "Стоянка   ·   "+Homes.Grazing.names[maxi(0,zone)]
 	host.visible=true
 	host.size.y=635
-	game.label(host,name_text,16,8,289,34,22,game.MILK,game.bold)
+	game.label(host,name_text,16,8,191 if site==Homes.CAMP else 289,34,22,game.MILK,game.bold)
+	if site==Homes.CAMP: game.button(host,"Выпас   V",202,8,99,34,game.budget_window.plan_ranges,"","active","Пастбища и права выпаса")
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
 	game.label(host,kind,17,43,326,23,15,game.RED if city and r.occupied else game.GOLD,game.strong)
 	game.ornament(host,15,75,329)

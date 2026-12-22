@@ -16,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v410-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v500-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -861,8 +861,8 @@ func world_check() -> void:
 	await shot("valley")
 
 func tagged(panel: Control,tag: String,value: Variant) -> bool:
-	for child: Node in panel.get_children():
-		if not child is Button or not child.has_meta(tag) or child.get_meta(tag)!=value: continue
+	for child: Node in panel.find_children("*","Button",true,false):
+		if child.is_queued_for_deletion() or not child.has_meta(tag) or child.get_meta(tag)!=value: continue
 		if not verify(not child.disabled,"Disabled %s %s"%[tag,str(value)]): return false
 		click(child.get_global_rect().get_center())
 		return true
@@ -1054,6 +1054,67 @@ func unions_check() -> void:
 	key(KEY_ESCAPE)
 	print("Founded from a new campaign in season ",g.established,", joined both banners and prevented a split")
 
+func grazing_check() -> void:
+	var m: Archives.March=demo.march
+	var budget: Control=demo.budget_window
+	var win: Control=demo.land_window
+	m.reset()
+	demo.columns.refresh()
+	demo.sync()
+	key(KEY_V)
+	if not verify(budget.visible and budget.ranges and budget.survey.area==0,"Meadow list from the map"): return
+	key(KEY_PAGEDOWN)
+	if not verify(budget.survey.area==1 and budget.survey.costs.size()==5,"Estimate routes without moving"): return
+	await shot("fields")
+	if not tagged(budget.panel,"lease",12): return
+	if not verify(win.visible and win.active==12,"Taraz from grazing rights"): return
+	if not tagged(win.panel,"treaty","gift") or not tagged(win.panel,"treaty","graze"): return
+	if not verify(m.realm.can_graze(5) and m.realm.rent_paid==6,"Lease registered"): return
+	await shot("lease")
+	key(KEY_ESCAPE)
+	demo.select(9)
+	button_in(demo.detail,"Свернуть ставку")
+	if not verify(m.selected==0 and m.realm.packed,"Wagon ready"): return
+	button_in(demo.detail,"Выпас   V")
+	if not tagged(budget.panel,"pasture_area",1): return
+	if not tagged(budget.panel,"pasture",4): return
+	await shot("pasture-order")
+	if not verify(m.selected==0 and demo.map_text.targets.has(40),"Clickable meadow and selected wagon"): return
+	click(demo.map_text.targets[40].get_center(),MOUSE_BUTTON_RIGHT)
+	if not await until(func():return demo.columns.active<0,"First leg completes"): return
+	if not verify(m.forces[0].plan and m.forces[0].plan.site==40,"Future leg to the winter shelter"): return
+	var point:=m.realm.camp
+	key(KEY_T)
+	if not verify(m.season==1 and m.realm.camp==point,"First turn offers redirection"): return
+	key(KEY_T)
+	if not await until(func():return demo.columns.active<0 and not m.ending,"Arrive at the pasture"): return
+	if not verify(m.realm.pasture(m.realm.camp)==4 and not m.pitch_reason(),"Vacant wintering ground"): return
+	demo.orders.choose(0,true)
+	await shot("shelter")
+	button_in(demo.detail,"Разбить лагерь   ·   10 ОД")
+	if not verify(not m.realm.packed and m.realm.pasture(m.realm.camp)==4,"Pitch outside the original valley"): return
+	key(KEY_HOME)
+	if not verify(demo.view.goal==m.realm.camp,"Home goes to moving capital"): return
+	await shot("wintering")
+	if not verify(demo.region_label.text=="Талас","Camera follows the Talas region"): return
+	key(KEY_T)
+	key(KEY_F3)
+	if not verify(budget.visible and budget.report.pastures[4].rate==0,"Frost shelter reflected in ledger"): return
+	await shot("regional-herd")
+	key(KEY_V)
+	if not verify(budget.ranges and budget.survey.area==1,"Reopen local fields from ledger"): return
+	await shot("winter-feed")
+	if not tagged(budget.panel,"pasture_area",5) or not tagged(budget.panel,"pasture",15): return
+	await shot("eastern-hollow")
+	if not verify(demo.map_text.selected==51 and not m.realm.packed and m.realm.pasture(m.realm.camp)==4,"View only, no order"): return
+	key(KEY_V)
+	if not tagged(budget.panel,"pasture_area",9) or not tagged(budget.panel,"pasture",29): return
+	if not verify(demo.map_text.selected==65 and not m.realm.packed,"Distant land card"): return
+	key(KEY_F6)
+	if not verify(win.visible and win.active==32,"Negotiate with distant family"): return
+	key(KEY_ESCAPE)
+	print("Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
@@ -1092,6 +1153,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--unions"):
 		await unions_check()
 		print("Unions captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
+	if OS.get_cmdline_user_args().has("--grazing"):
+		await grazing_check()
+		print("Grazing captures complete, failed ",failed)
 		quit(1 if failed else 0)
 		return
 	if OS.get_cmdline_user_args().has("--world"):

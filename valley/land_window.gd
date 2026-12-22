@@ -6,7 +6,7 @@ const World=March.World
 const SIZE:=Vector2(1160,770)
 const END:=HORIZONTAL_ALIGNMENT_RIGHT
 const CENTRE:=HORIZONTAL_ALIGNMENT_CENTER
-const HEAD:={"envoy":"Отправить послов","gift":"Вручить дар","relief":"Помочь скотом","trade":"Открыть торговлю",
+const HEAD:={"graze":"Право выпаса","envoy":"Отправить послов","gift":"Вручить дар","relief":"Помочь скотом","trade":"Открыть торговлю",
 	"stop":"Закрыть путь","protect":"Дать защиту","oath":"Принять присягу","war":"Объявить войну",
 	"peace":"Заключить мир","annex":"Принять округ","submit":"Подчинить род","build":"Расширить город",
 	"hire":"Собрать отряд","release":"Отпустить род","rest":"Дать передышку"}
@@ -47,6 +47,9 @@ func open(site: int=-1) -> void:
 	game.view.velocity=Vector2.ZERO
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
 	if site<0: site=land.danger(sim) if land.danger(sim)>=0 else game.map_text.selected
+	if March.Homes.Grazing.index(site)>=3:
+		var id: int=March.Homes.Grazing.owners[March.Homes.Grazing.index(site)]
+		if id>=0: site=id
 	if site in World.info: active=World.info[site].seat
 	for id: int in World.KIN:
 		if site<0 and land.seats[id].leaving>=0:
@@ -62,6 +65,8 @@ func close() -> void:
 	pending=""
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
 	game.columns.refresh()
+	if game.map_text.selected==March.Homes.CAMP and sim.realm.packed and sim.selected<0:
+		game.orders.choose(0)
 	game.sync()
 	game.show_detail()
 
@@ -240,6 +245,7 @@ func on_map(event: InputEvent,pins: Control) -> void:
 func hint(action: String) -> String:
 	var s: Dictionary=land.seats[active]
 	match action:
+		"graze": return March.Homes.Grazing.names[March.Homes.Grazing.linked[active]]+"   ·   На четыре сезона"
 		"envoy": return "Прибытие  ·  "+sim.calendar(sim.season+land.envoy_time(sim,active))
 		"gift": return "Доверие +18  ·  Раз в сезон"
 		"trade": return "По открытому пути до +%d за сезон"%(2 if active in World.KIN else 2+floori(s.level*.5))
@@ -280,6 +286,7 @@ func decisions() -> void:
 		if kin:
 			if s.patron<0: actions.append("protect")
 			actions.append("oath")
+		if March.Homes.Grazing.linked.has(active): actions.append("graze")
 		actions.append("war")
 		if s.trade: caption="Караваны   ·   +%d за сезон   /   Поставок %d"%[land.trade_due(sim,active),s.deliveries]
 		elif kin: caption="Для присяги нужны отношения 55 и авторитет 50"
@@ -309,7 +316,7 @@ func decisions() -> void:
 func confirmation() -> void:
 	var text: String=HEAD[pending]+"   ·   "+Frontier.name_of(active)
 	game.label(panel,text,390,423,720,44,24,game.MILK,game.bold)
-	var extra: String={"war":"Войска могут атаковать сразу. Мир потребует отдельного решения.",
+	var extra: String={"war":"Войска могут атаковать сразу. Аренда выпаса закончится, стоянка на земле соседа свернётся.",
 		"annex":"Бывшие защитники вернутся к семьям. Оставьте в городе отряд или наймите новый гарнизон.",
 		"release":"Другие отряды останутся у стоянки с прежним составом.",
 		"stop":"Чтобы возобновить поставки, придётся снова заключить договор.",

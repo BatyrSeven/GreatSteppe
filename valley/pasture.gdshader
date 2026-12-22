@@ -16,9 +16,9 @@ uniform vec4 encampment;
 uniform vec4 clan_camp;
 uniform bool moving_camp = false;
 uniform vec4 convoy_frame;
-uniform vec4 pastures[3];
+uniform vec4 pastures[30];
 // Projected share of the herd that can feed here. Negative means no grazing right.
-uniform vec3 pasture_cover = vec3(1.,1.,-1.);
+uniform float pasture_cover[30];
 uniform float borders = 1.;
 uniform float commerce = 0.;
 varying vec3 normal_w;
@@ -149,12 +149,14 @@ void fragment(){
 	if (moving_camp) {
 		// Match the simulation's first matching meadow in the overlap.
 		float available=1.;
-		for (int i=0;i<3;i++) {
+		float footprint=max(length(dFdx(p)),length(dFdy(p)));
+		for (int i=0;i<30;i++) {
 			vec4 pasture=pastures[i];
+			if(any(greaterThan(abs(p-pasture.xy),pasture.zw+4.*footprint))) continue;
 			float area=length((p-pasture.xy)/pasture.zw);
 			bool locked=pasture_cover[i]<0.;
 			vec3 dye=locked ? vec3(1.,.37,.19) : (pasture_cover[i]<1. ? vec3(.99,.70,.20) : vec3(.57,.93,.57));
-			float pixel=max(.006,fwidth(area));
+			float pixel=max(.006,footprint/pasture.w);
 			float rim=1.-smoothstep(.9*pixel,1.9*pixel,abs(area-1.));
 			float stripes=1.-smoothstep(.05,.11,abs(fract((p.x+p.y)*.29)-.5));
 			float fill=locked ? .06+.17*stripes : .083;

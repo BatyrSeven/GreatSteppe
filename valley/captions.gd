@@ -4,6 +4,8 @@ const Places=preload("res://valley/places.gd")
 const World=Places.World
 const March=preload("res://valley/march.gd")
 const Homes=March.Homes
+const Grazing=Homes.Grazing
+var handles: Array[int]=[3,4,5]
 const Sites := [
 	["Караванный мост", 0.,0.,1.42,"Торговая дорога пересекает Шу"],
 	["Горный перевал",40.64,-47.,0.,"Седловина на пути через Тянь-Шань"],
@@ -27,10 +29,16 @@ var pastures: Array=[]
 func setup(owner_game: Node) -> void:
 	game=owner_game
 	for item in game.field.sites: alpha.append(1.)
+	for i in range(3,Grazing.COUNT):
+		handles.append(Grazing.handle(i))
+		alpha.append(0.)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	plaque=game.box(Color("0d2525ee"),Color("d7b573"),4)
 
 func world(id: int) -> Vector3:
+	if id>=Grazing.FIRST:
+		var p: Vector2=Grazing.centers[Grazing.index(id)]
+		return game.field.point(p.x,p.y)
 	if id>=Places.FIRST: return game.places.center(id)
 	var item: Array=Sites[id]
 	return game.field.point(item[1],item[2])+Vector3.UP*float(item[3])
@@ -55,7 +63,8 @@ func refresh_pastures() -> void:
 	if pasture_generation==game.march.generation: return
 	pastures=game.march.forecast().pastures
 	pasture_generation=game.march.generation
-	var cover:=Vector3.ZERO
+	var cover:=PackedFloat32Array()
+	cover.resize(Grazing.COUNT)
 	for i in pastures.size():
 		cover[i]=pastures[i].projected_coverage if pastures[i].allowed else -1.
 	game.field.land.set_shader_parameter("pasture_cover",cover)
@@ -64,7 +73,7 @@ func _process(dt: float) -> void:
 	hovered=-1
 	var comparing: bool=game.pastures_visible()
 	if show_names and not game.help.visible and game.view.size<105:
-		for i in range(3,6):
+		for i in handles:
 			var point: Vector2=game.view.unproject_position(world(i))
 			if point.distance_to(get_local_mouse_position())<72. or (targets.has(i) and targets[i].has_point(get_local_mouse_position())): hovered=i
 	for i in alpha.size():
@@ -72,7 +81,8 @@ func _process(dt: float) -> void:
 		if i>=Places.FIRST: amount=1. if i in [6,9,10] else 1.-smoothstep(130.,196.,game.view.scale_height)
 		if i in World.CAPITALS or i in World.KIN: amount=1.
 		if i>=World.SPAN: amount=1.-smoothstep(104.,170.,game.view.scale_height)
-		if i==selected or i==hovered or (i in [3,4,5] and comparing): amount=1.
+		if i>=Grazing.FIRST: amount=0.
+		if i==selected or i==hovered or (Grazing.index(i)>=0 and comparing): amount=1.
 		elif i<3:
 			amount*=1.-.12*game.atlas
 			if i!=1: amount*=1.-smoothstep(145.,200.,game.view.scale_height)
@@ -136,7 +146,7 @@ func pasture_plate(id: int) -> void:
 			break
 	if not placed: return
 	targets[id]=rect
-	var meadow: Dictionary=pastures[id-3]
+	var meadow: Dictionary=pastures[Grazing.index(id)]
 	var tint: Color=game.RED if not meadow.allowed else (game.GOLD if meadow.projected_coverage<1. else game.GREEN)
 	var edge:=Color(game.MILK if id==selected else tint,fade)
 	var tip:=Vector2(clampf(anchor.x,rect.position.x+10,rect.end.x-10),rect.end.y if rect.end.y<anchor.y else rect.position.y)
@@ -161,11 +171,13 @@ func pasture_plate(id: int) -> void:
 
 func pasture_detail(host: Panel,id: int) -> void:
 	refresh_pastures()
-	var meadow: Dictionary=pastures[id-3]
+	var meadow: Dictionary=pastures[Grazing.index(id)]
 	var sim: March=game.march
-	var here:=not sim.realm.packed and not sim.realm.lost_camp and sim.realm.pasture(sim.realm.camp)==id-3
+	var here:=not sim.realm.packed and not sim.realm.lost_camp and sim.realm.pasture(sim.realm.camp)==Grazing.index(id)
 	var access: String="Выпас разрешён" if meadow.allowed else "Нет права выпаса"
-	var terrain: String="Укрытие от мороза" if id==5 else "Без укрытия"
+	var index:=Grazing.index(id)
+	var terrain: String=Grazing.KINDS[Grazing.types[index]]
+	var lord: int=Grazing.owners[index]
 	host.size.y=391
 	game.label(host,meadow.title,16,8,285,34,22,game.MILK,game.bold)
 	game.label(host,terrain+"   ·   "+access,17,43,326,23,15,game.GOLD if meadow.allowed else game.RED,game.strong)
@@ -196,7 +208,14 @@ func pasture_detail(host: Panel,id: int) -> void:
 	game.label(card,"Изменение стада",12,61,218,26,16)
 	game.label(card,game.signed_num(growth) if growth else "0",226,61,90,26,17,game.RED if growth<0 else game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.label(card,"До расхода на жителей и войско.",12,89,304,26,15,game.MUTED)
-	if not meadow.allowed:
+	if index>=3 and lord>=0:
+		host.size.y+=51
+		var seat: Dictionary=sim.realm.lands.seats[lord]
+		var text: String="Право выпаса   ·   "+March.Frontier.name_of(lord)
+		if seat.lease>sim.season: text="Выпас   ·   "+sim.calendar(seat.lease-1).to_lower()+" включ."
+		if seat.attached: text="Земли ханства   ·   "+March.Frontier.name_of(lord)
+		game.button(host,text,15,387,329,40,game.land_window.open.bind(lord),"dip","active")
+	elif not meadow.allowed:
 		host.size.y+=51
 		game.button(host,"Право выпаса   ·   F2",15,387,329,40,game.diplomacy.open,"dip","active","Переговоры с Аккалой")
 	elif id==5 and sim.realm.grazing_until>sim.season:
@@ -342,16 +361,22 @@ func _draw() -> void:
 		refresh_pastures()
 		# In particular, the Kumdal label can otherwise intercept an order
 		# sent directly to the nearby winter camp.
-		for i in range(3,6):
+		for i in handles:
 			if alpha[i]>.01:
 				var point: Vector2=game.view.unproject_position(world(i)).round()
 				shapes.append(Rect2(point-Vector2(7,7),Vector2(14,14)))
-	if selected in [3,4,5]: pasture_plate(selected)
+	if Grazing.index(selected)>=0: pasture_plate(selected)
 	elif selected>=Places.FIRST: site(selected)
 	elif selected>=0: nameplate(selected)
 	if comparing:
-		for i in [4,5,3]:
-			if i!=selected: pasture_plate(i)
+		for i in handles:
+			if i!=selected and (i<Grazing.FIRST or game.view.size<226.): pasture_plate(i)
+			elif i!=selected and alpha[i]>.01:
+				var point: Vector2=game.view.unproject_position(world(i)).round()
+				var tint: Color=game.GREEN if pastures[Grazing.index(i)].allowed else game.RED
+				draw_circle(point,6.5,game.DEEP,true,-1,true)
+				draw_circle(point,4.,tint,true,-1,true)
+				targets[i]=Rect2(point-Vector2(9,9),Vector2(18,18))
 	for i in [6,9,11,7,8,10]:
 		if selected!=i: site(i)
 	for i: int in World.CAPITALS+World.KIN:
@@ -371,8 +396,8 @@ func _draw() -> void:
 	for i in 3:
 		if i!=selected: nameplate(i)
 	if not comparing:
-		for i in range(3,Sites.size()):
-			area(Sites[i][0],world(i),20,alpha[i],Color("fff0c9"),i)
+		for i in handles:
+			if alpha[i]>.01: area(Grazing.names[Grazing.index(i)],world(i),20,alpha[i],Color("fff0c9"),i)
 
 func compass(canvas: Control) -> void:
 	var center:=Vector2(39,39)
