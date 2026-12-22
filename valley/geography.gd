@@ -10,10 +10,14 @@ const SPAN:=33
 const LAST:=38
 const PALETTE:=["8f4a2f","744363","365e74","91622b","526433"]
 static var info: Dictionary={}
+static var grazing: Array=[]
+static var roads: Array=[]
 static var crossings: Array=[]
 
 static func _static_init() -> void:
 	var world: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(SOURCE))
+	grazing=world.grazing
+	roads=world.roads
 	for d: Dictionary in world.districts:
 		var id:=int(d.id)
 		info[id]={"title":d.name,"kind":"Столица округа","p":Vector2(d.x,d.z),
@@ -51,10 +55,15 @@ static func deck(p: Vector2) -> Vector2:
 
 static func atlas_title(target: Vector2,size: float) -> String:
 	if size>=282.: return "Великая степь"
-	if target.y< -92. and target.x<141.: return "Сарыарка"
-	if target.x>91.: return "Семиречье"
-	if target.x< -95.:
-		if target.y>46. or target.x< -229.: return "Сырдарья" if target.y>7. else "Запад степи"
+	if target.y< -96. and target.x> -158. and target.x<141.: return "Сарыарка"
+	if target.x>91.:
+		if target.x>255. or (target.x>162. and target.y> -54. and target.y<20.): return "Отроги"
+		return "Коксу" if target.y< -19. else "Семиречье"
+	if target.x< -46.:
+		if target.y< -42. or (target.x< -206. and target.y<7.): return "Запад степи"
+		if target.y>101. and target.x> -188.: return "Отрарский путь"
+		if target.y>44. or target.x< -280.: return "Сырдарья"
+		if target.x< -163.: return "Каратау"
 		return "Талас"
 	if target.y>98.: return "Предгорья"
 	return "Долина Шу"

@@ -181,6 +181,21 @@ for c in world['clans']:
     radius = np.hypot(x-a-t*u,z-b-t*w-offset)
     meadow = 2.7+.28*mid+.38*low+.06*small+.5*np.sin(t*np.pi)
     height = mix(height,meadow,smooth(20.,4.8,radius+.88*warp))
+# Ease meadows into the local relief before laying roads. Otherwise each
+# road can be left on a high artificial shelf when the camp is levelled.
+for area in world['grazing']:
+    for name,px,pz,kind,owner in area['sites']:
+        if max(abs(px),abs(pz))<70: continue
+        a0,a1=np.searchsorted(axis,[px-40,px+40])
+        b0,b1=np.searchsorted(axis,[pz-34,pz+34])
+        sl=np.s_[b0:b1,a0:a1]
+        dx=x[:,sl[1]]-px
+        dz=z[sl[0],:]-pz
+        bounds=np.maximum(abs(dx+px),abs(dz+pz))
+        hollow=np.hypot((dx+1.8*low[sl])/1.21,dz+1.5*coarse[sl])
+        blend=smooth(30.,10.,hollow+.34*warp[sl])*smooth(66.,74.,bounds)
+        floor=3.65+.53*coarse[sl]+.25*mid[sl]+.07*small[sl]+.035*grit[sl]
+        height[sl]=mix(height[sl],np.minimum(floor,height[sl]),.97*blend)
 height = np.maximum(height,.3+.04*mid)
 # Riparian terraces: join the low waterline gradually and ease into the
 # hillside beyond the floodplain. Suppress extreme spikes beyond the board.
@@ -242,6 +257,25 @@ edge = np.minimum(edge, x-5.8+np.maximum(0,abs(z-26)-2.0))
 for px,pz,level in [(-34,-20,3.35),(53,-20,3.45)]:
     radius = np.hypot((x-px)/1.4,z-pz)
     height = mix(height,level+.025*(x-px),smooth(10.,5.,radius)*smooth(1.,2.,track))
+# Keep the central valley unchanged. The outer meadows are tended ground,
+# with a level clearing for pitching tents, notches for roads and soft edges.
+meadow_cover=np.zeros_like(height)
+for area in world['grazing']:
+    for name,px,pz,kind,owner in area['sites']:
+        if max(abs(px),abs(pz))<70: continue
+        a=np.searchsorted(axis,px)
+        b=np.searchsorted(axis,pz)
+        sl=np.s_[b-128:b+129,a-128:a+129]
+        dx=x[:,sl[1]]-px
+        dz=z[sl[0],:]-pz
+        bounds=np.maximum(abs(dx+px),abs(dz+pz))
+        radius=np.hypot(dx/1.21,dz)
+        level=np.clip(height[b,a],.70,3.88)
+        clearing=smooth(16.,6.,radius+.63*warp[sl])*smooth(2.,6.,margin[sl])
+        clearing*=smooth(1.,2.8,track[sl])*smooth(66.,74.,bounds)
+        turf=level+.008*dx+.024*small[sl]+.026*mid[sl]+.025*grit[sl]
+        height[sl]=mix(height[sl],turf,clearing)
+        meadow_cover[sl]=np.maximum(meadow_cover[sl],clearing)
 # The deck and fords tie back to level shoulders on each bank.
 for name,ax,az,bx,bz,ford_link in world['crossings']:
     along,cross = ((abs(x-(ax+bx)*.5),abs(z-az)) if az==bz else
@@ -271,6 +305,7 @@ for r in (2,5,13,32,72):
 cover = sat(.50+.24*coarse+.24*low+.14*warp+.09*grit+.34*smooth(7,1,margin))
 dry = smooth(112,274,-x)*smooth(-120,75,z)*smooth(3.,19.,wetlands)
 cover = sat(cover-.29*dry+.12*smooth(119,257,x)+.09*smooth(-104,-182,z))
+cover = mix(cover,.68+.12*coarse+.08*mid+.085*warp+.074*grit,.82*meadow_cover)
 rock = smooth(.28,.98,incline+.14*warp+.08*grit + smooth(3,9,height)*.45)
 rock = np.maximum(rock, smooth(.94,.25,margin+.32*warp))
 snow = smooth(6.6,10.7,height+1.9*warp+grit-.98*dz-1.1*incline)
