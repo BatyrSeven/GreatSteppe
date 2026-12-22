@@ -6,7 +6,9 @@
 python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.16.3
 python tools/shu.py builds/repro-shu.bin
 python tools/landmarks.py builds/repro-landmarks.bin builds/repro-shu.bin
-Get-FileHash valley/shu.bin,builds/repro-shu.bin,valley/landmarks.bin,builds/repro-landmarks.bin
+python tools/art/survey.py --check --terrain builds/repro-shu.bin
+python tools/art/groves.py builds/repro-groves.bin
+Get-FileHash valley/shu.bin,builds/repro-shu.bin,valley/landmarks.bin,builds/repro-landmarks.bin,valley/groves.bin,builds/repro-groves.bin
 pwsh -File tools/verify_valley.ps1
 pwsh -File tools/verify_valley.ps1 -View world -Resolution 1920x1080
 pwsh -File tools/verify_valley.ps1 -View grazing -Resolution 1920x1080
@@ -14,7 +16,7 @@ pwsh -File tools/verify_valley.ps1 -View grazing -Resolution 1920x1080
 
 Пересчёт с параметрами пишет в `builds`. Без параметров генераторы обновляют файлы из `valley` в том же порядке. Замена рельефа требует и обновления таблиц. Контрольное значение навигации читается при запуске. Если таблица отсутствует или не соответствует поверхности, применяется полный поиск. Набор `world` требует совпадения данных и сравнивает оптимальный путь до сглаживания с независимым полным обходом.
 
-## Повторная генерация 22 декабря 2026
+## Архивный замер 22 декабря 2026
 
 | Файл | SHA-256 в двух процессах |
 |---|---|
@@ -28,3 +30,13 @@ pwsh -File tools/verify_valley.ps1 -View grazing -Resolution 1920x1080
 Пологие ложбины формируются до прокладки дорог. После прохода тракта выравнивается только площадка для юрт на расстоянии от русел и полотна. У восточного склона путь спущен с гребня в долину. Максимальная длина градиента высоты в эллипсе с полуосями 13 и 10 уменьшилась с 3,00 до 0,27 у Тёплого яра и с 2,99 до 0,32 у Луга коней. Рассчитано через `np.hypot(*np.gradient(height,z,x))` по осям в исходных единицах мира. Измерение сравнивает два варианта генератора угодий. Наличие лагеря проверяет отдельный тест со взрослым стадом и охраной.
 
 Порядок участков в `grazing` определяет номера в сохранении. Имена, форма, корм и посадочная точка заданы в [правилах](../valley/grazing.gd) и [географии](../valley/regions.json). При изменении порядка нужна миграция номеров и старых приказов.
+
+## Дворы и подходы к воротам · 23 декабря 2026
+
+Нынешние хеши записаны в [реестре](asset-manifest.json). `tools/art/groves.py` по умолчанию читает рельеф из `valley/shu.bin`. При проверке повторяемости сначала убедиться в совпадении этого файла с `builds/repro-shu.bin`. Если меняется сам рельеф, расстановку растительности и камней надо заново собрать после замены `valley/shu.bin`. В её заголовке есть SHA-256 рельефа.
+
+Слой вытоптанной земли около мастерских, полей и стен живёт в красном канале путей. Изменились 8 051 точка около шести ворот, шести полей и шести мастерских. [Сравнение с 1f28bd6](qa/v700-yards.txt) включает побайтный контроль правил, высот и всех остальных полей. Чтобы повторить, указать прежний двоичный файл вместо `builds/before.bin`.
+
+```powershell
+python tools/art/survey.py --check --wear-only builds/before.bin
+```

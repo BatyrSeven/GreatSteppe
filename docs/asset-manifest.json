@@ -806,7 +806,7 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "84D1E8BC5D9F160A9D75FA2F57DE8F3CC4FCF92EADAD3B0B487933D4B6C4E1F7",
+      "sha256": "13DF6580943278C4C725B99544B2CFE528B1DAA41B508CE0C3C1F8BA61C0D441",
       "bytes": 6756492,
       "technical": {
         "format": "GSF1",
@@ -822,7 +822,7 @@
       ],
       "source": {
         "kind": "Original procedural project data, AI-assisted authoring",
-        "url_or_tool": "Python and NumPy",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
         "creator": "Great Steppe project with OpenAI Codex",
         "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
@@ -834,7 +834,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-roads.txt"
+        "evidence": "docs/qa/v700-yards.txt"
       }
     },
     {
@@ -842,8 +842,8 @@
       "path": "valley/shu.bin",
       "role": "Terrain grid, route and passability fields",
       "status": "tested in Godot",
-      "sha256": "422D037CAD915A371273C4618886C77CB50F821DE47A0CAEC16A7374E245FBC4",
-      "bytes": 66965018,
+      "sha256": "DC254FED0B39C7EE35C48A51D736D43B0687A7A48291FF0917DDC22D69EC76B2",
+      "bytes": 66979643,
       "technical": {
         "format": "SHU5",
         "seed": 1465,
@@ -857,7 +857,7 @@
       ],
       "source": {
         "kind": "Original procedural project data, AI-assisted authoring",
-        "url_or_tool": "Python and NumPy",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
         "creator": "Great Steppe project with OpenAI Codex",
         "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
@@ -869,7 +869,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-roads.txt"
+        "evidence": "docs/qa/v700-yards.txt"
       }
     },
     {

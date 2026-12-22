@@ -360,6 +360,49 @@ snow = smooth(6.6,10.7,height+1.9*warp+grit-.98*dz-1.1*incline)
 alpine = smooth(2.3,6.7,height)*smooth(-13,-30,z)
 dirt = smooth(1.03,.40,track*(1+.55*alpine)+.16*small+.14*grit)
 dirt *= 1.-.15*alpine
+# Foot traffic is a mark in the albedo layer only. Never route a cavalry
+# column through a doorway, the potter's yard, or the strip between crops.
+def yard(kind,px,pz,scale,local=False):
+    ix = slice(*np.searchsorted(axis,[px-8.,px+8.]))
+    iz = slice(*np.searchsorted(axis,[pz-8.,pz+8.]))
+    area=np.s_[iz,ix]
+    u,v = (x[:,ix]-px)/scale,(z[iz,:]-pz)/scale
+    edge_noise=.167*grit[area]+.118*small[area]
+    strength=.934-.081*grit[area]-.074*mid[area]
+    def walk(width,points,weight=1.):
+        for (ax,az),(bx,bz) in zip(points,points[1:]):
+            dx,dz=bx-ax,bz-az
+            t=sat(((u-ax)*dx+(v-az)*dz)/(dx*dx+dz*dz))
+            distance=np.hypot(u-ax-t*dx,v-az-t*dz)
+            worn=smooth(width+.373,width*.43,distance+edge_noise)*strength*weight
+            np.maximum(dirt[area],worn,out=dirt[area])
+    if kind=="city":
+        gate=-4. if local else 0.
+        walk(.944,[(gate,5.91),(gate,4.511/scale),(gate,5.86/scale)])
+        walk(.633,[(gate-1.36,6.528),(gate,6.32),(gate+1.31,6.6)],.73)
+    elif kind=="grain":
+        walk(.619,[(-4.63,-1.),(-2.1,-.83),(.163,-.954),(1.94,-.76),(4.538,-.886)])
+        walk(.438,[(-2.923,-1.79),(-3.06,-.48),(-6.076,.126),(-6.388,1.27),(-5.86,1.808)])
+        walk(.459,[(2.609,-1.666),(2.471,-.672),(5.814,-.44),(6.337,.34),(6.42,1.72),(5.778,1.817)])
+        if local:
+            walk(.52,[(-4.896,-5.153),(-5.123,-4.191),(-6.416,-3.752),(-6.883,-1.622),(-6.076,.126)])
+        else:
+            walk(.54,[(0.,5.68),(-.187,4.512),(-3.336,4.369),(-6.1,4.17),(-6.388,1.27)])
+        walk(.421,[(-6.134,1.814),(-3.3,1.843),(1.84,1.7),(5.788,1.817)],.716)
+    else:
+        walk(1.18,[(-3.97,-.739),(-2.166,-.618),(.216,-.928),(2.677,-.712),(3.873,-.619)])
+        walk(1.227,[(-3.457,-.739),(-3.238,1.16),(-2.43,2.086),(-3.271,3.578)])
+        walk(.742,[(-4.249,3.934),(-2.798,3.95),(-1.28,3.553),(-.236,3.19),(1.881,3.867),(3.634,3.205)])
+        walk(.954,[(-.587,2.947),(.54,2.298),(.939,.66),(.423,-.72)])
+        walk(.785,[(-2.91,1.374),(-1.92,2.241),(.178,2.783),(2.585,2.378)])
+        if local: walk(.56,[(-5.009,.594),(-3.833,1.456),(-2.782,1.605)])
+        else: walk(.621,[(0.,5.74),(-.484,4.425),(-.236,3.19)])
+for s in sites[:3]:
+    yard(s["id"],s["x"],s["z"],s["scale"],True)
+for d,k in zip(world["districts"],[.44,.60,.55,.59,.51],strict=True):
+    yard("city",d["x"],d["z"],k)
+    for name in ["grain","craft"]:
+        yard(name,*d[name][1:],.82)
 darkness = 1.-sat(occlusion*.38)*.61
 # Pack fields, not screen colours. Normals are reconstructed from the height
 # grid by the terrain shader. The fourth map is periodic fine grain.

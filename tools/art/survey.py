@@ -12,6 +12,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument("--terrain",type=Path,default=VALLEY/"shu.bin")
 parser.add_argument("--regions",type=Path,default=VALLEY/"regions.json")
 parser.add_argument("--check",action="store_true")
+parser.add_argument("--wear-only",type=Path,help="Reference terrain before a cosmetic repaint")
 args=parser.parse_args()
 WORLD=json.loads(args.regions.read_text(encoding="utf-8"))
 h,bio,paths=terrain(args.terrain)
@@ -116,4 +117,37 @@ def survey():
         print("Survey complete")
 
 
-if __name__=="__main__": survey()
+def verify_repaint(old):
+    print("Before repaint",hashlib.sha256(old.read_bytes()).hexdigest())
+    with old.open("rb") as source,args.terrain.open("rb") as target:
+        assert source.read(12)==target.read(12)
+        for section in ("Elevation","Biome","Routes","Grain","Navigation","Caravan"):
+            if section=="Caravan":
+                before,after=source.read(),target.read()
+            else:
+                before,after=packet(source),packet(target)
+            if section!="Routes":
+                assert before==after,section
+                print(section,len(before),"bytes match")
+                continue
+            a,b=[np.frombuffer(v,"u1").reshape((3073,3073,4)) for v in [before,after]]
+            edited=a[:,:,0]!=b[:,:,0]
+            assert np.array_equal(a[:,:,1:],b[:,:,1:])
+            assert (a[:,:,0]<=b[:,:,0]).all()
+            outside=edited.copy()
+            count=0
+            for name,x,z,w,depth,level,kind in layout():
+                if kind not in ["city","grain","craft"]: continue
+                u,v=indices(x,z)
+                region=np.s_[u-48:u+49,v-48:v+49]
+                assert np.any(edited[region]),name
+                outside[region]=False
+                count+=1
+            assert count==18 and not outside.any()
+            print(f"Yards {count}. Wear cells changed {np.count_nonzero(edited)}")
+            print("Access roads, caravan route and border bytes match")
+
+
+if __name__=="__main__":
+    if args.wear_only: verify_repaint(args.wear_only)
+    survey()
