@@ -229,7 +229,7 @@ surface[road_cell] = 3
 surface[(rise>1.09) & ~road_cell] = 0
 surface[water] = 1
 for site in sites[:-1]:
-    if site["id"] == "horde":  # Mobile obstacle placed by the simulation.
+    if site["id"] in ("horde", "tribe"):  # Mobile obstacle placed by the simulation.
         continue
     occupied = ((abs(q[:,None]-site["z"]) <= site["d"]+.57) &
                 (abs(q[None,:]-site["x"]) <= site["w"]+.57))

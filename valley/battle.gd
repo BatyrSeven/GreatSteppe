@@ -9,6 +9,8 @@ const RISK:=[100,125,75]
 var duel: Commanders.Duel
 var actor: int
 var enemy: int
+const KIN:=-2
+var kin: bool
 var siege: bool
 var high: bool
 var ours: Dictionary
@@ -17,17 +19,18 @@ var withdrawal:=PackedVector2Array()
 var rout:=PackedVector2Array()
 var result: Dictionary={}
 var title: String:
-	get: return "Штурм Аккалы" if siege else ("Защита обоза" if actor==0 else "Встреча с дозором")
+	get: return "Бой за кочевье Бозтау" if kin else "Штурм Аккалы" if siege else ("Защита обоза" if actor==0 else "Встреча с дозором")
 var can_leave: bool:
-	get: return siege or not withdrawal.is_empty()
+	get: return kin or siege or not withdrawal.is_empty()
 
 func _init(unit: Dictionary,opponent: int,rows: Array,mountain: bool,commander: Dictionary={},rival: Dictionary={}) -> void:
 	actor=unit.id
 	enemy=opponent
-	siege=enemy<0
+	kin=enemy==KIN
+	siege=enemy==-1
 	high=mountain
 	ours=formation(unit.rows,commander.get("army","Охрана Орды" if actor==0 else "Войско хана"),commander)
-	theirs=formation(rows,"Гарнизон Аккалы" if siege else "Дозор Аккалы",rival)
+	theirs=formation(rows,"Охрана Бозтау" if kin else "Гарнизон Аккалы" if siege else "Дозор Аккалы",rival)
 
 static func formation(rows: Array,title_text: String,commander: Dictionary) -> Dictionary:
 	var side:={"commander":commander.duplicate(true),"title":title_text,"full":0,"count":Squads.amount(rows)}

@@ -51,14 +51,18 @@ static func center(i: int) -> Vector2:
 	@warning_ignore("integer_division")
 	return Vector2(i%N-HALF,i/N-HALF)
 
-func camp_at(p: Vector2,standing: bool,initial: bool) -> void:
+func reserve_site(p: Vector2,size: Vector2) -> void:
+	for z in range(ceili(p.y-size.y),floori(p.y+size.y)+1):
+		for x in range(ceili(p.x-size.x),floori(p.x+size.x)+1):
+			var i:=cell(Vector2(x,z))
+			terrain[i]=(terrain[i]&0xf0)|SITE
+
+func camp_at(p: Vector2,standing: bool,initial: bool,other:=Vector2.INF,home:=false) -> void:
 	terrain=fixed.duplicate()
 	if standing:
-		var size:=Vector2(8.05,5.117) if initial else Vector2(5.65,3.6)
-		for z in range(ceili(p.y-size.y),floori(p.y+size.y)+1):
-			for x in range(ceili(p.x-size.x),floori(p.x+size.x)+1):
-				var i:=cell(Vector2(x,z))
-				terrain[i]=(terrain[i]&0xf0)|SITE
+		reserve_site(p,Vector2(8.05,5.117) if initial else Vector2(5.65,3.6))
+	if other!=Vector2.INF:
+		reserve_site(other,Vector2(5.41,3.84) if home else Vector2(4.1,3.))
 	access(allowed)
 
 func access(open: bool) -> void:

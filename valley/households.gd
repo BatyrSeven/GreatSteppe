@@ -1,6 +1,8 @@
 extends RefCounted
-## State of the two centres. Neither the view nor the moving token owns people.
+## Households and allegiances. Neither the view nor the moving token owns people.
 const Routes=preload("res://valley/routes.gd")
+const Clan=preload("res://valley/clan.gd")
+var clan:=Clan.new()
 const CITY:=6
 const CAMP:=9
 const TRIBE:=10
@@ -43,7 +45,7 @@ var captive:=false
 var lost_camp: bool:
 	get: return captive or population[CAMP]<=0
 var defeated: bool:
-	get: return lost_camp and not owned
+	get: return lost_camp and not owned and not controls(TRIBE)
 var lock_turn:=-1
 var occupied:=false
 var owned:=false
@@ -56,11 +58,11 @@ var population:={CAMP:3000,CITY:2000,TRIBE:1500}
 var livestock:={CAMP:6000,CITY:2000,TRIBE:3000}
 
 func controls(site: int) -> bool:
-	return (site==CAMP and not lost_camp) or (site==CITY and owned)
+	return (site==TRIBE and clan.joined and population[site]>0) or (site==CAMP and not lost_camp) or (site==CITY and owned)
 
 func total(stock: Dictionary) -> int:
 	var amount:=0
-	for site in [CAMP,CITY]:
+	for site in [CAMP,CITY,TRIBE]:
 		if controls(site): amount+=stock[site]
 	return amount
 
@@ -71,6 +73,7 @@ func unavailable(site: int,action: int,season: int) -> String:
 	if action<0 or action>=ACTIONS.size(): return "Неизвестное действие"
 	if occupied and site==CITY: return "До мира найм и стройка закрыты"
 	if not controls(site): return "Чужое владение"
+	if site==TRIBE: return "Сотню своего рода собирает Арыстан на совете"
 	if site==CAMP and packed: return "Сначала разбейте лагерь"
 	if action in [HORSE,FOOT]:
 		if site==CITY and action==HORSE: return "Конницу нанимают только в ставке"
@@ -108,6 +111,7 @@ func pitch_error(p: Vector2,points: float,nav: Routes,forces: Dictionary) -> Str
 		if unit.id==0: continue
 		var d: Vector2=(p-unit.p).abs()
 		if d.x<(8.8 if p.distance_to(START)<.01 else 7.) and d.y<5.5: return "Рядом войско"
+	if absf(p.x-clan.p.x)<(13.5 if p.distance_to(START)<.01 else 10.) and absf(p.y-clan.p.y)<7.5: return "Рядом стойбище рода"
 	if p.distance_to(START)<.01: return ""
 	# Leave space for the tents and the muster point on the eastern edge.
 	for z in range(roundi(p.y)-3,roundi(p.y)+4):

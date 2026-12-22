@@ -22,22 +22,42 @@ static func rate_at(season: int,index: int,pen: bool) -> int:
 	var base: int=[8,12 if index==1 else 4,4][season%4]
 	return base+(2 if pen else 0)
 
-static func pastures(m: RefCounted,zone: int,herd: int) -> Array:
+static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Array:
 	var r: Homes=m.realm
 	var pen: bool=r.buildings.get(Homes.PEN,m.season+1)<=m.season
 	var fields: Array=[]
+	if clan_zone==-2: clan_zone=r.clan.zone
 	for i in CAPACITY.size():
 		var stock: int=m.forage[i]
 		var capacity: int=CAPACITY[i]
 		var replenished:=0 if m.season%4==2 else floori(capacity*.25)
-		var demand:=herd if zone==i else 0
+		var extra: int=r.livestock[Homes.TRIBE] if clan_zone==i else 0
+		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
 		fields.append({"title":Homes.NAMES[i],"stock":stock,"capacity":capacity,
 			"left":left,"next":mini(capacity,left+replenished),"demand":demand,
 			"coverage":coverage(demand,stock),"allowed":r.can_graze(i),"rate":rate,
-			"projected_coverage":coverage(herd,stock),"projected_growth":graze(herd,rate,herd,stock)})
+			"clan":extra,"projected_coverage":coverage(herd+extra,stock),"projected_growth":graze(herd,rate,herd+extra,stock)})
 	return fields
+
+# The envoy and F3 use the same forage as settlement. A proposal does not
+# spend stock or move either camp. Both herds eat the same fraction.
+static func proposal(m: RefCounted,index: int) -> Dictionary:
+	var r: Homes=m.realm
+	var zone: int=-1 if r.packed or r.lost_camp else r.pasture(r.camp)
+	if not r.can_graze(zone): zone=-1
+	var herd: int=0 if r.lost_camp else r.livestock[Homes.CAMP]
+	var other: int=r.livestock[Homes.TRIBE]
+	var shared:=zone==index and zone>=0
+	var stock: int=m.forage[index] if index in [0,1,2] else (r.clan.local_stock if index==Homes.Clan.FOOTHILLS else 0)
+	var demand:=other+(herd if shared else 0)
+	var cost:=formation("",Homes.TRIBE,[],r.kin)
+	var rate:=rate_at(m.season,index,false)
+	return {"demand":demand,"stock":stock,"shared":shared,"cost":cost.gold,"upkeep":cost.food,
+		"before":coverage(herd,stock) if shared else 1.,"coverage":coverage(demand,stock) if index>=0 else 0.,
+		"growth":graze(other,rate,demand,stock) if index>=0 else roundi(other*rate*.01),
+		"own_growth":pastures(m,zone,herd,index)[zone].projected_growth if zone>=0 else 0}
 
 static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int) -> Dictionary:
 	var r: Homes=m.realm
@@ -46,7 +66,15 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int) -
 	var s:={"id":id,"title":"Аккала" if town else ("Обоз" if r.packed else "Ханская ставка"),
 		"people":people,"herd":herd,"growth":0,"rate":0,"food":ceili(people*36/1000.),
 		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
-	if town:
+	if id==Homes.TRIBE:
+		var clan:=r.clan
+		var estimate:=proposal(m,clan.zone)
+		s.title="Бозтау"
+		s.pasture=clan.zone
+		s.rate=rate_at(m.season,clan.zone,false)
+		s.growth=estimate.growth
+		s.taxes=clan.dues
+	elif town:
 		s.taxes=1+floori(people/600.)+r.level
 		s.market=2*r.level
 		if not r.craft_blocked: s.crafts=2
@@ -79,7 +107,7 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 	for id: int in sites:
 		var rows: Array=m.stationed(id)
 		if not rows.is_empty():
-			lines.append(formation("Охрана Орды" if id==Homes.CAMP else "Гарнизон Аккалы",id,[],rows))
+			lines.append(formation({Homes.CAMP:"Охрана Орды",Homes.CITY:"Гарнизон Аккалы",Homes.TRIBE:"Охрана Бозтау"}[id],id,[],rows))
 	# Banners in the last moments of a rendezvous still have separate models.
 	# Charge their combined rolls to the chosen supplier, just as after arrival.
 	var groups: Dictionary={}
@@ -116,7 +144,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
 		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
 	q.freight=m.freight.quote(m)
 	var sites: Dictionary={}
-	for id: int in [Homes.CAMP,Homes.CITY]:
+	for id: int in [Homes.CAMP,Homes.CITY,Homes.TRIBE]:
 		if not r.controls(id) or (id==Homes.CITY and r.occupied): continue
 		var s:=household(m,id,zone,fields,stocks[id])
 		if id==Homes.CITY: s.trade+=q.freight.toll
@@ -159,6 +187,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true) -> Dictionary:
 	q.herd_delta=q.herd-r.total(r.livestock)
 	q.authority=maxi(0,r.authority-8) if q.crisis else r.authority
 	q.authority_delta=q.authority-r.authority
+	q.council=r.clan.outlook(m,q)
 	return q
 
 static func attrition(rows: Array) -> void:
@@ -189,4 +218,5 @@ static func settle(m: RefCounted) -> Dictionary:
 				Squads.assign_rows(u,u.rows)
 				if u.rows.is_empty() and army.members.size()==1: m.forces.erase(id)
 	if m.forces.has(0): Squads.assign_rows(m.forces[0],m.reserve)
+	r.clan.settle(m,report)
 	return report
