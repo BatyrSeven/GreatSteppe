@@ -13,6 +13,7 @@ var sim: March
 var panel: Panel
 var previous:=false
 var fair:=false
+var road:=false
 var report: Dictionary
 var roster: ScrollContainer
 var return_focus: Control
@@ -45,15 +46,16 @@ func close() -> void:
 		# The HUD is rebuilt on resize, so the original button may no longer exist.
 		game.resources.cells[0].grab_focus()
 
-func select_tab(history: bool,market:=false) -> void:
-	fair=market
+func select_tab(history: bool,market:=false,freight:=false) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	fair=market
+	road=freight
 	previous=history
 	report=sim.previous_budget if previous else sim.forecast()
 	layout()
 
 func _input(event: InputEvent) -> void:
-	if not visible or fair or not event is InputEventKey or not event.pressed: return
+	if not visible or fair or road or not event is InputEventKey or not event.pressed: return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		roster.scroll_vertical+=(-1 if event.keycode==KEY_PAGEUP else 1)*90
 		get_viewport().set_input_as_handled()
@@ -70,12 +72,17 @@ func layout() -> void:
 	game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
 	game.label(panel,"Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)
 	var empty:=sim.previous_budget.is_empty()
-	var current: Button=game.button(panel,"Прогноз",471,22,151,44,select_tab.bind(false),"rise","flat" if previous or fair else "active")
-	var market: Button=game.button(panel,"Ярмарка",632,22,159,44,select_tab.bind(false,true),"herd","active" if fair else "flat","Купить или продать скот")
-	var past: Button=game.button(panel,"Итоги сезона",802,22,191,44,select_tab.bind(true),"book","active" if previous else "flat","Завершите первый сезон" if empty else sim.previous_budget.date,empty)
+	var current: Button=game.button(panel,"Прогноз",450,22,132,44,select_tab.bind(false),"rise","flat" if previous or fair or road else "active")
+	var market: Button=game.button(panel,"Ярмарка",590,22,135,44,select_tab.bind(false,true),"herd","active" if fair else "flat","Купить или продать скот")
+	var freight: Button=game.button(panel,"Путь",733,22,103,44,select_tab.bind(previous,false,true),"trade","active" if road else "flat","Доходы каравана и состояние пути")
+	var past: Button=game.button(panel,"Итоги сезона",844,22,165,44,select_tab.bind(true),"book","active" if previous and not road else "flat","Завершите первый сезон" if empty else sim.previous_budget.date,empty)
 	game.button(panel,"",1020,22,44,44,close,"close","flat","К карте   ·   Esc или F3")
 	game.ornament(panel,24,88,W-48)
 	summary()
+	if road:
+		show_road()
+		freight.grab_focus()
+		return
 	if fair:
 		show_fair(height)
 		market.grab_focus()
@@ -88,6 +95,59 @@ func layout() -> void:
 	guidance()
 	game.button(panel,"К карте",835,669,229,49,close,"map","gold","Вернуться к карте   ·   Esc или F3")
 	(past if previous else current).grab_focus()
+
+func route_row(box: Panel,index: int,title: String,amount: int) -> void:
+	var y:=50+index*35+(10 if index==5 else 0)
+	game.label(box,title,18,y,354,33,17,game.TEXT)
+	game.label(box,signed_amount(amount),380,y,104,33,18,ink(amount),game.strong,END)
+
+func show_road() -> void:
+	var f: Dictionary=report.freight
+	var strip: Panel=game.panel(panel,24,196,W-48,145,game.DARK,game.DIM,6)
+	game.label(strip,"Великий шёлковый путь",18,6,470,39,22,game.GOLD,game.bold)
+	var state: String=f.reason if not f.open else ("Рейс завершён" if previous else "Путь открыт")
+	game.label(strip,state,530,9,490,31,18,game.GREEN if f.open else game.RED,game.strong,END)
+	var stopped: int=["Нет дороги","Мост перекрыт","Рынок занят","Перевал перекрыт"].find(f.reason)
+	for i in 4:
+		var x:=130+260*i
+		var tint: Color=game.GOLD if stopped<0 or i<stopped else (game.RED if i==stopped else game.DIM)
+		if i>0:
+			for j in 18: game.stripe(strip,x-227+j*11,70,6,2,tint)
+		game.icon(strip,["trade","move","city","mount"][i],x-17,54,34,tint)
+		game.label(strip,["Шёлк и пряности","Мост через Шу","Рынок Аккалы","Перевал"][i],x-118,95,236,31,17,tint,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	var box: Panel=game.panel(panel,24,356,509,277,game.DARK,game.DIM,5)
+	game.label(box,"Торговля и договоры",18,8,440,36,20,game.GOLD,game.bold)
+	var tent: int=report.trade-f.player
+	route_row(box,0,"Доля по торговому договору",f.share)
+	route_row(box,1,"Охрана каравана",f.fee)
+	route_row(box,2,"Пошлина в своём городе",f.toll if f.owned else 0)
+	route_row(box,3,"Торговый шатёр",tent)
+	route_row(box,4,"Платёж по условиям мира",report.tribute)
+	game.stripe(box,17,231,475,1,game.LINE)
+	route_row(box,5,"Поступления без учёта расходов",report.trade+report.tribute)
+	var info: Panel=game.panel(panel,549,356,515,277,game.DARK,game.DIM,5)
+	game.label(info,"Условия поставки",18,8,470,36,20,game.GOLD,game.bold)
+	var terms: Array=["Свой город   ·   пошлина в общей казне" if f.owned else "В Аккалу от рейса   ·   "+signed_amount(f.city),
+		"Проход охраны до ворот и обратно" if not f.war else "Война   ·   договоры отменены",
+		"Ставка у дороги" if f.camp else "Нет стоянки у торгового пути",
+		"Совместных поставок   ·   %d"%f.deliveries if f.contract else ("Пошлина за рейс   ·   4" if f.owned else "Торгового договора нет"),
+		"Отряд охраны   ·   №%d"%f.guard if f.present else ("Охрана потеряна" if f.guard>0 else "Сопровождение не назначено")]
+	for i in terms.size(): game.label(info,terms[i],18,48+i*34,480,32,17,game.TEXT if i<2 else game.MUTED)
+	game.button(info,"К прогнозу" if previous else "Прошлый рейс",18,220,232,40,select_tab.bind(not previous,false,true),"book","flat","Требуется завершить сезон" if sim.previous_budget.is_empty() else "Сравнить расчёты",sim.previous_budget.is_empty())
+	game.button(info,"Дипломатия",263,220,232,40,open_diplomacy,"dip","active")
+	game.ornament(panel,24,649,W-48)
+	var tip: String="Выберите войско и нажмите «Сопровождать» или укажите караван правой кнопкой."
+	if f.present: tip="После проводки отряд останется у ворот. Без прохода он сможет вернуться по дороге."
+	if not f.open: tip="Сорванный рейс не даёт дохода. Местный рынок свободного города работает."
+	if previous: tip="Это итог прошедшего сезона. Новые приказы изменяют только следующий расчёт."
+	game.label(panel,"Один рейс за сезон    ·    Охране 5 золота при доставке",25,663,799,30,18,game.GOLD,game.strong)
+	game.label(panel,tip,25,694,799,30,16,game.TEXT)
+	game.button(panel,"К карте",835,669,229,49,close,"map","gold","Вернуться к карте")
+
+func open_diplomacy() -> void:
+	close()
+	game.diplomacy.open()
+	game.diplomacy.choose(1)
 
 func show_fair(height: int) -> void:
 	game.label(panel,"Торговля скотом",25,192,315,38,22,game.MILK,game.bold)
@@ -176,13 +236,14 @@ func column(box: Panel,index: int,entries: Array) -> void:
 		game.label(box,signed_amount(item),x,47+28*i,114,28,17,ink(item),game.strong,END)
 
 func gold_account() -> void:
-	var box:=account(24,LEFT,"Золото",["Налоги с провинций","Ремесло","Рынок","Торговля","Содержание войск"])
+	var box:=account(24,LEFT,"Золото",["Налоги с провинций","Ремесло","Рынок","Торговля и дань" if report.tribute else "Торговля","Содержание войск"])
 	for i in report.sites.size():
 		var site: Dictionary=report.sites[i]
 		var cost:=0
 		for army: Dictionary in report.armies:
 			if army.source==site.id: cost+=army.gold
-		column(box,i,[site.taxes,site.crafts,site.market,site.trade,-cost])
+		var outside: int=report.freight.fee+report.tribute if i==0 else 0
+		column(box,i,[site.taxes,site.crafts,site.market,site.trade+outside,-cost])
 	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(report.upkeep),16,196,278,37,16,game.MILK,game.strong)
 	var balance: int=report.income-report.upkeep
 	game.label(box,signed_amount(balance),316,196,112,37,19,ink(balance),game.strong,END)

@@ -24,6 +24,9 @@ var journal: Panel
 var last_order: Dictionary={}
 var badges: Dictionary={}
 var warning:=""
+var exit_line:=PackedVector2Array()
+var delivering:=false
+var border_warning:=false
 var last_key: Array=[]
 var age:=0.
 var feedback_pos:=Vector2.ZERO
@@ -48,7 +51,7 @@ func layout(w: float,h: float) -> void:
 	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
 	game.button(top,"",352,9,43,50,game.menu,"menu","flat","Меню   ·   Esc")
 	game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
-	alert=game.button(game.hud,"",w-268,h-122,248,40,game.budget_window.open,"","active")
+	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
@@ -86,6 +89,12 @@ func refresh_text() -> void:
 	game.month_button.text=sim.date()
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
+func open_alert() -> void:
+	if border_warning:
+		game.diplomacy.open()
+		game.diplomacy.choose(1)
+	else: game.budget_window.open()
+
 func refresh_alert(q: Dictionary) -> void:
 	var r:=sim.realm
 	var risks:=PackedStringArray()
@@ -95,6 +104,8 @@ func refresh_alert(q: Dictionary) -> void:
 		if sim.exit_only(id):
 			risks.append("Выход из округа · F2")
 			break
+	border_warning=not risks.is_empty() and not q.crisis
+	if not q.freight.open: risks.append(q.freight.reason)
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
 		if s.shortage: risks.append("Нет еды · "+s.title)
@@ -107,7 +118,7 @@ func refresh_alert(q: Dictionary) -> void:
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
 		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+"\nПрогноз хозяйства   ·   F3"
+		alert.tooltip_text="\n".join(risks)+("\nПродлить проход   ·   F2" if border_warning else "\nПрогноз хозяйства   ·   F3")
 		alert.add_theme_color_override("font_color",game.RED if q.crisis else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
@@ -170,9 +181,16 @@ func play_motions(motions: Array) -> void:
 		game.map_text.selected=-1
 		sim.choose(0)
 	game.winter=sim.season%4==3
+	if changed and sim.previous_budget:
+		game.places.caravan.restart()
+		game.follow=false
+		var shipment: Dictionary=sim.previous_budget.freight
+		delivering=shipment.present and motions.any(func(o: Dictionary) -> bool: return o.actor==shipment.guard)
+		figures.delivery=shipment.guard if delivering else -1
 	figures.play_orders(motions)
 	game.sync()
-	updated(sim.message)
+	updated("Охрана сопровождает караван через Шу" if delivering and changed else sim.message)
+	if delivering and changed: game.detail.hide()
 	if sim.encounter: game.battle_window.begin()
 	elif changed: game.sounds.play("season")
 
@@ -210,6 +228,8 @@ func accept() -> void:
 			sim.reset()
 			figures.finish()
 			game.winter=false
+			delivering=false
+			game.places.caravan.restart()
 			game.home_view()
 			figures.refresh()
 			updated("Начало похода · весна 1465 года")
@@ -219,6 +239,42 @@ func divide() -> void:
 	sim.divide()
 	figures.refresh()
 	updated(sim.message)
+
+func exit_button(host: Panel,y: int) -> void:
+	var order:=sim.exit_order(sim.selected)
+	exit_line=order.get("path",PackedVector2Array())
+	if order.has("future") and not order.future.is_empty(): exit_line.append_array(order.future.slice(1))
+	var tip: String=order.get("error","Автоматически в конце сезона. Можно продлить проход в F2.")
+	if order.has("cost"): tip=("Выход за %.1f ОД"%order.full_cost).replace(".",",")+". "+tip
+	game.button(host,"Выйти из округа",15,y,329,41,leave,"move","active",tip,order.get("cost",0.)<.0001)
+
+func leave() -> void:
+	if figures.active>=0: figures.finish()
+	var order:=sim.leave_district(sim.selected)
+	if order.has("error"):
+		updated(order.error,true)
+		return
+	game.sounds.play("horse" if order.mounted else "foot")
+	play_motions([order])
+
+func hire() -> void:
+	if figures.active>=0: figures.finish()
+	var order:=sim.freight.hire(sim)
+	if order.has("error"):
+		updated(order.error,true)
+		return
+	game.map_text.selected=-1
+	game.follow=false
+	delivering=false
+	game.places.caravan.restart()
+	game.sounds.play("horse" if order.mounted else "foot")
+	play_motions([order])
+
+func recall() -> void:
+	if figures.active>=0: figures.finish()
+	if sim.freight.cancel(sim):
+		figures.refresh()
+		updated(sim.message)
 
 func army_controls(host: Panel) -> void:
 	var u: Dictionary=sim.forces[sim.selected]
@@ -235,7 +291,7 @@ func army_controls(host: Panel) -> void:
 	game.label(host,rank,77,72,140,24,15,game.MUTED)
 	if mine:
 		var tip: String="Назначить полководца всему войску" if u.leader<0 else captain.trait+"  ·  "+captain.effect+"\nОпыт   "+str(captain.xp)
-		game.button(host,"Полководцы",211,54,133,39,game.command_window.open,"","active",tip,not sim.meetings.is_empty())
+		game.button(host,"Полководцы",211,54,133,39,game.command_window.open,"","active",tip,not sim.meetings.is_empty() or sim.freight.assigned(u.id))
 	var y:=list.draw_list(host)
 	if not mine or not sim.meetings.is_empty():
 		host.size.y=y+10
@@ -243,17 +299,31 @@ func army_controls(host: Panel) -> void:
 	if sim.realm.owned:
 		game.label(host,"Снабжение   ·   "+("Аккала" if u.source==6 else "Ханская ставка"),15,y,329,26,15,game.MUTED)
 		y+=31
+	if sim.exit_only(u.id):
+		exit_button(host,y)
+		host.size.y=y+53
+		return
+	if sim.freight.assigned(u.id):
+		game.button(host,"Отменить сопровождение",15,y,329,41,recall,"trade","active","Восстановить остаток ОД после подхода к каравану")
+		host.size.y=y+53
+		return
 	if not u.plan.is_empty():
 		var when: String=["весны","лета","осени","зимы"][u.plan.due%4]
 		game.label(host,"Переход в конце "+when,16,y,208,39,16,game.GOLD,game.strong)
 		game.button(host,"Отменить",230,y,114,39,stop_march,"","flat","Отменить переход")
 		y+=47
+	if not sim.war and u.plan.is_empty() and sim.freight.guard<0:
+		var quote:=sim.freight.offer(sim)
+		if not quote.has("error"):
+			var tip: String="До каравана и ворот %.1f ОД. Остаток резервируется до смены сезона."%quote.cost
+			game.button(host,"Сопровождать   ·   +5 золота",15,y,329,41,hire,"trade","flat",tip)
+			y+=48
 	if March.can_divide(u):
 		game.button(host,"Отделить выбранных" if sim.partial() else "Разделить армию",15,y,329,41,divide,"split","flat","Разделить на месте",sim.marked.size()==u.rows.size())
 		y+=48
 	for id: int in sim.forces:
 		var other: Dictionary=sim.forces[id]
-		if id==u.id or other.foreign or u.p.distance_to(other.p)>.03: continue
+		if id==u.id or sim.freight.assigned(id) or other.foreign or u.p.distance_to(other.p)>.03: continue
 		game.button(host,"Соединить с отрядом · %d"%March.number(other),15,y,329,38,join.bind(id),"merge","active")
 		y+=45
 		break
@@ -320,6 +390,8 @@ func intent(pos: Vector2) -> Dictionary:
 	if id!=-1 and (not sim.own() or id==sim.selected or (sim.forces[id].foreign and not sim.war)):
 		return {"select":id}
 	var site: int=game.map_text.locate(pos) if id==-1 else -1
+	if site==Places.CARAVAN and sim.own() and sim.selected>0:
+		return {"p":March.SilkRoad.MUSTER,"target":site,"join":-1,"back":false,"approach":"Сопровождать"}
 	if not sim.own() or site==Places.CARAVAN:
 		return {"site":site}
 	var hit: Vector3=game.view.at(pos)
@@ -351,6 +423,9 @@ func click(pos: Vector2) -> void:
 func execute(action: Dictionary,confirmed:=false) -> void:
 	if figures.active>=0: figures.finish()
 	var site: int=action.get("target",-1)
+	if site==Places.CARAVAN:
+		hire()
+		return
 	if not confirmed and sim.station==CAMP and sim.dispatching() and sim.marked.size()==sim.reserve.size():
 		if not sim.preview(action.p,action.join,action.back,site).has("error"):
 			pending_action=action
@@ -422,6 +497,15 @@ func preview_at(pos: Vector2) -> void:
 	var key:=[action.p,action.join,action.back,action.approach,action.target,sim.generation]
 	if key==last_key: return
 	last_key=key
+	if action.target==Places.CARAVAN:
+		var offer:=sim.freight.offer(sim)
+		if offer.has("error"):
+			last_order={}
+			tell(offer.error,true)
+			return
+		last_order={"enemy":-1,"path":offer.approach.path,"future":offer.path}
+		tell(("Сопровождать   ·   %.1f ОД до ворот   /   при доставке +5 золота"%offer.cost).replace(".",","))
+		return
 	last_order=sim.preview(action.p,action.join,action.back,action.target)
 	if last_order.has("error"):
 		tell(last_order.error,true)
@@ -439,6 +523,15 @@ func preview_at(pos: Vector2) -> void:
 func _process(dt: float) -> void:
 	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
 		figures.tick(dt)
+		if delivering:
+			if figures.delivery<0:
+				if game.places.caravan.arrive(dt,sim.previous_budget.freight.open):
+					delivering=false
+					if sim.previous_budget.freight.fee: game.sounds.play("coin")
+					if not game.detail.visible and sim.selected==sim.previous_budget.freight.guard:
+						updated(sim.message)
+			elif figures.active==figures.delivery and figures.distance>0:
+				game.places.caravan.accompany(figures.progress/figures.distance,figures.route[-1])
 		age-=dt
 	var cursor:=get_local_mouse_position()
 	hover=pick(cursor)
@@ -501,7 +594,13 @@ func itinerary() -> void:
 	draw_circle(points[-1],7.,tint,false,3.,true)
 
 func destination_pin() -> void:
-	if sim.selected<0 or not sim.own() or aiming or sim.dispatching(): return
+	if figures.active>=0 or sim.selected<0 or not sim.own() or aiming or sim.dispatching(): return
+	if sim.freight.assigned(sim.selected):
+		dotted_path(PackedVector2Array(March.SilkRoad.PATH))
+		return
+	if sim.exit_only(sim.selected):
+		dotted_path(exit_line)
+		return
 	var plan: Dictionary=sim.forces[sim.selected].plan
 	if plan.is_empty(): return
 	var pos: Vector2=sim.forces[plan.join].p if sim.forces.has(plan.join) else plan.p

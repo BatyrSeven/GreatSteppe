@@ -91,6 +91,11 @@ func display(host: Panel,site: int) -> void:
 			game.button(host,"Условия мира" if r.occupied else "Дипломатия",15,y,329,41,game.diplomacy.open,"dip","active")
 			y+=47
 	elif site==Homes.CAMP:
+		if caravan and sim.exit_only(0):
+			game.label(host,"Право прохода истекло",15,y,329,28,16,game.GOLD,game.strong)
+			game.orders.exit_button(host,y+32)
+			host.size.y=y+85
+			return
 		var reason:=sim.pitch_reason() if caravan else ("На следующий сезон" if r.lock_turn==sim.season else "")
 		if caravan and not sim.forces[0].plan.is_empty():
 			game.button(host,"Отменить переход",15,y,329,36,game.orders.stop_march,"close","flat")
@@ -192,14 +197,14 @@ func armies(host: Panel,site: int,y: int) -> int:
 		items.add_theme_constant_override("separation",5)
 		game.orders.list.scroll=items.get_parent()
 		for row: Dictionary in rows:
-			game.orders.list.row_view(items,row,mine and sim.meetings.is_empty(),309 if rows.size()*50>height else 329)
+			game.orders.list.row_view(items,row,mine and not (site==Homes.CAMP and sim.exit_only(0)) and sim.meetings.is_empty(),309 if rows.size()*50>height else 329)
 		if show_new==site:
 			show_new=-1
 			game.orders.list.scroll.set_deferred("scroll_vertical",rows.size()*50)
 		y+=height
 		if mine:
 			var hint: String="Отметьте отряды для выхода по ПКМ"
-			if site==Homes.CAMP and r.packed: hint="ПКМ по земле   ·   вести обоз"
+			if site==Homes.CAMP and r.packed: hint="Автоматический выход в конце сезона" if sim.exit_only(0) else "ПКМ по земле   ·   вести обоз"
 			if sim.dispatching(): hint=("ПКМ   ·   вывести %d   /   %.1f ОД"%[March.number(sim.movers()),March.left(sim.movers())]).replace(".",",")
 			game.label(host,hint,15,y,329,30,15,game.GOLD if sim.dispatching() else game.MUTED,game.strong)
 			y+=34

@@ -34,8 +34,9 @@ func world(id: int) -> Vector3:
 	return game.field.point(item[1],item[2])+Vector3.UP*float(item[3])
 
 func locate(pos: Vector2) -> int:
-	for index: int in targets:
-		if targets[index].has_point(pos): return index
+	if show_names:
+		for index: int in targets:
+			if targets[index].has_point(pos): return index
 	var settlement: int=game.places.pick(game.view,pos)
 	if settlement!=-1: return settlement
 	for index in 3:

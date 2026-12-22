@@ -3,6 +3,7 @@ extends SceneTree
 var demo: Node
 var four_k:=false
 var expected: Vector2i
+var suffix:=""
 var failed:=false
 
 func _initialize() -> void:
@@ -12,7 +13,7 @@ func shot(id: String) -> void:
 	await create_timer(.79).timeout
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
-	var name:="res://builds/v340-"+id+("-4k" if four_k else "")
+	var name:="res://builds/v350-"+id+suffix
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")
@@ -342,15 +343,96 @@ func first_year() -> void:
 	demo.orders.confirm("reset")
 	demo.orders.accept()
 
+func silk_road() -> void:
+	var m=demo.march
+	var dip: Control=demo.diplomacy
+	var ledger: Control=demo.budget_window
+	await create_timer(.85).timeout
+	dip.open()
+	button_in(dip.panel,"Торговля  +3")
+	await shot("treaty")
+	button_in(dip.panel,"Посольство")
+	await shot("embassy")
+	dip.close()
+	await create_timer(.85).timeout
+	demo.orders.choose(1)
+	await shot("commission")
+	if not demo.map_text.targets.has(11):
+		push_error("Caravan caption missing")
+		failed=true
+		return
+	click(demo.map_text.targets[11].get_center(),MOUSE_BUTTON_RIGHT)
+	await shot("escort")
+	if m.freight.guard!=1 or m.forecast().gold!=151:
+		push_error("Right click on caravan failed")
+		failed=true
+		return
+	ledger.open()
+	button_in(ledger.panel,"Путь")
+	await shot("route")
+	ledger.close()
+	demo.view.goal=Vector2(1,-2)
+	demo.view.preset(0,true)
+	demo.orders.next_season()
+	await shot("journey")
+	if m.season!=1 or not demo.orders.delivering or demo.places.caravan.distance<=demo.places.caravan.start:
+		failed=true
+		push_error("No caravan in motion")
+	await create_timer(2.7).timeout
+	if demo.orders.delivering or not demo.detail.visible:
+		push_error("Escort report did not restore selection")
+		failed=true
+	demo.view.goal=Vector2(16,-7)
+	await shot("exit")
+	ledger.open()
+	button_in(ledger.panel,"Итоги сезона")
+	button_in(ledger.panel,"Путь")
+	await shot("delivery")
+	if not ledger.previous or not ledger.road or m.realm.gold!=151 or not m.exit_only(1):
+		failed=true
+		push_error("Unexpected shipment outcome")
+	ledger.close()
+	button_in(demo.detail,"Выйти из округа")
+	await create_timer(1.3).timeout
+	if m.exit_only(1) or m.forces[1].p!=m.SilkRoad.MUSTER:
+		failed=true
+		push_error("No return from the gate")
+	demo.orders.confirm("reset")
+	demo.orders.accept()
+	m.treaty(true)
+	m.realm.occupied=true
+	m.realm.garrison.clear()
+	dip.open()
+	await shot("settlement")
+	button_in(dip.panel,"Вассалитет   ·   до 3 и ополчение")
+	await shot("support")
+	button_in(dip.panel,"Подписать мир")
+	dip.close()
+	if m.accords.status!=m.Treaties.VASSAL or m.war:
+		failed=true
+		push_error("Vassal agreement did not apply")
+
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
 	expected=Vector2i(3840,2160) if four_k else Vector2i(1920,1080)
+	suffix="-4k" if four_k else ""
+	if OS.get_cmdline_user_args().has("--720"):
+		expected=Vector2i(1280,720)
+		suffix="-720"
+	if OS.get_cmdline_user_args().has("--wide"):
+		expected=Vector2i(2560,1080)
+		suffix="-wide"
 	demo=load("res://valley/valley.tscn").instantiate()
 	root.add_child(demo)
 	await process_frame
 	root.mode=Window.MODE_WINDOWED
 	root.size=expected
 	await process_frame
+	if OS.get_cmdline_user_args().has("--trade"):
+		await silk_road()
+		print("Silk Road captures complete, failed ",failed)
+		quit(1 if failed else 0)
+		return
 	if OS.get_cmdline_user_args().has("--economy"):
 		await first_year()
 		print("Economy captures complete, failed ",failed)

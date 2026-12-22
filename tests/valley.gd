@@ -799,6 +799,88 @@ func economy_ui() -> bool:
 	settle()
 	return true
 
+func trade_ui() -> bool:
+	var m: March=demo.march
+	var dip: Control=demo.diplomacy
+	var ledger: Control=demo.budget_window
+	var orders: Control=demo.orders
+	key(KEY_F2)
+	press_action(dip.panel,"Торговля  +3")
+	expect(m.accords.trade and m.forecast().gold==146,"Trade without passage")
+	check_labels(dip.panel)
+	press_action(dip.panel,"Посольство")
+	check_labels(dip.panel)
+	press_action(dip.panel,"Договоры")
+	press_action(dip.panel,"Разрыв торговли")
+	check_labels(dip.panel)
+	key(KEY_ESCAPE)
+	expect(m.accords.trade and dip.visible,"Cancel treaty termination")
+	key(KEY_ESCAPE)
+	orders.choose(1)
+	check_panel_layout()
+	press_action(demo.detail,"Сопровождать   ·   +5 золота")
+	expect(m.freight.guard==1 and m.forces[1].share==0. and m.forecast().gold==151,"Book from roster")
+	check_panel_layout()
+	press_action(demo.detail,"Отменить сопровождение")
+	expect(m.freight.guard==-1 and m.forces[1].share>0.9 and m.forces[1].share<1.,"Cancel from roster")
+	press_action(demo.detail,"Сопровождать   ·   +5 золота")
+	key(KEY_F3)
+	press_action(ledger.panel,"Путь")
+	check_labels(ledger.panel)
+	expect(ledger.road and not ledger.previous and ledger.report.freight.fee==5,"Shipment forecast")
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	expect(orders.delivering and m.realm.gold==151 and m.realm.city_treasury==102,"Paid only on completing the season")
+	var nearest:=INF
+	for i in 250:
+		orders._process(1./60.)
+		if demo.columns.active==1:
+			var banner: Node3D=demo.columns.columns[1]
+			for k in 3:
+				var rider: Vector3=banner.get_child(k).global_position
+				var camel: Vector3=demo.places.caravan.animals[0].global_position
+				nearest=minf(nearest,rider.distance_to(camel))
+	expect(is_finite(nearest) and nearest>2.1,"Escort intersects the lead camel · %.2f"%nearest)
+	expect(not orders.delivering and demo.detail.visible and m.exit_only(1),"Restore escort selection after arrival")
+	check_panel_layout()
+	key(KEY_F3)
+	press_action(ledger.panel,"Итоги сезона")
+	press_action(ledger.panel,"Путь")
+	expect(ledger.previous and ledger.road and ledger.report.freight.city==7,"Immutable record of the delivery")
+	check_labels(ledger.panel)
+	key(KEY_ESCAPE)
+	press_action(demo.detail,"Выйти из округа")
+	expect(m.forces[1].p==m.SilkRoad.MUSTER and not m.exit_only(1),"Return button")
+	demo.columns.finish()
+	demo.select(11)
+	check_panel_layout()
+	press_action(demo.detail,"Сводка по рейсу   ·   F3")
+	expect(ledger.road and not ledger.previous and ledger.report.freight.fee==0,"Next caravan has no inherited guard")
+	key(KEY_ESCAPE)
+	orders.confirm("reset")
+	orders.accept()
+	m.treaty(true)
+	m.realm.occupied=true
+	m.realm.garrison.clear()
+	key(KEY_F2)
+	check_labels(dip.panel)
+	for title in ["Дань   ·   до 5 за сезон","Присоединить","Белый мир","Вассалитет   ·   до 3 и ополчение"]:
+		press_action(dip.panel,title)
+		check_labels(dip.panel)
+		if dip.peace_choice!=March.Treaties.VASSAL: key(KEY_ESCAPE)
+	press_action(dip.panel,"Подписать мир")
+	expect(m.accords.status==March.Treaties.VASSAL and not m.war,"Sign vassal agreement")
+	press_action(dip.panel,"Посольство")
+	press_action(dip.panel,"Ополчение   ·   200 пеших")
+	expect(m.total()==1000 and m.realm.population[6]==1800,"Call city levy from F2")
+	check_labels(dip.panel)
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	orders.confirm("reset")
+	orders.accept()
+	settle()
+	return true
+
 func management_ui() -> bool:
 	var m: March=demo.march
 	var r:=m.realm
@@ -1395,6 +1477,7 @@ func test() -> void:
 	duel_input()
 	await household_ui()
 	expect(await economy_ui(),"Economy controls and warnings ran to completion")
+	expect(trade_ui(),"Shipment UI completed")
 	expect(management_ui(),"Management checks ran to completion")
 	for i in 4:
 		click(demo.buttons[i].get_global_rect().get_center())

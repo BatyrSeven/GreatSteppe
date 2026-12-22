@@ -402,6 +402,7 @@ func continue_season() -> Array:
 		sync_access()
 		note("Право прохода истекло. Оставшиеся в округе войска выйдут автоматически.")
 	if not motions.is_empty(): message=result
+	if b.freight.present: message="Караван прибыл. Торговый доход +%d золота. Подробности в F3."%b.freight.player if b.freight.open else b.freight.reason+". Платы за рейс нет."
 	if b.crisis and not realm.defeated: message="Кризис снабжения. Потеряно бойцов — %d. Итоги сезона в F3."%(-b.troops_delta)
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	choose(focus)

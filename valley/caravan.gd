@@ -1,5 +1,5 @@
 extends Node3D
-## Preview one passage of the road. No campaign time, payments or orders.
+## Both the free preview and the escorted journey sample the same commercial spline.
 const Model=preload("res://valley/nomads.gd")
 const Surface=preload("res://valley/surface.gd")
 const INTERVAL:=2.87
@@ -12,6 +12,8 @@ var finish:=0.
 var market:=0.
 var halt:=0.
 var playing:=false
+var settling:=false
+var fade_clock:=0.
 var bodies: Array[MeshInstance3D]=[]
 var legs: Array[MeshInstance3D]=[]
 var animals: Array[Node3D]=[]
@@ -20,7 +22,7 @@ func create(root: Node, terrain: Surface, mat: ShaderMaterial) -> void:
 	field=terrain
 	root.add_child(self)
 	name="Caravan"
-	start=field.trail.get_closest_offset(Vector2(-13,.45))
+	start=field.trail.get_closest_offset(Vector2(-26.5,0))
 	finish=field.trail.get_closest_offset(Vector2(40.8,-47))
 	market=field.trail.get_closest_offset(Vector2(22,.7))
 	distance=start
@@ -45,7 +47,45 @@ func create(root: Node, terrain: Surface, mat: ShaderMaterial) -> void:
 			legs.append(part)
 	pose()
 
+func restart() -> void:
+	settling=false
+	fade_clock=0.
+	for i in COUNT:
+		bodies[i].transparency=0.
+		for k in 12: legs[i*12+k].transparency=0.
+	distance=start
+	halt=0.
+	playing=false
+	pose()
+
+func accompany(progress: float,destination: Vector2) -> void:
+	var end:=field.trail.get_closest_offset(destination)
+	# Riders lead on the bridge. Maintain room for the last mounted model and
+	# the first fully laden camel until the riders peel away to the gate.
+	distance=lerpf(start,minf(end,market)-13.25,clampf(progress,0.,1.))
+	playing=false
+	pose()
+
+func arrive(dt: float,success: bool) -> bool:
+	if success and not settling and distance<market:
+		distance=move_toward(distance,market,dt*17.)
+		pose()
+		return false
+	fade_clock=minf(1.,fade_clock+dt*2.35)
+	var opacity:=absf(fade_clock*2.-1.)
+	if fade_clock>=.5 and not settling:
+		settling=true
+		distance=start
+		pose()
+	for i in COUNT:
+		bodies[i].transparency=1.-opacity
+		for k in 12: legs[i*12+k].transparency=1.-opacity
+	if fade_clock<1.: return false
+	restart()
+	return true
+
 func toggle() -> void:
+	if settling or fade_clock>0.: restart()
 	if distance>=finish:
 		distance=start
 		halt=0.

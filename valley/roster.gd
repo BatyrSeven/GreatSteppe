@@ -71,16 +71,19 @@ func draw_list(host: Panel) -> int:
 	else:
 		game.label(host,"ЧИСЛЕННОСТЬ",174,148,166,31,13,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var capacity:=4 if sim.realm.owned or not unit.plan.is_empty() else 5
+	var locked:=sim.exit_only(unit.id) or sim.freight.assigned(unit.id)
 	var height:=mini(capacity,n)*STEP
 	var rows: VBoxContainer=game.scroll_box(host,15,183,329,height)
 	scroll=rows.get_parent()
 	rows.add_theme_constant_override("separation",5)
 	for row: Dictionary in unit.rows:
-		row_view(rows,row,mine and sim.meetings.is_empty(),309 if n>capacity else 329)
+		row_view(rows,row,mine and not locked and sim.meetings.is_empty(),309 if n>capacity else 329)
 	var y:=183+height
 	if mine:
 		var hint: String="ПКМ  ·  отправить всю армию"
 		if not sim.meetings.is_empty(): hint="Войска идут на соединение"
+		elif sim.freight.assigned(unit.id): hint="На службе у каравана до конца сезона"
+		elif sim.exit_only(unit.id): hint="Доступен только выход из округа"
 		elif sim.partial(): hint="ПКМ  ·  отделить и отправить %d"%March.number(move)
 		game.label(host,hint,15,y,328,31,16,game.GOLD if sim.partial() else game.MUTED,game.strong)
 	else:

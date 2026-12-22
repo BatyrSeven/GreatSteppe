@@ -37,7 +37,7 @@ func _ready() -> void:
 	view.preset(1,true)
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	setup()
-	print("Shu valley loaded V3.4 ",field.steps," intervals")
+	print("Shu valley loaded V3.5 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		preload("res://valley/benchmark.gd").run(self)
 
@@ -88,7 +88,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · Долина Шу · V3.4"
+		get_window().title="Великая степь · Долина Шу · V3.5"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -228,7 +228,7 @@ func show_detail() -> void:
 	detail.size.y=88
 	if id>=Places.FIRST:
 		var data: Dictionary=field.sites[id-Places.FIRST]
-		detail.size.y=219 if id==Places.CARAVAN else 173
+		detail.size.y=320 if id==Places.CARAVAN else 173
 		label(detail,data.title,18,10,278,30,23,MILK,bold)
 		label(detail,data.kind.to_upper(),18,44,322,21,14,GOLD,strong)
 		ornament(detail,16,74,326)
@@ -238,12 +238,19 @@ func show_detail() -> void:
 			if id in [7,8] and i==2:
 				if march.realm.occupied: line="Производство приостановлено"
 				elif march.realm.owned: line="До 80 ед. продовольствия за сезон" if id==7 else "+2 золота за сезон"
-			if id==Places.CARAVAN and i==2: line="Пробный рейс без вознаграждения"
+			if id==Places.CARAVAN and i==2: line="Проводка от моста до ворот   ·   +5"
 			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
 		if id==Places.CARAVAN:
 			var c:=places.caravan
 			var action: String="Приостановить" if c.playing else ("Показать заново" if c.distance>=c.finish else "Показать путь")
-			button(detail,action,16,166,326,40,preview,"trade","active","Пробный рейс до перевала · Пробел")
+			var f:=march.freight.quote(march)
+			var state: String="Путь открыт   ·   Ханству +%d"%f.player if f.open else f.reason
+			label(detail,state,18,166,326,27,17,GREEN if f.open else RED,strong)
+			var text: String="Охрана   ·   №%d"%f.guard if f.present else "ПКМ по каравану выбранным войском"
+			label(detail,text,18,193,326,25,15,MUTED)
+			button(detail,"Сводка по рейсу   ·   F3",16,226,326,38,road_report,"gold","active")
+			button(detail,action,16,271,326,38,preview,"trade","flat","Предпросмотр без смены сезона · Пробел")
+
 	elif id in [3,4,5]:
 		map_text.pasture_detail(detail,id)
 	else:
@@ -252,7 +259,12 @@ func show_detail() -> void:
 		label(detail,info[4],16,39,332,33,15,TEXT,sans)
 	button(detail,"",307,6,40,34,select.bind(-1),"close","bare")
 
+func road_report() -> void:
+	budget_window.open()
+	if budget_window.visible: budget_window.select_tab(false,false,true)
+
 func preview() -> void:
+	if orders.delivering: return
 	places.caravan.toggle()
 	follow=places.caravan.playing
 	if follow:
@@ -310,7 +322,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"ПЕРВЫЙ ГОД    /    V3.4",27,64,400,24,14,GOLD,strong)
+	label(help,"ВЕЛИКИЙ ШЁЛКОВЫЙ ПУТЬ    /    V3.5",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[

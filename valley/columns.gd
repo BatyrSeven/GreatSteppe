@@ -12,6 +12,7 @@ var columns: Dictionary={}
 var facing: Dictionary={}
 var active:=-1
 var waiting: Dictionary={}
+var delivery:=-1
 var progress:=0.
 var distance:=0.
 var route:=PackedVector2Array()
@@ -201,11 +202,12 @@ func finish() -> void:
 	if not sim.meetings.is_empty(): return
 	waiting.clear()
 	active=-1
+	delivery=-1
 	refresh()
 
 func tick(dt: float) -> void:
 	if active<0: return
-	progress+=dt*(clampf(distance/1.35,9.,24.) if active==0 else clampf(distance/.96,14.,65.))
+	progress+=dt*(distance/2.1 if active==delivery else clampf(distance/1.35,9.,24.) if active==0 else clampf(distance/.96,14.,65.))
 	if progress>=distance:
 		var merged:=false
 		if sim.meetings.has(active):

@@ -14,6 +14,9 @@ var sim: March
 var panel: Panel
 var chips: Array[Button]=[]
 var selection:=CITY
+const Pact=March.Treaties
+var embassy:=false
+var pending:=""
 var confirming:=false
 var peace_choice:=-1
 var saved: Dictionary={}
@@ -45,6 +48,8 @@ func open() -> void:
 	selection=TRIBE if game.map_text.selected==10 else CITY
 	confirming=false
 	peace_choice=-1
+	pending=""
+	embassy=false
 	show()
 	layout()
 
@@ -68,15 +73,19 @@ func close() -> void:
 	game.show_detail()
 	confirming=false
 	peace_choice=-1
+	pending=""
+	embassy=false
 
 func back() -> void:
-	if confirming or peace_choice>=0: choose(CITY)
+	if confirming or peace_choice>=0 or pending or embassy: choose(CITY)
 	else: close()
 
 func choose(id: int) -> void:
 	selection=id
 	confirming=false
 	peace_choice=-1
+	pending=""
+	embassy=false
 	layout()
 
 func request_war() -> void:
@@ -94,12 +103,29 @@ func rent() -> void:
 		game.sounds.play("coin")
 		choose(CITY)
 
-func terms(transfer: bool) -> void:
-	peace_choice=int(transfer)
+func page(to_embassy: bool) -> void:
+	embassy=to_embassy
+	layout()
+
+func negotiate(key: String) -> void:
+	if selection!=CITY: return
+	if key in ["union","revoke","cancel"] and not pending:
+		pending=key
+		layout()
+		return
+	if pending and pending!=key: return
+	if not sim.accords.act(sim,key): return
+	game.sounds.play("coin" if key=="gift" else "accord")
+	pending=""
+	if sim.realm.owned: embassy=false
+	layout()
+
+func terms(term: int) -> void:
+	peace_choice=term
 	layout()
 
 func sign_peace() -> void:
-	if peace_choice<0 or not sim.peace(peace_choice==1): return
+	if peace_choice<0 or not sim.accords.sign(sim,peace_choice): return
 	game.sounds.play("accord")
 	game.show_detail()
 	choose(CITY)
@@ -114,7 +140,9 @@ func status(id: int) -> String:
 	if sim.realm.owned: return "В составе ханства"
 	if sim.realm.occupied: return "Оккупация"
 	if sim.war: return "Война"
-	return "Проход открыт   ·   +10" if sim.passage else "Мир   ·   +10"
+	var a:=sim.accords
+	var state: String=Pact.TERMS[a.status] if a.status!=Pact.WHITE else ("Союз" if a.allied(sim.season) else ("Проход открыт" if sim.passage else "Мир"))
+	return state+"   ·   %+d"%a.standing
 
 func color_for(id: int) -> Color:
 	if id==CITY and sim.realm.owned: return TINT[KHAN]
@@ -141,7 +169,7 @@ func layout() -> void:
 	chips.clear()
 	anchors.clear()
 	var w:=size.x
-	panel=game.panel(self,24,24,389,641,Color("0c2122f9"),game.GOLD,7)
+	panel=game.panel(self,24,24,389,768 if selection==CITY else 590,Color("0c2122f9"),game.GOLD,7)
 	game.art(panel,game.SEAL,19,18,57,57)
 	game.label(panel,"Дипломатия",88,12,293,43,28,game.MILK,game.bold)
 	game.label(panel,sim.date().to_upper()+"    /    ДОЛИНА ШУ",90,53,277,22,14,game.GOLD,game.strong)
@@ -164,60 +192,94 @@ func layout() -> void:
 	game.field.land.set_shader_parameter("relations",3 if sim.war else (2 if sim.passage else 1))
 	place_chips()
 
+func lines_at(lines: Array,y:=403) -> void:
+	for i in lines.size():
+		game.label(panel,lines[i],19,y+i*28,353,27,16,game.TEXT if i<2 else game.MUTED,game.sans)
+
+func action(key: String,title: String,x: int,y: int,w: int,tip: String,style:="flat") -> void:
+	var reason:=sim.accords.error(sim,key)
+	game.button(panel,title,x,y,w,42,negotiate.bind(key),"",style,reason if reason else tip,not reason.is_empty())
+
+func confirm_row(title: String,accept: Callable,danger:=false) -> void:
+	game.button(panel,"Отмена",17,702,128,45,choose.bind(CITY),"","flat")
+	game.button(panel,title,154,702,218,45,accept,"","war" if danger else "active")
+
 func details() -> void:
+	var r:=sim.realm
+	var a:=sim.accords
 	var headline:=title_for(selection)
-	if peace_choice>=0: headline="Передача округа" if peace_choice==1 else "Белый мир"
+	if peace_choice>=0: headline=Pact.TERMS[peace_choice]
 	if confirming: headline="Объявить войну?"
+	if pending: headline={"union":"Присяга города","cancel":"Разрыв торговли","revoke":"Закрыть проход?"}[pending]
 	game.label(panel,headline,19,356,353,39,22,game.MILK,game.bold)
-	var lines: Array
 	match selection:
 		KHAN:
-			var home: String=("Обоз в пути" if sim.realm.packed else "Ханская ставка")+"   ·   %d жителей"%sim.realm.population[9]
-			lines=["Ваша держава","Орда утрачена" if sim.realm.lost_camp else home,"Войска ханства   ·   %d"%sim.total(),"Провинция Аккалы" if sim.realm.owned else "Городов во владении нет."]
+			var home: String=("Обоз в пути" if r.packed else "Ханская ставка")+"   ·   %d жителей"%r.population[9]
+			lines_at(["Ваша держава","Орда утрачена" if r.lost_camp else home,"Войска ханства   ·   %d"%sim.total(),"Округ Аккалы" if r.owned else "Городов во владении нет."])
 		TRIBE:
-			lines=["Кочевая фракция   ·   Мир","Родовая ставка   ·   1 500 жителей","В охране 300 всадников.","Племя не контролирует провинцию.","Договоров пока нет."]
+			lines_at(["Кочевая фракция   ·   Мир","Родовая ставка   ·   1 500 жителей","В охране 300 всадников.","Племя не контролирует провинцию.","Договоров пока нет."])
 		CITY:
-			if peace_choice==1:
-				lines=["Аккала уступает ханству весь округ.","Вместе с городом перейдут обе деревни.","У соседа нет других владений.","После мира откроются найм и стройка."]
-			elif peace_choice==0:
-				lines=["Округ останется у прежнего владельца.","Война завершится. Проход для ваших","войск будет открыт до конца похода."]
-			elif sim.realm.owned:
-				lines=["Казахское ханство   ·   Ваш округ","Город Аккала   ·   ур. %d"%sim.realm.level,"Деревни   ·   Сарыбулак и Кумдал","Мирный договор подписан."]
-			elif sim.realm.occupied:
-				lines=["Столица и обе деревни заняты.","До мира собственник не изменился.","Найм и стройка приостановлены.","Аккала готова уступить округ."]
+			if sim.war:
+				war_terms()
+			elif r.owned:
+				panel.size.y=597
+				lines_at(["Наместник   ·   "+a.governor,"Аккала   ·   уровень %d"%r.level,"Деревни   ·   Сарыбулак и Кумдал","С населения взимаются налоги.","Гарнизон содержит ханство."])
 			elif confirming:
-				lines=["Противник   ·   Владения Аккалы","Война затронет весь округ.","Торговый путь закроется.","Орда лишится права на зимовку."]
-			else:
-				lines=["Оседлая держава   ·   Столица Аккала","Деревни   ·   Сарыбулак и Кумдал"]
-				if sim.war:
-					lines.append_array(["Состояние войны","Войска могут войти в округ.","При встрече можно выбрать тактику."])
-				elif sim.passage:
-					lines.append("Проход открыт для войск и обоза.")
-					if sim.realm.grazing_until>sim.season:
-						lines.append("Выпас до начала сезона")
-						lines.append(March.calendar(sim.realm.grazing_until))
-					else:
-						lines.append("Выпас на два сезона, включая текущий")
-						var why:=sim.grazing_error()
-						game.button(panel,"Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE,17,523,355,43,rent,"herd","active",why if why else "Право выпаса истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
-				else:
-					lines.append_array(["Бесплатный проход для войск и обоза.","После этого можно купить выпас","на зимовке за 8 золота на два сезона."])
-	for i in lines.size():
-		game.label(panel,lines[i],20,403+i*29,351,28,16,game.TEXT if i<2 else game.MUTED,game.sans)
-	if selection==CITY and sim.war:
-		if peace_choice>=0:
-			game.button(panel,"Отмена",17,577,135,45,choose.bind(CITY),"","flat")
-			game.button(panel,"Подписать мир",161,577,211,45,sign_peace,"dip","active")
-		else:
-			game.button(panel,"Белый мир",17,577,156,45,terms.bind(false),"","flat")
-			game.button(panel,"Присоединить",182,577,190,45,terms.bind(true),"city","active","Сначала займите Аккалу" if not sim.realm.occupied else "Условия передачи округа",not sim.realm.occupied)
-	if selection==CITY and not sim.war and not sim.realm.owned:
-		if confirming:
-			game.button(panel,"Отмена",17,577,139,45,choose.bind(CITY),"","flat")
-			game.button(panel,"Подтвердить",165,577,207,45,agree.bind(true),"","war")
-		else:
-			game.button(panel,"Проход открыт" if sim.passage else "Право прохода",17,577,171,45,agree.bind(false),"","active","Мирный проход по всей провинции",sim.passage)
-			game.button(panel,"Объявить войну",196,577,176,45,request_war,"","war")
+				lines_at(["Противник   ·   Владения Аккалы","Война затронет весь округ.","Договоры и проводка прекратятся.","Орда лишится права на зимовку.","Отношения с городом −40."])
+				confirm_row("Подтвердить",agree.bind(true),true)
+			elif pending:
+				var hints: Dictionary={
+					"union":["Совет передаст округ ханству.","С вами останутся жители и скот,","гарнизон и городской дозор.","Теперь их снабжение ляжет на вас."],
+					"revoke":["Союз и договор выпаса прекратятся.","Орда на зимовке свернёт лагерь.","Войска в округе начнут выход","в конце сезона за оставшиеся ОД."],
+					"cancel":["Доля за совместную торговлю исчезнет.","Счёт общих поставок обнулится.","Охрана сохранит право на плату."]}
+				lines_at(hints[pending])
+				confirm_row("Подтвердить",negotiate.bind(pending),pending!="union")
+			else: city_deals()
+
+func city_deals() -> void:
+	var a:=sim.accords
+	var pass_text:="Проход   ·   закрыт"
+	if a.status==Pact.VASSAL: pass_text="Вассал   ·   свободный проход"
+	elif sim.passage: pass_text="Проход   ·   истечёт в сезон «%s»"%March.calendar(sim.season+a.remaining(sim.season))
+	var grazing:="Выпас   ·   нужен отдельный договор"
+	if sim.realm.grazing_until>sim.season: grazing="Выпас   ·   истечёт в сезон «%s»"%March.calendar(sim.realm.grazing_until)
+	lines_at([pass_text,grazing,"Совместные поставки   ·   %d"%a.deliveries if a.trade else "Торговый договор не заключён"])
+	game.button(panel,"Договоры",17,498,173,39,page.bind(false),"","flat" if embassy else "active")
+	game.button(panel,"Посольство",199,498,173,39,page.bind(true),"","active" if embassy else "flat")
+	if embassy:
+		action("gift","Дар   ·   16",17,550,173,"+25 к отношениям один раз за сезон","active")
+		action("alliance","Союз",199,550,173,"Защита при нападении и проход на 4 сезона")
+		action("levy","Ополчение   ·   200 пеших",17,602,355,"Раз в год за счёт 200 жителей и 24 золота Аккалы")
+		action("union","Пригласить город в ханство",17,654,355,"Совет передаст город, деревни, гарнизон и дозор")
+		game.label(panel,"Присяга   ·   +85, авторитет 60, рейсы 4",18,710,354,28,15,game.MUTED)
+		return
+	var renewal:=sim.passage and a.remaining(sim.season)==1
+	action("pass","Продлить" if renewal else ("Проход открыт" if sim.passage else "Право прохода"),17,550,173,"Бесплатно на четыре сезона","active")
+	if a.trade: action("cancel","Разрыв торговли",199,550,173,"Прекратить торговый договор")
+	else: action("trade","Торговля  +3",199,550,173,"По 3 золота каждой стороне за поставку у стоянки","active")
+	var why:=sim.grazing_error()
+	var title:="Зимовка оплачена" if sim.realm.grazing_until>sim.season else "Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE
+	game.button(panel,title,17,602,355,42,rent,"herd","flat",why if why else "Два сезона, включая этот. Истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
+	game.label(panel,"Подробности торговли   ·   F3, «Путь»",18,655,354,28,15,game.MUTED)
+	action("revoke","Закрыть проход",17,703,166,"Отозвать проход и право выпаса")
+	game.button(panel,"Объявить войну",192,703,180,42,request_war,"","war")
+
+func war_terms() -> void:
+	if peace_choice>=0:
+		var offers: Array=[
+			["Город сохранит округ.","Ваши войска и обоз получат право","прохода на четыре сезона."],
+			["Аккала сохранит самоуправление.","Выплата   ·   до 5 золота за сезон.","Проход открыт на четыре сезона.","Войско остаётся у города."],
+			["Город сохраняет местную власть.","Выплата   ·   до 3 золота за сезон.","Проход открыт бессрочно.","Раз в год можно призвать 200 пеших.","Выпас на зимовке оплачивается отдельно."],
+			["Аккала уступит весь округ.","Обе деревни войдут в ханство.","Нужно содержать гарнизон.","Откроются найм и строительство."]]
+		lines_at(offers[peace_choice])
+		confirm_row("Подписать мир",sign_peace)
+		return
+	var taken:=sim.realm.occupied
+	lines_at(["Столица и обе деревни заняты." if taken else "При встрече начнётся бой.","До мира собственник не изменится.","Выберите условия договора." if taken else "Для уступок займите столицу."])
+	for i in Pact.TERMS.size():
+		var title: String=["Белый мир","Дань   ·   до 5 за сезон","Вассалитет   ·   до 3 и ополчение","Присоединить"][i]
+		var locked: bool=i!=Pact.WHITE and not taken
+		game.button(panel,title,17,533+56*i,355,45,terms.bind(i),"","active" if i==Pact.ANNEX else "flat","Сначала займите Аккалу" if locked else "Посмотреть условия договора",locked)
 
 func _process(_dt: float) -> void:
 	if visible: place_chips()
@@ -245,7 +307,7 @@ func _draw() -> void:
 		if i==selection: draw_arc(p,15.,0,TAU,48,col,2.,true)
 
 func pick(pos: Vector2) -> void:
-	if confirming or peace_choice>=0: return
+	if confirming or peace_choice>=0 or pending: return
 	for i in anchors.size():
 		if chips[i].visible and anchors[i].distance_to(pos)<=25.:
 			choose(i)
