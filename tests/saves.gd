@@ -1,0 +1,249 @@
+extends SceneTree
+## Exercise the production campaign against the baked terrain.
+const March=preload("res://valley/march.gd")
+const Surface=preload("res://valley/surface.gd")
+const Pact=March.Treaties
+const Homes=March.Homes
+const Routes=March.Routes
+var m:=March.new()
+var checks:=0
+var failures:=0
+
+func _initialize() -> void:
+	var field:=Surface.new()
+	if not field.load_fields():
+		push_error("No terrain")
+		quit(1)
+		return
+	m.start(field.navigation,field.trail)
+	var scenarios: Array[Callable]=[round_trip,safety,winter,roll,on_the_road,corrupt,invalid,autos,fixture]
+	for scenario in scenarios:
+		m.reset()
+		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
+	cleanup()
+	print("Saves: %d checks, %d failed"%[checks,failures])
+	quit(1 if failures else 0)
+
+func expect(ok: bool,why: String) -> void:
+	checks+=1
+	if not ok:
+		failures+=1
+		push_error(why)
+
+const Archive=preload("res://valley/archives.gd")
+const State=Archive.State
+const Codec=Archive.Codec
+var saves:=Archive.new("user://qa-archive-%d-%d"%[OS.get_process_id(),Time.get_ticks_usec()])
+
+func round_trip() -> bool:
+	m.choose(1)
+	m.commit(Vector2(-47.7831,19.3561))
+	m.toggle_row(m.forces[1].rows[0].id)
+	var state:=State.capture(m,{"goal":Vector2(7.84,-2.),"zoom":24.71,"tilt":37.,"yaw":1.234,
+		"site":-1,"layer":1,"borders":0,"trade":2,"labels":true})
+	var codec:=Codec.new()
+	var encoded:=codec.write(state)
+	expect(encoded.length()>2000 and codec.read(encoded)==state,"Exact fractions, positions, string names and keys")
+	var numbers:={"values":[0,1,-1,0.0,-.75,9223372036854775807,-9223372036854775807,1./3.],"line":PackedVector2Array([Vector2(.31,3.05),Vector2(-2.01,-1.33)])}
+	expect(codec.read(codec.write(numbers))==numbers,"Numbers and planned route")
+	expect(codec.write({"obj":m})=="" and codec.write({"x":NAN})=="","Reject runtime object and NaN")
+	for bad: String in ['{"~p":[1]}','{"~d":"f"}','{"~i":"033"}','{"~d":"000000000000f87f"}','{"~p":[0,{}]}','{"~x":[]}',"[]","null",'{"bad":1.1}']:
+		expect(codec.read(bad).is_empty(),"Reject malformed tag "+bad)
+	expect(saves.store(1,m,state.view),saves.last_notice)
+	m.end_season()
+	var entry:=saves.resume(1,m)
+	expect(entry.get("view")==state.view,"Camera restored")
+	expect(State.capture(m,entry.view)==state,"Save after partial movement and row selection")
+	expect(m.partial(),"The marked row stays selected")
+	return true
+
+func safety() -> bool:
+	m.choose(1)
+	m.treaty(true)
+	m.commit(Vector2.ZERO,2)
+	expect(m.encounter!=null and not saves.store(1,m) and saves.last_notice==Archive.BLOCKED,"No mid-fight save")
+	expect(saves.resume(1,m).has("error") and m.encounter!=null,"Loading cannot abandon a battle in progress")
+	m.withdraw()
+	m.reset()
+	m.choose(1)
+	var id:=m.spawn(Vector2(-13,12),100,0)
+	m.commit(Vector2.ZERO,id)
+	expect(not m.meetings.is_empty() and not saves.store(1,m),"No mid-merge save")
+	m.arrive(1,m.forces[id].p)
+	expect(saves.store(1,m),"Save after meeting")
+	m.realm.captive=true
+	expect(not saves.store(2,m),"No autosave over defeat")
+	return true
+
+func winter() -> bool:
+	m.duel_rng.seed=9321252
+	m.council_rng.seed=944
+	m.treaty(false)
+	m.accords.act(m,"trade")
+	m.realm.clan.act(m,"meet")
+	m.realm.clan.act(m,"gift")
+	m.purchase(9,Homes.PEN)
+	m.end_season()
+	m.end_season()
+	m.realm.clan.act(m,"oath")
+	m.migration.set_out(m,1)
+	m.choose(1)
+	m.freight.hire(m)
+	m.end_season()
+	expect(m.season==3 and m.accords.deliveries==3 and m.freight.escorted==1,"Winter checkpoint on the road")
+	expect(m.realm.clan.joined and saves.store(0,m),"Store before winter")
+	var before:=State.capture(m)
+	var forecast:=m.forecast()
+	m.end_season()
+	var after:=State.capture(m)
+	m.reset()
+	expect(not saves.resume(0,m).has("error") and State.capture(m)==before,"Complete autumn history")
+	expect(m.forecast()==forecast,"Forecast survives loading")
+	m.end_season()
+	expect(m.previous_budget==forecast and State.capture(m)==after,"Winter settlement, standing and passage match")
+	return true
+
+func roll() -> bool:
+	m.duel_rng.seed=241
+	m.council_rng.seed=9384
+	m.realm.clan.act(m,"meet")
+	m.realm.clan.act(m,"gift")
+	m.choose(1)
+	m.appoint(0)
+	expect(saves.store(1,m),"Before duel and oath")
+	for i in 2:
+		expect(m.realm.clan.act(m,"oath"),"Attempt oath")
+		m.treaty(true)
+		m.choose(1)
+		m.commit(Vector2.ZERO,2)
+		expect(m.encounter and m.challenge(0),"Hero duel")
+		m.resolve(1)
+		m.close_report()
+		if i==0:
+			expect(saves.store(2,m),"Save after report")
+			expect(not saves.resume(1,m).has("error"),"Return to first")
+		else:
+			expect(State.capture(m)==saves.find(2).state,"Replaying oath, duel and battle gives same results")
+			var old:=State.capture(m)
+			m.reset()
+			expect(not saves.resume(2,m).has("error") and State.capture(m)==old,"Commander, losses and experience")
+	return true
+
+func on_the_road() -> bool:
+	m.treaty(false)
+	m.pack()
+	var order:=m.commit(Vector2(58.,-18.))
+	expect(not order.future.is_empty() and m.realm.packed,"Long convoy order")
+	m.toggle_row(m.reserve[0].id)
+	var before:=State.capture(m)
+	expect(saves.store(1,m),"Save moving tent")
+	m.end_season()
+	m.end_season()
+	var after:=State.capture(m)
+	m.reset()
+	expect(not saves.resume(1,m).has("error") and before==State.capture(m),"Road and guard restored")
+	expect(is_same(m.forces[0].rows,m.reserve),"Convoy points to the same rows")
+	m.end_season()
+	m.end_season()
+	expect(State.capture(m)==after,"Next orders converge")
+	return true
+
+func corrupt() -> bool:
+	var file:=saves.path(3)
+	var before:=State.capture(m)
+	expect(saves.store(3,m),"First write")
+	m.end_season()
+	expect(saves.store(3,m),"Second write")
+	expect(Archive.read_one(file+".bak").state==before,"Preserve old")
+	expect(Archive.write_file(file,'{"version":1,"bo'),"Truncated test file")
+	var entry:=saves.resume(3,m)
+	expect(entry.get("backup",false) and State.capture(m)==before,"Recover from truncated primary")
+	expect(saves.store(3,m) and Archive.read_one(file+".bak").state==before,"Never replace good backup with bad file")
+	var text:=FileAccess.get_file_as_string(file)
+	expect(Archive.write_file(file,text.replace("Арыстан","Неверно")),"Corrupt payload")
+	expect(saves.find(3).get("backup",false),"Checksum detects changes")
+	expect(Archive.write_file(file,Archive.document(before,99)),"Future format")
+	expect(saves.find(3).get("error")==Archive.NEWER and not saves.store(3,m),"No silent rollback from later game")
+	expect(Archive.read_one(file).get("error")==Archive.NEWER,"Future save remains intact")
+	expect(DirAccess.remove_absolute(file)==OK,"Simulate interruption between renames")
+	expect(saves.find(3).get("backup",false) and saves.store(3,m),"Missing primary repaired")
+	expect(DirAccess.remove_absolute(file+".bak")==OK and DirAccess.rename_absolute(file,file+".tmp")==OK,"Leave just a staged file")
+	expect(saves.find(3).get("backup",false) and saves.store(3,m),"Recover interrupted first write")
+	expect(saves.path(-1)=="" and saves.path(10)=="","Only whitelisted slot ids")
+	var blocked:=Archive.new(file)
+	expect(not blocked.store(0,m) and Archive.read_one(file).state==before,"A file instead of directory must not clobber state")
+	return true
+
+func invalid() -> bool:
+	m.end_season()
+	var state:=State.capture(m)
+	expect(State.valid(state),"Normal data")
+	var changes: Array[Callable]=[
+		func(d: Dictionary) -> void: d.erase("chronicle"),
+		func(d: Dictionary) -> void: d.core.season=-1,
+		func(d: Dictionary) -> void: d.core.forage[1]=999999,
+		func(d: Dictionary) -> void: d.core.forces[1].rows[0].id=d.core.reserve[0].id,
+		func(d: Dictionary) -> void: d.core.forces[1].rows[0].full=0,
+		func(d: Dictionary) -> void: d.core.forces[1].p="none",
+		func(d: Dictionary) -> void: d.core.forces[1].horse=400,
+		func(d: Dictionary) -> void: d.core.forces[1].leader=18,
+		func(d: Dictionary) -> void: d.core.forces[1].plan={"site":5},
+		func(d: Dictionary) -> void: d.core.forces[1].share=-1.,
+		func(d: Dictionary) -> void: d.core.forces[1].source=42,
+		func(d: Dictionary) -> void: d.core.forces[1].captain.id=1,
+		func(d: Dictionary) -> void: d.core.previous_budget.sites[0].pasture=4,
+		func(d: Dictionary) -> void: d.leaders.people[0].xp=999,
+		func(d: Dictionary) -> void: d.leaders.people[0].dead=42,
+		func(d: Dictionary) -> void: d.leaders.champions[1].erase("name"),
+		func(d: Dictionary) -> void: d.silk.guard=100,
+		func(d: Dictionary) -> void: d.centres.packed=true,
+		func(d: Dictionary) -> void: d.centres.population[9]=-10,
+		func(d: Dictionary) -> void: d.centres.livestock.erase(6),
+		func(d: Dictionary) -> void: d.core.station=22,
+		func(d: Dictionary) -> void: d.core.passage=true,
+		func(d: Dictionary) -> void: d.clan.zone=12,
+		func(d: Dictionary) -> void: d.accords.status=-1,
+		func(d: Dictionary) -> void: d.duels.pop_back(),
+		func(d: Dictionary) -> void: d.map="elsewhere",
+		func(d: Dictionary) -> void: d.view={"layer":0}]
+	for change in changes:
+		var broken:=state.duplicate(true)
+		change.call(broken)
+		expect(not State.restore(m,broken),"Reject inconsistency #"+str(checks))
+		expect(state==State.capture(m),"No partial writes")
+	return true
+
+func autos() -> bool:
+	var manual: Dictionary=saves.find(1).state
+	for i in 8:
+		m.end_season()
+		expect(saves.automatic(m),"Save turn")
+		var file:=saves.path(Archive.AUTO_FIRST+m.season%Archive.AUTO_COUNT)
+		var text:=FileAccess.get_file_as_string(file)
+		m.realm.gold+=7
+		expect(saves.automatic(m) and text==FileAccess.get_file_as_string(file),"One autosave per completed turn")
+	expect(saves.find(1).state==manual,"Manual save intact")
+	var turns: Array=[]
+	for i in range(4,7): turns.append(saves.find(i).state.core.season)
+	turns.sort()
+	expect(turns==[6,7,8] and saves.catalogue().size()==7,"Last three turns available")
+	expect(saves.latest() in [4,5,6],"Resume most recent turn")
+	return true
+
+func fixture() -> bool:
+	var path:=ProjectSettings.globalize_path("res://tests/fixtures/valley-v1.json")
+	if not FileAccess.file_exists(path):
+		path=OS.get_environment("GREAT_STEPPE_FIXTURES").path_join("valley-v1.json")
+	var entry:=Archive.read_one(path)
+	expect(not entry.has("error") and State.restore(m,entry.state),"Real v1 fixture")
+	expect(m.season==2 and m.realm.clan.zone==1 and m.realm.clan.joined and m.freight.guard==1,"Fixture game state")
+	m.end_season()
+	expect(m.season==3 and m.freight.escorted==1,"Fixture can advance")
+	return true
+
+func cleanup() -> void:
+	for slot in Archive.FILES.size():
+		for ext in ["",".bak",".tmp"]:
+			var p: String=saves.path(slot)+ext
+			if FileAccess.file_exists(p): DirAccess.remove_absolute(p)
+	DirAccess.remove_absolute(saves.folder)

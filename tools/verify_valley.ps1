@@ -46,6 +46,7 @@ if ($Pack) { Write-Output "Pack $Pack" } else { Write-Output "Source $project" }
 
 $suites = [ordered]@{
     clans   = '(?m)^Clans: [1-9]\d* checks, 0 failed\r?$'
+    saves   = '(?m)^Saves: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'
@@ -77,6 +78,7 @@ foreach ($suite in $suites.Keys) {
     $info.FileName = $editor
     $info.WorkingDirectory = $project
     $info.UseShellExecute = $false
+    $info.EnvironmentVariables['GREAT_STEPPE_FIXTURES'] = Join-Path $project 'tests/fixtures'
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
