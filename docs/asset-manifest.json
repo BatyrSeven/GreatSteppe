@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/ART_DIRECTION.md",
+  "assets": [
+    {
+      "id": "pigment-png",
+      "path": "valley/art/workshop/pigment.png",
+      "role": "Base colour for clothing and construction",
+      "status": "tested in Godot",
+      "sha256": "EAECE046C053C7C542AFB0812DCFE7018EFAAEB2240016A28EC59F02FA558892",
+      "bytes": 7010151,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "sRGB"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    },
+    {
+      "id": "normal-png",
+      "path": "valley/art/workshop/normal.png",
+      "role": "Tangent-space relief",
+      "status": "tested in Godot",
+      "sha256": "58BEE9F5819A44816ACBB54017650644A537E743918658FCA524BA961A2B1767",
+      "bytes": 8516972,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "linear"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    },
+    {
+      "id": "orm-png",
+      "path": "valley/art/workshop/orm.png",
+      "role": "Occlusion, roughness and metallic response",
+      "status": "tested in Godot",
+      "sha256": "316A541798D8D9C78F3800A0CA09A74D1DC8547767F7DD303521A57FC1F39929",
+      "bytes": 2501339,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "linear"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    }
+  ]
+}
