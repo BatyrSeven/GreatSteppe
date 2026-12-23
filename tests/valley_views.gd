@@ -1509,7 +1509,17 @@ func choose_home(id: int) -> bool:
 	key(KEY_HOME)
 	await create_timer(1.1).timeout
 	await RenderingServer.frame_post_draw
-	if not verify(demo.map_text.targets.has(id),"Missing home label "+str(id)): return false
+	var cam: Camera3D=demo.view
+	print("Seek ",id," | ",cam.focus," -> ",cam.goal," size ",cam.size," label ",demo.map_text.targets.get(id)," HUD ",demo.hud.visible," trade ",demo.march.accords.trade," diplomacy ",demo.diplomacy.visible," names ",demo.map_text.show_names)
+	if not demo.map_text.targets.has(id):
+		var canvas: Control=demo.map_text
+		print("Missing rect ",canvas.size," alpha ",canvas.alpha[id]," site ",cam.unproject_position(canvas.world(id))," shapes ",canvas.shapes," flags ",demo.places.models[3].visible," detail ",demo.detail.visible," last events ",pointer_log.slice(-6))
+		var file:=OS.get_environment("GREAT_STEPPE_QA_DIR")
+		if file: root.get_texture().get_image().save_png(file.path_join("missing-home.png"))
+		await create_timer(1.).timeout
+		await RenderingServer.frame_post_draw
+		print("One second later ",canvas.targets.keys()," focus ",cam.focus)
+		return verify(false,"Missing home label "+str(id))
 	click(demo.map_text.targets[id].get_center())
 	return verify(demo.map_text.selected==id and demo.detail.visible,"Select home "+str(id))
 
