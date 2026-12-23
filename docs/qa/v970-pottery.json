@@ -1,0 +1,48 @@
+{
+  "run": "Mix supply 60 fps limit | source",
+  "clips": {
+    "interrupted": {
+      "frames": 235520,
+      "seconds": 4.9067,
+      "lufs": -35.73,
+      "peak_dbfs": -24.446,
+      "oversampled_db": -24.446,
+      "rms_dbfs": [
+        -38.478,
+        -38.436
+      ]
+    },
+    "lifted": {
+      "frames": 143360,
+      "seconds": 2.9867,
+      "lufs": -32.61,
+      "peak_dbfs": -17.758,
+      "oversampled_db": -17.758,
+      "rms_dbfs": [
+        -35.258,
+        -35.456
+      ]
+    },
+    "resumed": {
+      "frames": 295936,
+      "seconds": 6.1653,
+      "lufs": -33.09,
+      "peak_dbfs": -19.756,
+      "oversampled_db": -19.562,
+      "rms_dbfs": [
+        -35.872,
+        -36.343
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "interrupted",
+      "lifted",
+      "resumed"
+    ],
+    "sha256": "aa5728afede926a40d9497c00ae23a686a8b76ef2c56931d4cda8ed9d6deb691"
+  }
+}

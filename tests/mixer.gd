@@ -280,6 +280,67 @@ func inhabited() -> void:
 	expect(events.has("bridle") and called>=3,"Tack with hooves")
 	scene.silence()
 
+# Isolate a specific workshop on a warm day. Only the initial placement
+# is prepared. The regular F6 peace action lifts the blockade. No timers,
+# attenuation or samples are altered for the workers' return.
+func supply() -> void:
+	const March=preload("res://valley/march.gd")
+	var m: RefCounted=game.march
+	m.campaign(771)
+	m.accords.annex(m,true)
+	m.sync_access()
+	var seat: Dictionary=m.realm.lands.seats[27]
+	seat.known=true
+	seat.war=true
+	var enemy: Dictionary=March.Patrols.deploy(m,seat)
+	if enemy.is_empty():
+		expect(false,"No patrol available at the test start")
+		return
+	enemy.p=March.Villages.gates[8]
+	game.session.restore_scene({})
+	game.select(-1)
+	game.orders.updated()
+	game.sync()
+	game.flight.locked=true
+	game.places.caravan.playing=false
+	scene.weather.active=true
+	scene.life.rng.seed=89
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	var kiln: MeshInstance3D=game.places.art.kilns[6]
+	var point: Vector3=game.places.center(8)
+	aim(Vector2(point.x,point.z-1.4),16.)
+	await create_timer(1.15).timeout
+	expect(m.realm.controls(6) and m.number(enemy)==100 and enemy.source==27,"Shynar patrol before the kilns")
+	if not March.Villages.closed(m.realm,8,m):
+		expect(false,"Raiding column at the village gate")
+		return
+	expect(kiln.material_override==game.places.art.cold and scene.weather.fire==.0,"Cold and quiet kiln")
+	expect(not scene.life.scores.has(&"wheel"),"Workshop is not an audible point")
+	start()
+	await create_timer(4.9).timeout
+	save("interrupted")
+	expect(not events.has(&"wheel"),"No potter at the closed workshop")
+	expect(root.get_texture().get_image().save_png(out+"/interrupted.png")==OK,"Capture the gate")
+	game.land_window.open(27)
+	expect(game.land_window.visible and game.land_window.active==27,"Open F6 at the attacking clan")
+	await create_timer(.36).timeout
+	start()
+	game.land_window.run("peace")
+	await create_timer(1.36).timeout
+	game.land_window.close()
+	await create_timer(1.6).timeout
+	save("lifted")
+	expect(not seat.war and not March.Villages.closed(m.realm,8,m),"Settlement reopens after F6")
+	expect(kiln.material_override!=game.places.art.cold and scene.weather.fire>.20,"Kiln glowing and audible again")
+	var played: int=events.get("wheel",0)
+	start()
+	await create_timer(6.2).timeout
+	save("resumed")
+	expect(scene.life.scores.has(&"wheel"),"Workshop audible after peace")
+	expect(events.get("wheel",0)+played==1,"One wheel sound after peace")
+	expect(root.get_texture().get_image().save_png(out+"/resumed.png")==OK,"Capture the kiln")
+	scene.silence()
+
 func order_sound(key: String) -> void:
 	events[key]=events.get(key,0)+1
 	if key in ["rush","swing","clash","drop"]:
@@ -700,6 +761,7 @@ func run() -> void:
 			await march()
 		"ambience": await ambient()
 		"life": await inhabited()
+		"supply": await supply()
 		"commands": await commands()
 		"music": await soundtrack()
 		"album": await audition()
