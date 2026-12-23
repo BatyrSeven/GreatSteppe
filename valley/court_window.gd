@@ -167,7 +167,7 @@ func heirs() -> void:
 		card.name="Prince%d"%p.id
 		game.label(card,p.name,19,11,212,33,23,game.MILK,game.bold)
 		game.label(card,str(count.score),241,11,77,33,23,game.GOLD,game.strong,RIGHT)
-		game.label(card,Court.HOUSES[p.branch],19,46,300,24,16,game.TEXT)
+		game.label(card,court.house(sim,p.branch),19,46,300,24,16,game.TEXT)
 		game.stripe(card,20,81,298,4,game.DIM)
 		game.stripe(card,20,81,298.*count.score/order[0].score,4,game.GOLD)
 		game.label(card,"Выбор хана" if p.id==court.nominee else "Старший султан" if p.seniority==3 else "Султан",20,87,300,24,14,game.GOLD if p.id==court.nominee else game.MUTED,game.strong)
@@ -234,7 +234,7 @@ func advisers() -> void:
 	game.label(panel,advisor.name,401,179,235,37,23,game.MILK,game.bold)
 	line("Поддерживает   ·   "+sponsor,614,184,424,32,17,game.GOLD,true,RIGHT)
 	line("Слава %d     /     Преданность %d     /     Победы %d"%[advisor.fame,advisor.loyalty,advisor.wins],402,219,621,29,17)
-	var marriage: String="Дом свободен для брачного союза" if court.alliances[hero]<0 else "Супруга — "+court.marriages[hero].bride+"    /    "+Court.HOUSES[court.alliances[hero]]+"    /    "+sim.calendar(court.marriages[hero].turn)
+	var marriage: String="Дом свободен для брачного союза" if court.alliances[hero]<0 else "Супруга — "+court.marriages[hero].bride+"    /    "+court.house(sim,court.alliances[hero])+"    /    "+sim.calendar(court.marriages[hero].turn)
 	if court.alliances[hero]>=0:
 		Faces.medal(game,panel,Faces.ESTATES,4,13+hero,398,253,46)
 		line(marriage,455,258,593,34,16,game.TEXT)
@@ -261,7 +261,7 @@ func advisers() -> void:
 func reigns() -> void:
 	var h:=court.history
 	game.label(panel,"Хан "+court.title,27,173,469,42,25,game.MILK,game.bold)
-	line(Court.HOUSES[court.princes[court.ruler].branch]+"    /    У власти с "+sim.calendar(court.accession).to_lower(),28,219,640,35,17,game.TEXT)
+	line(court.house(sim,court.princes[court.ruler].branch)+"    /    У власти с "+sim.calendar(court.accession).to_lower(),28,219,640,35,17,game.TEXT)
 	line("Выборов   %d     /     Споров   %d     /     Потрачено   %d золота"%[court.decisions,court.disputed,court.spent],28,266,899,30,17,game.GOLD,true)
 	game.stripe(panel,26,313,W-52,1,game.DIM)
 	var entries: VBoxContainer=game.scroll_box(panel,27,331,W-54,205)

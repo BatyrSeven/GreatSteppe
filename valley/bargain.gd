@@ -455,6 +455,15 @@ func editor() -> void:
 	var y:=176
 	var ids:=T.next_id(m,edited.giver,edited.taker,k)
 	values.clear()
+	if k=="marriage":
+		choice_line("bride","Невеста",T.spouse(edited,true)+" · "+P.title(edited.giver),y,[0,1,2])
+		y+=63
+		choice_line("groom","Жених",T.spouse(edited,false)+" · "+P.title(edited.taker),y,[0,1,2])
+		y+=63
+		choice_line("residence","Двор супругов",P.title(edited.residence),y,[edited.giver,edited.taker])
+		y+=63
+		text(center,T.wedding(m,edited),2,y,784,65,17,game.GOLD)
+		y+=63
 	if edited.site>=0 and ids:
 		var term: String="Угодье" if k in ["pasture","border"] else ("Сторона" if k in T.THIRD else "Цель")
 		choice_line("site",term,T.destination(m,edited),y,ids)

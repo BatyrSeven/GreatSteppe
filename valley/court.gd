@@ -55,6 +55,11 @@ func relation(i: int,j: int) -> int:
 static func mood(amount: int) -> String:
 	return "Союзник" if amount>=20 else "Соперник" if amount<=-20 else "Нейтрален"
 
+func house(m: RefCounted,index: int) -> String:
+	var nation: int=m.politics.state
+	if not m.politics.active or nation==m.Sovereignty.KAZAKH: return HOUSES[index]
+	return "Дом · "+m.Sovereignty.NATIONS[nation].court[index]
+
 func family(id: int) -> String:
 	var p: Dictionary=princes[id]
 	if p.father>=0: return "Отец — "+princes[p.father].name
@@ -97,10 +102,14 @@ func tally(m: RefCounted,id: int) -> Dictionary:
 	var support:=0
 	var voters:=PackedStringArray()
 	if m.politics.active:
-		for bond: Dictionary in m.Clauses.contracts(m,m.politics.state,-1,["marriage"]):
-			if bond.get("heir",-1)==id:
-				support+=5
-				voters.append("Родство дворов +5")
+		for bond: Dictionary in m.Clauses.contracts(m,m.politics.state,-1,["marriage","claim"]):
+			if bond.kind=="claim" and bond.site==id:
+				support+=6
+				voters.append(m.Sovereignty.title(bond.giver)+" +6")
+			elif bond.kind=="marriage" and bond.get("heir",-1)==id:
+				var weight: int=m.Clauses.kin_support(m,bond)
+				support+=weight
+				voters.append("Родство дворов +%d"%weight)
 	for i in supporters.size():
 		if supporters[i]!=id or not alive(m,i): continue
 		var weight:=voice(m,i)

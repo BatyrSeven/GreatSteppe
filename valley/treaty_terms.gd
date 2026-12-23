@@ -189,6 +189,29 @@ static func company_label(m: RefCounted,term: Dictionary) -> String:
 	if rows.size()>1: return "Всё войско · %d бойцов"%P.Squads.amount(rows)
 	return "%s №%d · %d из %d"%["Всадники" if rows[0].mounted else "Пехота",rows[0].id,rows[0].size_now,rows[0].full]
 
+# Three adult relatives are available at each court, distinct from the
+# sovereign and from the commanders in the officer roster.
+static func spouse(row: Dictionary,bride: bool) -> String:
+	var id: int=row.giver if bride else row.taker
+	var pool:=NAMES if bride else GROOMS
+	var index: int=row.get("bride" if bride else "groom",0)
+	return pool[(id+index*3)%pool.size()]
+
+static func heir(m: RefCounted,row: Dictionary) -> int:
+	if m.politics.state not in [row.giver,row.taker]: return -1
+	if row.has("heir"): return row.heir
+	var choice: int=row.bride if row.giver==m.politics.state else row.groom
+	return m.court.candidates[choice]
+
+static func kin_support(m: RefCounted,row: Dictionary) -> int:
+	return 5 if row.get("residence",row.taker)==m.politics.state else 3
+
+static func wedding(m: RefCounted,row: Dictionary) -> String:
+	var id:=heir(m,row)
+	if id>=0 and id in m.court.candidates:
+		return "В совете · %s +%d. Право на титул остаётся за султанами."%[m.court.princes[id].name,kin_support(m,row)]
+	return "Родство сблизит оба двора. Права на землю и титул сохранятся."
+
 static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	var p: P=m.politics
 	var ids: Array=[]
@@ -209,7 +232,10 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	elif kind=="protect": ids=[0]
 	elif kind in ["campaign","objective","convoy"]:
 		ids=[0,9,6]+World.CAPITALS+World.KIN
-	elif kind in ["claim","renounce"]: ids=m.court.candidates.duplicate()
+	elif kind=="claim": ids=m.court.candidates.duplicate()
+	elif kind=="renounce":
+		for row: Dictionary in contracts(m,a,b,["claim"]):
+			if row.giver==a and row.site in m.court.candidates: ids.append(row.site)
 	elif kind=="end":
 		for row: Dictionary in contracts(m,a,b):
 			if row.kind not in ["military","coalition","marriage","oath","unify"]: ids.append(row.id)
@@ -230,6 +256,7 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	var units:=army(m,a) if kind in SOLDIERS else []
 	var row:={"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
 	if kind in SOLDIERS: enlist(m,row)
+	if kind=="marriage": row.merge({"bride":0,"groom":0,"residence":b})
 	if kind=="border":
 		var kin:=Arbitration.parties(m,a,b)
 		row.first=kin[0] if kin else -1
@@ -271,7 +298,7 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if k in GOODS:
 		parts.append("%d голов"%(row.amount*100) if k in LIVESTOCK or k=="calves" else str(row.amount))
 	if k=="marriage":
-		parts.append("%s и %s · двор %s"%[NAMES[row.giver%8],GROOMS[row.taker%8],P.title(row.taker)])
+		parts.append("%s и %s · двор %s"%[spouse(row,true),spouse(row,false),P.title(row.residence)])
 	if k=="pasture": parts.append("до %d голов"%row.amount)
 	var site:=destination(m,row)
 	if site: parts.append(site)
@@ -404,6 +431,8 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 			if a!=p.office or not p.local or b not in P.STATES or b==p.state: return "Нужен другой покровитель"
 		"claim","renounce":
 			if b!=p.state: return "Предмет решает ханский совет"
+			if k=="claim" and has(m,a,b,["claim"]): return "Поддержка уже обещана"
+			if not next_id(m,a,b,k): return "Нет поддержанного претендента"
 		"abdicate":
 			if a not in P.STATES or not occupied(m,a): return "Только после поражения державы"
 		"petition","powers":
@@ -460,6 +489,11 @@ static func legal_row(row: Variant) -> bool:
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
 	if row.kind=="tariff" and row.amount>3: return false
+	if row.kind=="marriage":
+		if row.get("bride") not in [0,1,2] or row.get("groom") not in [0,1,2]: return false
+		if row.get("residence") not in [row.giver,row.taker]: return false
+		if row.has("heir") and (not row.heir is int or row.heir<0 or row.get("branch") not in [0,1]): return false
+	if row.kind in ["claim","renounce"] and row.site<0: return false
 	if row.kind in SOLDIERS:
 		if not row.get("squad",0) is int or row.get("squad",0)<0 or row.get("squad",0)>100000000: return false
 		if row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS): return false

@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,arbitration,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -303,6 +303,35 @@ func arbitration() -> bool:
 	for duty: Array in duties:
 		expect(not m.forces.has(duty[0]) and P.Squads.chosen(m.stationed(duty[1]),[duty[2]],true).size()==1,"retained identity on return")
 	expect(State.valid(State.capture(m)) and not m.politics.wars,"service ends in peace")
+	return true
+
+func dynasty() -> bool:
+	var base: int=m.court.tally(m,2).score
+	var owners:=m.politics.owners.duplicate()
+	var d:=N.draft(m,101,"marriage")
+	var initial:=N.review(m,d)
+	d.rows[0].groom=2
+	d.rows[0].bride=1
+	expect(initial.signature!=N.signature(m,d) and T.heir(m,d.rows[0])==2,"two distinct spouses and candidate")
+	var abroad:=N.rate(m,d)
+	expect(N.summary(m,d).contains("+3"),"bonus at partner's court")
+	d.rows[0].residence=100
+	expect(N.summary(m,d).contains("+5") and N.rate(m,d).chance<abroad.chance,"home branch affects price and council")
+	play(d)
+	expect(m.politics.owners==owners and m.court.tally(m,2).score==base+5,"marriage does not annex a state")
+	expect(T.availability(m,"marriage",100,6)!="","no second wedding of the same household")
+	var backup:=State.capture(m)
+	expect(State.restore(m,backup) and m.court.tally(m,2).score==base+5,"family vote retained")
+	backup.politics.ledger[0].heir=99999
+	expect(not State.valid(backup),"reject unrecognised branch")
+	d=N.draft(m,101,"claim",false)
+	d.rows[0].site=2
+	play(d)
+	expect(m.court.tally(m,2).score==base+11 and m.court.nominee==-1,"support without forcing the sovereign's nomination")
+	play(N.draft(m,101,"renounce",false))
+	expect(m.court.tally(m,2).score==base+5 and m.court.nominee==-1,"withdraw only the signatory's vote")
+	m.campaign(1465,101)
+	expect(m.court.house(m,0).contains("Юнус") and not m.court.house(m,1).contains("Жанибек"),"dynasty of the active state")
 	return true
 
 func validation() -> bool:

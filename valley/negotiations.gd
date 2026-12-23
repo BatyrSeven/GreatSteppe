@@ -95,6 +95,7 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 	for r: Dictionary in d.rows:
 		var part: String="%s/%d/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit,r.get("squad",0)]
 		if r.kind=="border": part+="/"+str([r.first,T.Arbitration.judge(m,T.Arbitration.parties(m,r.giver,r.taker))])
+		if r.kind=="marriage": part+="/"+str([r.bride,r.groom,r.residence,T.heir(m,r)])
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
 			if r.unit>0 and m.forces.has(r.unit):
@@ -155,6 +156,7 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 				effect+=33
 		if k=="oath" and not ours: effect+=floori(m.realm.authority*.28)
 		if k=="claim": effect=6
+		if k=="marriage": effect+=8 if row.residence==d.b else -4
 		if k=="trade": effect+=15
 		if k in ["land","vassal","unify","annex","abdicate","oath"] and not ours and standing<30 and not T.occupied(m,d.b): effect-=55
 		if k=="call": effect+=45
@@ -213,6 +215,9 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		var side:=P.title(row.giver)+" → "+P.title(row.taker)
 		if T.shared(k): side="Обе стороны"
 		lines.append(side+" · "+T.describe(m,row))
+		if k=="marriage": lines.append(T.wedding(m,row))
+		if k=="claim": lines.append("Поддержка на совете +6. Хан сохраняет свой голос.")
+		if k=="renounce": lines.append("Поддержка на совете −6. Претендент остаётся в списке.")
 		if k=="border":
 			var kin:=T.Arbitration.parties(m,row.giver,row.taker)
 			var judge:=T.Arbitration.judge(m,kin)

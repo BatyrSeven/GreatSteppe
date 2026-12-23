@@ -406,12 +406,13 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			p.change(m,b,a,20,"Родство")
 			p.change(m,a,b,20,"Родство")
 			if p.state in [a,b]:
-				var heir: int=m.court.candidates[(a+b)%3]
+				var heir:=T.heir(m,row)
 				row.heir=heir
 				row.branch=m.court.princes[heir].branch
 		"claim","renounce":
-			m.court.nominee=row.site if k=="claim" else -1
-			m.court.pledged=m.season
+			if k=="renounce":
+				for old: Dictionary in pair_rows:
+					if old.kind=="claim" and old.giver==a and old.site==row.site: finish(m,old,"Отзыв поддержки")
 			p.change(m,b,a,6,"Решение совета")
 		"abdicate":
 			if a==p.state: m.court.pending=true
@@ -609,6 +610,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 		if row.kind=="border" and not row.has("second"): return false
 		if row.kind in T.SOLDIERS and (row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS)): return false
 		if row.kind in ["claim","renounce"] and (row.site<0 or row.site>=d.court.princes.size()): return false
+		if row.has("heir") and (row.kind!="marriage" or row.heir>=d.court.princes.size() or row.branch!=d.court.princes[row.heir].branch): return false
 	for u: Dictionary in d.core.forces.values():
 		for k: String in ["loan","duty"]:
 			if u.has(k) and not u[k] in seen: return false

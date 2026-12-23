@@ -52,6 +52,7 @@ func run() -> void:
 	if not "--talk" in args and not await goals(): return
 	if not await vocabulary(): return
 	if not await diplomacy(): return
+	if not await court_session(): return
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
 	print("Campaign views: %d checks, %s"%[checks,"failed" if failed else "ok"])
@@ -396,3 +397,17 @@ func diplomacy() -> bool:
 	if not tap("Filter4",meeting) or not verify(find(meeting,"Address100")==null,"A trade treaty is not tribute"): return false
 	key(KEY_F2)
 	return verify(sim.accords.trade and game.theme_layer==3,"Contract persists after closing")
+
+func court_session() -> bool:
+	game.foreign_affairs(101)
+	var meeting: Control=game.diplomacy.gathering
+	if not tap("Talk",meeting) or not tap("Add0",meeting) or not tap("Group6",meeting): return false
+	if not await scroll_tap("Term_marriage",meeting): return false
+	for control: String in ["Next_bride","Next_groom","Next_residence"]:
+		if not tap(control,meeting): return false
+	await shot("wedding")
+	if not tap("AddTerm",meeting) or not tap("Review",meeting): return false
+	if not verify(meeting.session.ticket.text.contains("+5"),"Court support before signing"): return false
+	if not tap("CancelReview",meeting): return false
+	key(KEY_F2)
+	return verify(not sim.Clauses.has(sim,100,101,["marriage"]),"Cancelled marriage does not create kinship")
