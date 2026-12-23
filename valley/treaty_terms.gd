@@ -1,0 +1,384 @@
+extends RefCounted
+## Clause definitions shared by offers, incoming requests, AI and receipts.
+const P=preload("res://valley/sovereignty.gd")
+const World=P.World
+const Groups:=["Союзы","Обмен","Проход и мир","Степь","Война и поход","Земли и дань","Родство и власть","Решения"]
+# Group, short label, explanation, seasons, base value, direction.
+const KINDS:={
+	"defence":[0,"Оборонительный союз","Обещать помощь при нападении. Своя наступательная война в договор не входит.",4,18,"both"],
+	"coalition":[0,"Создать коалицию","Выберите общую угрозу. Каждый участник сам решает, выступать ли в поход.",0,13,"both"],
+	"military":[0,"Военный союз","Общая защита и голосование по совместной войне. Решение большинства обязательно.",0,32,"both"],
+	"invite":[0,"Пригласить в объединение","Приглашение передают на голосование действующих участников.",0,18,"one"],
+	"join_league":[0,"Проситься в объединение","Приём требует большинства голосов.",0,12,"one"],
+	"call":[0,"Призвать союзника","Просить отряд по договору защиты против напавшего соседа.",2,10,"one"],
+	"gold":[1,"Золото","Разовая передача из казны. Можно предложить дар без встречных условий.",0,1,"either"],
+	"dues":[1,"Сезонные выплаты","Первый платёж сейчас, остальные в начале сезонов.",4,1,"either"],
+	"trade":[1,"Торговый договор","Открыть торговлю через рынок. Доставка зависит от безопасности пути.",0,3,"both"],
+	"cattle":[1,"Скот","Передать часть стада. Количество учитывается в прогнозе зимовки.",0,5,"either"],
+	"grain":[1,"Запасы зерна","Передать запас для кормления жителей. Один мешок заменяет 25 голов расхода.",0,3,"either"],
+	"horses":[1,"Верховые кони","Одна партия в 100 голов переходит в стадо и годится для торговли.",0,4,"either"],
+	"gear":[1,"Снаряжение","Комплект для найма отряда. При найме казначей вернёт 6 золота.",0,6,"either"],
+	"tariff":[1,"Доля пошлины","Передавать часть дохода рынка каждый сезон при наличии торговли.",4,3,"either"],
+	"pass":[2,"Проход войскам","Указать округ и срок прохода. Право выпаса согласуется отдельно.",4,6,"either"],
+	"mutual":[2,"Взаимный проход","Обе стороны открывают границы для войск.",4,8,"both"],
+	"pact":[2,"Ненападение","Обе стороны обязуются сохранять мир. Разрыв подрывает доверие.",4,6,"both"],
+	"guarantee":[2,"Гарантия безопасности","Гарант обязуется защищать вторую сторону от вторжения.",4,14,"either"],
+	"peace":[2,"Заключить мир","Остановить войну, снять осады и отозвать приказы о нападении.",0,4,"both"],
+	"truce":[2,"Перемирие","Отвести войска и прекратить боевые действия на согласованный срок.",2,1,"both"],
+	"all_peace":[2,"Общий мир","Вынести мир с противником на голосование союзников.",0,8,"both"],
+	"withdraw":[2,"Снять осаду","Отвести дозор от занятого города, сохранив прочие условия войны.",0,12,"either"],
+	"reparations":[2,"Возмещение ущерба","Разовая выплата за понесённые потери при заключении мира.",0,1,"either"],
+	"prisoner":[2,"Освободить пленных","Отпустить людей домой. Для выкупа добавьте золото с другой стороны.",0,4,"either"],
+	"migration":[3,"Пропуск семей","Разрешить проход обоза со стадами через границу, сохранив ограничения для войск.",4,3,"either"],
+	"pasture":[3,"Выпас и зимовка","Указать угодье, срок и предел поголовья. Стада делят корм по числу голов.",2,8,"either"],
+	"famine":[3,"Помощь после джута","Восполнить стадо после тяжёлой зимы. Каждая доля даёт 100 голов.",0,5,"either"],
+	"calves":[3,"Вернуть приплод","Передать по 100 голов за долю в конце срока, если стадо сохранилось.",4,3,"either"],
+	"respite":[3,"Отсрочка подати","Временно освободить род или город от выплат, восстановить поддержку.",4,7,"either"],
+	"restitution":[3,"Вернуть угнанное стадо","Отдать по 100 голов за долю в возмещение ущерба после набега.",0,5,"either"],
+	"safe":[3,"Прекратить набеги","Обезопасить стоянки и дорогу от дозоров участника договора.",4,7,"both"],
+	"oath":[3,"Присяга рода","Род входит в державу со своими семьями, знаком, главой и ополчением.",0,32,"either"],
+	"convoy":[3,"Охрана каравана","Назначить отряд для охраны выбранного участка пути до конца срока.",2,13,"either"],
+	"border":[3,"Рассудить спор о выпасе","Установить очерёдность выпаса двух родов. Спор решает общий бий или хан.",2,7,"both"],
+	"join_war":[4,"Вступить в войну","Вступить на стороне партнёра в войну против выбранного противника.",0,24,"either"],
+	"campaign":[4,"Совместный поход","Согласовать сбор войска у выбранного владения. Срок и отряд видны обеим сторонам.",2,19,"either"],
+	"protect":[4,"Защищать переправу","Выделить отряд на срок договора. Он двигается к переправе и не получает других приказов.",1,14,"either"],
+	"levy":[4,"Выделить ополчение","Передать отряд под временное командование партнёра. По окончании службы люди вернутся.",2,12,"either"],
+	"mercenary":[4,"Военная служба за плату","Оговорить противника и срок. Указать аванс золотом, награда по окончании службы — 8.",2,16,"either"],
+	"objective":[4,"Изменить цель похода","Перенаправить уже участвующее войско на новую цель.",0,4,"either"],
+	"proxy":[4,"Склонить к войне","Убедить другую сторону самой выступить против выбранной державы.",0,32,"either"],
+	"mediate":[4,"Посредничество","Предложить примирение третьей стороне. Мир требует её согласия.",0,8,"either"],
+	"embargo":[4,"Разорвать торговлю","Прекратить торговый договор с другим соседом.",0,19,"either"],
+	"sever":[4,"Отказаться от союза","Потребовать разрыва с третьей стороной. Бывший союзник запомнит решение.",0,27,"either"],
+	"land":[5,"Уступить округ","Город, деревни, гарнизон и рынок перейдут к другой стороне.",0,55,"either"],
+	"vassal":[5,"Вассалитет","Младшая сторона платит дань и выставляет войска за защиту. Местные главы сохраняются.",0,38,"either"],
+	"autonomy":[5,"Гарантия самостоятельности","Запретить поглощение вассала, сохранить управление и право выбирать стоянки.",0,8,"either"],
+	"liberty":[5,"Независимость","Освободить зависимую сторону и прекратить дань.",0,30,"either"],
+	"patron":[5,"Сменить покровителя","Просить защиты другого хана. Прежний правитель теряет подати и доверие.",0,25,"either"],
+	"support_exit":[5,"Поддержка независимости","Помочь другой стороне добиться выхода из-под власти покровителя.",4,16,"either"],
+	"annex":[5,"Присоединение","Передать владение и войска после победы или при согласии вассала.",0,55,"either"],
+	"unify":[5,"Объединение держав","Признать общую власть. Города и роды сохраняют своих глав.",0,66,"either"],
+	"marriage":[6,"Династический брак","Выбрать, при каком дворе будет жить пара. Родство укрепляет союз и поддержку наследника.",0,16,"either"],
+	"claim":[6,"Поддержать претендента","Поддержать на совете одного из допущенных к выборам султанов.",4,10,"either"],
+	"renounce":[6,"Отказаться от притязаний","Прекратить поддержку прежнего кандидата на ханский титул.",0,15,"either"],
+	"abdicate":[6,"Потребовать отречения","После поражения правителя добиться досрочной передачи власти преемнику.",0,55,"either"],
+	"petition":[6,"Просить мира у хана","Глава города или рода просит правителя договориться с противником.",0,4,"one"],
+	"powers":[6,"Расширить полномочия","Получить от хана право вести самостоятельную внешнюю торговлю и собирать подати.",0,15,"one"],
+	"war":[7,"Объявить войну","Договоры между сторонами прекращаются. Союзники противника смогут вступить в войну.",0,0,"solo"],
+	"revoke":[7,"Закрыть проход","Отозвать отдельное разрешение на проход. Оставшимся войскам даётся право выхода.",0,0,"solo"],
+	"stop":[7,"Разорвать торговлю","Прекратить торговые поставки и пошлины.",0,0,"solo"],
+	"end":[7,"Расторгнуть договор","Прекратить действие выбранного договора. За досрочный разрыв падает доверие.",0,0,"solo"],
+	"leave":[7,"Выйти из объединения","Участники лишатся вашей поддержки. Возможна потеря доверия.",0,0,"solo"],
+	"expel":[7,"Исключить участника","Передать вопрос на голосование остальных участников.",0,0,"solo"],
+	"dissolve":[7,"Распустить объединение","Предложить участникам завершить союз.",0,0,"solo"],
+	"upgrade":[7,"Преобразовать в военный союз","Поставить обязательную взаимную защиту на голосование.",0,0,"solo"],
+	"vote_war":[7,"Предложить общую войну","По решению большинства выступят все участники военного союза.",0,0,"solo"],
+	"envoy":[7,"Отправить послов","Установить контакт с местным главой. Видны стоимость и срок в пути.",0,0,"solo"]
+}
+const GOODS:=["gold","dues","reparations","cattle","famine","restitution","calves","horses","gear","grain","prisoner"]
+const LIVESTOCK:=["cattle","horses","famine","restitution"]
+const SOLDIERS:=["levy","call","campaign","protect","mercenary","convoy"]
+const THIRD:=["join_war","proxy","coalition","mercenary","mediate","embargo","sever","petition","vote_war","call"]
+const PEACE:=["peace","truce","all_peace"]
+const BONDS:=["defence","military","coalition"]
+const JOINT:=["invite","join_league","expel","upgrade","dissolve","vote_war","all_peace"]
+const RULE:=["defence","military","coalition","invite","join_league","expel","leave","dissolve","upgrade","vote_war","war","peace","all_peace","truce","pass","mutual","pact","guarantee","land","oath","join_war","proxy","sever","embargo","unify","vassal","autonomy","liberty","annex","support_exit","abdicate","renounce","revoke","call"]
+const PERMANENT:=["vassal","autonomy","marriage","coalition","military","trade","unify","powers","oath"]
+const MANDATORY:=["war","envoy","revoke","stop","end","leave","expel","dissolve","upgrade","vote_war"]
+const NAMES:=["Айғаным","Күнсұлу","Жібек","Алтын","Шолпан","Жамал","Зере","Айсұлу"]
+const GROOMS:=["Арман","Байжан","Ерлан","Болат","Данияр","Талас","Серік","Жолдас"]
+
+static func label(kind: String) -> String:
+	return KINDS[kind][1]
+
+static func solo(kind: String) -> bool:
+	return KINDS[kind][5]=="solo"
+
+static func shared(kind: String) -> bool:
+	return KINDS[kind][5]=="both"
+
+static func pair(row: Dictionary,a: int,b: int) -> bool:
+	return (row.giver==a and row.taker==b) or (row.giver==b and row.taker==a)
+
+static func current(m: RefCounted,row: Dictionary) -> bool:
+	return not row.has("end") and (row.until<0 or row.until>m.season)
+
+static func contracts(m: RefCounted,a: int,b: int=-1,kinds: Array=[]) -> Array:
+	var result: Array=[]
+	for row: Dictionary in m.politics.ledger:
+		if a not in [row.giver,row.taker] or (b>=0 and not pair(row,a,b)): continue
+		if (not kinds or row.kind in kinds) and current(m,row): result.append(row)
+	return result
+
+static func has(m: RefCounted,a: int,b: int,kinds: Array) -> bool:
+	for row: Dictionary in m.politics.ledger:
+		if row.kind in kinds and pair(row,a,b) and current(m,row): return true
+	return false
+
+static func league(m: RefCounted,id: int) -> Dictionary:
+	for union: Dictionary in m.politics.coalitions:
+		if id in union.members: return union
+	return {}
+
+static func contacts(m: RefCounted,id: int) -> bool:
+	if id==6 or id in P.STATES: return true
+	if id==10: return m.realm.clan.contact
+	return id in P.Frontier.SEATS and (m.realm.lands.seats[id].known or m.politics.owner(id)!=id)
+
+static func enemy(m: RefCounted,a: int,b: int) -> bool:
+	var p: P=m.politics
+	if p.owner(a)==p.owner(b): return false
+	if p.war(a,b) or p.war(p.owner(a),p.owner(b)): return true
+	if a==p.office or b==p.office:
+		var other:=a if b==p.office else b
+		if p.fighting(m,other): return true
+		for site: int in p.domains(other):
+			if p.fighting(m,site): return true
+	return false
+
+static func source(m: RefCounted,a: int) -> int:
+	var p: P=m.politics
+	if a in P.SEATS: return a
+	if a==p.office: return m.realm.support()
+	var seats:=p.domains(a)
+	return seats.front() if seats else -1
+
+static func army(m: RefCounted,a: int) -> Array:
+	var result: Array=[]
+	if a==m.politics.office:
+		for unit: Dictionary in m.forces.values():
+			if unit.foreign or unit.id<=0 or unit.has("duty") or unit.has("loan") or unit.share<=0. or m.exit_only(unit.id): continue
+			if not unit.plan.is_empty() or m.freight.assigned(unit.id): continue
+			result.append(unit.id)
+	else:
+		for s: int in m.politics.domains(a) if a in P.STATES else [a]:
+			if m.realm.controls(s): continue
+			var rows: Array=m.stationed(s)
+			for row: Dictionary in rows:
+				if row.get("ready",0)<=m.season:
+					result.append(-s)
+					break
+	return result
+
+static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
+	var p: P=m.politics
+	var ids: Array=[]
+	if kind=="land":
+		for site: int in p.domains(a) if a in P.STATES else [a]:
+			if site in World.CAPITALS and not m.realm.lands.holds.has(site): ids.append(site)
+	elif kind=="pasture" or kind=="border":
+		for i in P.Homes.Grazing.COUNT:
+			var landlord: int=P.Homes.Grazing.owners[i]
+			if landlord==a or (landlord>=0 and p.owner(landlord)==a): ids.append(i)
+		if kind=="border" and not ids: ids=[1]
+	elif kind=="expel":
+		for id: int in league(m,a).get("members",[]):
+			if id!=a: ids.append(id)
+	elif kind in ["campaign","objective","convoy","protect","levy"]:
+		ids=[0,9,6]+World.CAPITALS+World.KIN
+	elif kind in ["claim","renounce"]: ids=m.court.candidates.duplicate()
+	elif kind=="end":
+		for row: Dictionary in contracts(m,a,b):
+			if row.kind not in ["military","coalition","marriage","oath","unify"]: ids.append(row.id)
+	elif kind in THIRD:
+		for id: int in P.ACTORS:
+			if id in [a,b] or p.owner(id)!=id or id in [p.owner(a),p.owner(b)] or not contacts(m,id): continue
+			if kind in ["join_war","call","petition"] and not enemy(m,b,id): continue
+			if kind=="mediate" and not enemy(m,a,id): continue
+			if kind=="embargo" and not has(m,a,id,["trade"]): continue
+			if kind=="sever" and not has(m,a,id,BONDS): continue
+			if kind in ["vote_war","proxy","mercenary","coalition"] and (enemy(m,a,id) or id in league(m,a).get("members",[])): continue
+			ids.append(id)
+	return ids
+
+static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
+	var n: int={"gold":8,"dues":3,"reparations":12,"cattle":5,"famine":5,"restitution":5,"pasture":8000,"prisoner":10}.get(kind,1)
+	var ids:=next_id(m,a,b,kind)
+	var units:=army(m,a) if kind in SOLDIERS else []
+	return {"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
+
+static func destination(m: RefCounted,row: Dictionary) -> String:
+	var s: int=row.site
+	if s<0: return ""
+	if row.kind in ["pasture","border"]: return P.Homes.Grazing.names[s]
+	if row.kind in ["claim","renounce"]: return m.court.princes[s].name
+	if row.kind=="end":
+		for other: Dictionary in m.politics.ledger:
+			if other.id==s: return label(other.kind)
+		return ""
+	if s==0: return "Мост через Шу"
+	if s==9: return "Ставка"
+	return P.title(s)
+
+static func describe(m: RefCounted,row: Dictionary) -> String:
+	var k: String=row.kind
+	var parts:=PackedStringArray([label(k)])
+	if k in GOODS:
+		parts.append("%d голов"%(row.amount*100) if k in LIVESTOCK or k=="calves" else str(row.amount))
+	if k=="marriage":
+		parts.append("%s и %s · двор %s"%[NAMES[row.giver%8],GROOMS[row.taker%8],P.title(row.taker)])
+	if k=="pasture": parts.append("до %d голов"%row.amount)
+	var site:=destination(m,row)
+	if site: parts.append(site)
+	if row.unit>0: parts.append("войско №%d"%row.unit)
+	if row.unit<0: parts.append(P.title(-row.unit))
+	if row.term:
+		var date: int=row.get("until",m.season+row.term)
+		parts.append("по "+m.calendar(date-1).to_lower())
+	return " · ".join(parts)
+
+static func known_war(m: RefCounted,a: int) -> bool:
+	for other: int in P.ACTORS:
+		if other!=a and enemy(m,a,other): return true
+	return false
+
+static func occupied(m: RefCounted,id: int) -> bool:
+	if id==6: return m.realm.occupied
+	if id==10: return m.realm.clan.defeated
+	if id in P.STATES:
+		for s: int in m.politics.domains(id):
+			if occupied(m,s): return true
+		return false
+	return m.realm.lands.seats[id].occupied
+
+static func owned_market(m: RefCounted,id: int) -> int:
+	if id in P.SEATS: return id
+	for s: int in m.politics.domains(id):
+		if s in World.CAPITALS: return s
+	return -1
+
+static func availability(m: RefCounted,k: String,a: int,b: int) -> String:
+	var p: P=m.politics
+	if a==b or a not in P.ACTORS or b not in P.ACTORS or k not in KINDS: return "Нужен другой собеседник"
+	if k=="envoy":
+		if a!=p.office or contacts(m,b): return "Посольство уже открыто"
+		return m.realm.clan.error(m,"meet") if b==10 else m.realm.lands.error(m,b,"envoy")
+	if not contacts(m,b) or not contacts(m,a): return "Сначала отправьте послов"
+	if k in RULE and (p.owner(a)!=a or p.owner(b)!=b): return "Решает правитель державы"
+	var hostile:=enemy(m,a,b)
+	var group:=league(m,a)
+	var other:=league(m,b)
+	var allied:=has(m,a,b,BONDS)
+	if hostile and k not in PEACE+GOODS+["withdraw","annex","land","vassal","abdicate","safe","end","autonomy"]: return "Сначала заключите мир"
+	if not hostile and k in PEACE+["reparations","withdraw"]: return "Стороны в мире"
+	if k in BONDS and (allied or group or other) and k!="defence": return "Уже есть объединение"
+	if k in BONDS+["pact","marriage","guarantee","safe","autonomy","support_exit","powers","vassal","border"] and has(m,a,b,[k]): return "Договор уже действует"
+	if k in ["pass","migration","pasture","dues","mutual","respite","tariff"]:
+		for old: Dictionary in contracts(m,a,b,[k]):
+			if (old.giver==a or shared(k)) and old.until>m.season+1: return "Договор можно продлить в последний сезон"
+	if k in SOLDIERS and not army(m,a): return "Нет свободного отряда"
+	if k in THIRD+["land","pasture","end","expel"] and next_id(m,a,b,k).is_empty(): return "Нет подходящей цели"
+	match k:
+		"war":
+			if hostile or p.owner(a)==p.owner(b): return "Война невозможна"
+			if allied or has(m,a,b,["pact","truce","vassal","safe"]) or (group and b in group.members): return "Сначала расторгните соглашение"
+		"defence":
+			if allied or (6 in [a,b] and p.office in [a,b] and m.accords.allied(m.season)): return "Есть обязательство защиты"
+		"invite":
+			if not group or other: return "Нужен свободный кандидат"
+		"join_league":
+			if not other or group: return "Нет открытого объединения"
+		"expel","upgrade","dissolve","vote_war","leave":
+			if not group or b not in group.members: return "Нужен участник объединения"
+			if k=="upgrade" and group.military: return "Военный союз уже действует"
+			if k=="vote_war" and not group.military: return "Коалиция не обязывает воевать"
+			if k=="expel" and group.members.size()<3: return "Можно выйти из объединения"
+		"all_peace":
+			if not group: return "Нет общей войны"
+		"call":
+			if not protected_by(m,b,a): return "Нужен договор о защите"
+			if not attacked(m,b): return "Союзник защищает только при нападении"
+			if has(m,a,b,["call"]): return "Помощь уже в пути"
+		"trade":
+			if trading(m,a,b): return "Торговля уже открыта"
+			if 10 in [a,b] and not p.tribe(p.office): return "Для рода доступен обмен скотом"
+			if p.local and P.tribe(p.office) and not p.mandate.autonomy and p.office in [a,b]: return "Нужно полномочие хана"
+		"stop","tariff":
+			if not trading(m,a,b): return "Нужен торговый договор"
+		"pass","mutual","migration":
+			if k!="migration" and (allied or has(m,a,b,["vassal","mutual"])): return "Право дано действующим договором"
+			if k=="pass" and a==6 and b==p.office and m.accords.remaining(m.season)>1: return "Проход уже действует"
+		"revoke":
+			if not has(m,a,b,["pass","mutual","migration"]) and not (b==6 and m.passage and not m.accords.allied(m.season)): return "Нет отдельного договора прохода"
+		"pasture":
+			if a==6 and m.realm.grazing_until>m.season+1: return "Зимовка уже оплачена"
+			if a in World.KIN and b==p.office and m.realm.lands.seats[a].lease>m.season+1: return "Выпас уже разрешён"
+		"oath":
+			if not P.tribe(a) or b not in P.STATES: return "Род присягает хану"
+			if a==10 and m.realm.clan.joined: return "Бозтау уже в ханстве"
+		"annex":
+			if b not in P.STATES or a not in P.SEATS: return "Нужно самостоятельное владение"
+			if has(m,a,b,["autonomy"]): return "Дана гарантия самостоятельности"
+			if not occupied(m,a) and not has(m,a,b,["vassal"]):
+				if a!=6 or b!=p.office or not m.accords.trade or m.accords.deliveries<4 or m.accords.standing<85 or m.realm.authority<60:
+					return "Нужны победа, вассалитет или приглашение совета"
+		"unify":
+			if a not in P.STATES or b not in P.STATES or not p.domains(a): return "Нужны две самостоятельные державы"
+			if has(m,a,b,["autonomy"]): return "Гарантирована самостоятельность"
+		"autonomy":
+			if not has(m,a,b,["vassal"]) and not (a in P.STATES and b not in P.STATES): return "Нужен покровитель"
+		"vassal":
+			if not contracts(m,a,-1,["vassal"]).is_empty(): return "Вассальное обязательство уже действует"
+		"liberty":
+			if not has(m,a,b,["vassal"]) and not (b==6 and m.accords.status==m.Treaties.VASSAL): return "Нет вассальной зависимости"
+		"support_exit":
+			if contracts(m,b,-1,["vassal"]).is_empty(): return "Нужен вассал"
+		"patron":
+			if a!=p.office or not p.local or b not in P.STATES or b==p.state: return "Нужен другой покровитель"
+		"claim","renounce":
+			if b!=p.state: return "Предмет решает ханский совет"
+		"abdicate":
+			if a not in P.STATES or not occupied(m,a): return "Только после поражения державы"
+		"petition","powers":
+			if not p.local or a!=p.office or b!=p.state: return "Просьба к своему правителю"
+			if k=="powers" and p.mandate.autonomy: return "Полномочия уже даны"
+		"respite":
+			if a not in P.STATES or p.owner(b)!=a: return "Отсрочку даёт свой хан"
+		"border":
+			if not P.tribe(a) or not P.tribe(b) or p.owner(a)!=p.owner(b): return "Нужны два рода одной державы"
+		"withdraw":
+			if not occupied(m,b) and m.Occupation.held_by(m.realm.lands,a)<0: return "Нет осады"
+		"objective":
+			if contracts(m,a,b,["campaign","mercenary","convoy"]).is_empty(): return "Нет совместного похода"
+		"prisoner":
+			if (m.realm.prisoners if a==p.office else p.goods[a].prisoner)<=0: return "Нет пленных"
+		"grain","gear":
+			if not p.goods[a][k]: return "Запас исчерпан"
+		"marriage":
+			if not contracts(m,a,-1,["marriage"]).is_empty() or not contracts(m,b,-1,["marriage"]).is_empty(): return "Семья уже связана браком"
+		"cattle","horses","famine","calves","restitution":
+			if source(m,a)<0 or source(m,b)<0: return "Нужен двор со стадом"
+			if k!="calves" and m.realm.livestock[source(m,a)]<100: return "Нужно хотя бы 100 голов"
+	return ""
+
+static func trading(m: RefCounted,a: int,b: int) -> bool:
+	if has(m,a,b,["trade"]): return true
+	if m.politics.office not in [a,b]: return false
+	var id:=b if a==m.politics.office else a
+	if id==6: return m.accords.trade
+	return id in P.Frontier.SEATS and m.realm.lands.seats[id].trade
+
+static func protected_by(m: RefCounted,victim: int,ally: int) -> bool:
+	if has(m,victim,ally,["defence","military"]): return true
+	var g:=league(m,victim)
+	if g and g.military and ally in g.members: return true
+	if ally==6 and victim==m.politics.office and m.accords.allied(m.season): return true
+	for row: Dictionary in contracts(m,ally,victim,["guarantee","vassal"]):
+		if (row.kind=="guarantee" and row.giver==ally) or (row.kind=="vassal" and row.giver==victim): return true
+	return false
+
+static func attacked(m: RefCounted,victim: int) -> bool:
+	for other: int in P.ACTORS:
+		if m.politics.attackers.get(P.key(victim,other),false) and enemy(m,victim,other): return true
+	return victim==m.politics.office and m.realm.under_attack
+
+static func legal_row(row: Variant) -> bool:
+	if not row is Dictionary or not row.get("kind") is String or row.kind not in KINDS: return false
+	for k: String in ["giver","taker","term","amount","site","unit"]:
+		if not row.get(k) is int: return false
+	if row.giver not in P.ACTORS or row.taker not in P.ACTORS or row.giver==row.taker: return false
+	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
+	if row.amount<=0 or row.amount>1000000: return false
+	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
+	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS
+	if row.kind in ["campaign","convoy","levy","protect","objective"]: return row.site in [0,9] or row.site in P.SEATS
+	return true

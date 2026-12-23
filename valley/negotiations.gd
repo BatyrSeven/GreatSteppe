@@ -1,0 +1,403 @@
+extends RefCounted
+## Negotiation desk. No proposal changes the world before submit(). The
+## same preflight runs on review, AI counteroffers and actual signature.
+const T=preload("res://valley/treaty_terms.gd")
+const C=preload("res://valley/covenants.gd")
+const P=T.P
+const MAX_LINES:=12
+const CASH:=["gold","dues","reparations"]
+const DURATIONS:=[1,2,3,4]
+const EXCLUSIVE:=[["peace","truce","all_peace"],["defence","military","coalition"],["annex","unify","vassal","oath","patron"],["mutual","pass"]]
+
+static func draft(m: RefCounted,other: int,kind: String="",offer:=true) -> Dictionary:
+	var a: int=m.politics.office
+	var b:=other
+	var result:={"a":a,"b":b,"rows":[],"threat":false,"by":a,"expires":m.season,"seal":"","revision":m.politics.serial}
+	if kind: result.rows.append(T.make(m,kind,a if offer else b,b if offer else a))
+	return result
+
+static func consume(sum: Dictionary,name: String,n: int,available: int) -> bool:
+	sum[name]=sum.get(name,0)+n
+	return sum[name]<=available
+
+static func check(m: RefCounted,d: Dictionary) -> String:
+	var p: P=m.politics
+	if not p.active or d.a!=p.office or d.b not in P.ACTORS or d.a==d.b: return "Изменились участники переговоров"
+	if m.ending or m.encounter or m.meetings or m.realm.defeated: return "Сначала завершите текущее действие"
+	if d.rows.is_empty(): return "Добавьте условия"
+	if d.rows.size()>MAX_LINES: return "Не более 12 условий в одном предложении"
+	if d.expires<m.season: return "Срок ответа истёк"
+	var sums: Dictionary={}
+	var kinds: Array=[]
+	var safe_until:=maxi(m.accords.pass_until,m.accords.alliance_until)
+	var pasture_due:=-1
+	var allocated: Array=[]
+	var lands: Array=[]
+	var vote:=false
+	for item: Variant in d.rows:
+		if not T.legal_row(item) or not T.pair(item,d.a,d.b): return "Условие изменилось. Соберите предложение заново"
+		var row: Dictionary=item
+		var k: String=row.kind
+		var a: int=row.giver
+		var b: int=row.taker
+		if T.solo(k) and (d.rows.size()!=1 or a!=d.a or d.threat): return "Одностороннее решение подтверждается отдельно"
+		if k in T.JOINT:
+			if vote or d.threat: return "Для голосования требуется отдельный вопрос"
+			vote=true
+		if k in kinds and k not in ["land","prisoner"]: return "Одинаковые условия объедините в одну строку"
+		for family: Array in EXCLUSIVE:
+			if k in family and family.any(func(key: String)->bool: return key in kinds): return "Эти условия исключают друг друга"
+		var why:=T.availability(m,k,a,b)
+		if why: return T.label(k)+" · "+why
+		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
+		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
+		if k in T.SOLDIERS:
+			if row.unit not in T.army(m,a): return "Нужен доступный отряд"
+			if row.unit in allocated: return "Этот отряд уже обещан"
+			allocated.append(row.unit)
+		if k=="land":
+			if row.site in lands or row.site==p.office: return "Владение уже обещано"
+			lands.append(row.site)
+			if m.realm.controls(row.site) and m.realm.support(row.site)<0: return "Это последнее владение"
+		if k in CASH:
+			if not consume(sums,"gold"+str(a),row.amount,p.gold(m,a)): return "В казне не хватает золота · "+P.title(a)
+		if k in T.LIVESTOCK:
+			var source:=T.source(m,a)
+			if not consume(sums,"herd"+str(source),row.amount*100,m.realm.livestock[source]): return "В стаде не хватает скота"
+		if k in ["grain","gear","prisoner"]:
+			var available: int=m.realm.prisoners if k=="prisoner" and a==p.office else p.goods[a][k]
+			if not consume(sums,k+str(a),row.amount,available): return "Нет обещанного запаса"
+		if k=="pasture":
+			var site:=T.source(m,b)
+			if site<0 or m.realm.livestock[site]>row.amount: return "Лимит договора меньше стада"
+			if row.site==2 and b==p.office and not m.realm.owned: pasture_due=m.season+row.term
+		if (k in ["pass","migration"] and a==6) or (k in ["mutual","defence"] and 6 in [a,b]):
+			safe_until=maxi(safe_until,m.season+row.term)
+		kinds.append(k)
+	if pasture_due>safe_until and m.accords.status!=m.Treaties.VASSAL:
+		if not T.has(m,d.a,6,["migration"]): return "Добавьте проход для семей на весь срок зимовки"
+	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
+	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
+	if "mercenary" in kinds and "gold" not in kinds: return "Укажите аванс золотом"
+	if "reparations" in kinds and not kinds.any(func(k: String)->bool: return k in T.PEACE): return "Уточните условия мира"
+	if "land" in kinds and ("unify" in kinds or "annex" in kinds): return "Сначала согласуйте передачу земель"
+	if "annex" in kinds and "autonomy" in kinds: return "Нельзя присоединить автономное владение"
+	if vote and d.rows.size()>1: return "Вопрос на голосование выносится отдельно"
+	return ""
+
+static func signature(m: RefCounted,d: Dictionary) -> String:
+	var p: P=m.politics
+	var parts:=PackedStringArray()
+	for r: Dictionary in d.rows:
+		parts.append("%s/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit])
+	parts.sort()
+	var conditions: Array=[d.a,d.b,d.threat,parts,m.season,p.serial,p.owners,p.coalitions,p.wars,m.court.ruler,
+		p.attitude(d.b,d.a),p.attitude(d.a,d.b),m.realm.authority,m.realm.livestock,m.realm.prisoners,m.forage,
+		m.accords.trade,m.accords.pass_until,m.accords.alliance_until,m.realm.owned,m.war]
+	for id: int in [d.a,d.b]: conditions.append([p.leader(m,id),p.gold(m,id),p.goods[id],T.army(m,id)])
+	for row: Dictionary in d.rows:
+		if row.unit>0 and m.forces.has(row.unit):
+			var u: Dictionary=m.forces[row.unit]
+			conditions.append([u.p,u.horse,u.foot,u.share])
+	return str(hash(conditions))
+
+static func value(row: Dictionary) -> int:
+	var k: String=row.kind
+	if k in CASH: return row.amount*maxi(1,row.term)
+	var v: int=T.KINDS[k][4]
+	if k in T.GOODS: return v*row.amount if k!="prisoner" else ceili(row.amount*.2)
+	if k in T.SOLDIERS: return v+5*(row.term-1)
+	return v
+
+static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
+	var p: P=m.politics
+	var why:=check(m,d)
+	var out:={"error":why,"chance":-1,"factors":[],"signature":"","firm":false,"single":false,"vote":false}
+	if why: return out
+	out.signature=signature(m,d)
+	var first: Dictionary=d.rows[0]
+	out.vote=first.kind in T.JOINT
+	out.single=T.solo(first.kind)
+	if out.single: return out
+	var score:=50
+	var standing:=p.attitude(d.b,d.a)
+	var trust:=roundi(standing*.62)
+	var mood: int=((p.seed+d.b*37)%9)-4
+	score+=trust+mood
+	out.factors.append(["Основа",50])
+	out.factors.append(["Отношение к вам",trust])
+	out.factors.append(["Нрав правителя",mood])
+	var gift:=true
+	for row: Dictionary in d.rows:
+		var k: String=row.kind
+		var ours: bool=row.giver==d.a
+		var amount:=value(row)
+		var effect:=amount if ours else -amount
+		if T.shared(k): effect=-amount
+		if not ours or T.shared(k): gift=false
+		if p.owner(d.b)==d.b and T.occupied(m,d.b) and k in T.PEACE+["vassal","annex","abdicate","land"]: effect+=85
+		if k=="pasture":
+			effect-=6*row.term
+			if m.forage[row.site]<mini(row.amount,6000): effect-=18
+		if k in ["pact","defence","coalition","military","guarantee"] and T.known_war(m,d.b): effect+=18
+		if k=="protect" and ours: effect+=16
+		if k=="oath" and not ours: effect+=floori(m.realm.authority*.28)
+		if k=="claim": effect=6
+		if k=="trade": effect+=15
+		if k in ["land","vassal","unify","annex","abdicate","oath"] and not ours and standing<30 and not T.occupied(m,d.b): effect-=55
+		if k=="call": effect+=45
+		if k=="grain" and ours and p.goods[d.b].grain==0: effect+=14
+		score+=effect
+		out.factors.append([T.label(k),effect])
+	if d.threat:
+		var pressure:=clampi(floori(m.total()/40.)-10,-20,35)
+		score+=pressure
+		out.factors.append(["Ультиматум",pressure])
+	if T.has(m,d.a,d.b,["marriage"]):
+		score+=10
+		out.factors.append(["Родство",10])
+	if d.rows.size()==1:
+		var k: String=first.kind
+		if (d.b==6 and k=="trade" and standing>=10) or (k=="pass" and d.b==6 and first.giver==6 and standing>=0) or (k=="defence" and d.b==6 and standing>=40) or (k=="oath" and d.b==10 and m.realm.clan.offers(m)) or (k=="annex" and d.b==6) or (k in T.PEACE and T.occupied(m,d.b)):
+			out.factors.append(["Условия совета выполнены",100-score])
+			score=100
+		if k in ["oath","unify","land","annex","abdicate","vassal","patron","marriage","liberty"]: gift=false
+	out.firm=d.by==d.b and d.seal==out.signature
+	if out.firm or gift:
+		out.factors.append(["Ответ собеседника" if out.firm else "Безвозмездный дар",100-score])
+		score=100
+	out.chance=clampi(score,0,100)
+	return out
+
+static func counter(m: RefCounted,d: Dictionary) -> Dictionary:
+	var q:=rate(m,d)
+	if q.error or q.single or q.vote or d.threat or q.firm or q.chance==100: return {}
+	var offer:=d.duplicate(true)
+	var coins: Dictionary={}
+	for row: Dictionary in offer.rows:
+		if row.kind=="gold": coins=row
+		if row.kind=="protect" and row.giver==d.a and row.term<2: row.term=2
+	var difference:=100-int(rate(m,offer).chance)
+	if difference>0:
+		if coins and coins.giver!=d.a:
+			if coins.amount<=difference: return {}
+			coins.amount-=difference
+		elif coins: coins.amount+=difference
+		else:
+			coins=T.make(m,"gold",d.a,d.b)
+			coins.amount=difference
+			offer.rows.append(coins)
+	if check(m,offer) or rate(m,offer).chance<100: return {}
+	offer.by=d.b
+	offer.seal=signature(m,offer)
+	return offer
+
+static func summary(m: RefCounted,d: Dictionary) -> String:
+	var p: P=m.politics
+	var lines:=PackedStringArray()
+	var balance:={d.a:0,d.b:0}
+	for row: Dictionary in d.rows:
+		var k: String=row.kind
+		var side:=P.title(row.giver)+" → "+P.title(row.taker)
+		if T.shared(k): side="Обе стороны"
+		lines.append(side+" · "+T.describe(m,row))
+		if k in CASH:
+			balance[row.giver]-=row.amount
+			balance[row.taker]+=row.amount
+		if k=="pasture":
+			var index: int=row.site
+			lines.append("Корм на угодье %d · предел стада %d"%[m.forage[index],row.amount])
+		if k in ["annex","land","unify"]:
+			lines.append("Меняются владелец, подати и гарнизон. Войска переходят под новую власть.")
+		if k=="war":
+			lines.append("Соглашения прекратятся. Сосед вправе призвать своих союзников.")
+		if k=="end": lines.append("Доверие снизится на 12.")
+		if k=="dues": lines.append("Всего %d золота за %d сез."%[row.term*row.amount,row.term])
+	for id: int in balance:
+		if balance[id]: lines.append("Казна · %s   %d → %d"%[P.title(id),p.gold(m,id),p.gold(m,id)+balance[id]])
+	if d.threat: lines.append("Ультиматум · доверие −10. При отказе начнётся война.")
+	return "\n".join(lines)
+
+static func review(m: RefCounted,d: Dictionary) -> Dictionary:
+	var quote:=rate(m,d)
+	if quote.error: return quote
+	quote.draft=d.duplicate(true)
+	quote.text=summary(m,d)
+	return quote
+
+static func roll(m: RefCounted,d: Dictionary) -> int:
+	# A ruler has the same tolerance throughout a season. Neither reloading
+	# nor moving a token between the columns buys a fresh random draw.
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash([m.politics.seed,m.season,d.a,d.b,197])
+	return rng.randi_range(1,100)
+
+static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
+	var p: P=m.politics
+	if not ticket.has("draft"): return {"status":"invalid","text":"Сначала проверьте условия."}
+	var d: Dictionary=ticket.draft
+	var quote:=rate(m,d)
+	if quote.error or quote.signature!=ticket.get("signature","") or quote.chance!=ticket.chance or summary(m,d)!=ticket.text:
+		return {"status":"stale","text":quote.error if quote.error else "Условия изменились. Проверьте их ещё раз."}
+	if ticket.has("sent"): return {"status":"duplicate","text":"Ответ уже получен."}
+	ticket.sent=true
+	var first: Dictionary=d.rows[0]
+	var name:=P.title(d.b)
+	if not quote.single and not quote.firm and roll(m,d)>quote.chance:
+		if d.threat:
+			p.change(m,d.b,d.a,-10,"Ультиматум")
+			C.change_war(m,d.a,d.b,true)
+			p.serial+=1
+			p.record(m,"Ультиматум отвергнут. Война · "+name+".")
+			return {"status":"war","text":p.last_news}
+		var revised:=counter(m,d)
+		if revised:
+			return {"status":"counter","text":"Собеседник изменил условия.","draft":revised}
+		return {"status":"refused","text":name+" · предложение отклонено. "+objection(m,d,quote)}
+	if d.threat: p.change(m,d.b,d.a,-10,"Ультиматум")
+	var reference:=p.serial+1
+	C.sign(m,d)
+	for item: Dictionary in p.inbox.duplicate():
+		if item.b==d.b: p.inbox.erase(item)
+	var status: String="vote" if quote.vote else ("action" if quote.single else "signed")
+	var caption: String="На голосовании" if quote.vote else (T.label(first.kind) if quote.single else "Договор заключён")
+	var note: String=caption+" · "+name+". "+ticket.text.replace("\n"," · ")
+	p.record(m,note.left(620))
+	m.message=caption+" · "+name+"."
+	return {"status":status,"text":ticket.text,"deal":reference}
+
+static func objection(m: RefCounted,d: Dictionary,q: Dictionary) -> String:
+	if q.error: return q.error
+	if q.firm: return "Согласие получено. Осталась ваша подпись."
+	if q.single: return "Решение вступит в силу после подтверждения."
+	if q.chance==100: return "Условия устраивают собеседника."
+	if m.politics.attitude(d.b,d.a)<0: return "Мешают прежние обиды. Нужны уступки."
+	for row: Dictionary in d.rows:
+		if row.kind=="pasture" and row.giver==d.b:
+			if m.forage[row.site]<mini(row.amount,6000): return "На этом лугу мало корма."
+			return "Предложите охрану переправы или прибавьте золота."
+		if row.kind in T.BONDS: return "Правителя беспокоит цена будущей войны."
+	return "Запрошено больше, чем готовы уступить. Измените обмен."
+
+static func offer(m: RefCounted,other: int,rows: Array) -> bool:
+	var p: P=m.politics
+	if other==p.office: return false
+	for old: Dictionary in p.inbox:
+		if old.b==other: return false
+	var d:=draft(m,other)
+	d.rows=rows
+	d.by=other
+	if check(m,d): return false
+	d.seal=signature(m,d)
+	p.inbox.append(d)
+	m.note("%s · встречное письмо, %s. Ответ до конца сезона в F2."%[P.title(other),T.label(rows[0].kind).to_lower()])
+	return true
+
+static func dismiss(m: RefCounted,d: Dictionary) -> void:
+	var p: P=m.politics
+	for old: Dictionary in p.inbox.duplicate():
+		if old.b!=d.b: continue
+		p.inbox.erase(old)
+		if old.rows[0].kind=="levy" and p.local and d.b==p.state:
+			p.change(m,d.b,p.office,-5,"Отказ в подкреплении")
+		p.record(m,"Предложение отклонено · "+P.title(d.b)+".")
+
+static func incoming(m: RefCounted) -> void:
+	var p: P=m.politics
+	var me:=p.office
+	if p.local and m.season%5==1:
+		var call:=T.make(m,"levy",me,p.state)
+		call.term=2
+		var payment:=T.make(m,"gold",p.state,me)
+		offer(m,p.state,[call,payment])
+	if m.rivals.offer in ["trade","alliance","pass"]:
+		var k: String={"trade":"trade","alliance":"defence","pass":"pass"}[m.rivals.offer]
+		offer(m,6,[T.make(m,k,6,me)])
+	if not p.local and m.realm.clan.offers(m):
+		offer(m,10,[T.make(m,"oath",10,me)])
+	for id: int in P.STATES:
+		if id==p.state or (m.season+id+p.seed)%4: continue
+		var lines: Array=[]
+		if T.enemy(m,id,me):
+			lines.append(T.make(m,"peace",id,me))
+		elif not T.trading(m,id,me):
+			lines.append(T.make(m,"trade",id,me))
+		elif p.attitude(id,me)>=30 and not T.has(m,id,me,T.BONDS):
+			lines.append(T.make(m,"defence",id,me))
+		else:
+			var herd:=T.make(m,"cattle",id,me)
+			herd.amount=3
+			lines=[herd,T.make(m,"gold",me,id)]
+		offer(m,id,lines)
+	for group: Dictionary in p.coalitions:
+		if me not in group.members or group.members.size()>4 or m.season%6!=0 or p.votes: continue
+		for id: int in P.STATES+[6,21]:
+			if id in group.members or T.league(m,id) or not T.contacts(m,id): continue
+			var head: int=group.members[1] if group.members[0]==me else group.members[0]
+			if T.enemy(m,head,id) or T.enemy(m,me,id) or p.attitude(id,head)<0: continue
+			C.vote(m,T.make(m,"invite",head,id))
+			break
+
+static func ai_exchange(m: RefCounted,a: int,b: int,k: String) -> bool:
+	var p: P=m.politics
+	if p.office in [a,b] or T.availability(m,k,a,b): return false
+	var row:=T.make(m,k,a,b)
+	var signed:={"a":a,"b":b,"rows":[row]}
+	if k=="war":
+		C.change_war(m,a,b,true)
+		p.serial+=1
+		p.record(m,P.title(a)+" выступает против "+P.title(b)+".")
+		return true
+	if k=="trade" and p.attitude(b,a)<0:
+		if p.gold(m,a)<8: return false
+		signed.rows.append(T.make(m,"gold",a,b))
+	if k=="defence" and p.attitude(b,a)<28: return false
+	C.sign(m,signed)
+	p.record(m,"%s и %s · %s."%[P.title(a),P.title(b),T.label(k).to_lower()])
+	return true
+
+static func frontier_clash(m: RefCounted,a: int,b: int) -> void:
+	var p: P=m.politics
+	var left:=p.domains(a)
+	var right:=p.domains(b)
+	if not left or not right: return
+	var origin: int=left[m.season%left.size()]
+	var target: int=right[m.season%right.size()]
+	if m.realm.controls(origin) or m.realm.controls(target): return
+	var loss:=0
+	for side: int in [origin,target]:
+		var guard: Array=m.stationed(side)
+		if guard.is_empty(): continue
+		var squad: Dictionary=guard.back()
+		var losses:=mini(squad.size_now,10+(m.season*17+side)%33)
+		squad.size_now-=losses
+		if not squad.size_now: guard.pop_back()
+		var captives:=floori(losses/4.)
+		p.goods[b if side==origin else a].prisoner+=captives
+		loss+=losses
+	if loss: p.record(m,"Столкновение дозоров · %s и %s. Выбыло бойцов — %d."%[P.title(origin),P.title(target),loss])
+
+static func other_courts(m: RefCounted) -> void:
+	var p: P=m.politics
+	if not p.active or m.realm.defeated: return
+	var others:=P.STATES.duplicate()
+	others.erase(p.state)
+	var a: int=others[0]
+	var b: int=others[1]
+	# Rivals compete for the same markets. A war consumes real garrison
+	# companies. Neighbours reassess a costly front every spring.
+	if T.enemy(m,a,b):
+		frontier_clash(m,a,b)
+		if m.season%4==0: ai_exchange(m,a,b,"peace")
+	elif m.season%16==9 and p.attitude(a,b)<-10:
+		ai_exchange(m,a,b,"war")
+	elif not T.trading(m,a,b) and p.attitude(a,b)>-30:
+		ai_exchange(m,a,b,"trade")
+	elif m.season%8==3 and p.attitude(a,b)>28 and not T.has(m,a,b,T.BONDS):
+		ai_exchange(m,a,b,"defence")
+	if p.local and m.season%4==2:
+		var target: int=others[floori(m.season/4.)%2]
+		if T.enemy(m,p.state,target): ai_exchange(m,p.state,target,"peace")
+		elif not T.trading(m,p.state,target): ai_exchange(m,p.state,target,"trade")
+		elif p.attitude(p.state,target)>30: ai_exchange(m,p.state,target,"defence")
+	incoming(m)

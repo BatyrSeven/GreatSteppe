@@ -1,0 +1,239 @@
+extends SceneTree
+const March=preload("res://valley/march.gd")
+const Archive=preload("res://valley/archives.gd")
+const State=Archive.State
+const P=March.Sovereignty
+const N=March.Negotiations
+const T=N.T
+const C=N.C
+var m:=March.new()
+var checks:=0
+var failures:=0
+
+func expect(ok: bool,why: String) -> void:
+	checks+=1
+	if ok: return
+	failures+=1
+	push_error(why)
+
+func _initialize() -> void:
+	var field:=March.Surface.new()
+	if not field.load_fields():
+		quit(1)
+		return
+	m.start(field.navigation,field.trail)
+	for test: Callable in [basic,stale,nomads,political,war,aid,commerce,validation,third_party,probability]:
+		reset()
+		expect(test.call()==true,"Incomplete · "+test.get_method())
+	print("Embassy: %d checks, %d failed"%[checks,failures])
+	quit(1 if failures else 0)
+
+func reset() -> void:
+	m.campaign(1465,100)
+	m.realm.clan.contact=true
+	for s: Dictionary in m.realm.lands.seats.values(): s.known=true
+
+func play(d: Dictionary,firm:=true) -> Dictionary:
+	if firm:
+		d.by=d.b
+		d.seal=N.signature(m,d)
+	var q:=N.review(m,d)
+	expect(not q.error,"Invalid · "+str(d.rows)+" "+q.error)
+	if q.error: return {"status":"invalid"}
+	var result:=N.send(m,q)
+	expect(result.status in ["signed","action","vote"],"expected signature "+str(result))
+	expect(State.valid(State.capture(m)),"snapshot after "+str(d.rows))
+	return result
+
+func basic() -> bool:
+	var a:=N.draft(m,6,"gold")
+	a.rows[0].amount=16
+	var start:=State.capture(m)
+	var q:=N.review(m,a)
+	expect(q.chance==100 and not q.error and State.capture(m)==start,"preview cannot commit")
+	var r:=N.send(m,q)
+	expect(r.status=="signed" and m.realm.gold==129 and m.realm.city_treasury==111,"one transfer")
+	expect(N.send(m,q).status in ["duplicate","stale"] and m.realm.gold==129,"ignore double click")
+	expect(m.politics.attitude(6,100)==35 and m.politics.history(m,6,100).contains("Дар"),"gift source")
+	play(N.draft(m,6,"trade"),false)
+	expect(m.accords.trade and m.politics.attitude(6,100)==42,"legacy commerce")
+	play(N.draft(m,6,"defence"),false)
+	expect(m.passage and m.accords.allied(0),"defensive passage")
+	expect(T.availability(m,"war",100,6)!="" and T.availability(m,"revoke",100,6)!="","no illegal rows")
+	expect(m.realm.gold==March.Homes.Treasury.recorded(m),"treasury")
+	return true
+
+func stale() -> bool:
+	var d:=N.draft(m,6,"gold")
+	d.rows.append(T.make(m,"protect",100,6))
+	d.rows.append(T.make(m,"pass",6,100))
+	var q:=N.review(m,d)
+	m.realm.gold-=1
+	expect(N.send(m,q).status=="stale" and not m.passage and not m.forces[1].has("duty"),"funds changed")
+	m.realm.gold+=1
+	q=N.review(m,d)
+	m.forces[1].share=0.
+	expect(N.send(m,q).status=="stale" and m.realm.gold==145,"army changed")
+	m.forces[1].share=1.
+	q=N.review(m,d)
+	d.rows.reverse()
+	expect(N.review(m,d).signature==q.signature and N.rate(m,d).chance==q.chance,"order does not change assessment")
+	var before:=N.roll(m,d)
+	var saved:=State.capture(m)
+	expect(State.restore(m,saved) and N.roll(m,d)==before,"reload cannot reroll")
+	d.rows.append(T.make(m,"levy",100,6))
+	expect(not N.check(m,d).is_empty(),"double duty")
+	d=N.draft(m,6,"gold")
+	d.rows[0].amount=144
+	d.rows.append(T.make(m,"dues",100,6))
+	expect(not N.check(m,d).is_empty(),"aggregate gold")
+	var countered:=N.draft(m,6,"pass",false)
+	countered.rows.append(T.make(m,"pasture",6,100))
+	var revised:=N.counter(m,countered)
+	expect(revised and N.rate(m,revised).firm and m.realm.gold==145 and not m.passage,"counter held for confirmation")
+	revised.rows.back().amount+=1
+	expect(not N.rate(m,revised).firm,"changed counter is a new bid")
+	return true
+
+func nomads() -> bool:
+	var d:=N.draft(m,6,"pasture",false)
+	expect(N.check(m,d)!="","pass needed for winter")
+	d.rows.append(T.make(m,"migration",6,100))
+	d.rows.append(T.make(m,"gold",100,6))
+	d.rows.append(T.make(m,"protect",100,6))
+	play(d)
+	expect(m.family_pass() and not m.passage and m.realm.can_graze(2),"wagon permission separate")
+	m.choose(1)
+	expect(m.preview(Vector2(-6,6)).has("error"),"guard cannot be reassigned")
+	expect(m.pack(),"pack")
+	m.choose(0)
+	expect(m.nav.allowed,"wagon may cross")
+	m.choose(1)
+	expect(not m.nav.allowed,"military border shut")
+	m.end_season()
+	expect(not m.forces[1].has("duty") and State.valid(State.capture(m)),"escort returns to command")
+	m.end_season()
+	expect(m.realm.grazing_until<0 and not m.realm.can_graze(2),"lease expires")
+	return true
+
+func political() -> bool:
+	play(N.draft(m,101,"coalition"))
+	var group:=T.league(m,100)
+	expect(group.members==[100,101],"initial coalition")
+	play(N.draft(m,6,"invite"))
+	expect(6 not in group.members and m.politics.votes.size()==1,"vote before invitation")
+	var v: Dictionary=m.politics.votes[0]
+	v.yes=[100]
+	v.no=[101]
+	C.decide(m,v)
+	expect(6 not in group.members,"tie leaves membership intact")
+	play(N.draft(m,6,"invite"))
+	m.end_season()
+	expect(group.members.has(6) and State.valid(State.capture(m)),"majority carries")
+	play(N.draft(m,101,"upgrade"))
+	m.end_season()
+	expect(group.military,"coalition to military")
+	play(N.draft(m,101,"vote_war"))
+	m.end_season()
+	expect(m.politics.war(100,102) and m.politics.war(101,102),"common war")
+	return true
+
+func war() -> bool:
+	play(N.draft(m,101,"defence"))
+	play(N.draft(m,102,"war"))
+	expect(m.realm.lands.seats[15].war and m.realm.lands.seats[31].war,"all districts at war")
+	expect(T.availability(m,"call",101,100)!="","no compulsory offensive aid")
+	play(N.draft(m,102,"peace"))
+	expect(not m.realm.lands.seats[15].war and not T.enemy(m,100,102),"peace")
+	C.change_war(m,102,100,true)
+	expect(T.attacked(m,100) and T.availability(m,"call",101,100)=="","defensive help")
+	play(N.draft(m,101,"call",false))
+	expect(m.total()>800,"ally actually sends soldiers")
+	return true
+
+func aid() -> bool:
+	var guards:=m.total()
+	var original:=P.Squads.amount(m.realm.garrison)
+	var d:=N.draft(m,6,"levy",false)
+	play(d)
+	expect(m.total()==guards+200 and P.Squads.amount(m.realm.garrison)==original-200,"loan does not copy")
+	var u: Dictionary=m.forces[m.serial]
+	var unit_id: int=u.rows[0].id
+	m.choose(m.serial)
+	expect(m.preview(Vector2.ZERO,1).has("error") and not m.can_divide(u),"cannot keep the loan by merging")
+	u.rows[0].size_now=150
+	P.Squads.assign_rows(u,u.rows)
+	m.end_season()
+	m.end_season()
+	var returning:=m.realm.garrison.filter(func(row: Dictionary)->bool: return row.id==unit_id)
+	expect(not m.forces.has(u.id) and m.total()==guards and returning.size()==1 and returning[0].size_now==150,"only survivors return")
+	expect(State.valid(State.capture(m)),"restored garrison")
+	return true
+
+func commerce() -> bool:
+	var d:=N.draft(m,101,"dues")
+	d.rows[0].term=2
+	d.rows.append(T.make(m,"cattle",101,100))
+	d.rows.append(T.make(m,"trade",100,101))
+	var herd: int=m.realm.livestock[9]
+	play(d)
+	expect(m.realm.livestock[9]==herd+500 and m.realm.gold==142 and m.realm.lands.seats[24].trade,"assets settle together")
+	m.end_season()
+	expect(m.politics.cash_delta==-6 and March.Homes.Treasury.recorded(m)==m.realm.gold,"second payment")
+	m.end_season()
+	expect(m.politics.cash_delta==-6 and State.valid(State.capture(m)),"no third payment")
+	return true
+
+func validation() -> bool:
+	play(N.draft(m,6,"pass",false))
+	var saved:=State.capture(m)
+	saved.politics.ledger[0].kind="broken"
+	expect(not State.restore(m,saved),"damaged term")
+	m.campaign(9,101,24)
+	expect(N.check(m,N.draft(m,100,"war"))!="","a governor cannot declare war")
+	expect(N.check(m,N.draft(m,101,"powers"))=="","can ask the khan")
+	play(N.draft(m,101,"powers"))
+	expect(m.politics.mandate.autonomy,"received permission")
+	return true
+
+func third_party() -> bool:
+	m.campaign(123,101,27)
+	var p:=m.politics
+	expect(T.trading(m,100,102),"AI courts manage their trade")
+	var home:=p.gold(m,p.state)
+	m.end_season()
+	expect(p.state==101 and p.office==27 and p.inbox.size()>=1,"a chief hears from the khan")
+	var d: Dictionary=p.inbox[0]
+	expect(d.by==101 and d.rows[0].kind=="levy","khan asks for a temporary host")
+	var q:=N.review(m,d)
+	expect(not q.error and q.firm and N.send(m,q).status=="signed","accept an incoming offer")
+	expect(p.gold(m,p.state)<home and State.valid(State.capture(m)),"payment from AI, no access to its treasury")
+	var state:=State.capture(m)
+	var doc:=Archive.Codec.new().write(state)
+	expect(State.restore(m,Archive.Codec.new().read(doc)),"serialize real contract")
+	expect(T.has(m,27,101,["levy"]),"unit stays under contract")
+	for n in 10:
+		m.end_season()
+		expect(State.valid(State.capture(m)),"AI diplomatic turn %d"%m.season)
+		if m.encounter: break
+	expect(not T.has(m,27,101,["levy"]),"return of temporary command")
+	return true
+
+func probability() -> bool:
+	var d:=N.draft(m,6,"pass",false)
+	d.rows.append(T.make(m,"pasture",6,100))
+	var p:=m.politics
+	var by_chance: Dictionary={}
+	for i in 4096:
+		p.seed=i
+		var q:=N.rate(m,d)
+		if not by_chance.has(q.chance): by_chance[q.chance]=[0,0]
+		var count: Array=by_chance[q.chance]
+		count[0]+=int(N.roll(m,d)<=q.chance)
+		count[1]+=1
+	for chance: int in by_chance:
+		var n: Array=by_chance[chance]
+		var observed: float=n[0]*100./n[1]
+		expect(absf(observed-chance)<8.,"%d vs %.1f"%( [chance,observed] ))
+	print("Consent sample (4096 seeds) ",by_chance)
+	return true

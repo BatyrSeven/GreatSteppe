@@ -1,0 +1,569 @@
+extends RefCounted
+## Signed clauses own their deadlines. The existing household, garrison,
+## winter reserve and caravan books remain the only sources of supplies.
+const T=preload("res://valley/treaty_terms.gd")
+const P=T.P
+const H=P.Homes
+const F=P.Frontier
+
+static func reaches(m: RefCounted,id: int) -> Array:
+	return m.politics.domains(id) if id in P.STATES else [id]
+
+static func other_side(m: RefCounted,a: int,b: int) -> int:
+	var p: P=m.politics
+	if a in [p.office,p.state]: return b
+	if b in [p.office,p.state]: return a
+	return -1
+
+static func trade(m: RefCounted,a: int,b: int,on: bool) -> void:
+	var other:=other_side(m,a,b)
+	if other<0: return
+	if other in P.STATES: other=T.owned_market(m,other)
+	if other==6:
+		m.accords.trade=on
+		if not on: m.accords.deliveries=0
+	elif other in F.SEATS:
+		var s: Dictionary=m.realm.lands.seats[other]
+		if s.attached: return
+		s.trade=on
+		s.known=true
+		s.pressure=0
+		s.envoy=-1
+
+static func change_war(m: RefCounted,a: int,b: int,on: bool,direct:=true) -> void:
+	var p: P=m.politics
+	if a==b or p.owner(a)==p.owner(b): return
+	var subject:=other_side(m,a,b)
+	p.set_war(a,b,on)
+	p.attackers.erase(P.key(a,b))
+	p.attackers.erase(P.key(b,a))
+	if on:
+		if direct: p.attackers[P.key(b,a)]=true
+		for row: Dictionary in p.ledger.duplicate():
+			if T.pair(row,a,b) and T.current(m,row): finish(m,row,"Война")
+		p.change(m,b,a,-40,"Объявление войны")
+		p.change(m,a,b,-15,"Начало войны")
+	else:
+		p.change(m,b,a,10,"Мирный договор")
+		p.change(m,a,b,10,"Мирный договор")
+	if subject<0: return
+	for seat: int in reaches(m,subject):
+		if m.realm.controls(seat): continue
+		if not on:
+			m.cancel_attacks(seat)
+			m.Occupation.truce(m,seat)
+		if seat==6:
+			if on:
+				var previous: int=m.accords.standing
+				m.accords.declare(m)
+				m.accords.standing=previous
+			else:
+				m.war=false
+				m.realm.occupied=false
+				m.realm.under_attack=false
+				m.accords.status=m.Treaties.WHITE
+				m.accords.pass_until=m.season+1
+		elif seat==10:
+			m.realm.clan.hostile=on
+			m.realm.clan.contact=true
+			m.realm.clan.defeated=false
+			if on: m.realm.clan.protection=-1
+		else:
+			var s: Dictionary=m.realm.lands.seats[seat]
+			s.war=on
+			s.known=true
+			s.occupied=false
+			s.trade=false
+			s.pressure=0
+			s.patron=-1
+			s.protect_due=-1
+			if on: H.Grazing.terminate(m,seat)
+			else: s.calm=m.season+m.Patrols.PEACE
+	m.rivals.reconsider(m)
+	m.sync_access()
+
+static func cash(m: RefCounted,a: int,b: int,n: int) -> bool:
+	var p: P=m.politics
+	if p.gold(m,a)<n: return false
+	p.pay(m,a,-n)
+	p.pay(m,b,n)
+	return true
+
+static func herd(m: RefCounted,a: int,b: int,n: int) -> bool:
+	var home:=T.source(m,a)
+	var destination:=T.source(m,b)
+	if home<0 or destination<0 or m.realm.livestock[home]<n: return false
+	m.realm.livestock[home]-=n
+	m.realm.livestock[destination]+=n
+	return true
+
+static func goal(m: RefCounted,row: Dictionary) -> Vector2:
+	if row.site==0: return Vector2(-5,0)
+	if row.site==9: return m.realm.rally if not m.realm.lost_camp else m.realm.place(m.realm.support())
+	if row.site in P.STATES:
+		var seats: Array=m.politics.domains(row.site)
+		return m.realm.place(seats.front()) if seats else m.politics.point(m,row.site)
+	if row.site in P.SEATS: return m.realm.place(row.site)
+	return m.politics.point(m,row.taker)
+
+static func dispatch(m: RefCounted,row: Dictionary) -> void:
+	var p: P=m.politics
+	if row.giver==p.office:
+		var u: Dictionary=m.forces.get(row.unit,{})
+		if not u: return
+		row.serving=u.id
+		u.duty=row.id
+		var dest:=goal(m,row)
+		if row.kind=="levy": dest=p.point(m,row.taker)
+		row.target=dest
+		if u.p.distance_to(dest)>3.:
+			u.plan={"supply":-1,"site":-1,"assault":false,"p":dest,"join":-1,"back":false,"due":m.season,"line":PackedVector2Array([u.p,dest])}
+	elif row.taker==p.office:
+		var seat: int=-row.unit
+		var troops: Array=m.stationed(seat)
+		for item: Dictionary in troops:
+			if item.get("ready",0)>m.season: continue
+			troops.erase(item)
+			var id: int=m.deploy(m.realm.place(seat),[item],false,0.)
+			m.forces[id].source=m.realm.support()
+			m.forces[id].loan=row.id
+			row.serving=id
+			break
+
+static func demobilise(m: RefCounted,row: Dictionary) -> void:
+	var uid: int=row.get("serving",-1)
+	var u: Dictionary=m.forces.get(uid,{})
+	if not u: return
+	if u.get("loan",-1)==row.id:
+		if m.freight.assigned(uid): m.freight.cancel(m,true)
+		for company: Dictionary in u.rows: company.ready=m.season+1
+		m.stationed(-row.unit).append_array(u.rows)
+		m.forces.erase(uid)
+		if m.selected==uid: m.choose(-1)
+	elif u.get("duty",-1)==row.id:
+		u.erase("duty")
+		u.plan={}
+
+static func finish(m: RefCounted,row: Dictionary,reason: String) -> void:
+	if row.has("end"): return
+	var p: P=m.politics
+	row.end=m.season
+	row.why=reason
+	var a: int=row.giver
+	var b: int=row.taker
+	var k: String=row.kind
+	if k in T.SOLDIERS: demobilise(m,row)
+	var other:=other_side(m,a,b)
+	if other<0: return
+	if k=="trade": trade(m,a,b,false)
+	if k=="vassal" and a==6: m.accords.status=m.Treaties.WHITE
+	if other==6:
+		if k=="defence": m.accords.alliance_until=-1
+		if (k=="pass" and a==6) or k=="mutual": m.accords.pass_until=-1
+		if k=="pasture" and a==6: m.end_lease()
+		m.sync_access()
+	if k=="pasture" and row.site>=3 and b==p.office:
+		var site: int=H.Grazing.owners[row.site]
+		if site in F.SEATS: H.Grazing.terminate(m,site)
+	if k=="guarantee" and b==10: m.realm.clan.protection=-1
+	if k=="powers" and p.local: p.mandate.autonomy=false
+	if k in ["pass","defence","mutual","migration"] and other==6 and not m.passage and not T.has(m,p.office,6,["migration"]):
+		m.end_lease()
+	p.record(m,T.label(k)+" · "+P.title(other)+". "+reason+".")
+
+static func transfer(m: RefCounted,id: int,to: int,force:=false) -> void:
+	var p: P=m.politics
+	var previous:=p.owner(id)
+	if previous==to: return
+	if id==p.office and p.local:
+		p.mandate.patron=to
+		p.mandate.choice=id
+		return
+	if to==p.state and not p.local:
+		if id==6:
+			m.war=false
+			m.accords.annex(m,not force)
+			m.sync_access()
+		elif id==10:
+			m.realm.clan.contact=true
+			m.realm.clan.accept(m,force)
+		else:
+			p.govern(m,id,true)
+			var s: Dictionary=m.realm.lands.seats[id]
+			s.coerced=force and P.tribe(id)
+			if force:
+				s.loyalty=32 if P.tribe(id) else m.Councils.CONQUEST
+				if not P.tribe(id):
+					m.realm.population[id]+=P.Squads.amount(s.rows)
+					s.rows.clear()
+	elif m.realm.controls(id):
+		if P.tribe(id): m.realm.lands.release(m,id,true)
+		else: m.Occupation.independence(m,id,m.realm.support(id))
+	p.owners[id]=to
+	p.change(m,id,to,10,"Смена покровителя")
+
+static func league_change(m: RefCounted,group: Dictionary) -> void:
+	var p: P=m.politics
+	if group.members.size()<2:
+		p.coalitions.erase(group)
+		group.members=[]
+	for entry: Dictionary in p.ledger:
+		if entry.kind not in ["military","coalition"] or entry.get("league",-1)!=group.id or entry.has("end"): continue
+		if entry.giver not in group.members or entry.taker not in group.members:
+			finish(m,entry,"Выход участника")
+		elif group.military: entry.kind="military"
+
+static func vote(m: RefCounted,row: Dictionary) -> void:
+	var p: P=m.politics
+	var group:=T.league(m,row.taker if row.kind=="join_league" else row.giver)
+	if not group: return
+	p.next_vote+=1
+	var ballot:={"id":p.next_vote,"league":group.id,"row":row.duplicate(true),"yes":[],"no":[],"deadline":m.season+1,"members":group.members.duplicate()}
+	for n: int in group.members:
+		if (n==row.giver and row.kind!="join_league") or n==row.taker and row.kind=="join_league":
+			ballot.yes.append(n)
+		elif n!=p.office:
+			if n==row.site and row.kind=="expel": ballot.no.append(n)
+			elif p.attitude(n,row.giver)>=0: ballot.yes.append(n)
+			else: ballot.no.append(n)
+	p.votes.append(ballot)
+	p.record(m,"На голосовании · "+T.label(row.kind)+". Срок — "+m.calendar(ballot.deadline).to_lower()+".")
+
+static func decide(m: RefCounted,v: Dictionary) -> void:
+	var p: P=m.politics
+	p.votes.erase(v)
+	var row: Dictionary=v.row
+	var group:=T.league(m,row.taker if row.kind=="join_league" else row.giver)
+	var passed: bool=v.yes.size()*2>v.members.size()
+	if not group or group.id!=v.league or group.members!=v.members: passed=false
+	if not passed:
+		p.record(m,"Решение отклонено · "+T.label(row.kind)+". Голосов за — %d из %d."%[v.yes.size(),v.members.size()])
+		return
+	match row.kind:
+		"invite","join_league":
+			var id: int=row.taker if row.kind=="invite" else row.giver
+			if T.league(m,id):
+				p.record(m,"Вступление отменено. У кандидата другой союз.")
+				return
+			group.members.append(id)
+		"expel": group.members.erase(row.site)
+		"dissolve": group.members.clear()
+		"upgrade": group.military=true
+		"all_peace","vote_war":
+			var target: int=row.taker if row.kind=="all_peace" else row.site
+			for member: int in group.members:
+				change_war(m,member,target,row.kind=="vote_war")
+	league_change(m,group)
+	p.record(m,"Принято · "+T.label(row.kind)+". Голосов за — %d из %d."%[v.yes.size(),v.members.size()])
+
+static func ballot(m: RefCounted,id: int,approve: bool) -> bool:
+	var p: P=m.politics
+	for v: Dictionary in p.votes:
+		if v.id!=id or p.office not in v.members or v.yes.has(p.office) or v.no.has(p.office): continue
+		if approve: v.yes.append(p.office)
+		else: v.no.append(p.office)
+		if v.yes.size()+v.no.size()==v.members.size(): decide(m,v)
+		return true
+	return false
+
+static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
+	var p: P=m.politics
+	var row:=term.duplicate(true)
+	var k: String=row.kind
+	var a: int=row.giver
+	var b: int=row.taker
+	var n: int=row.amount
+	var other:=other_side(m,a,b)
+	var pair_rows:=T.contracts(m,a,b)
+	var previous: int=m.season
+	for past: Dictionary in pair_rows:
+		if past.kind==k and (T.shared(k) or past.giver==a) and k in ["pass","migration","mutual","dues","tariff","pasture","respite"]:
+			previous=maxi(previous,past.until)
+			past.end=m.season
+			past.why="Продление"
+	p.serial+=1
+	row.id=p.serial
+	row.deal=deal
+	row.since=m.season
+	row.until=previous+row.term if row.term else -1
+	if k in T.JOINT:
+		vote(m,row)
+		return
+	if k in T.PERMANENT or row.term: p.ledger.append(row)
+	if k in T.SOLDIERS: dispatch(m,row)
+	match k:
+		"envoy":
+			if b==10: m.realm.clan.act(m,"meet")
+			else: m.realm.lands.act(m,b,"envoy")
+		"war": change_war(m,a,b,true)
+		"peace","truce":
+			change_war(m,a,b,false)
+		"trade":
+			trade(m,a,b,true)
+			p.change(m,b,a,5,"Торговый договор")
+		"pass","mutual":
+			if other==6 and (a==6 or k=="mutual"): m.accords.pass_until=row.until
+		"gold","dues","reparations":
+			cash(m,a,b,n)
+		"grain","gear":
+			p.goods[a][k]-=n
+			p.goods[b][k]+=n
+		"cattle","horses","famine","restitution":
+			herd(m,a,b,n*100)
+			if k in ["famine","restitution"]: p.change(m,b,a,12,"Помощь семьям")
+		"prisoner":
+			if a==p.office: m.realm.prisoners-=n
+			else: p.goods[a].prisoner-=n
+			var home:=T.source(m,b)
+			if home>=0: m.realm.population[home]+=n
+		"defence":
+			if other==6: m.accords.alliance_until=row.until
+		"military","coalition":
+			row.league=row.id
+			p.coalitions.append({"id":row.id,"members":[a,b],"military":k=="military","against":row.site})
+		"leave":
+			var group:=T.league(m,a)
+			group.members.erase(a)
+			league_change(m,group)
+			p.change(m,b,a,-12,"Выход из объединения")
+		"revoke","stop","end":
+			for old: Dictionary in pair_rows:
+				if (k=="revoke" and old.kind in ["pass","migration","mutual"]) or (k=="stop" and old.kind=="trade") or (k=="end" and old.id==row.site):
+					finish(m,old,"Расторжение")
+			if k=="revoke" and other==6: m.accords.pass_until=-1
+			if k=="stop": trade(m,a,b,false)
+			p.change(m,b,a,-12,"Разрыв соглашения")
+		"pasture":
+			if b==p.office:
+				var landlord: int=H.Grazing.owners[row.site]
+				if row.site==2: m.realm.grazing_until=row.until
+				elif landlord in F.SEATS and not m.realm.controls(landlord):
+					var seat: Dictionary=m.realm.lands.seats[landlord]
+					seat.known=true
+					seat.pressure=0
+					seat.lease=row.until
+		"border":
+			var arbiter: String=p.leader(m,p.owner(a))
+			if a in P.World.KIN and b in P.World.KIN:
+				var zone: int=P.World.info[a].zone
+				if zone==P.World.info[b].zone and m.realm.lands.unions.has(zone):
+					arbiter="бий "+F.leader(m.realm.lands.unions[zone].leader)
+			p.record(m,"Спор о выпасе разрешил "+arbiter+". Первым идёт род "+P.title(a)+".")
+			p.change(m,b,a,8,"Раздел выпаса")
+		"guarantee":
+			if a==p.office and b==10: m.realm.clan.protection=row.until
+			elif a==p.office and b in P.World.KIN:
+				var seat: Dictionary=m.realm.lands.seats[b]
+				seat.patron=9
+				seat.protect_due=F.Patrols.deadline(m,b)
+				seat.pressure=0
+			p.change(m,b,a,12,"Защита семей")
+		"respite":
+			if b in P.World.KIN: m.realm.lands.seats[b].escort=row.until
+			elif b==10: m.realm.clan.loyalty=mini(m.realm.clan.loyalty+8,100)
+			p.change(m,b,a,8,"Отсрочка подати")
+		"oath","annex":
+			transfer(m,a,b,T.occupied(m,a))
+			p.set_war(a,b,false)
+		"unify":
+			for seat: int in p.domains(a): transfer(m,seat,b)
+			p.change(m,a,b,30,"Объединение держав")
+		"land":
+			transfer(m,row.site,b)
+		"vassal":
+			if T.enemy(m,a,b): change_war(m,a,b,false)
+			if a==6 and b==p.office: m.accords.status=m.Treaties.VASSAL
+		"autonomy":
+			p.change(m,b,a,12,"Гарантия самостоятельности")
+		"liberty":
+			for old: Dictionary in pair_rows:
+				if old.kind in ["vassal","autonomy"]: finish(m,old,"Независимость")
+			if other==6: m.accords.status=m.Treaties.WHITE
+		"patron":
+			p.change(m,p.state,a,-25,"Смена покровителя")
+			p.mandate.patron=b
+			p.mandate.choice=a
+		"support_exit":
+			for old: Dictionary in T.contracts(m,b,-1,["vassal"]):
+				p.change(m,old.taker,a,-15,"Поддержка независимости")
+			p.change(m,b,a,15,"Поддержка независимости")
+		"marriage":
+			p.change(m,b,a,20,"Родство")
+			p.change(m,a,b,20,"Родство")
+			if p.state in [a,b]:
+				var heir: int=m.court.candidates[(a+b)%3]
+				row.heir=heir
+				row.branch=m.court.princes[heir].branch
+		"claim","renounce":
+			m.court.nominee=row.site if k=="claim" else -1
+			m.court.pledged=m.season
+			p.change(m,b,a,6,"Решение совета")
+		"abdicate":
+			if a==p.state: m.court.pending=true
+			else: p.rulers[a]=P.NATIONS[a].court[1+(m.season%3)]
+		"petition","mediate":
+			var proposer: int=b if k=="petition" else a
+			if p.attitude(row.site,proposer)>=-45:
+				change_war(m,proposer,row.site,false)
+				p.record(m,P.title(row.site)+" принимает предложение мира.")
+			else: p.record(m,P.title(row.site)+" отвергает посредничество.")
+		"sever","embargo":
+			for old: Dictionary in T.contracts(m,a,row.site,["trade"] if k=="embargo" else T.BONDS):
+				finish(m,old,"По требованию соседа")
+			if k=="sever":
+				var group:=T.league(m,a)
+				if group and row.site in group.members:
+					group.members.erase(a)
+					league_change(m,group)
+			p.change(m,row.site,a,-18,"Срыв договора")
+		"join_war","proxy","mercenary": change_war(m,a,row.site,true,k=="proxy")
+		"withdraw":
+			if b==p.office:
+				m.Occupation.truce(m,a)
+				if a==6: m.realm.under_attack=false
+			elif b==6: m.realm.occupied=false
+			elif b==10: m.realm.clan.defeated=false
+			elif b in F.SEATS: m.realm.lands.seats[b].occupied=false
+		"objective":
+			for old: Dictionary in T.contracts(m,a,b,["campaign","mercenary","convoy"]):
+				old.site=row.site
+				if old.giver==p.office: dispatch(m,old)
+		"powers":
+			p.mandate.autonomy=true
+			p.change(m,a,b,12,"Новые полномочия")
+
+static func sign(m: RefCounted,d: Dictionary) -> void:
+	var p: P=m.politics
+	var deal:=p.serial+1
+	var gift: bool=d.rows.size()==1 and d.rows[0].kind in T.GOODS
+	# Always settle portable goods before a change of jurisdiction, regardless
+	# of the order in which the two columns were edited.
+	for phase in 3:
+		for row: Dictionary in d.rows:
+			var k: String=row.kind
+			var step:=0 if k in T.GOODS else (2 if k in ["land","unify","annex","oath","patron"] else 1)
+			if phase==step: apply(m,row,deal)
+	if gift:
+		var row: Dictionary=d.rows[0]
+		var bonus:=clampi(ceili(row.amount*float(T.KINDS[row.kind][4])*1.55),1,25)
+		var mark:=P.key(row.giver,row.taker)+"/gift"
+		if p.changes.get(mark,-1)!=m.season:
+			p.change(m,row.taker,row.giver,bonus,"Дар")
+			p.changes[mark]=m.season
+			if row.taker==6: m.accords.last_gift=m.season
+			elif row.taker==10: m.realm.clan.gift_turn=m.season
+			elif row.taker in F.SEATS: m.realm.lands.seats[row.taker].gift=m.season
+	elif not T.solo(d.rows[0].kind) and d.rows[0].kind not in T.JOINT:
+		p.change(m,d.b,d.a,2,"Согласованные условия")
+	p.reconcile(m,"Договор и присяга")
+	m.rivals.reconsider(m)
+	m.sync_access()
+	m.measure()
+
+static func settle_service(m: RefCounted,row: Dictionary) -> bool:
+	if not row.has("serving"): return true
+	var party: Dictionary=m.forces.get(row.serving,{})
+	if not party: return false
+	if row.giver==m.politics.office:
+		var arrived: bool=party.p.distance_to(row.target)<10.
+		if not arrived and not party.plan: return false
+		if row.until<=m.season and not arrived: return false
+		if arrived and row.kind=="convoy" and m.previous_budget.get("freight",{}).get("open",false):
+			cash(m,row.taker,row.giver,5)
+	if row.kind=="mercenary" and row.until<=m.season: return cash(m,row.taker,row.giver,8)
+	return true
+
+static func honour(m: RefCounted,row: Dictionary) -> bool:
+	var k: String=row.kind
+	var a: int=row.giver
+	var b: int=row.taker
+	if k in T.SOLDIERS: return settle_service(m,row)
+	if k=="calves" and m.season==row.until: return herd(m,a,b,100*row.amount)
+	if k=="dues" and m.season<row.until: return cash(m,a,b,row.amount)
+	if k=="tariff" and m.season<=row.until and T.trading(m,a,b): return cash(m,a,b,mini(3,row.amount))
+	if k=="vassal" and not (a==6 and b==m.politics.office): return cash(m,a,b,3)
+	if k=="trade" and m.politics.office not in [a,b]:
+		var p: P=m.politics
+		p.pay(m,a,2)
+		p.pay(m,b,2)
+		p.change(m,a,b,1,"Караван")
+		p.change(m,b,a,1,"Караван")
+	return true
+
+static func turn(m: RefCounted) -> void:
+	var p: P=m.politics
+	if not p.active: return
+	for row: Dictionary in p.ledger.duplicate():
+		if row.has("end"): continue
+		if not honour(m,row):
+			p.change(m,row.taker,row.giver,-18,"Нарушение · "+T.label(row.kind))
+			finish(m,row,"Обещание нарушено · "+P.title(row.giver))
+		elif row.until>=0 and row.until<=m.season:
+			p.change(m,row.taker,row.giver,5,"Исполнено · "+T.label(row.kind))
+			finish(m,row,"Срок истёк")
+		elif row.kind=="pasture" and row.taker==p.office:
+			var home:=T.source(m,row.taker)
+			if home>=0 and m.realm.livestock[home]>row.amount and H.Grazing.meadow(p.point(m,row.taker))==row.site:
+				p.change(m,row.giver,row.taker,-5,"Превышен предел стада")
+	for ballot_row: Dictionary in p.votes.duplicate():
+		if ballot_row.deadline<=m.season: decide(m,ballot_row)
+	for row: Dictionary in p.ledger.duplicate():
+		if row.has("end") and m.season-row.end>4: p.ledger.erase(row)
+	p.inbox.clear()
+	p.offers.clear()
+	for s: int in P.SEATS:
+		if p.owner(s)==p.state: continue
+		var id:=p.owner(s)
+		if p.fighting(m,s) and not p.war(p.state,id):
+			p.attackers[P.key(p.state,id)]=true
+			p.set_war(p.state,id,true)
+	for id: int in P.ACTORS:
+		if id==p.state or not p.war(p.state,id): continue
+		var front:=reaches(m,id)
+		if front and not front.any(func(seat: int)->bool: return p.fighting(m,seat)):
+			p.set_war(p.state,id,false)
+			p.attackers.erase(P.key(p.state,id))
+			p.attackers.erase(P.key(id,p.state))
+	m.sync_access()
+
+static func valid(d: Dictionary,turn_number: int) -> bool:
+	var p: Dictionary=d.politics
+	if not p.active: return true
+	var seen: Array=[]
+	for row: Variant in p.ledger:
+		if not T.legal_row(row): return false
+		for k: String in ["since","until","id","deal"]:
+			if not row.get(k) is int: return false
+		if row.since<0 or row.since>turn_number or row.id in seen or row.id<1 or row.id>p.serial: return false
+		seen.append(row.id)
+		if row.until< -1 or row.until>turn_number+14: return false
+		if row.has("end") and (not row.end is int or row.end<row.since or row.end>turn_number): return false
+		if row.has("serving") and (not row.serving is int or row.serving<1 or row.serving>d.core.serial): return false
+		if row.has("target") and (not row.target is Vector2 or not row.target.is_finite()): return false
+		if row.kind in T.SOLDIERS and (row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS)): return false
+		if row.kind in ["claim","renounce"] and (row.site<0 or row.site>=d.court.princes.size()): return false
+	for u: Dictionary in d.core.forces.values():
+		for k: String in ["loan","duty"]:
+			if u.has(k) and not u[k] in seen: return false
+	var members: Array=[]
+	for group: Variant in p.coalitions:
+		if not group is Dictionary or not group.get("members") is Array or not group.get("id") is int: return false
+		if not group.get("military") is bool or not group.get("against") is int or group.members.size()<2: return false
+		for a: Variant in group.members:
+			if a not in P.ACTORS or a in members: return false
+			members.append(a)
+	for v: Variant in p.votes:
+		if not v is Dictionary or not T.legal_row(v.get("row")) or v.row.kind not in T.JOINT: return false
+		for field: String in ["id","league","deadline"]:
+			if not v.get(field) is int: return false
+		for field: String in ["yes","no","members"]:
+			if not v.get(field) is Array: return false
+			for who: Variant in v[field]:
+				if who not in P.ACTORS: return false
+	for request: Variant in p.inbox:
+		if not request is Dictionary or not request.get("rows") is Array or request.rows.is_empty(): return false
+		if request.get("a")!=p.office or request.get("b") not in P.ACTORS or request.get("by")!=request.b: return false
+		if not request.get("expires") is int or not request.get("threat") is bool or not request.get("seal") is String: return false
+		for term: Variant in request.rows:
+			if not T.legal_row(term) or not T.pair(term,request.a,request.b): return false
+	return true

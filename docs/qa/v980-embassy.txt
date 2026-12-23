@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Consent sample (4096 seeds) { 32: [159, 456], 33: [158, 455], 34: [158, 455], 26: [128, 455], 27: [128, 455], 28: [126, 455], 29: [122, 455], 30: [138, 455], 31: [138, 455] }
+Embassy: 131 checks, 0 failed

@@ -111,6 +111,7 @@ func pressure(m: RefCounted,patrol: Dictionary) -> String:
 	var a: Treaties=m.accords
 	var vulnerable: bool=patrol and m.guard<m.number(patrol) and m.total()<=m.number(patrol)+200
 	var truce: bool=a.active(m.season) or a.trade or a.standing>=30 or m.realm.lost_camp
+	if m.politics.active and m.Clauses.has(m,m.politics.state,6,["pact","truce","safe","military","migration"]): truce=true
 	if not m.war and city==CONQUEROR and vulnerable and not truce and m.season>=3:
 		if warning>=0 and warning<m.season:
 			a.declare(m)

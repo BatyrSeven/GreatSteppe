@@ -12,7 +12,7 @@ const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
 const LANDS:="holds seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
-const POLITICS:="active state office seed owners purses rulers relations causes ledger inbox votes coalitions wars journal serial cash_delta progress won last_news mandate"
+const POLITICS:="active state office seed owners purses rulers relations causes ledger inbox votes coalitions wars journal serial cash_delta progress won last_news mandate goods offers changes attackers next_vote"
 const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold accounts city_treasury city_loyalty tax_orders under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
@@ -574,4 +574,5 @@ static func valid(d: Dictionary) -> bool:
 	if not structure(d.get("accords"),take(base.accords,ACCORDS)) or not structure(d.get("silk"),take(base.freight,FREIGHT)): return false
 	if not structure(d.get("leaders"),take(base.leaders,PEOPLE)) or not leadership(d.leaders,base.leaders): return false
 	if not regions(d) or not assets(d) or not troops(d) or not government(d,base) or not occupations(d): return false
+	if not March.Covenants.valid(d,d.core.season): return false
 	return milestones(d,base) and stories(d,base) and report(d.core.previous_budget,base)

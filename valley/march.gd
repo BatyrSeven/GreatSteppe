@@ -17,6 +17,9 @@ const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
 const Court=preload("res://valley/court.gd")
 const Sovereignty=preload("res://valley/sovereignty.gd")
+const Negotiations=preload("res://valley/negotiations.gd")
+const Clauses=Negotiations.T
+const Covenants=Negotiations.C
 var politics:=Sovereignty.new()
 const Petitions=preload("res://valley/petitions.gd")
 const Ambitions=preload("res://valley/ambitions.gd")
@@ -137,6 +140,7 @@ func deploy(p: Vector2,rows: Array,foreign: bool,share: float) -> int:
 	return serial
 
 func appointment_error(id: int) -> String:
+	if forces.has(selected) and (forces[selected].has("loan") or forces[selected].has("duty")): return "Отряд на договорной службе"
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Сначала завершите действие"
 	if freight.assigned(selected): return "Отзовите охрану каравана перед назначением"
 	if selected<=0 or not own() or dispatching(): return "Выберите своё войско в поле"
@@ -166,6 +170,7 @@ func movers() -> Dictionary:
 	return part
 
 func toggle_row(id: int) -> void:
+	if forces.has(selected) and (forces[selected].has("loan") or forces[selected].has("duty")): return
 	if exit_only(selected) or freight.assigned(selected): return
 	if encounter or (not own() and not realm.controls(station)) or not meetings.is_empty(): return
 	if station>=0 and not realm.service(station) and id>=0: return
@@ -181,6 +186,9 @@ func toggle_row(id: int) -> void:
 
 func measure() -> void:
 	generation+=1
+	if politics.active:
+		var allowed:=war or passage or realm.owned or (selected==0 and family_pass())
+		if nav.allowed!=allowed: nav.access(allowed)
 	if own():
 		var unit:=movers()
 		nav.spread(unit.p,left(unit),season%4==3)
@@ -330,8 +338,14 @@ func treaty(declare: bool) -> bool:
 	return accords.act(self,"war" if declare else "pass")
 
 func exit_only(id: int) -> bool:
-	if nav.allowed or not forces.has(id) or forces[id].foreign: return false
+	if war or passage or realm.owned or not forces.has(id) or forces[id].foreign or (id==0 and family_pass()): return false
 	return (nav.terrain[Routes.cell(forces[id].p)]&Routes.FOREIGN)!=0
+
+func family_pass() -> bool:
+	if not politics.active: return false
+	for clause: Dictionary in Clauses.contracts(self,politics.office,6,["migration"]):
+		if clause.giver==6: return true
+	return false
 
 func sync_access() -> void:
 	passage=accords.active(season) and not war and not realm.owned
@@ -501,9 +515,11 @@ func continue_season() -> Array:
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	if rivals.active:
 		court.season(self)
+		Covenants.turn(self)
 		politics.season(self)
 		petitions.turn(self)
 		ambitions.settle(self)
+		Negotiations.other_courts(self)
 	var council:=Councils.danger(self)
 	if council>=0: message=Councils.warning(council)
 	elif departed: message=departed
@@ -544,6 +560,7 @@ func arrive(id: int,point: Vector2) -> bool:
 	return true
 
 func cancel_plan() -> void:
+	if forces.has(selected) and forces[selected].has("duty"): return
 	if encounter or selected<0 or not own() or forces[selected].plan.is_empty(): return
 	forces[selected].plan={}
 	note("Дальнейший переход отменён.")
@@ -600,6 +617,7 @@ func purchase(site: int,action: int) -> bool:
 	if hiring:
 		var count: int=Homes.RECRUITS[action]
 		realm.recruitment_cost+=price
+		politics.equip(self)
 		if site==Homes.CAMP and action==Homes.FOOT: realm.infantry_season=season
 		realm.population[site]-=count
 		var rows:=rolls.muster(count,0) if action==Homes.HORSE else rolls.muster(0,count)
@@ -661,6 +679,7 @@ func peace(transfer: bool) -> bool:
 	return accords.sign(self,Treaties.ANNEX if transfer else Treaties.WHITE)
 
 static func can_divide(u: Dictionary) -> bool:
+	if u.has("loan") or u.has("duty"): return false
 	return u.rows.size()>1
 
 func divide() -> void:
@@ -725,6 +744,11 @@ func contact(a: Vector2,b: Vector2,invader:=false) -> Dictionary:
 
 func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictionary:
 	if encounter: return {"error":"Сначала завершите сражение"}
+	if selected in forces:
+		var party: Dictionary=forces[selected]
+		if party.has("duty") and not ending: return {"error":"Отряд исполняет договор. Подробности в F2"}
+		if party.has("loan") and (back or (join in forces and not forces[join].foreign) or realm.controls(site)): return {"error":"Союзная дружина служит отдельным отрядом"}
+	if join in forces and (forces[join].has("loan") or forces[join].has("duty")): return {"error":"Отряд на договорной службе"}
 	if not own(): return {"error":"Сначала выберите своё знамя"}
 	if freight.assigned(selected) or freight.assigned(join): return {"error":"Сначала отмените сопровождение каравана"}
 	if exit_only(selected) or exit_only(join): return {"error":"Сначала выйдите из округа или продлите проход"}

@@ -59,6 +59,7 @@ static func commitments(m: RefCounted,s: Dictionary) -> String:
 
 static func can_raid(m: RefCounted,s: Dictionary) -> bool:
 	if m.politics.active and m.politics.owner(s.id)==m.politics.state: return false
+	if m.politics.active and m.Clauses.has(m,m.politics.state,m.politics.owner(s.id),["safe","pact","truce","defence","military","vassal"]): return false
 	if s.war or s.attached or s.occupied or not s.known or s.calm>m.season: return false
 	if m.realm.authority>=90: return false
 	if s.trade or s.patron>=0 or s.lease>=0 or s.standing>=25: return false

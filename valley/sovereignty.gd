@@ -39,6 +39,11 @@ var votes: Array=[]
 var coalitions: Array=[]
 var wars: Array=[]
 var journal: Array=[]
+var goods: Dictionary={}
+var offers: Dictionary={}
+var changes: Dictionary={}
+var attackers: Dictionary={}
+var next_vote:=0
 var serial:=0
 var cash_delta:=0
 var progress:=0
@@ -122,6 +127,8 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 				owners[seat]=n
 	for seat: int in SEATS:
 		if r.controls(seat): owners[seat]=state
+	for id: int in ACTORS:
+		goods[id]={"grain":2 if not tribe(id) else 1,"gear":1,"prisoner":0}
 	if old:
 		seed_contacts(m,true)
 		return
@@ -155,6 +162,7 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 	m.logbook.clear()
 	m.note("%s · %s %s. %s."%[title(state),rank_of(office),leader(m,office),objective(office)])
 	seed_contacts(m,false)
+	m.Negotiations.other_courts(m)
 
 func govern(m: RefCounted,id: int,attached: bool) -> void:
 	if id not in Frontier.SEATS: return
@@ -278,6 +286,12 @@ func record(m: RefCounted,info: String) -> void:
 	if journal.size()>40: journal.pop_back()
 	m.note(info)
 
+func equip(m: RefCounted) -> void:
+	if not active or goods[office].gear<1: return
+	goods[office].gear-=1
+	pay(m,office,6)
+	m.note("Использован комплект снаряжения. В казну вернулось 6 золота.")
+
 func season(m: RefCounted) -> void:
 	if not active: return
 	reconcile(m,"Итоги сезона и поставки")
@@ -328,6 +342,10 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 	for n: int in STATES:
 		if not d.purses.get(n) is int or d.purses[n]<0 or d.purses[n]>1000000000: return false
 		if not d.rulers.get(n) is String or d.rulers[n].is_empty() or d.rulers[n].length()>64: return false
+	for id: int in ACTORS:
+		if not d.goods.get(id) is Dictionary: return false
+		for kind: String in ["gear","grain","prisoner"]:
+			if not d.goods[id].get(kind) is int or d.goods[id][kind]<0 or d.goods[id][kind]>100000000: return false
 	for id: Variant in d.owners:
 		if id not in SEATS or d.owners[id] not in STATES: return false
 	if d.office in SEATS:
@@ -362,7 +380,7 @@ func local_season(m: RefCounted) -> void:
 		s.summer=false
 		m.footprint()
 		record(m,"Срок выпаса истёк. Семьи вернулись на свою зимовку.")
-	if not mandate.autonomy and m.realm.gold>0:
+	if not mandate.autonomy and m.realm.gold>0 and not m.Clauses.has(m,state,office,["respite"]):
 		var due:=mini(m.realm.gold,1 if tribe(office) else 2)
 		pay(m,office,-due)
 		pay(m,state,due)

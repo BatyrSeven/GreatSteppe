@@ -313,6 +313,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 		"hire":
 			s.muster=now
 			r.recruitment_cost+=price
+			m.politics.equip(m)
 			var rows: Array=m.rolls.muster(100,0) if kin else m.rolls.muster(0,200)
 			if kin: tag(rows,id)
 			for row: Dictionary in rows: row.ready=now+1

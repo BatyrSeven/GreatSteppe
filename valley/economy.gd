@@ -202,7 +202,7 @@ static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
 		s.crisis=s.upkeep>0 or unpaid
 		return
 	harvest(s,r)
-	var net: int=s.herd+s.growth+s.village-s.food-s.upkeep
+	var net: int=s.herd+s.growth+s.village+s.get("grain",0)-s.food-s.upkeep
 	s.shortage=maxi(0,-net)
 	s.herd_delta=maxi(0,net)-s.herd
 	s.herd+=s.herd_delta
@@ -270,7 +270,15 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 	q.gold=maxi(0,balance)
 	q.gold_delta=q.gold-r.gold
 	q.crisis=q.gold_gap>0
+	var bags: int=m.politics.goods[m.politics.office].grain if m.politics.active else 0
 	for s: Dictionary in q.sites:
+		if bags>0 and not s.get("held",false):
+			var shortage: int=s.food+s.upkeep-s.village-s.herd-s.growth
+			if shortage>0:
+				var taken:=mini(bags,ceili(shortage/25.))
+				bags-=taken
+				s.grain=mini(taken*25,shortage)
+				q.grain_used=q.get("grain_used",0)+taken
 		feed(s,r,q.gold_gap>0)
 		q.crisis=q.crisis or s.crisis
 		q.people+=s.people
@@ -296,6 +304,8 @@ static func attrition(rows: Array) -> void:
 static func settle(m: RefCounted) -> Dictionary:
 	var r: Homes=m.realm
 	var report:=forecast(m)
+	if report.has("grain_used"):
+		m.politics.goods[m.politics.office].grain-=report.grain_used
 	Homes.Frontier.Councils.settle(m,report)
 	r.gold=report.gold
 	r.city_treasury+=report.freight.city-report.tribute

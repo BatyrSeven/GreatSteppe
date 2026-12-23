@@ -96,6 +96,11 @@ func tally(m: RefCounted,id: int) -> Dictionary:
 	var favour:=floori(m.realm.authority*.25) if nominee==id else 0
 	var support:=0
 	var voters:=PackedStringArray()
+	if m.politics.active:
+		for bond: Dictionary in m.Clauses.contracts(m,m.politics.state,-1,["marriage"]):
+			if bond.get("heir",-1)==id:
+				support+=5
+				voters.append("Родство дворов +5")
 	for i in supporters.size():
 		if supporters[i]!=id or not alive(m,i): continue
 		var weight:=voice(m,i)
