@@ -38,6 +38,9 @@ static func change_war(m: RefCounted,a: int,b: int,on: bool,direct:=true) -> voi
 	p.set_war(a,b,on)
 	p.attackers.erase(P.key(a,b))
 	p.attackers.erase(P.key(b,a))
+	for ally: int in P.ACTORS:
+		p.changes.erase(T.call_key(a,ally,b))
+		p.changes.erase(T.call_key(b,ally,a))
 	if on:
 		if direct: p.attackers[P.key(b,a)]=true
 		for row: Dictionary in p.ledger.duplicate():
@@ -375,6 +378,9 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			if home>=0: m.realm.population[home]+=n
 		"defence":
 			if other==6: m.accords.alliance_until=row.until
+		"call":
+			if not T.enemy(m,a,row.site): change_war(m,a,row.site,true,false)
+			p.record(m,"%s вступает в войну на стороне %s против %s. Защита %s."%[P.title(a),P.title(b),P.title(row.site),T.through(row.until-1)])
 		"military","coalition":
 			row.league=row.id
 			p.coalitions.append({"id":row.id,"members":[a,b],"military":k=="military","against":row.site})
@@ -586,9 +592,27 @@ static func honour(m: RefCounted,row: Dictionary) -> bool:
 		p.change(m,b,a,1,"Караван")
 	return true
 
+static func refusal_cost(m: RefCounted,request: Dictionary) -> int:
+	var p: P=m.politics
+	var row: Dictionary=request.rows[0]
+	if row.kind=="levy" and p.local and request.b==p.state: return 5
+	if row.kind=="call" and T.support(m,row.taker,row.giver,row.site)==2: return T.REFUSAL
+	return 0
+
+static func refuse_aid(m: RefCounted,request: Dictionary,timeout:=false) -> void:
+	var p: P=m.politics
+	var cost:=refusal_cost(m,request)
+	var row: Dictionary=request.rows[0]
+	if cost<=0: return
+	var reason: String="Срок ответа пропущен" if timeout else ("Отказ в подкреплении" if row.kind=="levy" else "Отказ в защите")
+	p.change(m,row.taker,row.giver,-cost,reason)
+	p.record(m,"%s · %s. Доверие к %s −%d."%[reason,P.title(row.taker),P.title(row.giver),cost])
+
 static func turn(m: RefCounted) -> void:
 	var p: P=m.politics
 	if not p.active: return
+	for request: Dictionary in p.inbox:
+		if request.expires<m.season: refuse_aid(m,request,true)
 	var opening:=p.cash_delta
 	var taxes:=mini(m.realm.gold,local_due(m,m.season))
 	if taxes: cash(m,p.office,p.state,taxes)
@@ -610,7 +634,7 @@ static func turn(m: RefCounted) -> void:
 		if ballot_row.deadline<=m.season: decide(m,ballot_row)
 	for row: Dictionary in p.ledger.duplicate():
 		if row.has("end") and m.season-row.end>4: p.ledger.erase(row)
-	p.inbox.clear()
+	p.inbox=p.inbox.filter(func(request: Dictionary)->bool: return request.expires>=m.season)
 	p.offers.clear()
 	for s: int in P.SEATS:
 		if p.owner(s)==p.state: continue

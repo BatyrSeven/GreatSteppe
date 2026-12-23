@@ -120,9 +120,10 @@ func submit() -> void:
 
 func decline() -> void:
 	if not incoming or stage!=DECLINE: return
+	var loss:=N.C.refusal_cost(m,incoming)
 	N.dismiss(m,incoming)
 	result={"status":"declined","text":"Условия не вступили в силу. Письмо закрыто."}
-	if incoming.rows[0].kind=="levy" and p.local and d.b==p.state: result.text+="\nОтношение хана −5."
+	if loss: result.text+="\nДоверие собеседника −%d."%loss
 	submitted=true
 	goto(RECEIPT)
 
@@ -667,8 +668,11 @@ func verification() -> void:
 
 func refusal() -> void:
 	text(center,"Договор не вступит в силу. Письмо закроется.",0,124,794,64,21,game.TEXT,true,CENTER)
-	if incoming.rows[0].kind=="levy" and p.local and d.b==p.state:
-		text(center,"Отказ в подкреплении   ·   отношение хана −5",0,214,794,48,19,game.RED,true,CENTER)
+	var cost:=N.C.refusal_cost(m,incoming)
+	if cost:
+		text(center,"Отказ в подкреплении   ·   доверие −%d"%cost,0,214,794,48,19,game.RED,true,CENTER)
+	elif incoming.rows[0].kind=="call":
+		text(center,"Добровольная помощь   ·   отказ без штрафа",0,214,794,48,19,game.MUTED,true,CENTER)
 	game.button(center,"Назад",0,540,321,56,back,"","flat").grab_focus()
 	game.button(center,"Отклонить",334,540,459,56,decline,"","war").name="ConfirmDecline"
 

@@ -179,7 +179,7 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 		if k=="marriage": effect+=8 if row.residence==d.b else -4
 		if k=="trade": effect+=15
 		if k in ["land","vassal","unify","annex","abdicate","oath"] and not ours and standing<30 and not T.occupied(m,d.b): effect-=55
-		if k=="call": effect+=45
+		if k=="call": effect+=45 if T.support(m,row.taker,row.giver,row.site)==2 else 8
 		if k=="grain" and ours and p.goods[d.b].grain==0: effect+=14
 		score+=effect
 		out.factors.append([T.label(k),effect])
@@ -252,10 +252,19 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k in T.SOLDIERS:
 			var remaining: int=(m.number(m.forces[row.unit]) if row.unit>0 else P.Squads.amount(m.stationed(-row.unit)))-P.Squads.amount(T.contingent(m,row))
 			lines.append(T.company_label(m,row)+" · остаётся %d бойцов"%remaining)
+		if k=="call":
+			lines.append("В войну против %s вступает %s. Это ответ на нападение."%[P.title(row.site),P.title(row.giver)])
+			lines.append("Обязательная защита. Отказ или пропуск срока · доверие −%d."%T.REFUSAL if T.support(m,row.taker,row.giver,row.site)==2 else "Помощь коалиции добровольная. Отказ без штрафа.")
 		if k in ["annex","land","unify","oath"]:
 			lines.append(T.succession_summary(m,row))
 		if k=="war":
 			lines.append("Соглашения прекратятся. Сосед вправе призвать своих союзников.")
+			for ally: int in P.ACTORS:
+				if ally not in [row.taker,row.giver] and T.protected_by(m,row.taker,ally) and T.contacts(m,ally):
+					lines.append("Может выступить против вас · "+P.title(ally))
+		if k in T.BONDS:
+			lines.append("Помощь добровольная, отказ без штрафа." if k=="coalition" else "Помощь при нападении · один отряд на два сезона. Отказ или просрочка · доверие −%d."%T.REFUSAL)
+			if k=="military": lines.append("Поход обязателен после голосования. При равенстве голосов сохраняется мир.")
 		if k=="end": lines.append("Доверие снизится на 12.")
 		if k=="dues":
 			var first: String="сейчас" if T.paid_now(m,row) else m.calendar(T.ends(m,row)-row.term)
@@ -300,12 +309,23 @@ static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
 		var revised:=counter(m,d)
 		if revised:
 			return {"status":"counter","text":"Собеседник изменил условия.","draft":revised}
+		if first.kind=="call" and first.giver==d.b:
+			var mark:=T.call_key(first.taker,first.giver,first.site)
+			if not p.changes.has(mark):
+				p.changes[mark]=m.season
+				C.refuse_aid(m,d)
 		return {"status":"refused","text":name+" · предложение отклонено. "+objection(m,d,quote)}
 	if d.threat: p.change(m,d.b,d.a,-10,"Ультиматум")
 	var reference:=p.serial+1
 	C.sign(m,d)
 	for item: Dictionary in p.inbox.duplicate():
-		if item.b==d.b: p.inbox.erase(item)
+		if item.b!=d.b: continue
+		if item.rows[0].kind in ["call","levy"]:
+			var fulfilled:=false
+			for term: Dictionary in d.rows:
+				if term.kind==item.rows[0].kind and term.giver==p.office and term.site==item.rows[0].site: fulfilled=true
+			if not fulfilled: C.refuse_aid(m,item)
+		p.inbox.erase(item)
 	var status: String="vote" if quote.vote else ("action" if quote.single else "signed")
 	var caption: String="На голосовании" if quote.vote else (T.label(first.kind) if quote.single else "Договор заключён")
 	var note: String=caption+" · "+name+". "+ticket.text.replace("\n"," · ")
@@ -330,14 +350,18 @@ static func objection(m: RefCounted,d: Dictionary,q: Dictionary) -> String:
 
 static func offer(m: RefCounted,other: int,rows: Array) -> bool:
 	var p: P=m.politics
-	if other==p.office: return false
+	if other==p.office or not rows: return false
+	var previous: Dictionary={}
 	for old: Dictionary in p.inbox:
-		if old.b==other: return false
+		if old.b!=other: continue
+		if rows[0].kind!="call" or old.rows[0].kind in ["levy","call"]: return false
+		previous=old
 	var d:=draft(m,other)
 	d.rows=rows
 	d.by=other
 	if check(m,d): return false
 	d.seal=signature(m,d)
+	if previous: p.inbox.erase(previous)
 	p.inbox.append(d)
 	m.note("%s · встречное письмо, %s. Ответ до конца сезона в F2."%[P.title(other),T.label(rows[0].kind).to_lower()])
 	return true
@@ -347,13 +371,22 @@ static func dismiss(m: RefCounted,d: Dictionary) -> void:
 	for old: Dictionary in p.inbox.duplicate():
 		if old.b!=d.b: continue
 		p.inbox.erase(old)
-		if old.rows[0].kind=="levy" and p.local and d.b==p.state:
-			p.change(m,d.b,p.office,-5,"Отказ в подкреплении")
+		C.refuse_aid(m,old)
 		p.record(m,"Предложение отклонено · "+P.title(d.b)+".")
 
 static func incoming(m: RefCounted) -> void:
 	var p: P=m.politics
 	var me:=p.office
+	if not p.local and p.attackers:
+		for id: int in P.ACTORS:
+			if id==me or not T.attacked(m,id) or T.availability(m,"call",me,id): continue
+			for foe: int in T.next_id(m,me,id,"call"):
+				var key:=T.call_key(id,me,foe)
+				if p.changes.has(key): continue
+				var request:=T.make(m,"call",me,id)
+				request.site=foe
+				if offer(m,id,[request]): p.changes[key]=m.season
+				break
 	if p.local and m.season%5==1:
 		var call:=T.make(m,"levy",me,p.state)
 		call.term=2

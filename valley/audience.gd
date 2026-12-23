@@ -459,6 +459,11 @@ func sidebar() -> void:
 		game.label(right,"?   ·   Нет посольства",14,153,316,43,17,game.MUTED,game.strong)
 	game.ornament(right,15,211,315)
 	var slots:=game.scroll_box(right,11,225,323,302) as VBoxContainer
+	var support:=S.defenders(m,actor)
+	if support:
+		row_heading(slots,"КТО ПРИДЁТ НА ПОМОЩЬ")
+		for id: int in support:
+			ledger_line(slots,support[id],show_deal.bind(id),pin==id,74,reason(id)).name="Defender%d"%id
 	var lands:=p.domains(actor) if actor in P.STATES else []
 	if lands:
 		row_heading(slots,"ГОРОДА И РОДЫ")

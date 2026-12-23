@@ -67,6 +67,38 @@ static func details(m: RefCounted,a: int,b: int,category: int=-1) -> PackedStrin
 		lines.append("Общая держава  ·  "+P.title(m.politics.owner(a)))
 	return lines
 
+static func defenders(m: RefCounted,victim: int) -> Dictionary:
+	var result: Dictionary={}
+	var g:=T.league(m,victim)
+	for ally: int in P.ACTORS:
+		if ally==victim or not known(m,victim,ally): continue
+		var pledged:=T.protected_by(m,victim,ally)
+		if not pledged and (not g or ally not in g.members): continue
+		var text:=P.title(ally)+" · "
+		if not pledged:
+			text+="против "+P.title(g.against)+", добровольно"
+		else:
+			var date:=-1
+			for pact: Dictionary in T.contracts(m,victim,ally,["defence","guarantee","vassal"]):
+				if pact.kind=="guarantee" and pact.giver!=ally: continue
+				date=maxi(date,pact.until)
+			text+=T.through(date-1) if date>0 and not (g and g.military and ally in g.members) else "без срока"
+			text+=" · отказ −%d"%T.REFUSAL
+		var orders:=T.contracts(m,victim,ally,["call"])
+		if orders:
+			var active: Dictionary=orders.front()
+			var u: Dictionary=m.forces.get(active.get("serving",-1),{})
+			text+=". В строю %d, %s"%[m.number(u) if u else 0,T.through(active.until-1)]
+		else:
+			var units:=T.army(m,ally)
+			if units:
+				var probe:={"unit":units.front()}
+				T.enlist(m,probe)
+				text+=". Готовы %d бойцов на %d сезона"%[P.Squads.amount(T.contingent(m,probe)),T.KINDS.call[3]]
+			else: text+=". Нет свободных отрядов"
+		result[ally]=text
+	return result
+
 static func parties(m: RefCounted,a: int) -> Array:
 	var lists: Array=[[],[],[],[],[]]
 	for id: int in P.ACTORS:

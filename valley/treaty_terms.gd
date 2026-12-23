@@ -81,6 +81,8 @@ const SOLDIERS:=["levy","call","campaign","protect","mercenary","convoy"]
 const THIRD:=["join_war","proxy","coalition","mercenary","mediate","embargo","sever","petition","vote_war","call"]
 const PEACE:=["peace","truce","all_peace"]
 const BONDS:=["defence","military","coalition"]
+const TRUCE:=["pact","truce","vassal","safe","defence","guarantee"]
+const REFUSAL:=18
 const JOINT:=["invite","join_league","expel","upgrade","dissolve","vote_war","all_peace"]
 const RULE:=["defence","military","coalition","invite","join_league","expel","leave","dissolve","upgrade","vote_war","war","peace","all_peace","truce","pass","mutual","pact","guarantee","land","oath","join_war","proxy","sever","embargo","unify","vassal","autonomy","liberty","annex","support_exit","abdicate","renounce","revoke","call"]
 const PERMANENT:=["vassal","autonomy","marriage","coalition","military","trade","unify","powers","oath"]
@@ -246,6 +248,10 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 		for id: int in P.ACTORS:
 			if id in [a,b] or p.owner(id)!=id or id in [p.owner(a),p.owner(b)] or not contacts(m,id): continue
 			if kind in ["join_war","call","petition"] and not enemy(m,b,id): continue
+			if kind=="call" and not support(m,b,a,id): continue
+			if kind in ["join_war","vote_war","proxy","mercenary"] and (has(m,a,id,TRUCE) or id in league(m,a).get("members",[])): continue
+			if kind=="join_war" and enemy(m,a,id): continue
+			if kind=="vote_war" and not joint_target(m,league(m,a),id): continue
 			if kind=="mediate" and not enemy(m,a,id): continue
 			if kind=="embargo" and not has(m,a,id,["trade"]): continue
 			if kind=="sever" and not has(m,a,id,BONDS): continue
@@ -410,7 +416,7 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 	match k:
 		"war":
 			if hostile or p.owner(a)==p.owner(b): return "Война невозможна"
-			if allied or has(m,a,b,["pact","truce","vassal","safe"]) or (group and b in group.members): return "Сначала расторгните соглашение"
+			if allied or has(m,a,b,TRUCE) or (group and b in group.members): return "Сначала расторгните соглашение"
 		"defence":
 			if allied or (6 in [a,b] and p.office in [a,b] and m.accords.allied(m.season)): return "Есть обязательство защиты"
 		"invite":
@@ -425,9 +431,10 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 		"all_peace":
 			if not group: return "Нет общей войны"
 		"call":
-			if not protected_by(m,b,a): return "Нужен договор о защите"
 			if not attacked(m,b): return "Союзник защищает только при нападении"
 			if has(m,a,b,["call"]): return "Помощь уже в пути"
+		"mercenary","mediate":
+			if p.owner(a)!=a or p.owner(b)!=b: return "Решает правитель державы"
 		"trade":
 			if trading(m,a,b): return "Торговля уже открыта"
 			if 10 in [a,b]: return "Для Бозтау доступен обмен скотом"
@@ -512,7 +519,7 @@ static func trading(m: RefCounted,a: int,b: int) -> bool:
 	return open_route(m,id) and trade_partner(m,id)==id
 
 static func protected_by(m: RefCounted,victim: int,ally: int) -> bool:
-	if has(m,victim,ally,["defence","military"]): return true
+	if has(m,victim,ally,["defence"]): return true
 	var g:=league(m,victim)
 	if g and g.military and ally in g.members: return true
 	if ally==6 and victim==m.politics.office and m.accords.allied(m.season): return true
@@ -520,10 +527,34 @@ static func protected_by(m: RefCounted,victim: int,ally: int) -> bool:
 		if (row.kind=="guarantee" and row.giver==ally) or (row.kind=="vassal" and row.giver==victim): return true
 	return false
 
+static func joint_target(m: RefCounted,group: Dictionary,foe: int) -> bool:
+	if not group or foe in group.members: return false
+	for member: int in group.members:
+		if has(m,member,foe,TRUCE): return false
+	return true
+
+static func invaded(m: RefCounted,victim: int,attacker: int) -> bool:
+	if not enemy(m,victim,attacker): return false
+	if m.politics.attackers.get(P.key(victim,attacker),false): return true
+	return victim==m.politics.office and attacker==6 and m.realm.under_attack and not m.politics.attackers.has(P.key(6,victim))
+
+# No backing, discretionary help from the coalition, or an obligation.
+# A defensive intervention never grants the aggressor a new right to call.
+static func support(m: RefCounted,victim: int,ally: int,attacker: int) -> int:
+	if victim==ally or attacker in [victim,ally] or not invaded(m,victim,attacker): return 0
+	if enemy(m,victim,ally) or has(m,ally,attacker,TRUCE): return 0
+	if attacker in league(m,ally).get("members",[]): return 0
+	if protected_by(m,victim,ally): return 2
+	var g:=league(m,victim)
+	return 1 if g and g.against==attacker and ally in g.members else 0
+
+static func call_key(victim: int,ally: int,foe: int) -> String:
+	return "защита/%d/%d/%d"%[victim,ally,foe]
+
 static func attacked(m: RefCounted,victim: int) -> bool:
 	for other: int in P.ACTORS:
-		if m.politics.attackers.get(P.key(victim,other),false) and enemy(m,victim,other): return true
-	return victim==m.politics.office and m.realm.under_attack
+		if invaded(m,victim,other): return true
+	return false
 
 static func legal_row(row: Variant) -> bool:
 	if not row is Dictionary or not row.get("kind") is String or row.kind not in KINDS: return false

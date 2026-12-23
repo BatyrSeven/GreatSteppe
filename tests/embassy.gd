@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -185,6 +185,48 @@ func war() -> bool:
 	expect(T.attacked(m,100) and T.availability(m,"call",101,100)=="","defensive help")
 	play(N.draft(m,101,"call",false))
 	expect(m.total()>800,"ally actually sends soldiers")
+	return true
+
+func summons() -> bool:
+	for bond: String in ["coalition","defence","military"]:
+		reset()
+		var p:=m.politics
+		var d:=N.draft(m,101,bond)
+		if bond=="coalition": d.rows[0].site=102
+		play(d)
+		C.change_war(m,101,6,true)
+		N.incoming(m)
+		expect(not T.next_id(m,100,101,"call"),"no call in an offensive war")
+		C.change_war(m,102,101,true)
+		p.inbox.clear()
+		expect(N.offer(m,101,[T.make(m,"gold",101,100)]),"routine offer before urgent letter")
+		N.incoming(m)
+		expect(T.next_id(m,100,101,"call")==[102],"only the actual aggressor is eligible")
+		var request: Dictionary={}
+		for offer: Dictionary in p.inbox:
+			if offer.b==101: request=offer
+		if not request or request.rows[0].kind!="call": return false
+		var penalty:=0 if bond=="coalition" else T.REFUSAL
+		var opening:=p.attitude(101,100)
+		expect(C.refusal_cost(m,request)==penalty,"price announced")
+		var snapshot:=State.capture(m)
+		N.dismiss(m,request)
+		N.dismiss(m,request)
+		expect(p.attitude(101,100)==opening-penalty and not p.war(100,102),"single refusal cost")
+		N.incoming(m)
+		expect(not p.inbox.any(func(item: Dictionary)->bool: return item.b==101 and item.rows[0].kind=="call"),"no repeat demand")
+		if not State.restore(m,snapshot): return false
+		m.end_season()
+		expect(m.politics.attitude(101,100)==opening-penalty,"ignoring and refusing have the same cost")
+		if not State.restore(m,snapshot): return false
+		p=m.politics
+		var ready:=N.review(m,request)
+		expect(not ready.error and ready.firm,"incoming call after load")
+		if ready.error or N.send(m,ready).status!="signed": return false
+		expect(p.war(100,102) and not p.war(100,6),"defend only against named enemy")
+		expect(not p.attackers.has(P.key(102,100)) and not T.attacked(m,102),"intervention cannot set off another call")
+		expect(m.forces.values().any(func(unit: Dictionary)->bool: return unit.has("duty")),"detachment under allied orders")
+		expect(State.valid(State.capture(m)),"save after defensive intervention")
 	return true
 
 func aid() -> bool:

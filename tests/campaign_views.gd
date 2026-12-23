@@ -56,6 +56,7 @@ func run() -> void:
 	if not await vocabulary(): return
 	if not await diplomacy(): return
 	if not await court_session(): return
+	if not await obligations(): return
 	if "--portraits" in args: await poses()
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
@@ -425,6 +426,36 @@ func court_session() -> bool:
 	if not verify(meeting.session.stage==meeting.session.RECEIPT and meeting.session.quiet,"End dialogue cannot dismiss receipt"): return false
 	if not tap("Revise",meeting) or not verify(meeting.session.stage==meeting.session.DESK and meeting.session.d.rows[0].amount==100 and not meeting.session.submitted,"Revise without retyping refused terms"): return false
 	key(KEY_F2)
+	return true
+
+func obligations() -> bool:
+	menu.begin(100,100)
+	game.guide.stop()
+	N.C.apply(sim,T.make(sim,"defence",100,101),1)
+	N.C.change_war(sim,102,101,true)
+	N.incoming(sim)
+	game.foreign_affairs(101)
+	var meeting: Control=game.diplomacy.gathering
+	if not verify(find(meeting,"Defender100")!=null,"Who will respond"): return false
+	await shot("defenders")
+	if not tap("EmbassyTab2",meeting) or not await scroll_tap("Letter101",meeting): return false
+	if not verify(meeting.session.d.rows[0].kind=="call","Incoming obligation "+str(meeting.session.d.rows)): return false
+	if not tap("DeclineLetter",meeting): return false
+	await shot("decline-aid")
+	if not tap("Назад",meeting) or not tap("Review",meeting): return false
+	await shot("pledge")
+	if not tap("Sign",meeting) or not verify(sim.politics.war(100,102),"Ally intervenes"): return false
+	if not tap("ViewDeal",meeting) or not verify(find(meeting,"Defender100")!=null,"Live allied detachment"): return false
+	await shot("relief")
+	key(KEY_F2)
+	menu.begin(100,12)
+	game.guide.stop()
+	var p:=sim.politics
+	p.mandate.merge({"choice":12,"seized":true,"patron":102},true)
+	game.orders.next_season()
+	if not verify(game.banner.active,"A city without a patron must choose"): return false
+	await shot("submission")
+	if not tap("AcceptOffice",game.banner.sheet) or not verify(not game.banner.active and p.state==102 and p.office==12 and sim.season==0,"Accept office without renewing movement"): return false
 	return true
 
 func poses() -> void:

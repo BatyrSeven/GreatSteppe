@@ -1,0 +1,20 @@
+Godot 4.7.2 · --headless --path . -s res://tests/<name>.gd
+embassy.gd
+Consent sample (4096 seeds) { 32: [159, 456], 33: [158, 455], 34: [158, 455], 26: [128, 455], 27: [128, 455], 28: [126, 455], 29: [122, 455], 30: [138, 455], 31: [138, 455] }
+Embassy: 314 checks, 0 failed
+clauses.gd
+Signed, saved and restored 68/68 · defence, coalition, military, invite, join_league, call, gold, dues, trade, cattle, grain, horses, gear, tariff, pass, mutual, pact, guarantee, peace, truce, all_peace, withdraw, reparations, prisoner, migration, pasture, famine, calves, respite, restitution, safe, oath, convoy, border, join_war, campaign, protect, levy, mercenary, objective, proxy, mediate, embargo, sever, land, vassal, autonomy, liberty, patron, support_exit, annex, unify, marriage, claim, renounce, abdicate, petition, powers, war, revoke, stop, end, leave, expel, dissolve, upgrade, vote_war, envoy
+Clauses: 915 checks, 0 failed
+mandates.gd
+Long game S200 elections 5 troops 1000 cash 6401 population 9373 food crises 0
+Loss scenario S182 people 0 hunger 97 gold 0
+Mandates: 5046 checks, 0 failed
+sovereignty.gd
+Sovereignty: 445 checks, 0 failed
+Type defenders checked 104 issues 0
+Type decline-aid checked 15 issues 0
+Type pledge checked 23 issues 0
+Type relief checked 106 issues 0
+Type submission checked 36 issues 0
+Typography: 1191 labels, 0 issues
+Campaign views: 205 checks, ok
