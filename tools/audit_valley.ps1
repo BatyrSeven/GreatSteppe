@@ -3,7 +3,7 @@
 .SYNOPSIS
 Read the contents of an exported Great Steppe game and check them against source and rights records.
 .EXAMPLE
-pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-7.0.exe -Masters
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.1.exe -Masters
 #>
 [CmdletBinding()]
 param(
@@ -49,8 +49,23 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Text catalog or translation fixture failed' }
     $parameters=@('-B','-X','utf8',(Join-Path $PSScriptRoot 'check_assets.py'),'--pack',$receipt,'--report',$proof)
     if ($Masters) { $parameters+='--masters' }
-    & $interpreter @parameters
-    if ($LASTEXITCODE -ne 0) { throw "Asset audit failed. See $receipt" }
+    # Independently re-derive the compressed scenes from the restored imports.
+    # Check all three links, source import -> deterministic scene -> pack bytes.
+    $auditName="package-audit-$((Get-Date).ToString('yyyyMMdd-HHmmss-fff'))-$PID"
+    $audit=(New-Item -ItemType Directory -Path (Join-Path $project "builds/$auditName")).FullName
+    $sceneLog=Join-Path $audit 'stage.log'
+    $sceneConsole=Join-Path $audit 'stage.txt'
+    $lock=[IO.File]::Open((Join-Path $project 'builds/valley-import.lock'),'OpenOrCreate','ReadWrite','None')
+    try {
+        & $engine --headless --path $project --log-file $sceneLog --script res://tools/stage_scenes.gd --quit-after 120 -- $auditName *> $sceneConsole
+        if ($LASTEXITCODE -ne 0 -or (Select-String -LiteralPath $sceneLog,$sceneConsole -Pattern 'ERROR:|WARNING:|Leaked instance') -or
+            -not (Select-String -LiteralPath $sceneConsole -Pattern '^Verified imported scenes \d+$')) {
+            throw "Independent scene verification failed. See $sceneConsole"
+        }
+        $parameters+=@('--scenes',(Join-Path $audit 'scenes.json'))
+        & $interpreter @parameters
+        if ($LASTEXITCODE -ne 0) { throw "Asset audit failed. See $receipt" }
+    } finally { $lock.Dispose() }
     if ((Get-FileHash -LiteralPath $exe).Hash -ne $hash) { throw 'Game changed during inventory' }
     $inventory=Get-Content -LiteralPath $proof -Encoding utf8 -Raw | ConvertFrom-Json
     $inventory | Add-Member -NotePropertyName game_sha256 -NotePropertyValue $hash

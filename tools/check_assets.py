@@ -197,7 +197,14 @@ def inventory(assets, counts, tracked):
     counts["groups"] = dict(Counter(row["category"] for row in assets.values()))
 
 
-def check_pack(pack, assets, counts, tracked):
+def check_pack(pack, assets, counts, tracked, scenes=None):
+    staged = {}
+    if scenes is not None:
+        for item in scenes:
+            source = item["source"]
+            require(source not in staged and item["nodes"] > 0 and
+                    re.fullmatch(r"[0-9a-f]{64}", item["text"]), f"Invalid scene receipt {source}")
+            staged[source] = item
     # Include the import stubs, their targets, the script bytecode, raw data
     # and the few engine bootstrap files. Require an exact inventory.
     allowed = {"project.binary", ".godot/uid_cache.bin", ".godot/global_script_class_cache.cfg"}
@@ -224,12 +231,22 @@ def check_pack(pack, assets, counts, tracked):
             target = redirect(name, ".import")
             require(target.startswith(".godot/imported/"+path.name+"-") and
                     target.endswith(IMPORTED[path.suffix]), f"Incorrect import {target}")
-            same(local(target), pack[target]["sha256"], pack[target]["bytes"])
+            imported = local(target)
+            if scenes is not None and path.suffix == ".glb":
+                scene = staged.pop("res://"+name, None)
+                require(scene and scene["name"] == imported.name and
+                        scene["after"] == pack[target]["sha256"].lower(), f"Scene differs {name}")
+                same(imported, scene["before"])
+                imported = local("builds/valley-import/"+scene["name"])
+                counts["scenes_checked"] += 1
+                counts["nodes_checked"] += scene["nodes"]
+            same(imported, pack[target]["sha256"], pack[target]["bytes"])
             row["import_sha256"] = pack[target]["sha256"]
             counts["imports_checked"] += 1
         if path.suffix in DIRECT or name in {"valley/art/seal.png", "valley/art/opening.png"}:
             require(name in pack and pack[name]["sha256"] == row["sha256"], f"Raw data differs {name}")
             allowed.add(name)
+    require(not staged, f"Unclaimed scene receipts {sorted(staged)}")
     for name in sorted(tracked):
         if name in exported:
             dest = redirect(name, ".remap")
@@ -251,6 +268,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--masters", action="store_true", help="Verify the original downloaded samples as well")
     parser.add_argument("--pack", type=Path, help="JSON inventory made by tools/payload.gd on the export")
+    parser.add_argument("--scenes", type=Path, help="Independent receipts from tools/stage_scenes.gd")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     assets = {}
@@ -260,7 +278,7 @@ def main():
     tracked = tracked_sources()
     inventory(assets, counts, tracked)
     if args.pack:
-        check_pack(read(args.pack), assets, counts, tracked)
+        check_pack(read(args.pack), assets, counts, tracked, read(args.scenes) if args.scenes else None)
     report = {"summary":dict(counts), "resources":assets}
     if args.report:
         args.report.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n",

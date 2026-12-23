@@ -53,6 +53,53 @@ function Invoke-ValleyEngine {
     Write-Output "OK $Name"
 }
 
+function Export-ValleyCampaign {
+    # Serialize import staging per checkout. The engine derives some IDs from
+    # relative paths, so every run uses the same temporary resource names.
+    $lock=[IO.File]::Open((Join-Path $builds 'valley-import.lock'),'OpenOrCreate','ReadWrite','None')
+    $cache=Join-Path $project '.godot/imported'
+    $prepared=Join-Path $builds 'valley-import'
+    $original=Join-Path $stage 'before-export'
+    $installed=[Collections.Generic.List[object]]::new()
+    $conflicts=[Collections.Generic.List[string]]::new()
+    try {
+        Invoke-ValleyEngine 'scenes' @('--script','res://tools/stage_scenes.gd','--quit-after','120','--',(Split-Path -Leaf $stage))
+        $modelList=Get-Content -LiteralPath (Join-Path $stage 'scenes.json') -Encoding utf8 -Raw|ConvertFrom-Json
+        if (!$modelList.Count -or $modelList.Count -ne @(Get-ChildItem -LiteralPath (Join-Path $project 'valley/art/workshop') -File -Filter '*.glb').Count) {
+            throw 'Incomplete scene inventory'
+        }
+        [void][IO.Directory]::CreateDirectory($original)
+        foreach ($model in $modelList) {
+            if ($model.name -cnotmatch '^[a-z0-9_]+\.glb-[a-z0-9]+\.scn$') {throw 'Unexpected cache filename'}
+            $live=Join-Path $cache $model.name
+            $stageFile=Join-Path $prepared $model.name
+            $old=Join-Path $original $model.name
+            if ((Get-FileHash -LiteralPath $live).Hash -ne $model.before -or (Get-FileHash -LiteralPath $stageFile).Hash -ne $model.after) {
+                throw "Scene changed while staging $live"
+            }
+            # Atomic and reversible. Only the generated import cache is swapped.
+            [IO.File]::Replace($stageFile,$live,$old)
+            $installed.Add($model)
+        }
+        Invoke-ValleyEngine 'export' @('--export-release','Valley x64',$exe)
+    } finally {
+        try {
+            foreach ($model in $installed) {
+                $live=Join-Path $cache $model.name
+                $old=Join-Path $original $model.name
+                try {
+                    if ((Get-FileHash -LiteralPath $live).Hash -ne $model.after) {
+                        throw 'Editor reimported the source during export'
+                    }
+                    [IO.File]::Replace($old,$live,(Join-Path $prepared $model.name))
+                    if ((Get-FileHash -LiteralPath $live).Hash -ne $model.before) { throw 'Cache restore failed' }
+                } catch { $conflicts.Add("$live - $($_.Exception.Message)") }
+            }
+        } finally { $lock.Dispose() }
+        if ($conflicts.Count) { throw "Changed cache, inspect $original. $($conflicts -join ', ')" }
+    }
+}
+
 Push-Location $project
 try {
     $engineVersion=(& $engine --version | Out-String).Trim()
@@ -61,7 +108,7 @@ try {
     $dirty=[bool](git status --porcelain --untracked-files=normal)
     Invoke-ValleyEngine 'import' @('--import')
     & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine | Tee-Object -FilePath $report
-    Invoke-ValleyEngine 'export' @('--export-release','Valley x64',$exe)
+    Export-ValleyCampaign
     $exported=Get-Content (Join-Path $stage 'export.log') -Raw -Encoding utf8
     if ($exported -match 'res://(?:(?:docs|builds|tests|sim|tools|screenshots|output|data)/|ui/(?:game|atlas)\.|main\.tscn)') {
         throw 'Unexpected file in the Windows campaign. Inspect export.log'
@@ -132,6 +179,7 @@ try {
     $manifest=Join-Path $stage "$name-build.json"
     [ordered]@{ version=$version; commit=$revision; dirty=$dirty; engine=$engineVersion
         assets=$audit.summary; resources_sha256=$audit.resources_sha256
+        import_sha256=(Get-FileHash -LiteralPath (Join-Path $stage 'scenes.json')).Hash
         inventory_sha256=(Get-FileHash -LiteralPath $rights).Hash
         native_reports=@($paths | ForEach-Object { (Get-FileHash -LiteralPath $_).Hash })
         files=$hashes; archive_sha256=(Get-FileHash -LiteralPath $zip).Hash

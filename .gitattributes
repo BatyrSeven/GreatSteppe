@@ -7,8 +7,11 @@ docs/licenses/*.txt text eol=lf
 # Directly packaged text, vector art, generation inputs and releases.
 art/*.svg text eol=lf
 valley/*.json text eol=lf
-valley/*.gdshader text eol=lf
-valley/*.gdshaderinc text eol=lf
+*.gdshader text eol=lf
+*.gdshaderinc text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.import text eol=lf
 docs/*.txt text eol=lf
 *.glb binary
 *.png binary

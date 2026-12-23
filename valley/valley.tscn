@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1tdhdjvy4ymm"]
 
-[ext_resource type="Script" path="res://valley/valley.gd" id="1"]
-[ext_resource type="Script" path="res://valley/orbit.gd" id="2"]
+[ext_resource type="Script" uid="uid://b7h81c0bmgww2" path="res://valley/valley.gd" id="1"]
+[ext_resource type="Script" uid="uid://cl885ejj4ae7p" path="res://valley/orbit.gd" id="2"]
 
-[ext_resource type="Script" path="res://valley/places.gd" id="3"]
+[ext_resource type="Script" uid="uid://cu3dlsq04bs3f" path="res://valley/places.gd" id="3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Haze"]
 sky_top_color = Color(0.326, 0.511, 0.667, 1)
@@ -29,13 +29,13 @@ ambient_light_color = Color(0.78,0.811,0.895,1)
 ambient_light_energy = 0.615
 reflected_light_source = 2
 
-[node name="ShuValley" type="Node"]
+[node name="ShuValley" type="Node" unique_id=10001]
 script = ExtResource("1")
 
-[node name="World" type="WorldEnvironment" parent="."]
+[node name="World" type="WorldEnvironment" parent="." unique_id=10002]
 environment = SubResource("Env")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=10003]
 rotation_degrees = Vector3(-44,-109,0)
 light_color = Color(1,0.905,0.741,1)
 light_energy = 1.02
@@ -46,14 +46,14 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 1200.0
 directional_shadow_fade_start = 1.0
 
-[node name="Landscape" type="Node3D" parent="."]
+[node name="Landscape" type="Node3D" parent="." unique_id=10004]
 
-[node name="Scenery" type="Node3D" parent="."]
+[node name="Scenery" type="Node3D" parent="." unique_id=10005]
 
-[node name="Settlements" type="Node3D" parent="."]
+[node name="Settlements" type="Node3D" parent="." unique_id=10006]
 script = ExtResource("3")
 
-[node name="View" type="Camera3D" parent="."]
+[node name="View" type="Camera3D" parent="." unique_id=10007]
 projection = 1
 size = 67.0
 near = 1.0
@@ -61,4 +61,4 @@ far = 924.0
 current = true
 script = ExtResource("2")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=10008]
