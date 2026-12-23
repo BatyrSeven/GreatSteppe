@@ -88,6 +88,10 @@ const JOINT:=["invite","join_league","expel","upgrade","dissolve","vote_war","al
 const RULE:=["defence","military","coalition","invite","join_league","expel","leave","dissolve","upgrade","vote_war","war","peace","all_peace","truce","pass","mutual","pact","guarantee","land","oath","join_war","proxy","sever","embargo","unify","vassal","autonomy","liberty","annex","support_exit","abdicate","renounce","revoke","call"]
 const PERMANENT:=["vassal","autonomy","marriage","coalition","military","trade","unify","powers","oath"]
 const MANDATORY:=["war","envoy","revoke","stop","end","leave","expel","dissolve","upgrade","vote_war"]
+const MAX_LINES:=12
+const BASE_FIELDS:=["kind","giver","taker","amount","term","site","unit"]
+const OPTIONAL_FIELDS:={"gold":["on_arrival"],"vassal":["levy"],"marriage":["bride","groom","residence"],
+	"border":["first"],"pasture":["delay"],"objective":["contract"]}
 const NAMES:=["Айғаным","Күнсұлу","Жібек","Алтын","Шолпан","Жамал","Зере","Айсұлу"]
 const GROOMS:=["Арман","Байжан","Ерлан","Болат","Данияр","Талас","Серік","Жолдас"]
 
@@ -612,6 +616,20 @@ static func attacked(m: RefCounted,victim: int) -> bool:
 	for other: int in P.ACTORS:
 		if invaded(m,victim,other): return true
 	return false
+
+static func proposal_row(row: Variant) -> bool:
+	if not legal_row(row): return false
+	# Ledger effects (payment status, heir, target, bonus, deadline...) can
+	# only be created at signature. They never travel with the draft.
+	for key: Variant in row:
+		if key in BASE_FIELDS or key in OPTIONAL_FIELDS.get(row.kind,[]): continue
+		if row.kind in SOLDIERS and key=="squad": continue
+		if row.kind in Service.TERMS and key in ["muster","supplier","reward","spoils"]: continue
+		return false
+	if row.term>(10 if row.kind=="migration" else 4): return false
+	if row.kind=="pasture" and row.site==2 and row.term>2: return false
+	if row.kind not in THIRD+["expel","land","border","pasture","end","campaign","convoy","levy","protect","objective","claim","renounce"] and row.site!=-1: return false
+	return true
 
 static func legal_row(row: Variant) -> bool:
 	if not row is Dictionary or not row.get("kind") is String or row.kind not in KINDS: return false

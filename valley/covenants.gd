@@ -373,7 +373,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 	row.since=m.season
 	row.until=maxi(previous,m.season+row.get("delay",0))+row.term if row.term else -1
 	if k in T.JOINT:
-		vote(m,row)
+		vote(m,term)
 		return
 	if k in T.PERMANENT or row.term: p.ledger.append(row)
 	match k:
@@ -689,51 +689,82 @@ static func turn(m: RefCounted) -> void:
 		var front:=reaches(m,id)
 		if front and not front.any(func(seat: int)->bool: return p.fighting(m,seat)):
 			p.set_war(p.state,id,false)
-			p.attackers.erase(P.key(p.state,id))
-			p.attackers.erase(P.key(id,p.state))
 	m.sync_access()
 
 static func valid(d: Dictionary,turn_number: int) -> bool:
 	var p: Dictionary=d.politics
 	if not p.active: return true
-	var seen: Array=[]
+	var seen: Dictionary={}
 	for row: Variant in p.ledger:
 		if not T.legal_row(row): return false
 		for k: String in ["since","until","id","deal"]:
 			if not row.get(k) is int: return false
 		if row.since<0 or row.since>turn_number or row.id in seen or row.id<1 or row.id>p.serial: return false
-		seen.append(row.id)
-		if row.until< -1 or row.until>turn_number+14: return false
+		seen[row.id]=row
+		if row.deal<1 or row.deal>row.id: return false
+		if row.term==0:
+			if row.until!=-1 or row.kind not in T.PERMANENT: return false
+		elif row.until<row.since+row.term or row.until>row.since+14 or (not row.has("end") and row.until<=turn_number): return false
 		if row.has("end") and (not row.end is int or row.end<row.since or row.end>turn_number): return false
-		if row.has("serving") and (not row.serving is int or row.serving<1 or row.serving>d.core.serial): return false
-		if row.has("target") and (not row.target is Vector2 or not row.target.is_finite()): return false
+		if row.has("why") and not row.why is String: return false
+		if row.has("paid") and (row.paid<row.since or row.paid>turn_number or row.paid>=row.until): return false
+		if row.has("defaulted") and row.defaulted not in [row.giver,row.taker]: return false
+		if row.kind in T.SOLDIERS:
+			if not row.get("serving") is int or row.serving<1 or row.serving>d.core.serial: return false
+			if not row.get("target") is Vector2 or not row.target.is_finite(): return false
+			if not row.has("end") and d.core.forces.has(row.serving):
+				var party: Dictionary=d.core.forces[row.serving]
+				if party.get("loan" if row.unit<0 else "duty")!=row.id: return false
+		elif row.has("serving") or row.has("target"): return false
 		if row.has("market") and (row.kind!="trade" or row.market not in P.SEATS): return false
 		if row.kind=="border" and not row.has("second"): return false
-		if row.kind in T.SOLDIERS and (row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS)): return false
+		if row.has("league") and (row.kind not in ["military","coalition"] or row.league!=row.id): return false
 		if row.kind in ["claim","renounce"] and (row.site<0 or row.site>=d.court.princes.size()): return false
 		if row.has("heir") and (row.kind!="marriage" or row.heir>=d.court.princes.size() or row.branch!=d.court.princes[row.heir].branch): return false
 	for u: Dictionary in d.core.forces.values():
+		if u.has("loan") and u.has("duty"): return false
 		for k: String in ["loan","duty"]:
-			if u.has(k) and not u[k] in seen: return false
+			if not u.has(k): continue
+			if not u[k] is int or not seen.has(u[k]): return false
+			var contract: Dictionary=seen[u[k]]
+			if contract.has("end") or contract.get("serving")!=u.id or (contract.unit<0)!=(k=="loan"): return false
 	var members: Array=[]
+	var groups: Array=[]
 	for group: Variant in p.coalitions:
 		if not group is Dictionary or not group.get("members") is Array or not group.get("id") is int: return false
 		if not group.get("military") is bool or not group.get("against") is int or group.members.size()<2: return false
+		if group.id<1 or group.id>p.serial or group.id in groups: return false
+		if group.against!=-1 and group.against not in P.ACTORS: return false
+		groups.append(group.id)
 		for a: Variant in group.members:
 			if a not in P.ACTORS or a in members: return false
 			members.append(a)
+	var votes: Array=[]
 	for v: Variant in p.votes:
-		if not v is Dictionary or not T.legal_row(v.get("row")) or v.row.kind not in T.JOINT: return false
+		if not v is Dictionary or not T.proposal_row(v.get("row")) or v.row.kind not in T.JOINT: return false
 		for field: String in ["id","league","deadline"]:
 			if not v.get(field) is int: return false
+		if v.id in votes or v.id<1 or v.id>p.next_vote or v.league<1 or v.league>p.serial or v.deadline!=turn_number+1: return false
+		votes.append(v.id)
 		for field: String in ["yes","no","members"]:
 			if not v.get(field) is Array: return false
+			var distinct: Array=[]
 			for who: Variant in v[field]:
-				if who not in P.ACTORS: return false
+				if who not in P.ACTORS or who in distinct: return false
+				distinct.append(who)
+		if v.members.size()<2 or (v.row.taker if v.row.kind=="join_league" else v.row.giver) not in v.members: return false
+		for who: int in v.yes+v.no:
+			if who not in v.members or (who in v.yes and who in v.no): return false
+	var senders: Array=[]
 	for request: Variant in p.inbox:
 		if not request is Dictionary or not request.get("rows") is Array or request.rows.is_empty(): return false
 		if request.get("a")!=p.office or request.get("b") not in P.ACTORS or request.get("by")!=request.b: return false
-		if not request.get("expires") is int or not request.get("threat") is bool or not request.get("seal") is String: return false
+		if request.b==p.office or request.b in senders or request.rows.size()>T.MAX_LINES: return false
+		senders.append(request.b)
+		if not request.get("revision") is int or request.revision<0 or request.revision>p.serial: return false
+		if not request.get("expires") is int or request.expires!=turn_number or not request.get("threat") is bool: return false
+		if not request.get("seal") is String or not request.seal.is_valid_int(): return false
 		for term: Variant in request.rows:
-			if not T.legal_row(term) or not T.pair(term,request.a,request.b): return false
+			if not T.proposal_row(term) or not T.pair(term,request.a,request.b): return false
+			if term.kind in ["claim","renounce"] and term.site>=d.court.princes.size(): return false
 	return true

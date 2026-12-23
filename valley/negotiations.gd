@@ -4,7 +4,7 @@ extends RefCounted
 const T=preload("res://valley/treaty_terms.gd")
 const C=preload("res://valley/covenants.gd")
 const P=T.P
-const MAX_LINES:=12
+const MAX_LINES:=T.MAX_LINES
 const CASH:=["gold","dues","reparations"]
 const DURATIONS:=[1,2,3,4]
 const EXCLUSIVE:=[["peace","truce","all_peace"],["defence","military","coalition"],["annex","unify","vassal","oath","patron"],["mutual","pass"]]
@@ -45,7 +45,8 @@ static func consume(sum: Dictionary,name: String,n: int,available: int) -> bool:
 
 static func check(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
-	if not p.active or d.a!=p.office or d.b not in P.ACTORS or d.a==d.b: return "Изменились участники переговоров"
+	if not p.active or d.get("a")!=p.office or d.get("b") not in P.ACTORS or d.a==d.b: return "Изменились участники переговоров"
+	if not d.get("rows") is Array or d.get("by") not in [d.a,d.b] or not d.get("threat") is bool or not d.get("seal") is String or not d.get("expires") is int: return "Не удалось прочитать предложение"
 	if m.ending or m.encounter or m.meetings or m.realm.defeated: return "Сначала завершите текущее действие"
 	if p.local and p.mandate.choice>=0: return "Сначала решите вопрос о власти в своём владении"
 	if d.rows.is_empty(): return "Добавьте условия"
@@ -63,7 +64,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	var arrival: Dictionary={}
 	var vote:=false
 	for item: Variant in d.rows:
-		if not T.legal_row(item) or not T.pair(item,d.a,d.b): return "Условие изменилось. Соберите предложение заново"
+		if not T.proposal_row(item) or not T.pair(item,d.a,d.b): return "Условие изменилось. Соберите предложение заново"
 		var row: Dictionary=item
 		var k: String=row.kind
 		var a: int=row.giver
@@ -78,7 +79,6 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			if k in family and family.any(func(key: String)->bool: return key in kinds): return "Эти условия исключают друг друга"
 		var why:=T.availability(m,k,a,b,row.unit if k=="pasture" else 0)
 		if why: return T.label(k)+" · "+why
-		if row.term>(10 if k=="migration" else 4) or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
 		if k=="call" and row.term!=T.call_term(m,b,a): return "Срок помощи определяет действующий договор"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
 		if k=="border" and row.first not in T.Arbitration.parties(m,a,b): return "Сменились участники спора"
@@ -105,6 +105,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			if not consume(sums,k+str(a),row.amount,available): return "Нет обещанного запаса"
 		if k=="pasture":
 			rent=row
+			if b==p.office and C.unpaid(m,rent.site,rent.unit): return "Сначала оплатите предыдущее размещение"
 			if row.unit==-10 and row.has("delay") and m.migration.negotiated_arrival(m)!=row.delay:
 				return "Изменился путь Бозтау. Пересмотрите срок зимовки"
 			var site:=10 if row.unit==-10 else T.source(m,b)
@@ -119,7 +120,6 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if not rent or arrival.giver!=p.office or rent.taker!=p.office: return "Для оплаты при размещении нужен выпас нашего стада"
 		if p.local and not P.tribe(p.office): return "Перекочёвку согласует глава рода"
 		if C.placed(m,rent): return "Стадо уже на месте. Выберите оплату сейчас"
-		if C.unpaid(m,rent.site,rent.unit): return "Сначала оплатите предыдущее размещение"
 	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
 	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
 	if "autonomy" in kinds and "vassal" in kinds:

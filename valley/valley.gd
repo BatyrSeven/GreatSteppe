@@ -444,7 +444,7 @@ func village_card(id: int) -> void:
 	var farm:=id==seat+Villages.GRAIN
 	var town:=march.Occupation.title(seat)
 	var name_text: String="Округ   ·   "+town
-	if r.controls(seat): name_text="Казахское ханство   ·   "+town
+	if r.controls(seat): name_text=march.Sovereignty.title(march.politics.state)+"   ·   "+town
 	var closed:=Villages.closed(r,id,march)
 	var product:=("Зерно до %d ед.   ·   приплод 2 %%"%Villages.harvest(r,seat)) if farm else ("Мастерские   ·   +%d золота"%Villages.industry(seat))
 	var state:="Поставки идут каждый сезон"

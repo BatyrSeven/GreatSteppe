@@ -955,7 +955,7 @@ func frontier_check() -> void:
 	if not verify(m.encounter and m.encounter.result.won,"Taraz held by player"): return
 	button_in(demo.battle_window.panel,"К карте")
 	demo.select(13)
-	button_in(demo.detail,"Округ   ·   Тараз")
+	button_in(demo.detail,"К городу   ·   Тараз")
 	if not verify(demo.map_text.selected==12,"Village links to county"): return
 	button_in(demo.detail,"Совет земель   ·   F6")
 	if not verify(win.visible and win.active==12,"Open council from city"): return

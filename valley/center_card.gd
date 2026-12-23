@@ -68,7 +68,7 @@ func display(host: Panel,site: int) -> void:
 		var seat: Dictionary=r.lands.seats[site]
 		kind=r.lands.status(site)+("   ·   ур. %d"%seat.level if site in World.CAPITALS else ("   ·   Жайлау" if seat.summer else "   ·   Зимовка"))
 	if city:
-		kind="Оккупация   ·   мир не заключён" if r.occupied else ("Казахское ханство" if r.owned else "Владения Аккалы")
+		kind="Оккупация   ·   мир не заключён" if r.occupied else (March.Sovereignty.title(sim.politics.state) if r.owned else "Владения Аккалы")
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
 	if r.deserted(site) and not (city and r.occupied):
 		kind="Рынок закрыт   ·   %d / 100 жителей"%r.population[site]

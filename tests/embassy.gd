@@ -546,6 +546,46 @@ func validation() -> bool:
 	var saved:=State.capture(m)
 	saved.politics.ledger[0].kind="broken"
 	expect(not State.restore(m,saved),"damaged term")
+	for entry: Array in [["deal",0],["until",-1],["until",100],["end",-2],["serving",1],["target",Vector2.ZERO]]:
+		saved=State.capture(m)
+		saved.politics.ledger.back()[entry[0]]=entry[1]
+		expect(not State.valid(saved),"bad agreement detail "+str(entry))
+	var draft:=N.draft(m,101,"pass",false)
+	draft.rows[0].end=m.season
+	expect(not N.check(m,draft).is_empty(),"cannot pre-terminate a draft")
+	expect(N.offer(m,101,[T.make(m,"gold",101,100)]) and State.valid(State.capture(m)),"well-formed incoming letter")
+	for entry: Array in [["b",100],["revision",-1],["expires",40],["by",6],["seal",""]]:
+		saved=State.capture(m)
+		saved.politics.inbox[0][entry[0]]=entry[1]
+		expect(not State.valid(saved),"bad letter "+str(entry))
+	for entry: Array in [["paid",0],["end",0],["serving",1],["heir",0],["victory",true],["id",3],["amount",0]]:
+		saved=State.capture(m)
+		saved.politics.inbox[0].rows[0][entry[0]]=entry[1]
+		expect(not State.valid(saved),"ledger fields in an incoming letter "+str(entry))
+	reset()
+	play(N.draft(m,101,"military"))
+	play(N.draft(m,6,"invite"))
+	for entry: Array in [["yes",[100,100]],["no",[100]],["members",[100,100,101]],["deadline",5],["league",0]]:
+		saved=State.capture(m)
+		saved.politics.votes[0][entry[0]]=entry[1]
+		expect(not State.valid(saved),"invalid ballot "+str(entry))
+	reset()
+	play(N.draft(m,6,"protect"))
+	saved=State.capture(m)
+	var service: Dictionary=saved.politics.ledger.back()
+	var unit: int=service.serving
+	service.erase("target")
+	expect(not State.valid(saved),"contract cannot lose the destination")
+	saved=State.capture(m)
+	saved.core.forces[unit].erase("duty")
+	expect(not State.valid(saved),"orphan field duty")
+	saved=State.capture(m)
+	saved.core.forces[unit].loan=service.id
+	expect(not State.valid(saved),"a single company cannot be promised on both sides")
+	saved=State.capture(m)
+	saved.politics.attackers[P.key(100,101)]=true
+	expect(not State.valid(saved),"attacker without a war")
+	expect(State.valid(State.capture(m)),"bad files do not change the campaign")
 	m.campaign(9,101,24)
 	expect(N.check(m,N.draft(m,100,"war"))!="","a governor cannot declare war")
 	expect(N.check(m,N.draft(m,101,"powers"))=="","can ask the khan")

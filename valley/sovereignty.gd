@@ -294,7 +294,10 @@ func set_war(a: int,b: int,on: bool) -> void:
 	if a==b: return
 	var pair:=key(mini(a,b),maxi(a,b))
 	if on and not wars.has(pair): wars.append(pair)
-	if not on: wars.erase(pair)
+	if not on:
+		wars.erase(pair)
+		attackers.erase(key(a,b))
+		attackers.erase(key(b,a))
 
 func gold(m: RefCounted,id: int) -> int:
 	if id==office: return m.realm.gold
@@ -370,7 +373,7 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 	if not turn is int or turn<0 or d.state not in STATES: return false
 	if d.office!=d.state and d.office not in Frontier.SEATS: return false
 	if not d.active: return d.office==KAZAKH and not d.ledger and not d.owners
-	if d.serial<0 or d.seed<0 or d.progress<0 or d.won< -1 or d.won>turn: return false
+	if d.serial<0 or d.next_vote<0 or d.seed<0 or d.progress<0 or d.won< -1 or d.won>turn: return false
 	for n: int in STATES:
 		if not d.purses.get(n) is int or d.purses[n]<0 or d.purses[n]>1000000000: return false
 		if not d.rulers.get(n) is String or d.rulers[n].is_empty() or d.rulers[n].length()>64: return false
@@ -379,6 +382,10 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 		for kind: String in ["gear","grain","prisoner"]:
 			if not d.goods[id].get(kind) is int or d.goods[id][kind]<0 or d.goods[id][kind]>100000000: return false
 	if d.changes.has("origin") and (d.changes.origin not in STATES or d.office!=d.state or d.owners.get(d.changes.origin)!=d.state): return false
+	for code: Variant in d.changes:
+		if code is StringName and code==&"origin": continue
+		if not code is String or not d.changes[code] is int: return false
+		if code!="origin" and (d.changes[code]<0 or d.changes[code]>turn): return false
 	for id: Variant in d.owners:
 		if id not in ACTORS or d.owners[id] not in STATES or d.owners.has(d.owners[id]): return false
 		if id in STATES and d.owners[id]!=d.state: return false
@@ -405,10 +412,21 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 				if not row[2] is String or row[2].length()>300: return false
 				total+=row[1]
 			if total!=d.relations[code]: return false
+	var wars_seen: Dictionary={}
 	for pair: Variant in d.wars:
-		if not pair is String or not d.relations.has(pair): return false
+		if not pair is String or not d.relations.has(pair) or wars_seen.has(pair): return false
+		var ids:=String(pair).split("/")
+		if ids.size()!=2 or int(ids[0]) not in ACTORS or int(ids[1]) not in ACTORS or int(ids[0])>=int(ids[1]): return false
+		if key(int(ids[0]),int(ids[1]))!=pair: return false
+		wars_seen[pair]=true
+	for pair: Variant in d.attackers:
+		if not pair is String or not d.relations.has(pair) or not d.attackers[pair] is bool or not d.attackers[pair]: return false
+		var ids:=String(pair).split("/")
+		if ids.size()!=2 or not wars_seen.has(key(mini(int(ids[0]),int(ids[1])),maxi(int(ids[0]),int(ids[1])))): return false
+		if d.attackers.has(key(int(ids[1]),int(ids[0]))): return false
 	for entry: Variant in d.journal:
 		if not entry is Dictionary or not entry.get("season") is int or not entry.get("text") is String: return false
+		if entry.season<0 or entry.season>turn: return false
 	return true
 
 func local_season(m: RefCounted) -> void:
