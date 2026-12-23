@@ -15,6 +15,7 @@ var game: Node
 var sim: March
 var panel: Panel
 var contracts:=false
+var books:=preload("res://valley/treasury_panel.gd").new(self)
 var markets:=preload("res://valley/market_panel.gd").new()
 var ranges:=false
 var survey:=preload("res://valley/range_panel.gd").new()
@@ -66,6 +67,7 @@ func open_markets(id: int=-1) -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
 	if not visible: open()
 	if not visible: return
+	books.active=false
 	contracts=true
 	ranges=false
 	fair=false
@@ -76,6 +78,7 @@ func plan_ranges() -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
 	if not visible: open()
 	if not visible: return
+	books.active=false
 	contracts=false
 	ranges=true
 	fair=false
@@ -86,6 +89,7 @@ func plan_ranges() -> void:
 	layout()
 
 func close() -> void:
+	books.active=false
 	hide()
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
 	if is_instance_valid(return_focus) and return_focus.is_visible_in_tree():
@@ -96,6 +100,7 @@ func close() -> void:
 
 func select_tab(history: bool,market:=false,freight:=false,site: int=-1) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	books.active=false
 	contracts=false
 	ranges=false
 	if fair!=market or previous!=history or road!=freight: sheet=0
@@ -111,7 +116,7 @@ func select_tab(history: bool,market:=false,freight:=false,site: int=-1) -> void
 	layout()
 
 func _input(event: InputEvent) -> void:
-	if not visible or fair or road or not event is InputEventKey or not event.pressed: return
+	if not visible or books.active or fair or road or not event is InputEventKey or not event.pressed: return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		var direction: int=-1 if event.keycode==KEY_PAGEUP else 1
 		if contracts: markets.move(direction)
@@ -128,7 +133,11 @@ func layout() -> void:
 	sheet=clampi(sheet,0,pages-1)
 	shown=report.sites.slice(sheet*3,sheet*3+3)
 	var height: int=H if not fair else 333+166*shown.size()
+	if books.active: height=books.height()
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
+	if books.active:
+		books.layout()
+		return
 	if contracts:
 		markets.layout()
 		return
@@ -353,7 +362,11 @@ func cell_width() -> int:
 
 func account(x: int,w: int,title: String,lines: Array) -> Panel:
 	var box: Panel=game.panel(panel,x,195,w,237,game.DARK,game.DIM,5)
-	game.label(box,title,16,6,189,33,19,game.GOLD,game.bold)
+	if w==LEFT:
+		var cash: Button=game.button(box,"Казна   ›",13,4,149,35,books.open.bind(previous),"gold","active","Доходы и расходы по владениям и за весь поход")
+		cash.name="OpenBooks"
+	else:
+		game.label(box,title,16,6,189,33,19,game.GOLD,game.bold)
 	for i in shown.size():
 		var name_text: String=short_name(shown[i])
 		game.label(box,name_text,w-16-cell_width()*(shown.size()-i),6,cell_width(),33,15,game.TEXT,game.strong,END)
@@ -376,7 +389,9 @@ func column(box: Panel,index: int,entries: Array) -> void:
 
 func gold_account() -> void:
 	var total: int=report.upkeep+report.get("purchase_cost",0)
-	var lines:=["Налоги и сбор с рода" if report.council.dues else "Налоги с провинций","Ремесло","Рынок","Торговля и дань" if report.tribute else "Торговля","Содержание войск"]
+	var receipts:=March.Homes.Treasury.trade_at(report)
+	var commerce: String="Торг · общие +%d"%receipts[-1] if receipts[-1] else "Торговля"
+	var lines:=["Налоги и сборы" if March.Homes.Treasury.season(report).dues else "Налоги с провинций","Ремесло","Рынок",commerce,"Содержание войск"]
 	if report.has("purchase_cost"): lines.append("Закупка скота")
 	var box:=account(24,LEFT,"Золото",lines)
 	for i in shown.size():
@@ -384,8 +399,7 @@ func gold_account() -> void:
 		var cost:=0
 		for army: Dictionary in report.armies:
 			if army.source==site.id: cost+=army.gold
-		var outside: int=report.freight.fee+report.tribute+report.get("regional_trade",0) if i==0 and sheet==0 else 0
-		var entries:=[site.taxes,site.crafts,site.market,site.trade+outside,-cost]
+		var entries:=[site.taxes,site.crafts,site.market,receipts[site.id],-cost]
 		if report.has("purchase_cost"): entries.append(-March.Homes.BUY_PRICE if site.has("purchase") else 0)
 		column(box,i,entries)
 	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total),16,196,278,37,16,game.MILK,game.strong)

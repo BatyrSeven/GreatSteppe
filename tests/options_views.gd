@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--treasury" in args: await books()
 	elif "--relief" in args: await relief()
 	elif "--language" in args: await language()
 	elif "--keys" in args: await shortcuts_in_play()
@@ -1270,3 +1271,129 @@ func relief() -> void:
 	var before: int=m.realm.gold
 	click(deal.get_global_rect().get_center())
 	verify(before==m.realm.gold and m.realm.livestock[9]==0,"Blocked purchase changed stock")
+
+func account_cell(tag: String,expected: String) -> bool:
+	var item: Label=game.budget_window.panel.find_child(tag,true,false)
+	if not verify(item!=null and item.is_visible_in_tree(),"Missing sum "+tag): return false
+	return verify(item.text==expected,"%s expected %s, found %s"%[tag,expected,item.text])
+
+func account_click(tag: String) -> bool:
+	var action: Button=game.budget_window.panel.find_child(tag,true,false)
+	if not verify(action!=null and action.is_visible_in_tree() and not action.disabled,"Book action "+tag): return false
+	click(action.get_global_rect().get_center())
+	return true
+
+func book_setup() -> void:
+	game.session.restore_scene({})
+	game.select(-1)
+	game.orders.updated()
+	game.sync()
+	key(KEY_F3)
+
+func books() -> void:
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	var fiscal: Control=game.budget_window
+	m.campaign(0)
+	book_setup()
+	await shot("book-entry")
+	if not account_click("OpenBooks"): return
+	await shot("first-coins")
+	if not verify(fiscal.books.active and not fiscal.previous and fiscal.panel.find_child("Compare",true,false).disabled,"Opening projection"): return
+	if not account_cell("Available","145") or not account_cell("Seasonupkeep","−8") or not account_cell("SeasonNet","−2"): return
+	if not account_cell("Posted","—") or not account_cell("HistoryNet","—"): return
+	key(KEY_PAGEDOWN)
+	key(KEY_ESCAPE)
+	if not verify(fiscal.visible and not fiscal.books.active,"Return to F3"): return
+	key(KEY_F3)
+	var h: RefCounted=m.realm
+	if not verify(m.accords.act(m,"trade") and m.accords.act(m,"gift") and m.purchase(9,h.HORSE) and m.purchase(9,h.TENT),"Camp charges"): return
+	if not verify(m.exchange(9,false) and h.lands.act(m,12,"gift") and h.lands.act(m,12,"trade"),"Sale and relay"): return
+	m.end_season()
+	h.livestock[9]=0
+	h.provision=0
+	m.end_season()
+	var old: Dictionary=m.previous_budget.duplicate(true)
+	h.owned=true
+	m.forces.erase(2)
+	book_setup()
+	if not account_click("OpenBooks") or not account_click("Compare"): return
+	await shot("last-receipts")
+	if not account_cell("Historypurchases","−12") or not account_cell("Cashfair","+8"): return
+	if not account_cell("Available",game.num(h.gold)) or not account_cell("HistoryNet",fiscal.signed_amount(h.seasonal_gold)): return
+	if not verify(fiscal.previous and not fiscal.panel.find_child("Unassigned",true,false),"Full reconciliation"): return
+	if not account_click("Districts"): return
+	await shot("last-market")
+	if not account_cell("Line9_3",fiscal.signed_amount(old.trade-old.freight.fee)) or not account_cell("Line9_5","−12"): return
+	if not verify(fiscal.panel.find_child("Line9_3",true,false).tooltip_text.contains("Тараз → Аккала"),"Transit on prior route"): return
+	if not account_click("Compare"): return
+	await shot("new-market")
+	if not account_cell("Line6_3","+6") or not account_cell("Line9_3","+3") or not account_cell("Sum3","+9"): return
+	if not account_cell("Sum6",fiscal.signed_amount(fiscal.report.gold_delta)): return
+	if not verify(fiscal.panel.find_child("Line6_3",true,false).tooltip_text.contains("Тараз → Аккала"),"Current route"): return
+	if not account_click("Trips"): return
+	if not verify(fiscal.contracts and not fiscal.books.active,"Contracts replace treasury"): return
+	key(KEY_F3)
+	if not account_click("OpenBooks"): return
+	key(KEY_V)
+	if not verify(fiscal.ranges and not fiscal.books.active,"Ranges replace treasury"): return
+	key(KEY_ESCAPE)
+	if not verify(m.previous_budget==old and not fiscal.visible,"Keep the old reports"): return
+
+	var path:=OS.get_environment("GREAT_STEPPE_FIXTURES").path_join("valley-v13.json")
+	var archive: RefCounted=game.session.saves
+	var entry: Dictionary=archive.read_one(path)
+	if not verify(not entry.has("error") and archive.State.restore(m,entry.state),"Read Windows alpha"): return
+	book_setup()
+	if not account_click("OpenBooks"): return
+	await shot("v13-transfer")
+	if not account_cell("Posted","+379") or not account_cell("HistoryNet","—") or not account_cell("Available","314"): return
+	key(KEY_F3)
+	if not verify(not fiscal.visible,"Close by F3"): return
+	m.end_season()
+	book_setup()
+	if not account_click("OpenBooks"): return
+	await shot("first-winter")
+	if not account_cell("HistoryNet",fiscal.signed_amount(m.previous_budget.gold_delta)): return
+	if not account_cell("Historytrade",fiscal.signed_amount(m.previous_budget.trade)): return
+	key(KEY_F3)
+	m.campaign(423)
+	h=m.realm
+	h.owned=true
+	m.forces.erase(2)
+	h.clan.joined=true
+	h.clan.contact=true
+	h.clan.loyalty=65
+	h.provision=0
+	for id: int in h.lands.seats:
+		var seat: Dictionary=h.lands.seats[id]
+		seat.known=true
+		seat.attached=true
+		seat.pledged=0
+		seat.loyalty=65
+		if id in [12,18,21]: h.livestock[id]=0
+	m.Patrols.plunder(m,28,{"source":31})
+	book_setup()
+	await shot("many-states")
+	if not account_click("OpenBooks") or not account_cell("Cashraids","−12"): return
+	if not account_click("Districts"): return
+	await shot("realm")
+	if not verify(fiscal.report.sites.size()==14,"All holdings"): return
+	if not account_cell("Sum6",fiscal.signed_amount(fiscal.report.income-fiscal.report.upkeep-fiscal.report.get("purchase_cost",0))): return
+	if not account_click("BooksBack"): return
+	if not verify(not fiscal.books.active and fiscal.visible,"Back via button"): return
+	key(KEY_F3)
+	m.campaign(192)
+	m.realm.gold=0
+	book_setup()
+	if not account_click("OpenBooks"): return
+	await shot("unpaid")
+	if not account_cell("Seasonunpaid","2") or not account_cell("SeasonNet","—") or not account_cell("Available","0"): return
+	if not account_click("Districts"): return
+	await shot("gap")
+	if not account_cell("Sum6","−2"): return
+	key(KEY_F3)
+	verify(not fiscal.visible and not fiscal.books.active,"Closed")

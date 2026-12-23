@@ -542,7 +542,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key in [KEY_ESCAPE,KEY_F4]: court_window.close()
 			return
 		if budget_window.visible:
-			if key==KEY_F7 and not budget_window.contracts: budget_window.open_markets()
+			if key==KEY_ESCAPE and budget_window.books.active: budget_window.select_tab(budget_window.previous)
+			elif key==KEY_F7 and not budget_window.contracts: budget_window.open_markets()
 			elif key==KEY_F7 and budget_window.contracts: budget_window.close()
 			elif key==KEY_F3 and budget_window.contracts: budget_window.select_tab(false)
 			elif key==KEY_V and not budget_window.ranges: budget_window.plan_ranges()

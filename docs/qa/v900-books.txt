@@ -1,0 +1,113 @@
+44 captures, 428 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type book-entry checked 131 issues 0
+book-entry (1280, 720) labels 0 time 5863
+Type first-coins checked 105 issues 0
+first-coins (1280, 720) labels 0 time 6273
+Type last-receipts checked 107 issues 0
+last-receipts (1280, 720) labels 0 time 6763
+Type last-market checked 63 issues 0
+last-market (1280, 720) labels 0 time 7337
+Type new-market checked 71 issues 0
+new-market (1280, 720) labels 0 time 7900
+Type v13-transfer checked 106 issues 0
+v13-transfer (1280, 720) labels 0 time 8435
+Type first-winter checked 104 issues 0
+first-winter (1280, 720) labels 0 time 8901
+Type many-states checked 246 issues 0
+many-states (1280, 720) labels 0 time 9350
+Type realm checked 164 issues 0
+realm (1280, 720) labels 0 time 9781
+Type unpaid checked 110 issues 0
+unpaid (1280, 720) labels 0 time 10257
+Type gap checked 63 issues 0
+gap (1280, 720) labels 0 time 10851
+Options 107 checks, process 6228
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type book-entry checked 131 issues 0
+book-entry (1920, 1080) labels 0 time 5919
+Type first-coins checked 105 issues 0
+first-coins (1920, 1080) labels 0 time 6477
+Type last-receipts checked 107 issues 0
+last-receipts (1920, 1080) labels 0 time 7131
+Type last-market checked 63 issues 0
+last-market (1920, 1080) labels 0 time 7974
+Type new-market checked 71 issues 0
+new-market (1920, 1080) labels 0 time 8770
+Type v13-transfer checked 106 issues 0
+v13-transfer (1920, 1080) labels 0 time 9448
+Type first-winter checked 104 issues 0
+first-winter (1920, 1080) labels 0 time 10074
+Type many-states checked 246 issues 0
+many-states (1920, 1080) labels 0 time 10711
+Type realm checked 164 issues 0
+realm (1920, 1080) labels 0 time 11320
+Type unpaid checked 110 issues 0
+unpaid (1920, 1080) labels 0 time 11950
+Type gap checked 63 issues 0
+gap (1920, 1080) labels 0 time 12886
+Options 107 checks, process 13676
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type book-entry checked 131 issues 0
+book-entry (2560, 1080) labels 0 time 6280
+Type first-coins checked 105 issues 0
+first-coins (2560, 1080) labels 0 time 7179
+Type last-receipts checked 107 issues 0
+last-receipts (2560, 1080) labels 0 time 8154
+Type last-market checked 63 issues 0
+last-market (2560, 1080) labels 0 time 9313
+Type new-market checked 71 issues 0
+new-market (2560, 1080) labels 0 time 10712
+Type v13-transfer checked 106 issues 0
+v13-transfer (2560, 1080) labels 0 time 11750
+Type first-winter checked 104 issues 0
+first-winter (2560, 1080) labels 0 time 12693
+Type many-states checked 246 issues 0
+many-states (2560, 1080) labels 0 time 13615
+Type realm checked 164 issues 0
+realm (2560, 1080) labels 0 time 14521
+Type unpaid checked 110 issues 0
+unpaid (2560, 1080) labels 0 time 15452
+Type gap checked 63 issues 0
+gap (2560, 1080) labels 0 time 16635
+Options 107 checks, process 3744
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type book-entry checked 131 issues 0
+book-entry (3840, 2160) labels 0 time 7163
+Type first-coins checked 105 issues 0
+first-coins (3840, 2160) labels 0 time 8640
+Type last-receipts checked 107 issues 0
+last-receipts (3840, 2160) labels 0 time 10141
+Type last-market checked 63 issues 0
+last-market (3840, 2160) labels 0 time 12660
+Type new-market checked 71 issues 0
+new-market (3840, 2160) labels 0 time 15035
+Type v13-transfer checked 106 issues 0
+v13-transfer (3840, 2160) labels 0 time 16648
+Type first-winter checked 104 issues 0
+first-winter (3840, 2160) labels 0 time 18192
+Type many-states checked 246 issues 0
+many-states (3840, 2160) labels 0 time 19699
+Type realm checked 164 issues 0
+realm (3840, 2160) labels 0 time 21235
+Type unpaid checked 110 issues 0
+unpaid (3840, 2160) labels 0 time 22769
+Type gap checked 63 issues 0
+gap (3840, 2160) labels 0 time 25391
+Options 107 checks, process 18200
+Options captures complete, failed false

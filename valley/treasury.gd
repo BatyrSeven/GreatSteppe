@@ -52,6 +52,10 @@ static func recorded(m: RefCounted) -> int:
 	for change: int in direct(m).values(): amount+=change
 	return amount
 
+static func destination(hub: int,accounts: Dictionary) -> int:
+	if hub==CITY and not accounts.has(CITY) and accounts.has(CAMP): return CAMP
+	return hub if accounts.has(hub) else -1
+
 # Look up a historical delivery by its recorded destination. The current
 # map may show a different owner, a relocated camp or an entirely new road.
 static func trade_at(q: Dictionary) -> Dictionary:
@@ -59,9 +63,8 @@ static func trade_at(q: Dictionary) -> Dictionary:
 	for site: Dictionary in q.sites: result[site.id]=site.trade
 	var common: int=q.freight.fee+q.tribute
 	for shipment: Dictionary in q.get("links",[]):
-		var hub: int=shipment.hub
-		if hub==CITY and not result.has(CITY) and result.has(CAMP): hub=CAMP
-		if result.has(hub): result[hub]+=shipment.amount
+		var hub:=destination(shipment.hub,result)
+		if hub>=0: result[hub]+=shipment.amount
 		else: common+=shipment.amount
 	result[-1]=common
 	return result
