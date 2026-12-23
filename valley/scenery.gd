@@ -26,8 +26,9 @@ func build(root: Node3D, field: Surface, art: RefCounted) -> void:
 	shader.set_shader_parameter("foliage",preload("res://valley/art/workshop/thicket.png"))
 	shader.set_shader_parameter("relief",preload("res://valley/art/workshop/veins.png"))
 	stone.shader=preload("res://valley/stone.gdshader")
-	for key in ["pigment","weave","orm"]:
-		stone.set_shader_parameter(key,art.fabric.get_shader_parameter(key))
+	stone.set_shader_parameter("pigment",art.fabric.get_shader_parameter("pigment"))
+	stone.set_shader_parameter("strata",preload("res://valley/art/workshop/strata.png"))
+	stone.set_shader_parameter("cleavage",preload("res://valley/art/workshop/cleavage.png"))
 	art.register(preload("res://valley/art/workshop/woods.glb"))
 	art.register(preload("res://valley/art/workshop/outcrops.glb"))
 	for grade: String in GRADES:
