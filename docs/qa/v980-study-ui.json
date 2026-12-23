@@ -1,0 +1,75 @@
+{
+  "commit": "3440762d5a6aa864ae9bf1b86320c6325a047b6b",
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "test": "tools/verify_valley.ps1 -View campaign -Study -Pack builds/GreatSteppe-Valley-9.8.exe -Resolution WIDTHxHEIGHT -TimeoutSeconds 420",
+  "views": [
+    {
+      "captures": 6,
+      "checks": 51,
+      "folder": "verify-valley-pack-20261224-041049-15820-campaign-1280x720-study",
+      "hashes": {
+        "study-access": "7969afac310966408ded827b2c6a38cca66ff889522fd6dc4641d7264b2f53b6",
+        "study-all": "91513044b3699da89751dcf4122b44b61ce2a0d3bc143435388f248cfe80f170",
+        "study-banner": "c0bd7f8eede4146967d041fa24bad28ef45c370299d80bbf117139aec8e28fd3",
+        "study-reasons": "3f1695d4ecff2ddfc99dbc2eb427526c4548c7a4a0d21b06791d86324126f4d8",
+        "study-shortfall": "74d3001f9f3d865a598c7ba8cbdd11640abfd5712b6a0796aabe4040d2a531fa",
+        "study-swap": "acabba76cd723573b025f923fbc4cd88a52d3188c05b27a32f874fd0d9bad686"
+      },
+      "issues": 0,
+      "labels": 379,
+      "log": "v980-study7-1280x720.txt",
+      "resolution": "1280x720"
+    },
+    {
+      "captures": 6,
+      "checks": 51,
+      "folder": "verify-valley-pack-20261224-041518-8624-campaign-1920x1080-study",
+      "hashes": {
+        "study-access": "1afc42cf4c9e9f5bdb98f85eb98e31472202426f0eacfc4b892502e86d620b31",
+        "study-all": "31ddea095cf13f3192bdb37c6b74a5151c86dd7a888ea6ec81d7ad7982f73945",
+        "study-banner": "573b794fc2e45abc28fcc8a62114f2072190f9df8d0e726eb8ee0bf9287265ef",
+        "study-reasons": "39b8c8d56584d848553fb33852f2375e08f539bf4f441956c41731e789a00ece",
+        "study-shortfall": "23a26abf9630d34d672204d37958043dad58d6e1b098cff1772b21446b2820ca",
+        "study-swap": "acde11dca44cd03f6aaf6d5af1e24b12fc3697d7ddcbbc0affdd758b75e2b7b4"
+      },
+      "issues": 0,
+      "labels": 379,
+      "log": "v980-study7-1920x1080.txt",
+      "resolution": "1920x1080"
+    },
+    {
+      "captures": 6,
+      "checks": 51,
+      "folder": "verify-valley-pack-20261224-041505-17720-campaign-2560x1080-study",
+      "hashes": {
+        "study-access": "12ee9bd9dfaf04dcb5e730796272cec41985d95d118586908250ed76030a68fe",
+        "study-all": "a3d01bd2d4220a024abd87bc7a637705256b398c5771c75a92f4793872d67cbe",
+        "study-banner": "be8a2b53dfa1d05ff570efc52e303a99c3156240ba1ccee527a710dec764f876",
+        "study-reasons": "ca01acbcebd0c354d629b26e6428d8501b768b6d48c88918ec751217a5057404",
+        "study-shortfall": "280bb0fb98f83fdaf6052d423af1ac5fcea6df949926c52c10be10e773563bad",
+        "study-swap": "a8534a4883e0381d43d64e62410c1260b973f30edadacfefda1e9fece1a03b34"
+      },
+      "issues": 0,
+      "labels": 379,
+      "log": "v980-study7-2560x1080.txt",
+      "resolution": "2560x1080"
+    },
+    {
+      "captures": 6,
+      "checks": 51,
+      "folder": "verify-valley-pack-20261224-041447-13000-campaign-3840x2160-study",
+      "hashes": {
+        "study-access": "c138b90bf3207da096e5c549f3ad2510bb874c216ed53d777371f02873e13fd2",
+        "study-all": "4256c1921f32d133ae2ebe34e7747eb6f70dee3df1959efe3f5a4f515c89983e",
+        "study-banner": "881881f3a5075f4737552792d87f7089d8d8af31f11a22057b31b5a7a4f239cc",
+        "study-reasons": "7ef4577b0532e3ef2b534bcbec60b53220ac5acb1454708af4676a9ec13d1d8a",
+        "study-shortfall": "5578112c1d43d001643aec9a4a31d3e75d13809e6c423a588bef2957f6e093d8",
+        "study-swap": "ba29d76c1260ccb8f1cd1269c0e5deeda78dc946fa86d8daefb39a75f44c1b54"
+      },
+      "issues": 0,
+      "labels": 379,
+      "log": "v980-study7-3840x2160.txt",
+      "resolution": "3840x2160"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "game": "GreatSteppe-Valley-9.8.exe",
+  "commit": "3440762d5a6aa864ae9bf1b86320c6325a047b6b",
+  "archive_sha256": "0DA305804673873878F25F7880F2FBA12D0A12125A2DC3B8DB52F5E72B2B6A40",
+  "relations_sha256": "C9F41CCCB74DFB18A216AFB61452B9C49CB8C3811525D74EA93AC95630C262F6",
+  "launcher_source": "E53613EF48AF86A0D87C5397DCCD8FD0C7BF30EA9E8E2E84B59232FB81A0550E",
+  "files": {
+    "01-Start.exe": "228BF50DAF0D3FEC75CB8980841F0F50DF5C1A56AD3B036355DDF09297BFD9DE",
+    "02-Winter.exe": "DF6163945AC900C4A10AB9D9969AF69A28272665215FA874D0CBDE2983674F63",
+    "03-Relations.exe": "5D33D39A2FEB34F3CCC606415C95016D1B9B850E8F99F0584972881B84D2F13D"
+  },
+  "runs": [
+    {
+      "version": "9.8",
+      "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+      "scenario": "relations",
+      "interactive": false,
+      "exitCode": 0,
+      "loaded": true,
+      "cleanLog": true,
+      "ms": 6401
+    },
+    {
+      "version": "9.8",
+      "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+      "scenario": "start",
+      "interactive": false,
+      "exitCode": 0,
+      "loaded": true,
+      "cleanLog": true,
+      "ms": 6832
+    },
+    {
+      "version": "9.8",
+      "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+      "scenario": "winter",
+      "interactive": false,
+      "exitCode": 0,
+      "loaded": true,
+      "cleanLog": true,
+      "ms": 5903
+    }
+  ]
+}

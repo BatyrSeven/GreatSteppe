@@ -1,0 +1,45 @@
+{
+  "build": "GreatSteppe-Valley-9.8.exe",
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "isolated-manual-slot",
+    "load-and-compare-except-view",
+    "preserve-manual"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "relations-loaded",
+      "process": 3496,
+      "season": 0,
+      "schema": 17,
+      "gold": 100,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 7919,
+      "working_bytes": 761163776,
+      "committed_bytes": 1350369280,
+      "handles": 535,
+      "threads": 32,
+      "retries": 0,
+      "hash": "F18C2434BAE351D3E8359C2F314B333B9CB7B444AFE231EF2FA0E0540094EEA5",
+      "campaign": "BE8B2A794C2257C1148EDE03CBA5A485DD3BDCE99F46CA5A6D77D35EF330FB89"
+    },
+    {
+      "event": "relations-checked",
+      "season": 0,
+      "original": "C9F41CCCB74DFB18A216AFB61452B9C49CB8C3811525D74EA93AC95630C262F6"
+    },
+    {
+      "event": "relations-exit",
+      "process": 3496,
+      "code": 0,
+      "ms": 8472,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

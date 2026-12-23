@@ -1,0 +1,103 @@
+{
+  "build": "GreatSteppe-Valley-9.8.exe",
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "winter-1470",
+    "stock-loss",
+    "reload",
+    "fair",
+    "avoid-losses",
+    "preserve-quick"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "winter",
+      "process": 1328,
+      "season": 23,
+      "schema": 14,
+      "gold": 56,
+      "forces": 2,
+      "guide": 0,
+      "seed": 192,
+      "ms": 8338,
+      "working_bytes": 754241536,
+      "committed_bytes": 1366872064,
+      "handles": 534,
+      "threads": 32,
+      "retries": 0,
+      "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+    },
+    {
+      "event": "unaided",
+      "process": 1328,
+      "season": 24,
+      "schema": 17,
+      "gold": 54,
+      "forces": 2,
+      "guide": 0,
+      "seed": 192,
+      "ms": 10159,
+      "working_bytes": 764973056,
+      "committed_bytes": 1346744320,
+      "handles": 534,
+      "threads": 32,
+      "retries": 0,
+      "hash": "86A759270EEE502799DCBB33D002304D6EDD90B9143BDD4E4E66D241DF780FD0"
+    },
+    {
+      "event": "losses",
+      "gold": 54,
+      "people": 3367,
+      "herd": 0,
+      "troops": 720.0,
+      "authority": 42,
+      "shortage": 109,
+      "herd_delta": -139,
+      "crisis": true
+    },
+    {
+      "event": "fair-input",
+      "open_ms": 91,
+      "buy_ms": 66
+    },
+    {
+      "event": "fed",
+      "process": 1328,
+      "season": 24,
+      "schema": 17,
+      "gold": 42,
+      "forces": 2,
+      "guide": 0,
+      "seed": 192,
+      "ms": 16013,
+      "working_bytes": 769892352,
+      "committed_bytes": 1325232128,
+      "handles": 534,
+      "threads": 32,
+      "retries": 0,
+      "hash": "42ABE78B7F46D10CF284F1A190DF2E71C5D97292F128D3A2C675CEA8E3FC92BE"
+    },
+    {
+      "event": "rescue",
+      "gold": 42,
+      "people": 3590,
+      "herd": 351,
+      "troops": 900.0,
+      "authority": 50,
+      "shortage": 0,
+      "herd_delta": -288,
+      "crisis": false
+    },
+    {
+      "event": "winter-exit",
+      "process": 1328,
+      "code": 0,
+      "ms": 16568,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+    }
+  ]
+}
