@@ -242,7 +242,8 @@ func roster() -> bool:
 
 func legacy_terrain() -> bool:
 	var previous:=Archive.OldPasses.NEAREST
-	expect(previous.size()==111 and Archive.VERSION>=13,"Terrace map conversion")
+	expect(FileAccess.get_sha256("res://valley/shu.bin")==Archive.OldPasses.TERRAIN,"Regenerate previous_passes.gd after a map change")
+	expect(previous.size()==110 and Archive.VERSION>=13,"Terrace map conversion")
 	var before:=State.capture(m)
 	var effective:=0
 	var shallow:=0
@@ -262,7 +263,7 @@ func legacy_terrain() -> bool:
 			if m.nav.weights[id+step] and not m.nav.plan(Routes.center(id+step)).has("error"):
 				effective+=1
 				break
-	expect(effective==111 and shallow==2,"Every replacement permits travel")
+	expect(effective==previous.size() and shallow==2,"Every replacement permits travel")
 	m.nav.access(false)
 	expect(State.capture(m)==before,"Navigation probe leaves campaign intact")
 	var path:=ProjectSettings.globalize_path("res://tests/fixtures/valley-v12.json")
@@ -274,6 +275,16 @@ func legacy_terrain() -> bool:
 	var raw: Dictionary=Codec.new().read(JSON.parse_string(original).body)
 	var horse: Dictionary=raw.core.forces[1]
 	expect(horse.p==Vector2(-104,-17) and not m.nav.reason(horse.p).is_empty(),"Old position is no longer accessible")
+	# A repaired path at Taraz has reopened one former exit. Keep even the
+	# fractional part and avoid spurious migration notices on a V6 save.
+	var reopened:=Vector2(-110.25,-17.125)
+	expect(Routes.cell(reopened)==214913 and m.nav.reason(reopened).is_empty(),"Junction is open")
+	horse.p=reopened
+	expect(Archive.write_file(saves.path(1),Archive.document(raw,12)),"Record on old Taraz road")
+	var intact:=saves.resume(1,m)
+	expect(not intact.has("error") and not intact.get("notice","").contains("соседний проход"),"No adjustment on reopened road")
+	expect(m.forces[1].p==reopened and m.forces[1].rows==horse.rows,"Fractional position and formation preserved")
+	m.reset()
 	var read:=saves.resume(2,m)
 	expect(not read.has("error") and read.get("notice","").contains("соседний проход"),"Inform about the changed terrain")
 	expect(m.forces[1].p==Vector2(-105,-17) and m.forces[1].share==horse.share,"Move once, no extra movement points")
