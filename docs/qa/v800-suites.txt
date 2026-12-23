@@ -1,0 +1,28 @@
+Windows x64 Valley 8.0 / 35a675250b9e243d9fd0b74c57757951b1f91e25
+Engine 4.7.2.stable.mono.official.ed1daf0bf
+SHA-256 1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F
+Source and pack both passed the same 22 suites
+
+Clans: 110 checks, 0 failed
+Language: 2034 checks, 0 failed
+Settings: 1292 checks, 0 failed
+Saves: 424 checks, 0 failed
+Rivals: 193 checks, 0 failed
+Court: 472 checks, 0 failed
+World: 721 checks, 0 failed
+Frontier: 219 checks, 0 failed
+Unions: 71 checks, 0 failed
+Ranges: 424 checks, 0 failed
+Patrols: 152 checks, 0 failed
+Markets: 89 checks, 0 failed
+Provisions: 466 checks, 0 failed
+Occupation: 44 checks, 0 failed
+Stories: 767 checks, 0 failed
+Ambitions: 627 checks, 0 failed
+ExitTest: 28 checks, 0 failed
+Listening: 708 checks, 0 failed
+Workshop: 3391 checks, 0 failed
+Trade: 147 checks, 0 failed
+Economy: 1482 checks, 0 failed
+Valley checks 2976, failed 0
+16837 passed per run
