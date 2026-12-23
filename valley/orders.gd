@@ -51,6 +51,7 @@ var winter_due:=false
 var last_key: Array=[]
 var age:=0.
 var feedback_pos:=Vector2.ZERO
+var cursor:=Vector2(-100,-100)
 var open_book:=false
 var hover:=-1
 
@@ -281,7 +282,7 @@ func updated(text: String="",bad:=false) -> void:
 	if text:
 		tell(text,bad)
 		age=4.7 if bad else 3.0
-		feedback_pos=get_local_mouse_position()
+		feedback_pos=cursor
 	else:
 		age=0.
 		tell("")
@@ -525,7 +526,7 @@ const OFFSETS:=[
 
 func reserve(shapes: Array[Rect2]) -> void:
 	badges.clear()
-	for holder: Control in [notice,visitor,goal,alert,food_aid]:
+	for holder: Control in [visitor,goal,alert,food_aid]:
 		if holder.visible: shapes.append(holder.get_rect())
 	var order:=sim.forces.keys()
 	if sim.selected in order:
@@ -750,6 +751,14 @@ func preview_at(pos: Vector2) -> void:
 	else:
 		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",",")+trade_hint(),last_order.enemy>=0)
 
+func _input(event: InputEvent) -> void:
+	# Use the same viewport coordinates as map presses, also between
+	# separate frames for hover, press and release.
+	if event is InputEventMouse: cursor=event.position
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_MOUSE_EXIT: cursor=Vector2(-100,-100)
+
 func _process(dt: float) -> void:
 	if game.land_window.visible or game.court_window.visible or game.session.visible: return
 	if not game.help.visible and not open_book and not game.diplomacy.visible and not game.budget_window.visible:
@@ -764,7 +773,6 @@ func _process(dt: float) -> void:
 			elif figures.active==figures.delivery and figures.distance>0:
 				game.places.caravan.accompany(figures.progress/figures.distance,figures.route[-1])
 		age-=dt
-	var cursor:=get_local_mouse_position()
 	hover=pick(cursor)
 	if aiming:
 		preview_at(pointer)

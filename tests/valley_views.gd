@@ -1955,9 +1955,82 @@ func sortie_at_farm(m: Archives.March) -> bool:
 	await create_timer(.84).timeout
 	return verify(m.Villages.raider(m,7)<0 and not m.encounter,"Reopen the road in the same season")
 
+func aim_plaque(at: Vector2) -> void:
+	var move:=InputEventMouseMotion.new()
+	move.position=at
+	root.push_input(move,true)
+	for i in 3: await RenderingServer.frame_post_draw
+
+# Match the city's hover sequence on the raiders themselves. The first
+# clear army slot is temporarily occupied by the message.
+func shield_click() -> bool:
+	var o: Control=demo.orders
+	await aim_plaque(Vector2(61,82))
+	if not verify(o.badges.has(3),"Raiders before feedback"): return false
+	var from: Rect2=o.badges[3]
+	demo.view.slide(Vector2(0.,from.position.y-121.))
+	await RenderingServer.frame_post_draw
+	if not verify(o.badges.has(3),"Upper army shield"): return false
+	var clear: Rect2=o.badges[3]
+	o.updated("Впереди зима")
+	await RenderingServer.frame_post_draw
+	if not verify(o.badges.has(3),"Raiders have a second slot"): return false
+	var below: Rect2=o.badges[3]
+	if not verify(clear.intersects(o.notice.get_rect()) and not below.intersects(o.notice.get_rect()),"Message displaced the shield"): return false
+	await aim_plaque(below.get_center())
+	if not verify(not o.notice.visible and o.badges.get(3)==below and o.pick(below.get_center())==3,"Shield held while pointing"): return false
+	await shot("shield-steady")
+	click(below.get_center())
+	if not verify(demo.march.selected==3,"Select raiders after feedback"): return false
+	demo.select(-1)
+	await aim_plaque(Vector2(61,82))
+	return verify(o.badges.get(3)==clear,"Free space after leaving the shield")
+
+# Reproduce the race seen in the unmodified EXE. A short message occupies
+# the top of the map, so the city name appears below the walls. The cursor
+# dismisses the message between hover and mouse-down.
+func plaque_click(m: Archives.March) -> bool:
+	var archive:=Archives.new(OS.get_environment("GREAT_STEPPE_QA_DIR").path_join("start-301"))
+	var loaded:=archive.resume(Archives.QUICK,m)
+	if not verify(loaded.has("view"),"Caption test save"): return false
+	demo.session.restore_scene(loaded.view)
+	demo.select(-1)
+	var board: Control=demo.map_text
+	var o: Control=demo.orders
+	o.updated()
+	demo.sync()
+	if not await shield_click(): return false
+	demo.session.restore_scene(loaded.view)
+	await aim_plaque(Vector2(61,82))
+	if not verify(board.targets.has(6),"City before feedback"): return false
+	var clear: Rect2=board.targets[6]
+	# At any aspect ratio, place the upper plaque in the path of the message.
+	demo.view.slide(Vector2(0.,clear.position.y-117.))
+	await RenderingServer.frame_post_draw
+	if not verify(board.targets.has(6),"Upper plaque"): return false
+	clear=board.targets[6]
+	o.updated(archive.last_notice)
+	await shot("plaque-notice")
+	if not verify(o.notice.visible and board.targets.has(6),"Notification and city both visible"): return false
+	var below: Rect2=board.targets[6]
+	print("Plaque ",clear," -> ",below," message ",o.notice.get_rect())
+	if not verify(below.position.y>clear.end.y and not below.intersects(o.notice.get_rect()),"Plaque has moved below the city"): return false
+	await aim_plaque(below.get_center())
+	print("Pointer ",o.cursor," feedback ",o.notice.visible," hit ",board.targets.get(6))
+	if not verify(not o.notice.visible and board.sign_at(below.get_center())==6,"Pointing at a city moved its name"): return false
+	await shot("plaque-steady")
+	await aim_plaque(Vector2(61,82))
+	if not verify(board.targets.get(6)==clear,"Space freed after leaving the plaque"): return false
+	o.updated(archive.last_notice)
+	await RenderingServer.frame_post_draw
+	await aim_plaque(below.get_center())
+	click(below.get_center())
+	return verify(m.station==6 and o.list.scroll,"Click on the old spot opens the right garrison")
+
 func farm_trial() -> void:
 	var m: Archives.March=demo.march
 	if not district_start(m): return
+	if not await plaque_click(m): return
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
 	for i in 3:
 		var branch: String=["wait","treaty","counter"][i]

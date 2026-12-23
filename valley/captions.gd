@@ -24,6 +24,7 @@ var show_names:=true
 var targets: Dictionary={}
 var badges: Dictionary={}
 var shapes: Array[Rect2]=[]
+var notice_space:=Rect2()
 var alpha: Array[float]=[1.,1.,1.,0.,0.,0.]
 var plaque:=StyleBoxFlat.new()
 var pasture_generation:=-1
@@ -86,7 +87,7 @@ func _process(dt: float) -> void:
 	if show_names and not game.help.visible and game.view.size<105:
 		for i in handles:
 			var point: Vector2=game.view.unproject_position(world(i))
-			if point.distance_to(get_local_mouse_position())<72. or (targets.has(i) and targets[i].has_point(get_local_mouse_position())): hovered=i
+			if point.distance_to(game.orders.cursor)<72. or (targets.has(i) and targets[i].has_point(game.orders.cursor)): hovered=i
 	for i in alpha.size():
 		var amount: float=1.0 if i<3 else 0.
 		if i>=Places.FIRST: amount=1. if i in [6,9,10] else 1.-smoothstep(126.,178.,game.view.scale_height)
@@ -362,12 +363,31 @@ func site(id: int) -> void:
 	Crests.stamp(self,Crests.landmark(id),rect.position+Vector2(pad*.5,height*.5),height,fade)
 	draw_string(font,rect.position+Vector2(pad-3,26 if primary else 22),name_text,HORIZONTAL_ALIGNMENT_CENTER,width-pad-6,fs,Color("fff0cb",fade))
 
+# A toast disappears as the mouse moves. If it was displacing a name or
+# army shield, the old layout is still the player's target until they leave
+# it. Read the previous frame's hit boxes before clearing them.
+func reserve_notice() -> void:
+	if not game.orders: return
+	if game.orders.notice.visible:
+		notice_space=game.orders.notice.get_rect()
+		shapes.append(notice_space)
+	elif notice_space.has_area():
+		var cursor: Vector2=game.orders.cursor
+		for group: Dictionary in [targets,badges,game.orders.badges]:
+			for id: int in group:
+				var hit: Rect2=group[id]
+				if hit.grow(8.).has_point(cursor):
+					shapes.append(notice_space)
+					return
+		notice_space=Rect2()
+
 func _draw() -> void:
 	game.orders.draw_commerce(self)
 	game.orders.draw_routes()
 	var w:=size.x
 	var h:=size.y
 	shapes.assign([Rect2(0,10,w,79),Rect2(0,h-81,w,81)])
+	reserve_notice()
 	targets.clear()
 	badges.clear()
 	if game.detail.visible: shapes.append(game.detail.get_rect())
