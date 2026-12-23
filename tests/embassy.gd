@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,frontier_raid,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -349,6 +349,56 @@ func summons() -> bool:
 		expect(not p.attackers.has(P.key(102,100)) and not T.attacked(m,102),"intervention cannot set off another call")
 		expect(m.forces.values().any(func(unit: Dictionary)->bool: return unit.has("duty")),"detachment under allied orders")
 		expect(State.valid(State.capture(m)),"save after defensive intervention")
+	return true
+
+func frontier_raid() -> bool:
+	m.campaign(1465,101)
+	m.season=3
+	m.rivals.start(0,1)
+	m.realm.pitch(P.Homes.Grazing.centers[4],1)
+	m.footprint()
+	m.reserve.resize(1)
+	var s: Dictionary=m.realm.lands.seats[12]
+	s.known=true
+	s.motive=m.Patrols.CONQUEROR
+	play(N.draft(m,102,"defence"))
+	expect(m.Patrols.can_raid(m,s) and m.guard==100,"vulnerable camp in range of another state's city")
+	m.end_season()
+	expect(m.season==4 and s.pressure==4 and not T.enemy(m,101,100),"one season to avert the attack")
+	var before:=State.capture(m)
+	expect(State.valid(before),"warning can be saved")
+	play(N.draft(m,100,"guarantee"))
+	expect(not m.Patrols.can_raid(m,s),"a pledge from the crown restrains the city")
+	expect(not s.pressure,"the map stops warning at signature")
+	if not State.restore(m,before): return false
+	s=m.realm.lands.seats[12]
+	m.Patrols.politics(m,s)
+	expect(s.war and m.politics.war(100,101) and m.realm.lands.seats[29].war,"the city is part of the attacking kingdom")
+	expect(T.attacked(m,101) and not T.attacked(m,100),"aggressor recorded correctly")
+	expect(T.next_id(m,102,101,"call")==[100],"can request the promised defence against the raider's sovereign")
+	var danger:=State.capture(m)
+	expect(State.valid(danger) and State.restore(m,danger) and T.invaded(m,101,100),"attack survives reloading")
+	if not State.restore(m,before): return false
+	m.end_season()
+	expect(m.politics.war(100,101) and T.invaded(m,101,100),"a real AI turn carries the same responsibility")
+	reset()
+	for season in 3: m.end_season()
+	m.rivals.start(m.Neighbours.CONQUEROR,m.Neighbours.PROTECTOR)
+	P.Squads.assign_rows(m.forces[2],m.rolls.muster(0,m.total()))
+	m.end_season()
+	expect(m.rivals.warning==3 and not T.attacked(m,100),"the warning from Akkala is not a war yet")
+	before=State.capture(m)
+	expect(State.valid(before),"the city warning can be saved")
+	play(N.draft(m,6,"pact"))
+	expect(m.rivals.warning==-1 and not m.realm.under_attack,"signing immediately revokes the warning")
+	m.rivals.pressure(m,m.forces[2])
+	expect(not m.war and not T.attacked(m,100),"Akkala abides by the new pact")
+	if not State.restore(m,before): return false
+	m.rivals.pressure(m,m.forces[2])
+	expect(m.war and T.invaded(m,100,6) and m.politics.war(100,6),"independent attacker named on the map")
+	if not State.restore(m,before): return false
+	C.change_war(m,100,6,true,false)
+	expect(m.war and not T.attacked(m,100),"joining an ally against Akkala does not grant another call to arms")
 	return true
 
 func aid() -> bool:

@@ -31,6 +31,25 @@ static func trade(m: RefCounted,a: int,b: int,on: bool,market: int=-1) -> void:
 		s.pressure=0
 		s.envoy=-1
 
+static func raid_permitted(m: RefCounted,site: int) -> bool:
+	var p: P=m.politics
+	var attacker:=p.owner(site)
+	if attacker==p.state or T.availability(m,"war",attacker,p.state): return false
+	# A safe road can have been agreed locally, including with the
+	# player's town or clan when its ruler conducts foreign policy.
+	for a: int in [attacker,site]:
+		for b: int in [p.state,p.office]:
+			if T.has(m,a,b,["safe","migration"]): return false
+	return true
+
+static func raid(m: RefCounted,site: int) -> void:
+	var p: P=m.politics
+	var attacker:=p.owner(site)
+	change_war(m,attacker,p.state,true)
+	p.serial+=1
+	var origin: String=" Дозор · "+P.title(site)+"." if attacker!=site else ""
+	p.record(m,"%s объявляет войну. Цель · %s.%s"%[P.title(attacker),P.title(p.state),origin])
+
 static func change_war(m: RefCounted,a: int,b: int,on: bool,direct:=true) -> void:
 	var p: P=m.politics
 	if a==b or p.owner(a)==p.owner(b): return

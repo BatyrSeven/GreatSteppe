@@ -58,12 +58,11 @@ static func commitments(m: RefCounted,s: Dictionary) -> String:
 	return "Защита не пришла. Отношения −22, авторитет −3."
 
 static func can_raid(m: RefCounted,s: Dictionary) -> bool:
-	if m.politics.active and m.politics.owner(s.id)==m.politics.state: return false
-	if m.politics.active and m.Clauses.has(m,m.politics.state,m.politics.owner(s.id),["safe","pact","truce","defence","military","vassal"]): return false
 	if s.war or s.attached or s.occupied or not s.known or s.calm>m.season: return false
 	if m.realm.authority>=90: return false
 	if s.trade or s.patron>=0 or s.lease>=0 or s.standing>=25: return false
 	if s.motive!=CONQUEROR or m.season<3: return false
+	if m.politics.active and not m.Covenants.raid_permitted(m,s.id): return false
 	var place: Vector2=m.realm.lands.gate(s.id)
 	if not m.realm.lost_camp and m.realm.camp.distance_to(place)<WATCH:
 		if local_strength(m,m.realm.camp,15.)<200: return true
@@ -105,7 +104,8 @@ static func politics(m: RefCounted,s: Dictionary) -> String:
 	if s.pressure<=m.season:
 		s.pressure=0
 		if not can_field(m,s): return "Набег отменён. Не хватает бойцов."
-		s.war=true
+		if m.politics.active: m.Covenants.raid(m,s.id)
+		else: s.war=true
 		s.standing=-45
 		land.last_raid=m.season
 		return "Правитель объявил войну. Дозор выступил в поход."

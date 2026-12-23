@@ -616,7 +616,9 @@ static func pending_issue(m: RefCounted,row: Dictionary) -> bool:
 static func invaded(m: RefCounted,victim: int,attacker: int) -> bool:
 	if not enemy(m,victim,attacker): return false
 	if m.politics.attackers.get(P.key(victim,attacker),false): return true
-	return victim==m.politics.office and attacker==6 and m.realm.under_attack and not m.politics.attackers.has(P.key(6,victim))
+	# In a recorded war with no direct attacker, our army intervened
+	# for another party. A local patrol at the camp cannot create a call.
+	return victim==m.politics.office and attacker==6 and m.realm.under_attack and not m.politics.war(victim,6)
 
 # No backing, discretionary help from the coalition, or an obligation.
 # A defensive intervention never grants the aggressor a new right to call.

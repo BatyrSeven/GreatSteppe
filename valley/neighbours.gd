@@ -100,7 +100,12 @@ func raise_guard(m: RefCounted,patrol: Dictionary) -> String:
 
 func reconsider(m: RefCounted) -> void:
 	if not active: return
-	if m.war or m.realm.owned or m.accords.active(m.season) or m.accords.trade or m.accords.standing>=30:
+	var safe:=false
+	if m.politics.active:
+		for district: Dictionary in m.realm.lands.seats.values():
+			if district.pressure: m.Patrols.relieve(m,district)
+		if warning>=0: safe=not m.Covenants.raid_permitted(m,CITY)
+	if safe or m.war or m.realm.owned or m.accords.active(m.season) or m.accords.trade or m.accords.standing>=30:
 		if warning>=0 and not m.war: m.note("Город отозвал угрозу набега.")
 		warning=-1
 		m.realm.under_attack=m.war
@@ -111,10 +116,11 @@ func pressure(m: RefCounted,patrol: Dictionary) -> String:
 	var a: Treaties=m.accords
 	var vulnerable: bool=patrol and m.guard<m.number(patrol) and m.total()<=m.number(patrol)+200
 	var truce: bool=a.active(m.season) or a.trade or a.standing>=30 or m.realm.lost_camp
-	if m.politics.active and m.Clauses.has(m,m.politics.state,6,["pact","truce","safe","military","migration"]): truce=true
+	if m.politics.active and not truce and not m.Covenants.raid_permitted(m,CITY): truce=true
 	if not m.war and city==CONQUEROR and vulnerable and not truce and m.season>=3:
 		if warning>=0 and warning<m.season:
-			a.declare(m)
+			if m.politics.active: m.Covenants.raid(m,CITY)
+			else: a.declare(m)
 			warning=-1
 			m.realm.under_attack=true
 			return "Город объявил войну ослабевшему ханству."
