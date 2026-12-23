@@ -1658,6 +1658,64 @@ func city_path() -> bool:
 	print("Unmodified start 0 via UI. Trade ",m.ambitions.earned[2]," continued at ",m.date())
 	return true
 
+func refocus_check() -> void:
+	var m: Archives.March=demo.march
+	m.campaign(1223)
+	demo.session.restore_scene({})
+	demo.select(-1)
+	demo.orders.updated()
+	demo.sync()
+	var original:=Archives.State.capture(m)
+	var elapsed:=0
+	var frames:=0
+	var peak:=0
+	var slowest:=0
+	for cycle in 32:
+		var settle: int=cycle%4
+		key(KEY_J)
+		if not verify(demo.orders.open_book,"Cannot open chronicle"): return
+		key(KEY_ESCAPE)
+		key(KEY_F3)
+		if not verify(demo.budget_window.visible,"Cannot open ledger"): return
+		button_in(demo.budget_window.panel,"Ярмарка")
+		key(KEY_ESCAPE)
+		key(KEY_F2)
+		if not verify(demo.diplomacy.visible and not demo.map_text.visible,"Cannot open diplomacy"): return
+		match settle:
+			1: await RenderingServer.frame_post_draw
+			2: await create_timer(.18).timeout
+			3: await create_timer(.75).timeout
+		key(KEY_ESCAPE)
+		key(KEY_HOME)
+		var start:=Time.get_ticks_msec()
+		var stable:=0
+		while Time.get_ticks_msec()-start<=2400 and stable<2:
+			await RenderingServer.frame_post_draw
+			if not verify(demo.map_text.is_visible_in_tree() and not demo.diplomacy.visible,"Stuck on diplomacy"): return
+			var view: Camera3D=demo.view
+			if absf(view.size-80.)<.03 and view.focus.distance_to(Vector2(0,-15))<.02:
+				var targets: Dictionary=demo.map_text.targets
+				if not verify(targets.has_all([6,9]),"Settled camera lost city or horde, cycle "+str(cycle)): return
+				stable+=1
+			else: stable=0
+			frames+=1
+		var took:=Time.get_ticks_msec()-start
+		if not verify(stable==2,"Map did not settle after Home"): return
+		peak=maxi(took,peak)
+		elapsed+=took
+		if took>=1100: slowest+=1
+		var id: int=6 if cycle%8>=4 else 9
+		var at: Vector2=demo.map_text.targets[id].get_center()
+		if not verify(demo.map_text.locate(at)==id and demo.orders.pick(at)<0,"Another sign covers the site"): return
+		click(at)
+		if not verify(demo.map_text.selected==id and demo.detail.visible,"Mouse did not open site"): return
+		if cycle in [0,15,24,31]: await shot("home-"+str(cycle))
+		key(KEY_ESCAPE)
+		if not verify(not demo.detail.visible and Archives.State.capture(m)==original,"Inspection changed the campaign"): return
+		if cycle%8==7:
+			print("Returns ",cycle+1," nodes ",Performance.get_monitor(Performance.OBJECT_NODE_COUNT)," objects ",Performance.get_monitor(Performance.OBJECT_COUNT)," resources ",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	print("Diplomacy and Home 32 returns, ",frames," frames, mean ",elapsed/32.," ms, worst ",peak," ms, at least 1100 ms ",slowest)
+
 func ambitions_check() -> void:
 	var m: Archives.March=demo.march
 	for seed: int in [1223,0]:
@@ -1746,6 +1804,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--stories"):
 		await stories_check()
 		print("Stories captures complete, failed ",failed)
+		await finish()
+		return
+	if OS.get_cmdline_user_args().has("--refocus"):
+		await refocus_check()
+		print("Refocus captures complete, failed ",failed)
 		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--ambitions"):
