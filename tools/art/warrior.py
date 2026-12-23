@@ -243,7 +243,7 @@ def sleeve(m,k,side,standing=False):
             m.egg(hand+Vector((.022,.037,-.033*side)),(.042,.021,.027),HIDE,.803,7,4,rz(.507))
 
 
-def boot(m,k,ankle,side,stirrup=True):
+def boot(m,k,ankle):
     n=(10,8,5,16)[k]
     with m.local(ankle):
         rows=[(-.082,.12,.057,.066),(-.059,.13,.061,.073),(-.031,.127,.058,.069),
@@ -257,29 +257,105 @@ def boot(m,k,ankle,side,stirrup=True):
             if k<=0:
                 m.pole((.139,-.041,0.),(.191,.004,.0),.049,HIDE,.464,8,end=.009)
                 m.lathe(ORIGIN,[(.243,.091,.073,.056),(.254,.09,.074,.06)],STEEL,BRASS,n)
-        if stirrup:
-            m.block((.082,-.084,0.),(.064,.023,.147),STEEL,.773)
-            if k<2:
-                m.pipe([(.085,-.084,-.076*side),(.077,.021,-.081*side),(.06,.093,.0),
-                        (.077,.021,.081*side),(.085,-.084,.076*side)],.011,STEEL,BRASS,7)
+
+
+def saddle_boot(m,k,s):
+    # Coordinates relative to the ankle. The leather runs up the shin towards
+    # the bent knee. The toe and the stirrup remain fixed to the saddle.
+    n=(10,8,5,18)[k]
+    shape=[(-.068,.139,.053,.071,.0),
+           (-.055,.146,.061,.078,.0),
+           (-.034,.144,.062,.079,.0),
+           (-.018,.127,.061,.064,.0),
+           (-.003,.103,.057,.043,.0),
+           (.016,.071,.056,.012,.0),
+           (.032,.064,.053,.006,.0),
+           (.044,.071,.059,.012,.0),
+           (.057,.068,.055,.018,.0),
+           (.099,.071,.054,.047,.0),
+           (.166,.082,.064,.087,-.009*s),
+           (.211,.085,.067,.115,-.013*s),
+           (.258,.083,.068,.144,-.016*s),
+           (.285,.086,.071,.161,-.018*s),
+           (.301,.093,.075,.172,-.019*s),
+           (.319,.093,.075,.185,-.021*s)]
+    rows=((0,2,5,9,11,13,15),(0,2,5,11,15),(0,2,5,15),range(len(shape)))[k]
+    m.lathe(ORIGIN,[shape[i] for i in rows],HIDE,.411,n,hard=True)
+    if k<2:
+        m.lathe(ORIGIN,[(-.081,.138,.058,.073),(-.061,.142,.065,.075)],HIDE,.203,n)
+        m.lathe(ORIGIN,[(.272,.093,.076,.153,-.018*s),(.317,.097,.081,.184,-.02*s)],HIDE,.837,n)
+        if k<=0:
+            m.lathe(ORIGIN,[(.293,.096,.08,.166,-.019*s),(.304,.098,.081,.174,-.02*s)],STEEL,BRASS,n)
+    if k<0:
+        # Heel, upturned vamp, fine welt, bound cuff and saddle-side seam.
+        m.block((-.021,-.085,0.),(.088,.024,.084),HIDE,.181,.008)
+        m.pipe([(.166,-.034,.0),(.198,-.032,.0),(.222,-.014,0.),(.231,.006,.0)],
+               [.039,.03,.016,.004],HIDE,.511,12)
+        m.lathe(ORIGIN,[(-.064,.144,.065,.076),(-.058,.146,.066,.077)],HIDE,1.08,18)
+        m.lathe(ORIGIN,[(.307,.097,.081,.178,-.02*s),(.324,.097,.081,.188,-.021*s)],
+                CLOTH,LINEN,18,hard=True)
+        m.pipe([(x-.035,y-.002,(w-.005)*s+z) for y,r,w,x,z in shape[6:]],.005,HIDE,.903,5)
+        for h in [.097,.234]:
+            x=.632*h-.017
+            z=-.061*h*s
+            m.lathe(ORIGIN,[(h,.083,.064,x,z),(h+.017,.086,.067,x+.011,z)],HIDE,.662,14)
+            m.egg((x+.033,h+.009,z+.063*s),(.011,.01,.005),STEEL,BRASS,7,4)
+    m.block((.104,-.088,0.),(.066,.018,.154),STEEL,.683)
+    if k<2:
+        m.pipe([(.104,-.087,-.077*s),(.099,.014,-.077*s),(.091,.075,.0),
+                (.099,.014,.077*s),(.104,-.087,.077*s)],.01,STEEL,BRASS,7)
+    if k<0:
+        with m.local((.091,.091,0.),rotation=rx(pi*.5)):
+            m.torus(ORIGIN,.021,.007,STEEL,BRASS,12,5)
 
 
 def riding_legs(m,k):
     for s in [-1.,1.]:
-        weights=by_height([(SEAT.y-.413,"Trunk"),(SEAT.y-.105,"Seat")])
-        with m.bind(weights):
-            hip=(.004,.073,.139*s)
-            knee=(.311,-.268,.342*s)
-            ankle=(.079,-.637,.402*s)
-            m.pipe([hip,(.154,-.078,.303*s),knee,(.204,-.42,.391*s),ankle],
-                   [.103,.109,.101,.076,.048],CLOTH,SLEEVE,(10,7,5,18)[k])
-            if k<=0:
-                m.egg(knee,(.084,.107,.084),HIDE,.661,9,5)
+        # The lowest ring of the breeches is tucked inside the boot. Only the
+        # upper thigh rises and falls with the rider. Stirrups bear the weight.
+        ankle=(.056,-.629,.447*s)
         with m.bind("Trunk"):
+            with m.local(ankle):
+                saddle_boot(m,k,s)
             if k<2:
-                m.pipe([(.0,-.041,.265*s),(.166,-.184,.379*s),(.15,-.331,.441*s),
-                        (.144,-.541,.403*s)],.018,HIDE,.55,6)
-            boot(m,k,ankle,s)
+                m.pipe([(-.038,-.046,.333*s),(.051,-.156,.403*s),(.096,-.313,.458*s),
+                        (.147,-.534,.447*s)],.017,HIDE,.663,6)
+        weights=by_height([(SEAT.y-.307,"Trunk"),(SEAT.y-.093,"Seat")])
+        with m.bind(weights):
+            seam=[(-.345,.059,.051,.219,.428*s),
+                  (-.312,.081,.067,.245,.426*s),
+                  (-.301,.102,.085,.252,.423*s),
+                  (-.292,.101,.097,.259,.421*s),
+                  (-.283,.097,.091,.265,.418*s),
+                  (-.265,.105,.1,.272,.416*s),
+                  (-.235,.103,.096,.27,.41*s),
+                  (-.202,.11,.101,.247,.397*s),
+                  (-.184,.117,.101,.231,.388*s),
+                  (-.167,.114,.094,.218,.381*s),
+                  (-.148,.128,.105,.196,.372*s),
+                  (-.097,.138,.111,.153,.345*s),
+                  (-.049,.136,.112,.117,.309*s),
+                  (.012,.114,.106,.054,.227*s),
+                  (.082,.09,.082,.009,.141*s)]
+            rows=((0,3,6,11,14),(0,5,10,14),(0,5,10,14),range(len(seam)))[k]
+            m.lathe(ORIGIN,[seam[i] for i in rows],CLOTH,scale_tint(TRIM,.73),(10,7,5,18)[k])
+            if k<0:
+                # Reinforced knee patch with a turned hem, diagonal cloth folds.
+                with m.local((.298,-.251,.425*s),rotation=rz(.296)):
+                    m.egg((.0,.0,0.),(.088,.074,.096),HIDE,.608,15,9)
+                    m.pipe([(.023,.061,.055*s),(.064,.039,.047*s),(.085,-.012,.014*s)],
+                           .007,HIDE,1.03,6)
+                    m.egg((.021,-.014,.094*s),(.012,.011,.006),STEEL,BRASS,7,4)
+                m.pipe([(x+.016,y,(d-.003)*s+z) for y,r,d,x,z in seam[7:14]],.006,CLOTH,TRIM,6)
+            if k<=0:
+                # Split coat falls over the hip and the top of the thigh. Its
+                # hem clears the saddlebag and follows the seat in the gallop.
+                cut=[(-.168,.105,.082,.169,.369*s),(-.145,.134,.102,.17,.368*s),
+                     (-.093,.155,.12,.133,.349*s),(-.036,.158,.132,.086,.303*s),
+                     (.044,.137,.127,.037,.227*s),(.117,.117,.097,.011,.146*s)]
+                cloth=cut if k<0 else (cut[0],cut[2],cut[4],cut[5])
+                m.lathe(ORIGIN,cloth,CLOTH,TEAM,16 if k<0 else 8,
+                        tones=[LINEN,TRIM,TEAM,TEAM,TEAM] if k<0 else [TRIM,TEAM,TEAM])
 
 
 def body(m,k,mounted=True):

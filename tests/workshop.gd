@@ -961,6 +961,51 @@ func crossing_water() -> void:
 	army.refresh()
 
 
+func equine_cycle(scene: PackedScene,clip: StringName) -> void:
+	# Sample between exported keyframes too. The joint by itself cannot
+	# reveal a tilted toe through the ground or a heel hitting the other leg.
+	var figure:=scene.instantiate()
+	root.add_child(figure)
+	var rig: Skeleton3D=figure.find_children("*","Skeleton3D",true,false)[0]
+	var animator: AnimationPlayer=figure.get_node("AnimationPlayer")
+	animator.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	animator.play(clip)
+	var sole:=INF
+	var narrow:=INF
+	var below:=INF
+	var sweep:=0.
+	var fan_l:=rig.find_bone("FanL")
+	var fan_r:=rig.find_bone("FanR")
+	var gallop:=clip==&"Gallop"
+	for i in 421:
+		animator.seek(animator.current_animation_length*i/420.,true)
+		if fan_l>=0 and fan_r>=0:
+			sweep=maxf(sweep,rig.get_bone_pose_rotation(fan_l).angle_to(rig.get_bone_pose_rotation(fan_r)))
+		for side in ["Left","Right"]:
+			var fore:=Vector3.ZERO
+			for prefix: String in ["Front"+side,"Hind"+side]:
+				var foot:=rig.find_bone(prefix+"Foot")
+				var rest:=rig.get_bone_global_rest(foot)
+				var pose:=rig.get_bone_global_pose(foot)*rest.affine_inverse()
+				for edge in [-.035,.161]:
+					var base:=pose*Vector3(rest.origin.x+edge,0.,rest.origin.z)
+					sole=minf(sole,base.y)
+				var center:=pose*Vector3(rest.origin.x+.063,.05,rest.origin.z)
+				if prefix.begins_with("Front"):
+					fore=center
+					continue
+				narrow=minf(narrow,fore.distance_to(center))
+				var stifle:=rig.get_bone_global_pose(rig.find_bone(prefix+"Fore")).origin
+				var hock:=rig.get_bone_global_pose(rig.find_bone(prefix+"Cannon")).origin
+				below=minf(below,stifle.y-hock.y)
+	print("Stride ",clip," lowest shoe ",sole," closest hooves ",narrow," hock drop ",below," tail ",sweep)
+	expect(sole>-.002 and sole<.001,"Both ends of the horseshoe clear the ground")
+	expect(narrow>.22,"No overlap between fore and hind hooves on the same side")
+	expect(below>.01,"Folded hock below stifle")
+	if gallop: expect(sweep>.15 and sweep<.65,"Separate tail locks in the gallop")
+	figure.free()
+
+
 func duel_motion(won: bool,unfit: bool) -> void:
 	const Stage=preload("res://valley/duel_stage.gd")
 	var stage:=Stage.new()
@@ -971,7 +1016,7 @@ func duel_motion(won: bool,unfit: bool) -> void:
 	var a:=stage.riders[0 if won else 1]
 	var b:=stage.riders[1 if won else 0]
 	var body: MeshInstance3D=a.bones.get_node("RiderClose")
-	expect(a.bones.get_bone_count()==30 and body.mesh.surface_get_array_index_len(0)<52500*3,"Duel rig and geometry")
+	expect(a.bones.get_bone_count()==33 and body.mesh.surface_get_array_index_len(0)<52500*3,"Duel rig and geometry")
 	stage.pose(Stage.HIT)
 	var contact:=a.tip().distance_to(b.boss())
 	expect(contact<.0001 and a.tip().is_equal_approx(stage.contact),"Tip at the centre of opposing shield")
@@ -1434,6 +1479,8 @@ func test() -> void:
 	troops()
 	crossing_water()
 	footsteps()
+	equine_cycle(preload("res://valley/art/workshop/riders.glb"),&"Pace")
+	equine_cycle(preload("res://valley/art/workshop/champion.glb"),&"Gallop")
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	winter_air()

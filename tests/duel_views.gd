@@ -25,6 +25,13 @@ func shoot() -> void:
 		stage.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 		var won: bool=key!="loss"
 		stage.build(won,6 if key=="snow" else 0,8 if key=="loss" else 4,game.places.art,game.field.detail,float(key=="snow"),key!="win")
+		if key=="gallop":
+			if not await cycle_study(stage,output):
+				quit(1)
+				return
+			stage.queue_free()
+			await process_frame
+			continue
 		var list: Array=[0.,.78,1.33,1.53,1.591,1.682,1.879,2.38,2.87,3.60] if key=="win" else [.5,1.53,2.1,2.435,2.865,3.1]
 		for rest: float in list:
 			stage.pose(rest)
@@ -38,3 +45,32 @@ func shoot() -> void:
 		await process_frame
 	print("STUDIO COMPLETE")
 	quit()
+
+## Orthographic side study for the animation team. The same skin and
+## lights as the campaign, with the crowd and the other contestant hidden.
+func cycle_study(stage: Stage,output: String) -> bool:
+	const SIZE:=Vector2i(448,288)
+	var figure:=stage.riders[0]
+	stage.size=SIZE
+	stage.riders[1].hide()
+	for part in stage.field.get_children():
+		if not part is Light3D: part.hide()
+	stage.lens.environment.background_mode=Environment.BG_COLOR
+	stage.lens.environment.background_color=Color("908474")
+	stage.lens.projection=Camera3D.PROJECTION_ORTHOGONAL
+	stage.lens.size=3.084
+	figure.position=Vector3.ZERO
+	stage.lens.position=Vector3(-.247,1.419,5.)
+	stage.lens.rotation=Vector3.ZERO
+	var sheet:=Image.create_empty(SIZE.x*4,SIZE.y*4,false,Image.FORMAT_RGB8)
+	for i in 16:
+		# First frame just before the hind pair comes down.
+		var d: float=figure.STRIDE*(.746+float(i)/16.-figure.offset)
+		figure.sample(d,-.19)
+		figure.present(-.19)
+		for frame in 2: await RenderingServer.frame_post_draw
+		var picture:=stage.get_texture().get_image()
+		if picture.get_size()!=SIZE: return false
+		picture.convert(Image.FORMAT_RGB8)
+		sheet.blit_rect(picture,Rect2(Vector2i.ZERO,SIZE),Vector2i(i%4,i>>2)*SIZE)
+	return sheet.save_png(output+"/gallop.png")==OK

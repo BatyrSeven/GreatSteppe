@@ -91,7 +91,7 @@ def legs(m,k):
             if k<=0:
                 m.egg(b+RIGHT*.069,(.066,.082,.077),STEEL,MAIL,9,5,rz(-.123))
         with m.bind(by_height([(.094,foot),(.16,shin)])):
-            boot(m,k,c,s,False)
+            boot(m,k,c)
 
 
 def author():

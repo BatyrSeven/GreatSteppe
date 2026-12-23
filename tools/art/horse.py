@@ -13,8 +13,8 @@ from rig import Skin, Rig, Leg, bend, offset, mix, stride, contour, strand, reta
 
 TROT = 2.08
 GALLOP = 3.52
-FRONT = [(.608,1.183,.175),(.363,.838,.175),(.603,.514,.175),(.531,.142,.175),(.707,.028,.175)]
-HIND = [(-.554,1.278,.183),(-.312,.874,.183),(-.663,.542,.183),(-.661,.144,.183),(-.483,.028,.183)]
+FRONT = [(.608,1.183,.175),(.363,.877,.175),(.603,.514,.175),(.531,.142,.175),(.707,.028,.175)]
+HIND = [(-.554,1.278,.183),(-.312,.938,.183),(-.678,.542,.183),(-.661,.144,.183),(-.483,.028,.183)]
 LEGS = [Leg(name+side,s,front,points) for name,front,points in [("Front",1,FRONT),("Hind",-1,HIND)]
         for side,s in [("Right",1),("Left",-1)]]
 BAY = (1.,1.,1.,.617)
@@ -30,6 +30,8 @@ WITHERS = Vector((.424,1.289,0.))
 POLL = Vector((.964,1.862,0.))
 TAIL = Vector((-.848,1.309,0.))
 FLY = Vector((-1.091,.901,0.))
+FAN = Vector((-1.163,.607,0.))
+LOCKS = ("FanL","FanC","FanR")
 SEAT = Vector((-.094,1.501,0.))
 CORE = SEAT+Vector((0.,.138,0.))
 GAZE = SEAT+Vector((.017,.619,0.))
@@ -49,6 +51,9 @@ def skeleton(duel=False):
     rig.add("Head",POLL,(1.4,1.57,0),"Neck")
     rig.add("Tail",TAIL,FLY,"Trunk")
     rig.add("Switch",FLY,(-1.18,.35,0.),"Tail")
+    if duel:
+        for i,key in enumerate(LOCKS):
+            rig.add(key,FAN,(-1.28,.277,(i-1)*.074),"Switch")
     for leg in LEGS: leg.setup(rig)
     rig.add("Seat",SEAT,CORE,"Trunk")
     rig.add("Chest",CORE,GAZE,"Seat")
@@ -85,7 +90,7 @@ def motion(t,gait):
         rider = .049+.036*cos(a-.674)
         sway = .062*sin(a+.064)
         wag = .093*sin(a-.531)
-        flick = -.712+.148*cos(a-.441)
+        flick = -.933+.094*cos(a-.441)
         lean = -.291
     else:
         body = offset((0.,.008*sin(a),.0))
@@ -102,20 +107,40 @@ def motion(t,gait):
             # Hind pair, leading forehand, suspension. Contacts are staggered.
             contact = (.311 if leg.front==1 else .0)+(.137 if leg.side<0 else .0)
             phase = (t-contact)%1.
-            dx,lift,u = stride(phase,GALLOP,.244,.345)
+            dx,lift,u = stride(phase,GALLOP,.244,.349 if leg.front==1 else .221)
+            # Extend the far ends of the swing. Gather the feet under
+            # the belly on different arcs without crossing the cannons.
+            arc = sin(tau*u)
+            if leg.front==1:
+                dx -= (.108-.194*arc)*arc*sin(pi*u)
+                lift *= 1.+.164*arc
+            else:
+                dx -= (.159+.194*arc)*arc*sin(pi*u)
+                lift *= 1.-.218*arc
         elif gait=="trot":
             phase=(t+.5*(leg.front*leg.side<0))%1.
             dx,lift,u = stride(phase,TROT,.397,.219)
+            dx += leg.front*.046*sin(pi*u)**1.43
         else:
             dx,lift,u=0.,0.,0.
         roll = sin(u*pi)
         pitch = -.581*roll*cos(u*pi)-.301*roll
+        # Keep both ends of the horseshoe above the soil during toe-off.
+        pitch = min(lift/.039,max(-lift/.166,pitch))
         aim = leg.d+Vector((dx,lift,leg.side*.026*roll))
         leg.animate(out,body,aim,pitch,.286*roll)
     out["Neck"] = body @ bend(WITHERS,rz(crane) @ ry(turn*.696))
     out["Head"] = out["Neck"] @ bend(POLL,rz(-crane*.653) @ ry(turn*.453))
     out["Tail"] = body @ bend(TAIL,rx(wag) @ rz(flick))
-    out["Switch"] = out["Tail"] @ bend(FLY,rz(-.217*sin(a-.329)) @ rx(.44*wag))
+    if gait=="gallop":
+        # Three delayed waves keep the free ends from moving as one slab.
+        out["Switch"] = out["Tail"] @ bend(FLY,rz(-.112*sin(a-.831)) @ rx(.48*wag))
+        for i,key in enumerate(LOCKS):
+            cross = .072*sin(2.*a-1.817+.739*i)
+            lift = .141*sin(a-2.471-.83*i)+.061*(i-1)
+            out[key] = out["Switch"] @ bend(FAN,rz(lift) @ rx(cross))
+    else:
+        out["Switch"] = out["Tail"] @ bend(FLY,rz(-.217*sin(a-.329)) @ rx(.44*wag))
     out["Seat"] = body @ offset((0.,rider,0.))
     out["Chest"] = out["Seat"] @ bend(CORE,rz(lean+sway))
     look = .213*cos(a-.112) if gait=="rest" else -.011*cos(a)
@@ -140,9 +165,9 @@ def animate(rig,duel=False):
 
 def barrel(m,k):
     # Long thorax and tucked flank, sloping croup and raised withers.
-    profile=[(-.927,1.197,.06,.089,.0),(-.887,1.188,.151,.177,.0),
-             (-.821,1.187,.221,.232,.0),(-.706,1.16,.279,.294,.0),
-             (-.539,1.149,.312,.303,.0),(-.417,1.145,.299,.278,.0),
+    profile=[(-.927,1.197,.06,.089,.0),(-.887,1.182,.172,.187,.0),
+             (-.821,1.172,.248,.251,.0),(-.706,1.158,.309,.312,.0),
+             (-.539,1.149,.325,.324,.0),(-.417,1.145,.307,.292,.0),
              (-.306,1.118,.309,.284,.0),(-.214,1.096,.333,.316,.0),
              (-.063,1.072,.359,.338,.0),(.094,1.068,.384,.343,.0),
              (.22,1.078,.393,.337,.0),(.34,1.101,.394,.32,.0),
@@ -153,34 +178,55 @@ def barrel(m,k):
 
 
 def limb(m,k,leg):
-    a,b,c,d,end=leg.a,leg.b,leg.c,leg.d,leg.toe
+    a,b,c,d=leg.a,leg.b,leg.c,leg.d
     n=(11,8,5,18)[k]
     def row(p,dx,w,h):
         return (p.y,w,h,p.x+dx,p.z)
-    with m.bind(leg.weights()):
-        fore = leg.front==1
-        # More pronounced croup and short pasterns; cannon bones narrow at mid-shaft.
-        profile=[row(d.lerp(c,-.182),.051,.051,.041),
-                 row(d.lerp(c,-.067),.012,.047,.042),
-                 row(d,-.009,.065,.051),
-                 row(d.lerp(c,.108),-.004,.053,.048),
-                 row(d.lerp(c,.211),.003,.041,.032),
-                 row(d.lerp(c,.546),.001,.037,.028),
-                 row(d.lerp(c,.782),.007,.047,.037),
-                 row(d.lerp(c,.897),0.,.059,.046),
-                 row(c,-.009 if fore else -.021,.071,.056),
-                 row(c.lerp(b,.119),.0,.068,.051),
-                 row(c.lerp(b,.34),.004,.091,.062),
-                 row(c.lerp(b,.64),.012,.121,.081),
-                 row(c.lerp(b,.816),.018,.14,.086),
-                 row(b,.023,.132,.096),
-                 row(b.lerp(a,.218),.019 if fore else -.043,.159,.117),
-                 row(b.lerp(a,.464),.012 if fore else -.051,.182,.146),
-                 row(b.lerp(a,.696),.004 if fore else -.036,.201,.159),
-                 row(a,-.033 if fore else -.042,.193 if fore else .239,.156),
-                 row(a.lerp(b,-.269),-.072 if fore else -.049,.153,.121),
-                 row(a.lerp(b,-.442 if fore else -.354),-.092,.102,.089),
-                 row(a.lerp(b,-.511 if fore else -.41),-.105,.029,.043)]
+    fore=leg.front==1
+    limb_weights=leg.weights()
+    def weights(p):
+        if fore or p.y<=1.013: return limb_weights(p)
+        # The top of the haunch follows the pelvis. Otherwise its trailing
+        # edge rotates up through the coat beside the dock on extension.
+        return mix(leg.bones[0],"Trunk",(p.y-1.013)/.25+max(.0,-p.x-.591)*.668)
+    with m.bind(weights):
+        # Short pasterns and cannon bones that narrow at mid-shaft.
+        profile=[row(d.lerp(c,-.182),.047,.043,.041),
+                 row(d.lerp(c,-.067),.016,.043,.039),
+                 row(d,-.005,.052,.047),
+                 row(d.lerp(c,.108),-.005,.044,.037),
+                 row(d.lerp(c,.211),.003,.035,.031),
+                 row(d.lerp(c,.546),.001,.032,.026),
+                 row(d.lerp(c,.782),.003,.038,.034),
+                 row(d.lerp(c,.897),0.,.05,.043),
+                 row(c,-.009 if fore else -.021,.065,.052),
+                 row(c.lerp(b,.119),.0,.064,.048),
+                 row(c.lerp(b,.34),.004,.082,.057),
+                 row(c.lerp(b,.64),.008,.114,.081),
+                 row(c.lerp(b,.816),.011,.126,.092),
+                 row(b,.018,.136,.104),
+                 row(b.lerp(a,.218),.019,.159,.117),
+                 row(b.lerp(a,.464),.012,.182,.146),
+                 row(b.lerp(a,.696),.004,.201,.159),
+                 row(a,-.033,.193,.156),
+                 row(a.lerp(b,-.269),-.072,.153,.121),
+                 row(a.lerp(b,-.442),-.092,.102,.089),
+                 row(a.lerp(b,-.511),-.105,.029,.043)]
+        if not fore:
+            # The gaskin broadens into the haunch, carrying the stifle
+            # forwards under the flank. No separate fixed rump over the leg.
+            profile[10:]=[
+                row(c.lerp(b,.313),-.011,.093,.065),
+                row(c.lerp(b,.571),-.03,.128,.084),
+                row(c.lerp(b,.787),-.056,.166,.103),
+                row(b,-.085,.211,.123),
+                row(b.lerp(a,.213),-.103,.253,.133),
+                row(b.lerp(a,.427),-.116,.281,.145),
+                row(b.lerp(a,.695),-.093,.294,.151),
+                row(a,-.076,.276,.142),
+                row(a.lerp(b,-.157),-.053,.197,.113),
+                row(a.lerp(b,-.237),-.042,.143,.077),
+                row(a.lerp(b,-.286),-.04,.056,.043)]
         indices=((0,1,2,4,5,7,8,9,11,13,15,16,17,19,20),(0,2,5,8,11,13,15,17,19),
                  (0,3,8,13,16,18),tuple(range(len(profile))))[k]
         profile=[profile[i] for i in indices]
@@ -188,36 +234,65 @@ def limb(m,k,leg):
         m.lathe(ORIGIN,profile,COAT,BAY,n,tones=shades,grade=k<0)
         if k<=0:
             # Fetlock and a rounded knee covering the moving transition.
-            m.egg(c+Vector((-.006 if fore else -.024,0.,.0)),(.072,.066,.059),
+            m.egg(c+Vector((-.006 if fore else -.024,0.,.0)),(.068,.062,.055),
                   COAT,scale_tint(BAY,.51),10,5)
-            if not fore:
-                p=b.lerp(a,.559)
-                m.egg((p.x-.182,p.y+.008,p.z-.043*leg.side),(.211,.286,.161),
-                      COAT,scale_tint(BAY,.931),12,7,rz(.401))
     with m.bind(leg.bones[-1]):
         with m.local(d):
-            shoe=[(-d.y,.098,.073,.063),(-.121,.107,.079,.064),(-.046,.079,.065,.036),
-                  (-.037,.068,.056,.034)]
+            shoe=[(-d.y,.081,.061,.059),(.014-d.y,.085,.066,.057),(.076-d.y,.069,.059,.036),
+                  (.083-d.y,.058,.049,.033)]
             m.lathe(ORIGIN,shoe,HIDE,.36,n,layers=[STEEL,HIDE,COAT],
                     tones=[.612,.479,scale_tint(BAY,.336)],hard=True)
             if k<0:
                 for side in [-1.,1.]:
                     for j in range(3):
-                        with m.local((.064,-d.y,0.),rotation=ry(side*(j*.44+.17))):
-                            m.pole((0.,.024,.07),(0.,.024,.085),.006,STEEL,.771,5)
+                        with m.local((.057,-d.y,0.),rotation=ry(side*(j*.44+.17))):
+                            m.pole((0.,.017,.053),(0.,.017,.068),.005,STEEL,.771,5)
+
+
+def sweeping_tail(m):
+    # Three moving layers. The dock barely moves within the coarse hair,
+    # while the ends sweep aft at different phases in the relative wind.
+    rng=Random(821)
+    for j in range(31):
+        turn=j*2.39996
+        spread=.046+.059*(j%7)/6.
+        u=spread*cos(turn)
+        v=spread*sin(turn)
+        key=LOCKS[j%3]
+        def weights(p):
+            if p.y>.79: return mix("Switch","Tail",(p.y-.79)/.235)
+            return mix(key,"Switch",(p.y-.501)/.229)
+        with m.bind(weights):
+            w=rng.uniform(.018,.041) if j>0 else .069
+            short=rng.uniform(-.072,.154)
+            phase=rng.uniform(-pi,pi)
+            path=[(-.815+u*.115,1.342,v*.321),(-.941+u*.55,1.307,v*.817),
+                  (-1.035+u*.836,1.164,v),(-1.083+u,.964,v*1.093)]
+            for i in range(1,7):
+                t=i/6.
+                x=-1.083-.201*t-.007*sin(5.1*t)
+                x+=u*(1.+.686*t)+.033*t*cos(t*6.77+phase)
+                y=.964-(.732-short)*t
+                z=v*(1.+.624*t)+.044*t*sin(6.3*t+phase)
+                path.append((x,y,z))
+            color=scale_tint("694639",rng.uniform(.417,1.36))
+            m.pipe(path,[w*r for r in [.42,1.,1.186,1.11,1.,.93,.822,.611,.366,.039]],COAT,color,5)
 
 
 def tail(m,k):
-    n=(10,8,5,16)[k]
+    if k<0:
+        sweeping_tail(m)
+        return
+    n=(10,8,5)[k]
     def weights(p): return mix("Switch","Tail",(p.y-.793)/.207)
     with m.bind(weights):
         path=[(-.774,1.338,0.),(-.913,1.322,0.),(-1.009,1.182,0.),
               (-1.093,.941,0.),(-1.109,.737,.012),(-1.107,.514,.021),(-1.184,.337,.024)]
         m.pipe(path,[.074,.093,.1,.092,.083,.051,.012],COAT,SOOT,n)
         rng=Random(821)
-        for j in range((13,5,1,35)[k]):
+        for j in range((13,5,1)[k]):
             ang=j*2.387
-            w=rng.uniform(.017,.048) if k<=0 else .052
+            w=rng.uniform(.017,.048) if k==0 else .052
             x=rng.uniform(.016,.109)*cos(ang)
             z=.083*sin(ang)
             delta=rng.uniform(-.118,.15)
@@ -246,7 +321,7 @@ def neck(m,k):
                (.694,1.858,.0),(.801,1.941,.0),(.943,1.99,.0)]
         m.pipe(ridge,[.027,.046,.061,.063,.058,.026],COAT,SOOT,(8,6,5,13)[k])
         rng=Random(163)
-        count=(24,11,6,57)[k]
+        count=(24,11,6,46)[k]
         for j in range(count):
             t=(j+.591)/count
             at=t*(len(ridge)-1)
@@ -255,7 +330,17 @@ def neck(m,k):
             z=rng.uniform(.097,.18)*side
             length=rng.uniform(.166,.293)
             w=rng.uniform(.029,.048) if k<=0 else .059
-            if k<0: w*=.733
+            if k<0:
+                # Locks turn along the crest before separating in the wind.
+                dx=rng.uniform(.193,.281)
+                lift=.097+.052*cos(j*.67)
+                controls=[p+Vector((.018,-.027,0.)),p+Vector((-.033,.031,z*.258)),
+                          p+Vector((-.077,.023,z*.671)),p+Vector((-.109,-.013,z*.911)),
+                          p+Vector((-dx*.717,-length*.512+lift*.36,z*1.083)),
+                          p+Vector((-dx,-length+lift,z*.972))]
+                color=scale_tint("604336",rng.uniform(.42,1.371))
+                m.pipe(controls,[w*.771,w*.827,w*.862,w*.616,w*.493,w*.029],COAT,color,5)
+                continue
             ends=p+Vector((-.177,-length,z))
             controls=[p+Vector((.021,-.01,0.)),p+Vector((-.023,.027,z*.269)),
                       p+Vector((-.081,.009,z*.68)),p+Vector((-.128,-length*.544,z*1.043)),ends]
@@ -355,7 +440,7 @@ def bridle(m,k):
 def saddle(m,k):
     # Saddle cloth hugs the curved back. A continuous rim turns the cloth inward.
     for s in [-1.,1.]:
-        with m.local((-.118,1.201,.305*s),rotation=rx(.173*s)):
+        with m.local((-.118,1.201,.305*s),rotation=rx(-.139*s)):
             m.block((0.,-.011,0.),(.784,.516,.073),CLOTH,TEAM,.031,taper=1.086)
             m.block((0.,-.237,.039*s),(.794,.027,.019),CLOTH,LINEN)
             if k<2:
@@ -365,23 +450,26 @@ def saddle(m,k):
                 if k<=0:
                     for j in [-2,-1,0,1,2]:
                         m.egg((j*.142,-.201,.063*s),(.019,.023,.009),STEEL,BRASS,6,4)
+            if k<0:
+                # Anchor the fringe to the turned edge in blanket coordinates.
+                for i in range(7):
+                    x=-.313+i*.104
+                    m.pole((x,-.241,.04*s),(x-.028,-.318+.013*cos(i),.051*s),
+                           .008,CLOTH,TEAM,6,end=.016)
         if k<2:
             m.pipe([(.084,1.401,.191*s),(.337,1.307,.329*s),(.531,1.211,.346*s),
                    (.644,1.16,.319*s),(.728,1.116,.281*s),(.789,1.087,.187*s),
                    (.822,1.073,0.)],.024,HIDE,.733,7)
-            m.pipe([(-.347,1.339,.243*s),(-.555,1.182,.342*s),
-                   (-.786,1.085,.286*s),(-.889,1.031,.07*s)],.022,HIDE,.843,6)
+            m.pipe([(-.347,1.339,.243*s),(-.547,1.261,.318*s),
+                    (-.693,1.207,.337*s),(-.806,1.181,.313*s),
+                    (-.919,1.153,.192*s),(-.952,1.142,.0)],.021,HIDE,.825,6)
         if k<=0:
-            for x,y,z in [(.526,1.211,.353),(.718,1.118,.289),(-.571,1.194,.343)]:
+            for x,y,z in [(.526,1.211,.353),(.718,1.118,.289),(-.571,1.25,.336)]:
                 m.egg((x,y,z*s),(.05,.052,.021),STEEL,BRASS,8,5)
             with m.local((-.292,1.221,.38*s),rotation=rz(.201)):
                 m.block((0,0,0),(.274,.223,.121),HIDE,.769,.042)
                 m.block((0,.056,.056*s),(.266,.112,.048),HIDE,.953,.023)
                 m.pole((0.,.003,.06*s),(.0,.003,.094*s),.029,STEEL,BRASS,7)
-        if k<0:
-            for i in range(7):
-                x=-.431+i*.104
-                m.pole((x,.967,.386*s),(x-.028,.882+.013*cos(i),.394*s),.01,CLOTH,TEAM,6,end=.018)
     m.egg((-.089,1.427,0.),(.433,.124,.307),HIDE,.787,(14,10,7,24)[k],(6,5,3,10)[k])
     for x in [-.363,.211]:
         with m.local((x,1.46,0.),rotation=rz(.246 if x<0 else -.258)):

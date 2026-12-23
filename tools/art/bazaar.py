@@ -125,7 +125,7 @@ def legs(m,k):
                   (.901,.123,.112,.021,c.z),(.946,.097,.08,.0,c.z)]
             m.lathe(ORIGIN,retain(rows,k),CLOTH,"59473d",(10,7)[k])
         with m.bind(by_height([(.094,foot),(.16,shin)])):
-            boot(m,k,c,s,False)
+            boot(m,k,c)
 
 
 def arms(m,k):

@@ -438,15 +438,15 @@
       "path": "valley/art/workshop/riders.glb",
       "role": "Steppe horse, warrior, quiver and reins",
       "status": "tested in Godot",
-      "sha256": "508A60587B24261FC77330827C9FF727B8E29D18BC97E2D7AD7907537612D49E",
-      "bytes": 2509420,
+      "sha256": "E371572EB1CF040363633C8F853F82B747CC76E7D64DDEE75CE93442A6BDD0B0",
+      "bytes": 2495588,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
-          "RiderFar": 3640,
-          "RiderNear": 19332,
-          "RiderVillage": 8834
+          "RiderFar": 3620,
+          "RiderNear": 18928,
+          "RiderVillage": 8854
         },
         "clips": [
           "Pace",
@@ -468,14 +468,14 @@
         "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
         "attribution": "No external asset credits",
-        "prompt_or_source_record": "tools/art/riders.py, tools/art/atelier.py"
+        "prompt_or_source_record": "tools/art/riders.py, tools/art/warrior.py, tools/art/horse.py, tools/art/rig.py, tools/art/atelier.py"
       },
       "verification": {
         "native_scale_reviewed": true,
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-troops.txt"
+        "evidence": "docs/qa/v930-riding.txt"
       }
     },
     {
@@ -582,18 +582,18 @@
       "path": "valley/art/workshop/champion.glb",
       "role": "Duel champion, high guard and galloping horse",
       "status": "tested in Godot",
-      "sha256": "B97983DBD0794161B1D72A01CA49DE6E4A1A4F1A2D41FB00A7C76F190DF8316D",
-      "bytes": 3845284,
+      "sha256": "F938FF0C6A8657FD8138D7AF6B14029FBC5A33987306FD5956D57478296FD7B6",
+      "bytes": 4094584,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
-          "RiderClose": 47670
+          "RiderClose": 51718
         },
         "clips": [
           "Gallop"
         ],
-        "rig": "tools/art/rig.py, tools/art/warrior.py, tools/art/horse.py. 30 joints",
+        "rig": "tools/art/rig.py, tools/art/warrior.py, tools/art/horse.py. 33 joints",
         "units_per_stride": 3.52
       },
       "visual_locks": [
@@ -609,14 +609,14 @@
         "created_at": "2026-12-23",
         "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
         "attribution": "No external asset credits",
-        "prompt_or_source_record": "tools/art/riders.py, tools/art/atelier.py"
+        "prompt_or_source_record": "tools/art/riders.py, tools/art/warrior.py, tools/art/horse.py, tools/art/rig.py, tools/art/atelier.py"
       },
       "verification": {
         "native_scale_reviewed": true,
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-duels.txt"
+        "evidence": "docs/qa/v930-riding.txt"
       }
     },
     {
