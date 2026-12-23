@@ -1,0 +1,1 @@
+We used OpenAI Codex to help create and refine text, interface elements, game data, code, models, animations, materials, music and sound effects. We used OpenAI image generation for portraits, illustrations and store artwork. These assets were prepared during development. There is no live generative AI in the game.
