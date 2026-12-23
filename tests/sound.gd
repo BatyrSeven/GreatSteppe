@@ -12,6 +12,13 @@ func test() -> void:
 	capture.buffer_length=2.0
 	var hook:=AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0,capture)
+	# Start timing after the driver has actually mixed a block. A long first
+	# frame can consume a short SceneTreeTimer before the first audio callback.
+	var deadline:=Time.get_ticks_msec()+1800
+	while not capture.get_frames_available() and Time.get_ticks_msec()<deadline: await process_frame
+	if not capture.get_frames_available():
+		push_error("Audio backend did not produce a block")
+		fail=true
 	for id: String in bank.players:
 		var p: AudioStreamPlayer=bank.players[id]
 		if p.bus!=(&"UI" if id=="tap" else &"SFX"): fail=true
