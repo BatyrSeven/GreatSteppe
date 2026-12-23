@@ -806,13 +806,13 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "0193A09DD4CD389628CD100A45596B0A24A6948B0EAA05347C5BA240FBAEB980",
-      "bytes": 6742557,
+      "sha256": "418F7ADCE4C98FA00804BDCCB2550DD7B44D5C0AD16AB095A9C258393FE7D04C",
+      "bytes": 6688926,
       "technical": {
         "format": "GSF1",
         "seed": 701465,
-        "instances": 219300,
-        "groups": 1367
+        "instances": 217459,
+        "groups": 1364
       },
       "visual_locks": [
         "scale",
@@ -834,7 +834,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-support.txt"
+        "evidence": "docs/qa/v700-inlet.txt"
       }
     },
     {
@@ -842,8 +842,8 @@
       "path": "valley/shu.bin",
       "role": "Terrain grid, route and passability fields",
       "status": "tested in Godot",
-      "sha256": "DC254FED0B39C7EE35C48A51D736D43B0687A7A48291FF0917DDC22D69EC76B2",
-      "bytes": 66979643,
+      "sha256": "BF86F4641D4C19518586DB495CE1CBDE378EFCECAE65887EB08F8DD9D437C153",
+      "bytes": 67026577,
       "technical": {
         "format": "SHU5",
         "seed": 1465,
@@ -869,7 +869,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-yards.txt"
+        "evidence": "docs/qa/v700-inlet.txt"
       }
     },
     {
@@ -877,8 +877,8 @@
       "path": "valley/landmarks.bin",
       "role": "Precalculated shortest-path acceleration",
       "status": "tested in Godot",
-      "sha256": "6932D67EC887FAA874DEB0A3D36DB5626A76F60A2E153B14036828AF6260F554",
-      "bytes": 20424411,
+      "sha256": "002CB99E2825CD2C4FCF0136FD03C294D52161F8A43B12EB20ACCA3AFF425499",
+      "bytes": 20435690,
       "technical": {
         "format": "ALT2",
         "passages": 25,
@@ -904,7 +904,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-roads.txt"
+        "evidence": "docs/qa/v700-inlet.txt"
       }
     },
     {

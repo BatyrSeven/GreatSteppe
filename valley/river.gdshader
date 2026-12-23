@@ -95,17 +95,28 @@ void fragment(){
 	vec2 lane=channel(p,flow,rate);
 	vec4 fixed_noise=texture(grain,p/7.6);
 	vec4 large=texture(grain,p/19.3);
+	// At the two pools the current spreads across the inlet. Use two
+	// independently advected phases so a slow eddy never stretches over time.
+	float pool=smoothstep(59.,81.,p.y)*(1.-smoothstep(100.,121.,p.y))
+		*(1.-smoothstep(24.,33.,abs(p.x)));
 	vec2 upstream=lane-vec2(.0,TIME*rate);
 	vec4 swell=texture(grain,upstream*vec2(.101,.052));
 	vec4 a=texture(ripple,(upstream+vec2(.27*swell.x,.141*swell.y))/11.46);
 	vec4 b=texture(ripple,vec2(-p.x+.063*TIME,p.y-.081*TIME)/7.8);
+	if(pool>0.) {
+		vec2 q=vec2(.93*p.x+.37*p.y,.93*p.y-.37*p.x)+1.24*(large.xy-.5);
+		vec4 swirl=texture(grain,(q-vec2(.075,.127)*TIME)*vec2(.071,.091));
+		vec4 crosswind=texture(ripple,(q+vec2(.13,-.173)*TIME+.763*swirl.xy)/11.3);
+		swell=mix(swell,swirl,pool*.924);
+		a=mix(a,crosswind,.774*pool);
+	}
 	vec2 wave=(a.rg-.5)*vec2(.574,.455);
 	vec2 drift=vec2(flow.y,-flow.x)*wave.x+flow*wave.y+vec2(.22,-.297)*(b.rg-.5);
 	vec2 bed=p/5.7+drift*(.078*min(depth,.62));
 	vec4 rock=texture(shingle,bed);
 	vec4 relief=texture(gravel,bed);
 	float still=large.x-.5;
-	float motion=swell.x-.5;
+	float motion=(swell.x-.5)*(1.-pool*.572);
 	float fine=fixed_noise.y-.5;
 	// The collision channel has a flat ford. Scatter the optical depth around
 	// the shelf so that the transition to exposed gravel can break into bars.
@@ -122,6 +133,7 @@ void fragment(){
 	vec3 water=mix(vec3(.082,.224,.257),vec3(.114,.334,.321),
 		smoothstep(-.266,.466,.636*motion+.646*still+.39*(fixed_noise.x-.5)));
 	water=mix(water,mix(vec3(.136,.347,.316),bank,.44*shallows_glass),shallows*.719);
+	water=mix(water,vec3(.031,.173,.223),pool*.37*smoothstep(.2,.948,shelf-.729*still));
 	water+=.043*(a.w-.5)+.047*(b.w-.5)+.055*motion;
 	// Approximate the dark bank seen in grazing reflections from the field and grove masks.
 	vec3 view_direction=INV_VIEW_MATRIX[2].xyz;

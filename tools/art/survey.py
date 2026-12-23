@@ -13,6 +13,7 @@ parser.add_argument("--terrain",type=Path,default=VALLEY/"shu.bin")
 parser.add_argument("--regions",type=Path,default=VALLEY/"regions.json")
 parser.add_argument("--check",action="store_true")
 parser.add_argument("--wear-only",type=Path,help="Reference terrain before a cosmetic repaint")
+parser.add_argument("--basin",type=Path,help="Terrain prior to the southern inlet")
 args=parser.parse_args()
 WORLD=json.loads(args.regions.read_text(encoding="utf-8"))
 h,bio,paths=terrain(args.terrain)
@@ -117,6 +118,46 @@ def survey():
         print("Survey complete")
 
 
+def verify_basin(old):
+    print("Before inlet",hashlib.sha256(old.read_bytes()).hexdigest())
+    with old.open("rb") as src,args.terrain.open("rb") as dst:
+        assert src.read(12)==dst.read(12)
+        h0=np.frombuffer(packet(src),"<f4").reshape(h.shape)
+        packet(dst)
+        rows,cols=np.nonzero(h!=h0)
+        assert len(rows)>0 and (h[rows,cols]>h0[rows,cols]).all()
+        z0,x0=indices(-32,55)
+        z1,x1=indices(32,124)
+        assert ((cols>=x0)&(cols<x1)&(rows>=z0)&(rows<z1)).all()
+        print("All elevation changes above the old bed",len(rows))
+        packet(src)
+        packet(dst)
+        for layer in ("Roads and borders","Grain"):
+            assert packet(src)==packet(dst),layer
+        a,b=[np.frombuffer(packet(f),"u1").reshape((673,673)) for f in [src,dst]]
+        assert src.read()==dst.read()
+        valid=(a&15)>=3
+        fresh=(b&15)>=3
+        assert (b[valid]==a[valid]).all()
+        assert (a&16==b&16).all()
+        print("Old traversable cells with identical flags",int(valid.sum()))
+        print("Roads, border, caravan, grain identical")
+        dry=fresh&~valid
+        y,x=np.nonzero(dry)
+        print("New walkable points",len(y))
+        assert (abs(x-336)<32).all() and ((y-336>=55)&(y-336<124)).all()
+        assert (h[indices(x-336,y-336)]>.06).all()
+        # Even with diagonal shortcuts there must be no point at which
+        # an army can enter the opposite bank without using a crossing.
+        z=np.arange(54,125)
+        river=6.2*np.sin(.128*z)-3.65*np.sin(.237*z)-3.*np.sin(.063*z)
+        cols=np.rint(river).astype(int)+336
+        for offset in [-1,0,1]:
+            assert not fresh[z+336,cols+offset].any()
+        assert (np.abs(np.diff(cols))<=2).all()
+        print("Continuous 3-cell or wider blocked channel in all 71 rows")
+
+
 def verify_repaint(old):
     print("Before repaint",hashlib.sha256(old.read_bytes()).hexdigest())
     with old.open("rb") as source,args.terrain.open("rb") as target:
@@ -149,5 +190,6 @@ def verify_repaint(old):
 
 
 if __name__=="__main__":
+    if args.basin: verify_basin(args.basin)
     if args.wear_only: verify_repaint(args.wear_only)
     survey()

@@ -221,6 +221,30 @@ for name,ax,az,bx,bz,ford_link in world['crossings']:
         ford = np.maximum(ford,apron)
 height = mix(-.9+.81*ford,height,smooth(-1.5,1.76,margin))
 height = np.maximum(height, -.98).astype('f')
+# The central trough broadens between two mountains. Widening along the
+# river normal alone projects each sharp bend into a pointed cape. Instead
+# place two overlapping pools and a shallow bay inside the old flood line.
+# Only build out from the shore. Keep crossings, roads and old dry cells.
+left,right=np.searchsorted(axis,[-32.,32.])
+back,front=np.searchsorted(axis,[55.,124.])
+sl=np.s_[back:front,left:right]
+px,pz=x[:,sl[1]],z[sl[0],:]
+north_pool=np.hypot((px-4.4+.21*(pz-77.))*.79,pz-77.4)-8.7
+deep_pool=np.hypot((px+6.6+.24*(pz-86.))*.956,(pz-87.4)*1.07)-11.77
+south_bay=np.hypot((px-3.-.51*(pz-101.))*1.147,(pz-100.)*.673)-8.92
+banks=np.minimum(np.minimum(north_pool,deep_pool),south_bay)
+bars=.97*mid[sl]+1.83*low[sl]+.332*small[sl]+.147*grit[sl]
+riverbed=bank[sl]-2.77-.33*np.sin(.28*pz)-.18*small[sl]-.11*grit[sl]
+mudflat=np.minimum(banks+bars,riverbed-.65*np.abs(low[sl]))
+shore=margin[sl]
+deposit=.429+.159*mid[sl]+.143*low[sl]+.045*small[sl]+.023*grit[sl]
+bar=mix(-.93,deposit,smooth(-1.89,.88,mudflat))
+bar+=smooth(1.,11.,mudflat)*(.22+.194*mid[sl]+.57*low[sl])
+bar=np.minimum(bar,.49+.028*small[sl]+smooth(.3,-4.,shore)*.97)
+floor=height[sl]
+height[sl]=np.maximum(floor,bar)
+margin[sl]=np.maximum(shore,mudflat)
+del floor,bar,mudflat,deposit,shore,riverbed,bars,banks,north_pool,deep_pool,south_bay
 # Broad alluvial approaches. A crossing over a narrow stream must not end
 # in an abrupt rise into the ridgeline a couple of steps beyond either bank.
 for _,ax,az,bx,bz,ford_link in world['crossings']:
