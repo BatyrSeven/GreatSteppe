@@ -1,0 +1,43 @@
+Godot 4.7.2 source · 04ae2b2 + campaign UI verification runner
+tools/verify_valley.ps1
+Sovereignty: 433 checks, 0 failed
+Mandates: 5046 checks, 0 failed
+Embassy: 268 checks, 0 failed
+Clauses: 819 checks, 0 failed
+Clans: 157 checks, 0 failed
+Language: 2036 checks, 0 failed
+Settings: 1914 checks, 0 failed
+Saves: 424 checks, 0 failed
+Rivals: 194 checks, 0 failed
+Court: 487 checks, 0 failed
+World: 776 checks, 0 failed
+Frontier: 219 checks, 0 failed
+Unions: 71 checks, 0 failed
+Ranges: 424 checks, 0 failed
+Patrols: 165 checks, 0 failed
+Markets: 219 checks, 0 failed
+Provisions: 466 checks, 0 failed
+Occupation: 44 checks, 0 failed
+Councils: 478 checks, 0 failed
+Stories: 897 checks, 0 failed
+Ambitions: 632 checks, 0 failed
+ExitTest: 30 checks, 0 failed
+Shutdown complete menu
+Listening: 708 checks, 0 failed
+Workshop: 3545 checks, 0 failed
+Trade: 147 checks, 0 failed
+Treasury: 209 checks, 0 failed
+Economy: 1702 checks, 0 failed
+Valley checks 2876, failed 0
+tools/verify_valley.ps1 -View campaign -Resolution 1280x720
+61 frames in isolated profile, 2620 labels and buttons in 61 clean frames
+Campaign views: 384 checks, ok
+tools/verify_valley.ps1 -View campaign -Resolution 1920x1080
+61 frames in isolated profile, 2599 labels and buttons in 61 clean frames
+Campaign views: 384 checks, ok
+tools/verify_valley.ps1 -View campaign -Resolution 2560x1080
+61 frames in isolated profile, 2597 labels and buttons in 61 clean frames
+Campaign views: 384 checks, ok
+tools/verify_valley.ps1 -View campaign -Resolution 3840x2160
+61 frames in isolated profile, 2598 labels and buttons in 61 clean frames
+Campaign views: 384 checks, ok

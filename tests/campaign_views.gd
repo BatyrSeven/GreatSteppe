@@ -13,7 +13,7 @@ var profile: String
 var size: Vector2i
 var suffix: String
 var checks:=0
-var typography:=preload("res://tests/typography.gd").new()
+var typography: RefCounted
 var failed:=false
 var args:=OS.get_cmdline_user_args()
 
@@ -32,6 +32,9 @@ func run() -> void:
 	directory=OS.get_environment("GREAT_STEPPE_QA_DIR")
 	profile=OS.get_environment("GREAT_STEPPE_QA_PROFILE")
 	if not verify(directory!="" and profile!="" and profile!=directory,"Use an isolated profile"): return
+	if not verify(DirAccess.make_dir_recursive_absolute(profile)==OK,"Cannot create isolated profile"): return
+	var audit:=OS.get_environment("GREAT_STEPPE_QA_TYPE")
+	typography=load(audit if audit else "res://tests/typography.gd").new()
 	size=Vector2i(1280,720) if "--720" in args else Vector2i(2560,1080) if "--wide" in args else Vector2i(3840,2160) if "--4k" in args else Vector2i(960,560) if "--small" in args else Vector2i(1920,1080)
 	suffix="-%dx%d"%[size.x,size.y]
 	game=load("res://valley/valley.tscn").instantiate()
@@ -66,7 +69,7 @@ func shot(tag: String) -> void:
 	typography.inspect(game,tag)
 	var image:=root.get_texture().get_image()
 	verify(image.get_size()==size and image.save_png(directory.path_join("v980-"+tag+suffix+".png"))==OK,"Capture "+tag)
-	print("Image ",tag," ",image.get_size())
+	print(tag," ",image.get_size()," labels ",typography.inspected," time ",Time.get_ticks_msec())
 
 func key(code: Key) -> void:
 	for down in [true,false]:
