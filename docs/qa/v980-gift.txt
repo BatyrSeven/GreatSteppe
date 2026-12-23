@@ -1,0 +1,9 @@
+Godot 4.7.2 · --headless --script tests/embassy.gd
+Before · package 5d1e697
+ERROR: adding a gift cannot lose council approval for trade
+ERROR: approval survives reordered in-kind gifts for trade
+ERROR: adding a gift cannot lose council approval for pass
+ERROR: approval survives reordered in-kind gifts for pass
+Embassy: 501 checks, 4 failed
+After · source
+Embassy: 501 checks, 0 failed

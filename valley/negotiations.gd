@@ -217,14 +217,14 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 	out.factors.append(["Основа",50])
 	out.factors.append(["Отношение к вам",trust])
 	out.factors.append(["Нрав правителя",mood])
-	var gift:=true
+	var demands: Array[Dictionary]=[]
 	for row: Dictionary in d.rows:
 		var k: String=row.kind
 		var ours: bool=row.giver==d.a
 		var amount:=value(row)
 		var effect:=amount if ours else -amount
 		if T.shared(k): effect=-amount
-		if not ours or k not in T.GOODS: gift=false
+		if not ours or k not in T.GOODS: demands.append(row)
 		if p.owner(d.b)==d.b and T.occupied(m,d.b) and k in T.PEACE+["vassal","annex","abdicate","land"]: effect+=85
 		if k=="pasture":
 			effect-=6*row.term
@@ -251,14 +251,16 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 	if T.has(m,d.a,d.b,["marriage"]):
 		score+=10
 		out.factors.append(["Родство",10])
-	if d.rows.size()==1:
-		var k: String=first.kind
-		if (d.b==6 and k=="trade" and standing>=10) or (k=="pass" and d.b==6 and first.giver==6 and standing>=0) or (k=="defence" and d.b==6 and standing>=40) or (k=="oath" and d.b==10 and m.realm.clan.offers(m)) or (k=="annex" and d.b==6) or (k in T.PEACE and T.occupied(m,d.b)):
+	# Council approval covers one request, with or without the player's
+	# gifts. An additional concession from the other party needs a new price.
+	if demands.size()==1:
+		var request: Dictionary=demands[0]
+		var k: String=request.kind
+		if (d.b==6 and k=="trade" and standing>=10) or (k=="pass" and d.b==6 and request.giver==6 and standing>=0) or (k=="defence" and d.b==6 and standing>=40) or (k=="oath" and d.b==10 and m.realm.clan.offers(m)) or (k=="annex" and d.b==6) or (k in T.PEACE and T.occupied(m,d.b)):
 			out.factors.append(["Условия совета выполнены",100-score])
 			score=100
-		if k in ["oath","unify","land","annex","abdicate","vassal","patron","marriage","liberty"]: gift=false
 	out.firm=d.by==d.b and d.seal==out.signature
-	if out.firm or gift:
+	if out.firm or demands.is_empty():
 		out.factors.append(["Ответ собеседника" if out.firm else "Безвозмездный дар",100-score])
 		score=100
 	out.chance=clampi(score,0,100)

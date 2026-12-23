@@ -46,6 +46,22 @@ func play(d: Dictionary,firm:=true) -> Dictionary:
 	return result
 
 func basic() -> bool:
+	for k: String in ["trade","pass"]:
+		var offered:=N.draft(m,6,k,k=="trade")
+		expect(N.rate(m,offered).chance==100,"council already agrees to "+k)
+		offered.rows.append(T.make(m,"gold",100,6))
+		expect(N.rate(m,offered).chance==100 and not N.counter(m,offered),"adding a gift cannot lose council approval for "+k)
+		offered.rows.reverse()
+		offered.rows.append(T.make(m,"grain",100,6))
+		expect(N.rate(m,offered).chance==100,"approval survives reordered in-kind gifts for "+k)
+	var bundle:=N.draft(m,6,"trade")
+	bundle.rows.append(T.make(m,"gold",100,6))
+	bundle.rows.append(T.make(m,"defence",100,6))
+	var negotiated:=N.counter(m,bundle)
+	expect(N.rate(m,bundle).chance<100 and negotiated and N.rate(m,negotiated).firm,"an additional defensive pledge is a real concession")
+	var demand:=N.draft(m,6,"trade")
+	demand.rows.append(T.make(m,"gold",6,100))
+	expect(N.rate(m,demand).chance<100,"cash requested from a council is not a gift")
 	var a:=N.draft(m,6,"gold")
 	a.rows[0].amount=16
 	var start:=State.capture(m)

@@ -257,8 +257,8 @@ function Open-RealmGame {
 
 function Invoke-RealmExchange {
     param([switch] $Sign)
-    # Select Akkala on the connections map. Trade alone is acceptable to its
-    # council, so include a cash offer to exercise the negotiated price.
+    # Select Akkala and offer gold for trade and mutual defence. Trade alone
+    # is acceptable to the council. Defence requires a further concession.
     Send-CampaignKey 0x71 420
     Send-RealmClick 640 390
     Send-RealmClick 1060 645
@@ -267,6 +267,9 @@ function Invoke-RealmExchange {
     Send-RealmClick 828 651
     Send-RealmClick 900 378
     Send-RealmClick 380 223
+    Send-RealmClick 728 180
+    Send-RealmClick 828 651
+    Send-RealmClick 900 378
     Send-RealmClick 728 180
     Send-RealmClick 828 651
     Send-RealmClick 394 651
@@ -293,11 +296,14 @@ function Test-RealmExchange {
     $s=$agreed.body | ConvertFrom-Json -AsHashtable -Depth 100
     $treaties=@($s.politics.ledger|Where-Object {$_.kind -eq 'trade' -and $_.giver -eq 100 -and $_.taker -eq 6})
     $price=$a.centres.gold-$s.centres.gold
-    if ($treaties.Count -ne 1 -or !$s.accords.trade -or $price -le 8 -or $s.centres.city_treasury-$a.centres.city_treasury -ne $price) {
-        throw "Expected one trade deal at a negotiated price, observed $($treaties.Count) treaties, $price gold"
+    $defence=@($s.politics.ledger | Where-Object {$_.kind -eq 'defence' -and $_.giver -eq 100 -and $_.taker -eq 6})
+    if ($treaties.Count -ne 1 -or $defence.Count -ne 1 -or $treaties[0].deal -ne $defence[0].deal -or
+        !$s.accords.trade -or $price -le 8 -or $s.centres.city_treasury-$a.centres.city_treasury -ne $price) {
+        throw "Expected trade and defence at one price. Trade $($treaties.Count), defence $($defence.Count), gold $price"
     }
     $timeline[-1].price=$price
     $timeline[-1].treaty=$treaties[0].id
+    $timeline[-1].defence=$defence[0].id
     return $agreed
 }
 
