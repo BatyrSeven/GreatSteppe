@@ -349,10 +349,16 @@ func diplomacy() -> bool:
 	await shot("winter-term")
 	if not tap("AddTerm",meeting): return false
 	var chance: int=table.quote.chance
-	if not tap("Add0",meeting) or not tap("Group4",meeting) or not await scroll_tap("Term_protect",meeting) or not tap("AddTerm",meeting): return false
+	if not tap("Add0",meeting) or not tap("Group4",meeting) or not await scroll_tap("Term_protect",meeting): return false
+	var first_squad: int=table.edited.squad
+	if not tap("Next_squad",meeting) or not verify(table.edited.squad!=first_squad and sim.number(sim.forces[1])==200,"Choosing the guard is a preview"): return false
+	await shot("guard")
+	if not tap("AddTerm",meeting): return false
 	if not verify(table.quote.chance>chance and table.d.rows.size()==4,"Bridge guard improves the offer"): return false
 	if not tap("SkipSpeech",meeting): return false
 	await shot("winter-draft")
+	if not tap("Counter",meeting) or not tap("AdoptCounter",meeting) or not verify(table.d.rows[0].amount==8 and table.d.rows[3].term==2 and table.quote.firm,"Another season instead of another payment"): return false
+	await shot("winter-answer")
 	if not tap("InspectMap",meeting) or not tap("Pin12",meeting): return false
 	if not verify(not find(meeting,"EmbassyTab2") and not find(meeting,"EmbassyTab1"),"Draft protected while reading the map"): return false
 	if not tap("К переговорам",meeting): return false

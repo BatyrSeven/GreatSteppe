@@ -160,6 +160,34 @@ static func army(m: RefCounted,a: int) -> Array:
 					break
 	return result
 
+static func detachments(m: RefCounted,unit: int) -> Array:
+	if unit==0: return []
+	var rows: Array=m.forces.get(unit,{}).get("rows",[]) if unit>0 else m.stationed(-unit)
+	var choices: Array=[]
+	for row: Dictionary in rows:
+		if row.get("ready",0)<=m.season: choices.append(row.id)
+	# A visiting guard always leaves its own garrison under its own banner.
+	if unit>0 and choices.size()>1 and choices.size()==rows.size(): choices.append(0)
+	return choices
+
+static func contingent(m: RefCounted,term: Dictionary) -> Array:
+	var id: int=term.unit
+	if id==0: return []
+	var rows: Array=m.forces.get(id,{}).get("rows",[]) if id>0 else m.stationed(-id)
+	var selected: int=term.get("squad",0)
+	if selected: return P.Squads.chosen(rows,[selected],true)
+	return rows if id>0 else rows.slice(0,1)
+
+static func enlist(m: RefCounted,row: Dictionary) -> void:
+	var ids:=detachments(m,row.unit)
+	row.squad=ids.front() if ids else 0
+
+static func company_label(m: RefCounted,term: Dictionary) -> String:
+	var rows:=contingent(m,term)
+	if not rows: return "Отряд недоступен"
+	if rows.size()>1: return "Всё войско · %d бойцов"%P.Squads.amount(rows)
+	return "%s №%d · %d из %d"%["Всадники" if rows[0].mounted else "Пехота",rows[0].id,rows[0].size_now,rows[0].full]
+
 static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	var p: P=m.politics
 	var ids: Array=[]
@@ -174,7 +202,10 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	elif kind=="expel":
 		for id: int in league(m,a).get("members",[]):
 			if id!=a: ids.append(id)
-	elif kind in ["campaign","objective","convoy","protect","levy"]:
+	elif kind=="levy":
+		ids=[p.domains(b).front() if b in P.STATES and p.domains(b) else b]
+	elif kind=="protect": ids=[0]
+	elif kind in ["campaign","objective","convoy"]:
 		ids=[0,9,6]+World.CAPITALS+World.KIN
 	elif kind in ["claim","renounce"]: ids=m.court.candidates.duplicate()
 	elif kind=="end":
@@ -195,7 +226,9 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	var n: int={"gold":8,"dues":3,"reparations":12,"cattle":5,"famine":5,"restitution":5,"pasture":8000,"prisoner":10}.get(kind,1)
 	var ids:=next_id(m,a,b,kind)
 	var units:=army(m,a) if kind in SOLDIERS else []
-	return {"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
+	var row:={"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
+	if kind in SOLDIERS: enlist(m,row)
+	return row
 
 static func destination(m: RefCounted,row: Dictionary) -> String:
 	var s: int=row.site
@@ -236,7 +269,10 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if k=="pasture": parts.append("до %d голов"%row.amount)
 	var site:=destination(m,row)
 	if site: parts.append(site)
-	if row.unit>0: parts.append("войско №%d"%row.unit)
+	if k in SOLDIERS and row.has("squad"):
+		var tag: String="отряд №%d"%row.squad if row.squad else "войско №%d"%row.unit
+		parts.append(tag)
+	elif row.unit>0: parts.append("войско №%d"%row.unit)
 	if row.unit<0: parts.append("стадо Бозтау" if k=="pasture" else P.title(-row.unit))
 	if row.term:
 		parts.append(through(ends(m,row)-1))
@@ -414,6 +450,9 @@ static func legal_row(row: Variant) -> bool:
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
 	if row.kind=="tariff" and row.amount>3: return false
+	if row.kind in SOLDIERS:
+		if not row.get("squad",0) is int or row.get("squad",0)<0 or row.get("squad",0)>100000000: return false
+		if row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS): return false
 	if row.kind not in SOLDIERS and row.unit!=0 and not (row.kind=="pasture" and row.site==2 and row.giver==6 and row.unit==-10): return false
 	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
 	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS

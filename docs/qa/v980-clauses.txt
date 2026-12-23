@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Signed, saved and restored 68/68 · defence, coalition, military, invite, join_league, call, gold, dues, trade, cattle, grain, horses, gear, tariff, pass, mutual, pact, guarantee, peace, truce, all_peace, withdraw, reparations, prisoner, migration, pasture, famine, calves, respite, restitution, safe, oath, convoy, border, join_war, campaign, protect, levy, mercenary, objective, proxy, mediate, embargo, sever, land, vassal, autonomy, liberty, patron, support_exit, annex, unify, marriage, claim, renounce, abdicate, petition, powers, war, revoke, stop, end, leave, expel, dissolve, upgrade, vote_war, envoy
+Clauses: 819 checks, 0 failed

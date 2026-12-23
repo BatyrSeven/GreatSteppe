@@ -114,6 +114,14 @@ static func dispatch(m: RefCounted,row: Dictionary) -> void:
 	if row.giver==p.office:
 		var u: Dictionary=m.forces.get(row.unit,{})
 		if not u: return
+		var chosen:=T.contingent(m,row)
+		if not chosen: return
+		if chosen.size()<u.rows.size():
+			P.Squads.assign_rows(u,P.Squads.chosen(u.rows,[row.squad],false))
+			var id: int=m.deploy(u.p,chosen,false,u.share)
+			m.forces[id].source=u.source
+			if m.selected==u.id: m.marked.erase(row.squad)
+			u=m.forces[id]
 		row.serving=u.id
 		u.duty=row.id
 		var dest:=goal(m,row)
@@ -124,7 +132,7 @@ static func dispatch(m: RefCounted,row: Dictionary) -> void:
 	elif row.taker==p.office:
 		var seat: int=-row.unit
 		var troops: Array=m.stationed(seat)
-		for item: Dictionary in troops:
+		for item: Dictionary in T.contingent(m,row):
 			if item.get("ready",0)>m.season: continue
 			troops.erase(item)
 			var id: int=m.deploy(m.realm.place(seat),[item],false,0.)

@@ -100,10 +100,25 @@ func nomads() -> bool:
 	expect(N.check(m,d)!="","pass needed for winter")
 	d.rows.append(T.make(m,"migration",6,100))
 	d.rows.append(T.make(m,"gold",100,6))
+	var simple:=N.rate(m,d)
 	d.rows.append(T.make(m,"protect",100,6))
+	m.forces[1].share=.63
+	var named: int=m.forces[1].leader
+	var original:=m.total()
+	var q:=N.rate(m,d)
+	expect(q.chance>simple.chance and q.chance<100,"one guard increases the offer")
+	var longer:=N.counter(m,d)
+	expect(longer and longer.rows[3].term==2 and longer.rows[2].amount==8 and N.rate(m,longer).firm,"winter service instead of more gold")
+	expect(N.summary(m,d).contains("остаётся 100 бойцов"),"disclose guard left behind")
 	play(d)
 	expect(m.family_pass() and not m.passage and m.realm.can_graze(2),"wagon permission separate")
+	var id:=m.serial
+	var part: Dictionary=m.forces[id]
+	expect(m.total()==original and part.rows.size()==1 and part.rows[0].id==d.rows[3].squad and m.number(part)==100 and m.number(m.forces[1])==100,"only the agreed squad left")
+	expect(m.forces[1].leader==named and part.share==.63 and m.forces[1].share==.63 and part.source==m.forces[1].source,"split retains commander, supply and movement")
 	m.choose(1)
+	expect(not m.forces[1].has("duty") and not m.preview(Vector2(-6,6)).has("error"),"rest of army remains under command")
+	m.choose(id)
 	expect(m.preview(Vector2(-6,6)).has("error"),"guard cannot be reassigned")
 	expect(m.pack(),"pack")
 	m.choose(0)
@@ -111,7 +126,7 @@ func nomads() -> bool:
 	m.choose(1)
 	expect(not m.nav.allowed,"military border shut")
 	m.end_season()
-	expect(not m.forces[1].has("duty") and State.valid(State.capture(m)),"escort returns to command")
+	expect(not m.forces[id].has("duty") and m.forces[id].p.distance_to(Vector2(-5,0))<10. and State.valid(State.capture(m)),"escort reaches bridge and returns to command")
 	m.end_season()
 	expect(m.realm.grazing_until<0 and not m.realm.can_graze(2),"lease expires")
 	return true

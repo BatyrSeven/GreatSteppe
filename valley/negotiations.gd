@@ -55,6 +55,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
 		if k in T.SOLDIERS:
 			if row.unit not in T.army(m,a): return "Нужен доступный отряд"
+			if row.get("squad",0) not in T.detachments(m,row.unit): return "Состав войска изменился. Выберите отряд заново"
 			if row.unit in allocated: return "Этот отряд уже обещан"
 			allocated.append(row.unit)
 		if k=="land":
@@ -91,16 +92,18 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	var parts:=PackedStringArray()
 	for r: Dictionary in d.rows:
-		parts.append("%s/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit])
+		var part: String="%s/%d/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit,r.get("squad",0)]
+		if r.kind in T.SOLDIERS:
+			part+="/"+str(T.contingent(m,r))
+			if r.unit>0 and m.forces.has(r.unit):
+				var u: Dictionary=m.forces[r.unit]
+				part+="/"+str([u.p,u.horse,u.foot,u.share,u.leader])
+		parts.append(part)
 	parts.sort()
 	var conditions: Array=[d.a,d.b,d.threat,parts,m.season,p.serial,p.owners,p.coalitions,p.wars,m.court.ruler,
 		p.attitude(d.b,d.a),p.attitude(d.a,d.b),m.realm.authority,m.realm.livestock,m.realm.prisoners,m.forage,
 		m.accords.trade,m.accords.pass_until,m.accords.alliance_until,m.realm.owned,m.war]
 	for id: int in [d.a,d.b]: conditions.append([p.leader(m,id),p.gold(m,id),p.goods[id],T.army(m,id)])
-	for row: Dictionary in d.rows:
-		if row.unit>0 and m.forces.has(row.unit):
-			var u: Dictionary=m.forces[row.unit]
-			conditions.append([u.p,u.horse,u.foot,u.share])
 	return str(hash(conditions))
 
 static func value(row: Dictionary) -> int:
@@ -137,13 +140,17 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 		var amount:=value(row)
 		var effect:=amount if ours else -amount
 		if T.shared(k): effect=-amount
-		if not ours or T.shared(k): gift=false
+		if not ours or k not in T.GOODS: gift=false
 		if p.owner(d.b)==d.b and T.occupied(m,d.b) and k in T.PEACE+["vassal","annex","abdicate","land"]: effect+=85
 		if k=="pasture":
 			effect-=6*row.term
 			if m.forage[row.site]<mini(row.amount,6000): effect-=18
 		if k in ["pact","defence","coalition","military","guarantee"] and T.known_war(m,d.b): effect+=18
-		if k=="protect" and ours: effect+=16
+		if k=="protect" and ours:
+			var strength:=P.Squads.amount(T.contingent(m,row))
+			effect+=mini(21,floori(strength*.21))
+			if strength>=100 and row.term>=2 and d.b==6 and d.rows.any(func(t: Dictionary)->bool: return t.kind=="pasture" and t.site==2 and t.giver==6):
+				effect+=33
 		if k=="oath" and not ours: effect+=floori(m.realm.authority*.28)
 		if k=="claim": effect=6
 		if k=="trade": effect+=15
@@ -210,6 +217,9 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k=="pasture":
 			var index: int=row.site
 			lines.append("Корм на угодье %d · предел стада %d"%[m.forage[index],row.amount])
+		if k in T.SOLDIERS:
+			var remaining: int=(m.number(m.forces[row.unit]) if row.unit>0 else P.Squads.amount(m.stationed(-row.unit)))-P.Squads.amount(T.contingent(m,row))
+			lines.append(T.company_label(m,row)+" · остаётся %d бойцов"%remaining)
 		if k in ["annex","land","unify"]:
 			lines.append("Меняются владелец, подати и гарнизон. Войска переходят под новую власть.")
 		if k=="war":

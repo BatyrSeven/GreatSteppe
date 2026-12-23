@@ -470,7 +470,9 @@ func editor() -> void:
 			var troops: Array=m.stationed(-n)
 			head="Охрана · "+P.title(-n)+"   ·   %d"%M.Squads.amount(troops.slice(0,1))
 		else: head="Отряд недоступен"
-		choice_line("unit","Отряд",head,y,units)
+		choice_line("unit","Войско",head,y,units)
+		y+=63
+		choice_line("squad","На службу",T.company_label(m,edited),y,T.detachments(m,n))
 		y+=63
 	if edited.term:
 		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
@@ -528,6 +530,7 @@ func choice_line(key: String,meaning: String,value: String,y: int,available: Arr
 func select_value(key: String,step: int) -> void:
 	var choices: Array=values[key]
 	edited[key]=choices[posmod(choices.find(edited[key])+step,choices.size())]
+	if key=="unit": T.enlist(m,edited)
 	if edited.kind=="pasture" and edited.site==2: edited.term=mini(2,edited.term)
 	goto(EDIT)
 
@@ -620,6 +623,7 @@ func verification() -> void:
 	var label: String="Принять условия" if ticket.firm else "Отправить предложение"
 	if action: label="Подтвердить решение"
 	if ticket.vote: label="Вынести на голосование"
+	if d.threat: label="При отказе объявить войну"
 	var seal: Button=game.button(center,label,354,624,440,55,submit,"","war" if k in DANGER or d.threat else "gold")
 	seal.name="Sign"
 
