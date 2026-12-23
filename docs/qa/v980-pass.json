@@ -1,0 +1,82 @@
+{
+  "before_png": "986e8d656beb4fd9099275518f3f2188df39186f0323851996231a449a4f684b",
+  "commit": "3440762d5a6aa864ae9bf1b86320c6325a047b6b",
+  "previous_failure": "Missing river labels [6, 9, 11, 7, 8, 10, 0, 2]",
+  "previous_sha256": "3C754C6A1BA80998AE7D87FCD495FFD0BE8A5288EAE4B405421204AF634C11B2",
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "test": "tools/verify_valley.ps1 -View signs -Pack builds/GreatSteppe-Valley-9.8.exe -Resolution WIDTHxHEIGHT",
+  "views": [
+    {
+      "checks": 1154,
+      "images": {
+        "v970-campaign-720.png": "404716ba39fea90d0d65cb8e61ce967d0863308592505eec9468624d42b0728e",
+        "v970-city-gate-720.png": "7d1c1ececb4929ff3e41c7f90c9757d463ac1749f82761b7f81865db3889d1d8",
+        "v970-domains-720.png": "81b7d9431f586c32a6e3b8ed9115029c0734743cba0c33f06f044aecd52afb3b",
+        "v970-flanks-720.png": "adf3ea27047ce3577cd54875f224fd92e50ace1107d39da601ebcdd19b367840",
+        "v970-gathering-720.png": "9038cd176fe653fb381e6e64f6f861c03b08af25dad51e08d67d5eba28ddc051",
+        "v970-in-taraz-720.png": "749ade5278e2e21f5ec58db2d555b2d9c29d77346b6d9f18522ee672ded631de",
+        "v970-region-720.png": "feba7c1e906a4777206912abdbce544a38b7853a393673fe86f35fe187359515",
+        "v970-river-720.png": "3ea20e8066946a8a049b7f9485a25457b66af2d027f89c7729d39099a45cc4dc",
+        "v970-squadrons-720.png": "a627fb1583dbdf8c5d9ba0f78cf1f951557664dd8057799fdf6ccde0ace0cc75",
+        "v970-to-syganak-720.png": "397b23f9f2a9955f99287841d9915670123b52cc283a3438c9369ce88e2d9e7e"
+      },
+      "labels": 176,
+      "log": "v980-modes7-signs.txt",
+      "resolution": "1280x720"
+    },
+    {
+      "checks": 1153,
+      "images": {
+        "v970-campaign.png": "c9cc5a6b71cd01f5bc060b2ee08f5cd93f3058089c8a5293ab8f63bef5495b57",
+        "v970-city-gate.png": "c0f9bfb887f3cf57ec15b164155112e8e71d075e3058f6763afa054862d631fe",
+        "v970-domains.png": "7213fe7d6f1b7884c41279d7ad4cc3887bf104b73b50076aef9cc3d5e19d7dc2",
+        "v970-flanks.png": "2601f64635a1a6071626adf63dc5acf486112aff7af0387e43f251eb266eb882",
+        "v970-gathering.png": "a303bfb9a70714fb0ca9554d4118e2e422c1e687c0a51375d58573d78729c4e8",
+        "v970-in-taraz.png": "784584989f4351adffa4ff2374f1af162c1111dcb7ecc546b14218a059d4a091",
+        "v970-region.png": "0c331f7da0e1d0a87244c49199e131345fcc764203302578ccafe86d07a596cf",
+        "v970-river.png": "e465600a02b3f3e23d1d3cc5b1578beca6da21eb07b993a068daee65694eab57",
+        "v970-squadrons.png": "4431e3434304f074456e895bf9866023e588e3041d8624d90e55ce06610ecfd5",
+        "v970-to-syganak.png": "82f16d3cb5e95092b9b81bb663ce4def1d285c3da6b9161201b9d27f4455680b"
+      },
+      "labels": 176,
+      "log": "v980-signs7-1920x1080.txt",
+      "resolution": "1920x1080"
+    },
+    {
+      "checks": 1146,
+      "images": {
+        "v970-campaign-wide.png": "96610b44854d0bf03bae41decf37423c2ec6fbf0ab5197d1babc5d2cec00503b",
+        "v970-city-gate-wide.png": "28213f4c7a59e7eda587f410cac2ba2adf639ff8a7e39a10d2a7f3ef3c080dba",
+        "v970-domains-wide.png": "af16b331c2ddecbd1d6e13eec3f95616fed88190102104d0ac4ec60d64cf961f",
+        "v970-flanks-wide.png": "6dc060803bea5bf135b13e9fbaeabd6bfa0edf74890847a5ce8955fd312f2ffc",
+        "v970-gathering-wide.png": "f891c45748a8817236fe09b103241159d73ff6fbb4d247015ac0717ee40758b5",
+        "v970-in-taraz-wide.png": "dd3c539343455a6e1d4ff65ee7faf207dc62e7c4a61e5b03879c3d0e64de8707",
+        "v970-region-wide.png": "cbaac0b3fb0b9216421ca50ba8ebaa8c0edf94329dad2e768b8a692da4fd6d37",
+        "v970-river-wide.png": "d4533b156fca26d5f60750f9bb37784cfe3038a3ee7c44806cf5bbf903fc3fc7",
+        "v970-squadrons-wide.png": "07fefd27c8bc269716f81d9ff41ae1f5d3ff54cf2b322cac94047bd1e65d8de7",
+        "v970-to-syganak-wide.png": "c37bd4b6369a3a747676e0b089ec2019e7238abb4216b092ff36fe4389331eb3"
+      },
+      "labels": 176,
+      "log": "v980-signs7-2560x1080.txt",
+      "resolution": "2560x1080"
+    },
+    {
+      "checks": 1153,
+      "images": {
+        "v970-campaign-4k.png": "8cd02efe8c209ecfea67a8d934b494aa2d305ab20b8273df05aaab88c27a7e18",
+        "v970-city-gate-4k.png": "5220b7745dafa86a8ccb4dfcb0fddcbf668931ad8330e570bcc41441c77715cd",
+        "v970-domains-4k.png": "ff87db1d2021cebc8e48b4022d486377a3c3df20c451743ffd618411f7eaf549",
+        "v970-flanks-4k.png": "bf36db611e1a209903a489820f687203ad05f841ca75bc252748838ed863bd09",
+        "v970-gathering-4k.png": "d0ec8e430c9bfe785e9e926406b48cce5c95681f2e8a88564893ba49bb4a01cf",
+        "v970-in-taraz-4k.png": "b309bb4bc9abc9726fa426cd8a9a0d065c9e804a9521042d6cc77e5fe4c0472d",
+        "v970-region-4k.png": "29a0eabc2f00c63194f73059ce18d1a3736a77f7ae6129429d441b150276ce40",
+        "v970-river-4k.png": "89a282f944fb430a2863f146778d098f478b021ba05fe7727c9458daefcee37c",
+        "v970-squadrons-4k.png": "4e408899d60aaa50579fa69fee25de0aae3e7557a47a17fc9e37d0ce1f6dab7f",
+        "v970-to-syganak-4k.png": "2b62437985828262b7d7a3d0e8eddb052c48498f2bc699f1321a944c5603abb3"
+      },
+      "labels": 176,
+      "log": "v980-signs7-3840x2160.txt",
+      "resolution": "3840x2160"
+    }
+  ]
+}
