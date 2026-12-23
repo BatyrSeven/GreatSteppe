@@ -1,0 +1,638 @@
+extends RefCounted
+## Both figures stay at their seat through counteroffers and review. Only
+## submit() and a confirmed decline are allowed to call mutating rules.
+const M=preload("res://valley/march.gd")
+const P=M.Sovereignty
+const N=M.Negotiations
+const T=N.T
+const S=preload("res://valley/diplomatic_status.gd")
+const Faces=preload("res://valley/dignitaries.gd")
+const Banner=preload("res://valley/banner.gd")
+const CENTER=HORIZONTAL_ALIGNMENT_CENTER
+const RIGHT=HORIZONTAL_ALIGNMENT_RIGHT
+const HEADINGS:=["Предлагаем","Просим взамен","Общие условия","Решения"]
+const OWN:=0
+const WANT:=1
+const SHARED:=2
+const SOLO:=3
+const REQUIRES_PAIR:=["reparations","mercenary","autonomy","pasture"]
+const ENDINGS:={"signed":"Договор заключён","refused":"Предложение отклонено","declined":"Вы отказали",
+	"vote":"Вопрос передан на голосование","war":"Ультиматум отвергнут. Война","action":"Решение вступило в силу"}
+const DANGER:=["war","revoke","end","stop","leave","vote_war","dissolve","annex","expel","abdicate"]
+enum { DESK, GROUPS, EDIT, COMPARE, CONFIRM, RECEIPT, DECLINE }
+var owner: Control
+var game: Node
+var m: M
+var p: P:
+	get: return m.politics
+var panel: Panel
+var center: Control
+var d: Dictionary={}
+var incoming: Dictionary={}
+var quote: Dictionary={}
+var ticket: Dictionary={}
+var result: Dictionary={}
+var alternative: Dictionary={}
+var stage:=DESK
+var column:=0
+var group:=-1
+var item:=-1
+var edited: Dictionary={}
+var note:=""
+var quiet:=false
+var submitted:=false
+var values: Dictionary={}
+var finance: Label
+var receipt: Label
+var stamp: Button
+var response: Label
+var number: LineEdit
+var types: Dictionary={}
+
+func setup(parent: Control) -> void:
+	owner=parent
+	game=owner.game
+	m=owner.m
+
+func reset() -> void:
+	stage=DESK
+	d={}
+	incoming={}
+	quote={}
+	ticket={}
+	result={}
+	alternative={}
+	edited={}
+	submitted=false
+	item=-1
+	group=-1
+	column=0
+	quiet=false
+	note=""
+
+func begin(draft: Dictionary,received: bool) -> void:
+	reset()
+	d=draft.duplicate(true)
+	if received: incoming=d.duplicate(true)
+	if d.rows.size()==1 and T.solo(d.rows[0].kind):
+		ticket=N.review(m,d)
+		if not ticket.error: stage=CONFIRM
+
+func back() -> void:
+	match stage:
+		EDIT: goto(GROUPS if item<0 else DESK)
+		GROUPS,CONFIRM,COMPARE,DECLINE: goto(DESK)
+		_: owner.finish()
+
+func goto(where: int,message: String="") -> void:
+	stage=where
+	note=message
+	owner.render()
+
+func review() -> void:
+	ticket=N.review(m,d)
+	if ticket.error:
+		goto(DESK,ticket.error)
+		return
+	goto(CONFIRM)
+
+func submit() -> void:
+	if stage!=CONFIRM or submitted or not ticket.has("draft"): return
+	submitted=true
+	result=N.send(m,ticket)
+	if result.status in ["stale","invalid","duplicate"]:
+		submitted=false
+		ticket.clear()
+		goto(DESK,"Условия изменились. "+result.text)
+		return
+	if result.status=="counter":
+		submitted=false
+		alternative=result.draft
+		goto(COMPARE)
+		return
+	game.sounds.play("danger" if result.status in ["refused","war"] or d.rows[0].kind=="war" else "accord")
+	game.columns.refresh()
+	m.generation+=1
+	goto(RECEIPT)
+
+func decline() -> void:
+	if not incoming or stage!=DECLINE: return
+	N.dismiss(m,incoming)
+	result={"status":"declined","text":"Условия не вступили в силу. Письмо закрыто."}
+	if incoming.rows[0].kind=="levy" and p.local and d.b==p.state: result.text+="\nОтношение хана −5."
+	submitted=true
+	goto(RECEIPT)
+
+func compare() -> void:
+	alternative=N.counter(m,d)
+	if alternative: goto(COMPARE)
+	else: goto(DESK,"Стороны пока не нашли подходящий обмен.")
+
+func adopt() -> void:
+	d=alternative.duplicate(true)
+	alternative={}
+	ticket={}
+	goto(DESK,"Новые условия внесены в черновик. Проверьте их перед подписью.")
+
+func clear_seal() -> void:
+	d.by=d.a
+	d.seal=""
+	ticket={}
+
+func threat() -> void:
+	clear_seal()
+	d.threat=not d.threat
+	goto(DESK)
+
+func hush() -> void:
+	quiet=not quiet
+	owner.render()
+
+func draw(host: Panel) -> void:
+	panel=host
+	quote=N.rate(m,d) if stage!=RECEIPT else {}
+	var title: String=["Переговоры",HEADINGS[column],"Условия обмена","Встречное предложение","Проверка условий","Итог встречи","Отклонить предложение?"][stage]
+	game.label(panel,title,27,13,521,53,27,game.MILK,game.bold)
+	game.label(panel,m.date(),558,16,230,45,18,game.GOLD,game.strong,CENTER)
+	game.button(panel,"Реплики" if quiet else "Пропустить реплики",798,18,197,42,hush,"","flat","Скрыть или вернуть разговор, не меняя решения").name="SkipSpeech"
+	if stage!=RECEIPT:
+		game.button(panel,"Карта связей",1005,18,184,42,owner.show_links,"map","flat").name="InspectMap"
+	game.button(panel,"Назад" if stage!=RECEIPT else "Готово",1199,18,160,42,back,"","flat","Esc").name="TalkBack"
+	game.ornament(panel,24,79,1336)
+	leader(d.a,false)
+	leader(d.b,true)
+	center=Control.new()
+	game.place(center,panel,295,96,794,690)
+	match stage:
+		DESK: desk()
+		GROUPS: catalogue()
+		EDIT: editor()
+		COMPARE: comparison()
+		CONFIRM: verification()
+		RECEIPT: outcome()
+		DECLINE: refusal()
+
+func leader(id: int,right: bool) -> void:
+	var x:=1103 if right else 22
+	var nation:=p.owner(id)
+	var accent:=Color(P.NATIONS[nation].colour) if nation in P.STATES else Color("79512b")
+	var card: Panel=game.panel(panel,x,96,259,690,game.DEEP.lerp(accent,.16),game.LINE,6)
+	game.art(card,game.BADGE,18,106,223,223,Color(1.,.87,.57,.11))
+	Banner.flag(game,card,nation,205 if right else 13,6,40,66)
+	Faces.figure(game,card,id,10,12,239,449,right)
+	game.ornament(card,23,473,213)
+	game.label(card,p.leader(m,id),5,480,249,36,23,game.MILK,game.bold,CENTER)
+	game.label(card,P.rank_of(id)+"   ·   "+P.title(id),4,516,251,27,15,game.GOLD,game.strong,CENTER)
+	var comment: Panel=game.panel(card,11,555,237,123,Color("0a191be1"),game.DIM,5)
+	comment.visible=not quiet
+	var text: Label=game.label(comment,reply(right),9,5,219,114,16,game.TEXT,game.serif,CENTER)
+	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	text.name="Speech"
+
+func reply(right: bool) -> String:
+	if stage==RECEIPT:
+		match result.status:
+			"signed": return "Моя печать рядом с вашей. Пусть свидетели запомнят наш уговор." if right else "Пошлём гонцов. Пусть в стане знают, что мы обещали."
+			"declined","refused": return "Вернёмся к разговору в другой сезон." if right else "Сегодня мы не договорились. Дорога к нашему порогу открыта."
+			"war": return "Мои всадники уже в седле." if right else "Теперь спор решит войско."
+			"vote": return "У всех участников есть голос." if right else "Пусть каждый скажет своё слово."
+			_: return "Я услышал ваше решение." if right else "Пусть гонцы передадут мой приказ."
+	if stage==COMPARE: return "Я изменил условия. На такую сделку согласен." if right else "Дайте взглянуть, чего вы просите сверх нашего предложения."
+	if stage==CONFIRM:
+		if ticket.single: return "Говорите. Я передам ваше решение." if right else "Пусть всё будет сказано при свидетелях."
+		return "Перечтём договор при свидетелях." if right else "Сверим имена, плату и сроки."
+	if stage==DECLINE: return "Скажите прямо, могу ли я ждать помощи?" if right else "Не стану обещать того, что не смогу исполнить."
+	if incoming and quote.get("firm",false): return "Мои условия перед вами. Ответ нужен до конца сезона." if right else "Я прочёл ваше письмо. Обсудим детали."
+	if T.enemy(m,d.a,d.b): return "Мои люди помнят потери. Чем вы готовы заплатить за тишину?" if right else "Пока мы говорим, пусть копья останутся у входа."
+	if d.threat: return "Угроза дорого обойдётся нам обоим." if right else "Примите условия, иначе я двину войско."
+	for row: Dictionary in d.rows:
+		if row.kind=="pasture":
+			if right and d.rows.any(func(term: Dictionary)->bool: return term.kind=="protect" and term.giver==d.a):
+				return "С вашими всадниками у моста будет спокойнее. Обсудим срок их службы."
+			return "За траву вы заплатите. А кто сбережёт наши обозы у переправы?" if right else "До морозов нужно перевести семьи. Договоримся о зимовке."
+		if row.kind in T.BONDS: return "Я должен знать, когда ваши люди придут на помощь." if right else "Если придёт чужое войско, встретим его вместе."
+		if row.kind=="trade": return "Нам нужны безопасный путь и надёжная охрана караванов." if right else "Пустим купцов на наши рынки. Торг принесёт прибыль обоим."
+	if right:
+		if d.b==p.state: return "Ты пришёл от своих людей. О чём они просят хана?"
+		if p.attitude(d.b,d.a)<0: return "Я помню наши разногласия. Говорите, я выслушаю."
+		if P.tribe(d.b): return "Чем будет жить мой род, если я приму эти условия?"
+		if d.b==6: return "Я отвечаю за ворота и рынок Аккалы. Что вы предлагаете?"
+		return "Добро пожаловать. Посмотрим, что мы можем сделать друг для друга."
+	return "Я говорю за своих людей. Давайте договоримся о том, что нужно обеим сторонам."
+
+func text(host: Control,word: String,x: int,y: int,w: int,h: int,fs: int,ink: Color,strong:=false,align:=HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label: Label=game.label(host,word,x,y,w,h,fs,ink,game.strong if strong else game.sans,align)
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+func slot(row: Dictionary) -> int:
+	if T.solo(row.kind): return SOLO
+	if T.shared(row.kind): return SHARED
+	return OWN if row.giver==d.a else WANT
+
+func rate_label(q: Dictionary) -> String:
+	if q.error: return "Нужны условия" if d.rows.is_empty() else "Проверьте обмен"
+	if q.vote: return "Голосование"
+	if q.single: return "Ваше решение"
+	if q.firm: return "Готов подписать"
+	return "Согласие   %d %%"%q.chance
+
+func factors(q: Dictionary) -> String:
+	if q.error: return q.error
+	var lines:=PackedStringArray(["Шанс принятия всех условий сразу"])
+	for reason: Array in q.factors:
+		lines.append(reason[0]+"   %+d"%reason[1])
+	if q.firm: lines.append("Ответ до конца сезона")
+	if q.single: return "Согласия второй стороны не требуется"
+	if q.vote: return vote_hint(d.rows[0])
+	lines.append("Встречное предложение не считается согласием.")
+	return "\n".join(lines)
+
+func vote_hint(row: Dictionary) -> String:
+	var g:=T.league(m,row.taker if row.kind=="join_league" else row.giver)
+	if not g: return "Состав союза изменился."
+	var lines:=PackedStringArray(["Для решения нужно %d из %d голосов."%[floori(g.members.size()*.5)+1,g.members.size()]])
+	for id: int in g.members:
+		var yes: bool=id==row.giver or (row.kind=="join_league" and id==row.taker) or (p.attitude(id,row.giver)>=0 and (row.kind!="expel" or id!=row.site))
+		lines.append(P.title(id)+"   ·   "+("за" if yes else "против"))
+	return "\n".join(lines)
+
+func desk() -> void:
+	var attitude:=p.attitude(d.b,d.a)
+	var judgement: String="Отношение к вам   %+d"%attitude if T.contacts(m,d.b) else "Нет посольства"
+	var relation: Label=text(center,judgement,4,0,311,37,18,game.GREEN if attitude>=0 else game.RED,true)
+	relation.tooltip_text=p.history(m,d.b,d.a)
+	relation.mouse_filter=Control.MOUSE_FILTER_STOP
+	relation.focus_mode=Control.FOCUS_ALL
+	var solitary: bool=not d.rows.is_empty() and T.solo(d.rows[0].kind)
+	var is_vote: bool=not d.rows.is_empty() and d.rows[0].kind in T.JOINT
+	if incoming and not d.rows.is_empty():
+		game.button(center,"Отклонить письмо",561,0,232,41,goto.bind(DECLINE),"","war").name="DeclineLetter"
+	elif not d.rows and options(SOLO):
+		game.button(center,"Односторонние решения",535,0,258,41,pick.bind(SOLO),"","flat","Война, отзыв разрешения и выход из соглашений").name="Unilateral"
+	elif not solitary and not is_vote and not T.availability(m,"war",d.a,d.b):
+		game.button(center,"Снять ультиматум" if d.threat else "Ультиматум",580,0,214,41,threat,"war","war" if d.threat else "flat","При отказе начнётся война").name="Threat"
+	for i in 3:
+		var x:=403 if i==WANT else 0
+		var y:=302 if i==SHARED else 53
+		var width:=794 if i==SHARED else 391
+		var height:=137 if i==SHARED else 237
+		var block: Panel=game.panel(center,x,y,width,height,game.DARK,game.LINE,6)
+		var heading: String=HEADINGS[i] if not solitary or i!=SHARED else "Ваше решение"
+		game.label(block,heading,13,4,width-68,43,19,game.MILK,game.bold)
+		if not solitary and not is_vote and d.rows.size()<N.MAX_LINES and options(i):
+			var plus: Button=game.button(block,"Добавить",width-144,6,136,36,pick.bind(i),"plus","active",heading)
+			plus.name="Add%d"%i
+		var box: VBoxContainer=game.scroll_box(block,7,51,width-14,height-57)
+		for idx in d.rows.size():
+			var row: Dictionary=d.rows[idx]
+			if slot(row)!=i and not (slot(row)==SOLO and i==SHARED): continue
+			var label:=T.describe(m,row)
+			var height_hint:=maxi(52,ceili(game.strong.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x/(width-86.))*23+14)
+			var b: Button=game.button(box,"",0,0,0,0,edit.bind(idx),"","flat",T.KINDS[row.kind][2]+"\n"+label+"\nИзменить или убрать")
+			b.name="DraftRow%d"%idx
+			b.custom_minimum_size=Vector2(width-42,height_hint)
+			text(b,label,9,1,width-82,height_hint-2,16,game.TEXT,true)
+			game.icon(b,"book",width-71,floori(height_hint*.5)-9,18)
+		if box.get_child_count()==0:
+			var empty: Label=game.label(box,"Обязательства обеих сторон" if i==SHARED else "Условий пока нет",0,0,20,45,16,game.MUTED,game.sans,CENTER)
+			empty.custom_minimum_size.y=48.
+	game.ornament(center,4,453,786)
+	decision_band(d,quote)
+	var can_talk: bool=not quote.error and not quote.single and not quote.vote and not d.threat and quote.chance<100
+	if can_talk:
+		game.button(center,"Что вас устроит?",0,626,255,56,compare,"dip","active","Узнать цену согласия. Предложение ещё не отправлено.").name="Counter"
+	elif incoming and not quote.firm:
+		game.button(center,"Вернуть письмо",0,626,250,56,restore_letter,"book","flat")
+	elif not d.rows:
+		game.button(center,"Найти партнёра",0,626,250,56,owner.tab.bind(owner.PARTNERS),"","flat")
+	if d.rows:
+		game.button(center,"Очистить",274,626,129,56,empty_draft,"","flat")
+	var go: Button=game.button(center,"Проверить условия",422,626,372,56,review,"next","gold",quote.error,not quote.error.is_empty())
+	go.name="Review"
+
+func restore_letter() -> void:
+	d=incoming.duplicate(true)
+	goto(DESK)
+
+func empty_draft() -> void:
+	d=N.draft(m,d.b)
+	goto(DESK)
+
+func decision_band(offer: Dictionary,q: Dictionary) -> void:
+	stamp=game.button(center,rate_label(q),0,469,246,53,reasoning,"","active" if not q.error else "flat",factors(q))
+	stamp.name="Consent"
+	stamp.add_theme_font_size_override("font_size",19)
+	var info: String=note if note else N.objection(m,offer,q)
+	if q.firm and not note: info="Условия предложил собеседник. Ответ до конца сезона."
+	elif q.vote and not q.error: info=vote_hint(offer.rows[0]).get_slice("\n",0)+" Нажмите «Голосование» для разбора."
+	response=text(center,info,260,463,531,66,16,game.RED if q.error and d.rows or d.threat else game.TEXT,true)
+	finance=text(center,balance(offer),1,534,791,79,16,game.GOLD,false,CENTER)
+
+func reasoning() -> void:
+	var cover: Panel=game.panel(panel,0,0,1384,808,Color("061515ca"))
+	var box: Panel=game.panel(cover,350,100,684,605,game.DEEP,game.GOLD,6)
+	game.label(box,rate_label(quote),22,13,640,49,24,game.GOLD,game.bold,CENTER)
+	game.ornament(box,21,72,642)
+	var lines: VBoxContainer=game.scroll_box(box,30,92,629,420)
+	for line: String in factors(quote).split("\n"):
+		owner.wrapped(lines,line,580,31,17,game.TEXT)
+	game.button(box,"Вернуться",201,529,282,50,owner.render,"","active","Esc").grab_focus()
+	owner.explained=true
+
+func balance(offer: Dictionary) -> String:
+	var coins:={offer.a:0,offer.b:0}
+	var due:={offer.a:0,offer.b:0}
+	var forage:=""
+	for row: Dictionary in offer.rows:
+		if row.kind in N.CASH:
+			coins[row.giver]-=row.amount
+			coins[row.taker]+=row.amount
+			if row.kind=="dues" and row.term>1:
+				due[row.giver]-=row.amount
+				due[row.taker]+=row.amount
+		if row.kind=="pasture" and row.site>=0:
+			var size:=10 if row.unit==-10 else T.source(m,row.taker)
+			var herd: int=m.realm.livestock.get(size,0)
+			for another: Dictionary in offer.rows:
+				if another.kind in T.LIVESTOCK: herd+=another.amount*100*(1 if another.taker==row.taker else -1)
+			var stock: int=m.forage[row.site]
+			var load:=herd
+			if row.site==2 and row.unit!=-10 and m.realm.clan.winter_until>m.season: load+=m.realm.livestock[10]
+			if row.site==2 and row.unit==-10 and m.realm.grazing_until>m.season: load+=m.realm.livestock[9]
+			var short:=false
+			for i in row.term:
+				if stock<load: short=true
+				stock=M.Economy.next_stock(stock,load,M.Economy.CAPACITY[row.site],m.season+i)
+			forage="\nКорм %d   ·   нагрузка %d   ·   %s"%[m.forage[row.site],load,"корма не хватит" if short else "запаса хватит"]
+	var parts:=PackedStringArray()
+	for id: int in [offer.a,offer.b]:
+		var initial:=p.gold(m,id)
+		var line: String=P.title(id)+"   "+game.num(initial)
+		if coins[id]: line+=" → "+game.num(initial+coins[id])
+		if due[id]: line+="   (%+d за сезон)"%due[id]
+		parts.append(line)
+	return "Казна   ·   "+"      /      ".join(parts)+forage
+
+func options(which: int) -> Dictionary:
+	var found: Dictionary={}
+	for k: String in T.KINDS:
+		var direction: String=T.KINDS[k][5]
+		if direction=="both" and which!=SHARED: continue
+		if direction=="solo" and which!=SOLO: continue
+		if direction=="either" and which not in [OWN,WANT]: continue
+		if direction=="one" and which!=(WANT if k=="call" else OWN): continue
+		if d.rows and (k in T.JOINT or T.solo(k)): continue
+		if d.rows.any(func(r: Dictionary) -> bool: return r.kind==k and k not in ["land","prisoner"]): continue
+		if N.EXCLUSIVE.any(func(items: Array) -> bool: return k in items and d.rows.any(func(r: Dictionary) -> bool: return r.kind in items)): continue
+		var giver: int=d.b if which==WANT else d.a
+		var taker: int=d.a if which==WANT else d.b
+		if T.availability(m,k,giver,taker): continue
+		if k in N.CASH and p.gold(m,giver)<=0: continue
+		var index: int=T.KINDS[k][0]
+		if not found.has(index): found[index]=[]
+		found[index].append(k)
+	return found
+
+func pick(which: int) -> void:
+	column=which
+	group=-1
+	goto(GROUPS)
+
+func set_group(index: int) -> void:
+	group=index
+	goto(GROUPS)
+
+func catalogue() -> void:
+	types=options(column)
+	game.label(center,HEADINGS[column],0,0,600,44,24,game.MILK,game.bold)
+	game.button(center,"К черновику",592,0,202,44,back,"","flat")
+	if group not in types and types: group=types.keys()[0]
+	var i:=0
+	for id: int in types:
+		var b: Button=game.button(center,T.Groups[id],0,62+59*i,216,51,set_group.bind(id),"","active" if group==id else "flat")
+		b.name="Group%d"%id
+		i+=1
+	var list: VBoxContainer=game.scroll_box(center,229,62,565,606)
+	for k: String in types.get(group,[]):
+		var row: Button=game.button(list,"",0,0,0,0,add.bind(k),"","flat",T.KINDS[k][2])
+		row.name="Term_"+k
+		var desc: String=T.KINDS[k][2]
+		var h:=86 if game.sans.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x<965 else 110
+		row.custom_minimum_size=Vector2(510,h)
+		var name:=T.label(k)
+		if k=="pass": name="Запросить проход" if column==WANT else "Разрешить проход"
+		if k in ["pass","migration","dues","pasture","mutual","respite"] and T.has(m,d.a,d.b,[k]): name="Продлить   ·   "+name
+		game.label(row,name,14,4,495,32,18,game.RED if k in DANGER else game.GOLD,game.strong)
+		text(row,desc,14,36,501,h-38,16,game.TEXT)
+	if not types:
+		text(center,"Доступных условий нет.",230,62,525,72,18,game.MUTED)
+	if column==SOLO: text(center,"Эти решения требуют отдельного подтверждения.",3,500,203,127,17,game.GOLD)
+
+func add(kind: String) -> void:
+	var giver: int=d.b if column==WANT else d.a
+	edited=T.make(m,kind,giver,d.a if column==WANT else d.b)
+	if kind in N.CASH: edited.amount=mini(edited.amount,p.gold(m,giver))
+	if kind in T.LIVESTOCK: edited.amount=mini(edited.amount,floori(m.realm.livestock[T.source(m,giver)]/100.))
+	if kind=="prisoner": edited.amount=mini(edited.amount,m.realm.prisoners if giver==p.office else p.goods[giver].prisoner)
+	item=-1
+	goto(EDIT)
+
+func edit(index: int) -> void:
+	item=index
+	edited=d.rows[index].duplicate(true)
+	column=slot(edited)
+	goto(EDIT)
+
+func editor() -> void:
+	var k: String=edited.kind
+	game.label(center,T.label(k),0,1,771,47,25,game.MILK,game.bold)
+	var who:=P.title(edited.giver)+" → "+P.title(edited.taker) if not T.shared(k) else "Обе стороны"
+	game.label(center,who,0,54,790,33,18,game.GOLD,game.strong)
+	text(center,T.KINDS[k][2],0,97,780,65,18,game.TEXT)
+	var y:=176
+	var ids:=T.next_id(m,edited.giver,edited.taker,k)
+	values.clear()
+	if edited.site>=0 and ids:
+		var term: String="Угодье" if k in ["pasture","border"] else ("Сторона" if k in T.THIRD else "Цель")
+		choice_line("site",term,T.destination(m,edited),y,ids)
+		y+=63
+	if k in T.SOLDIERS:
+		var units:=T.army(m,edited.giver)
+		var n: int=edited.unit
+		var head: String
+		if n>0 and n in m.forces:
+			var u: Dictionary=m.forces[n]
+			head="%s   ·   %d бойцов"%[m.leaders.leading(u).name,m.number(u)]
+		elif n<0:
+			var troops: Array=m.stationed(-n)
+			head="Охрана · "+P.title(-n)+"   ·   %d"%M.Squads.amount(troops.slice(0,1))
+		else: head="Отряд недоступен"
+		choice_line("unit","Отряд",head,y,units)
+		y+=63
+	if edited.term:
+		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
+		var expiry:=T.through(T.ends(m,edited)-1)
+		choice_line("term","Сезонов",str(edited.term)+"    ·    "+expiry,y,periods)
+		y+=63
+	if k in T.GOODS or k=="pasture":
+		var what: String="Предел стада" if k=="pasture" else ("Сотни голов" if k in T.LIVESTOCK or k=="calves" else ("Золото за сезон" if k=="dues" else "Количество"))
+		game.label(center,what,2,y,198,50,18,game.TEXT,game.strong)
+		var step:=100 if k=="pasture" else 1
+		game.button(center,"−"+str(step*10),203,y,92,49,adjust.bind(-step*10),"","flat").name="MinusTen"
+		game.button(center,"",302,y,54,49,adjust.bind(-step),"minus","flat").name="MinusOne"
+		number=LineEdit.new()
+		number.name="Amount"
+		number.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		number.max_length=6
+		number.text=str(edited.amount)
+		number.add_theme_font_override("font",game.strong)
+		number.add_theme_font_size_override("font_size",20)
+		number.add_theme_stylebox_override("normal",game.box(game.DEEP,game.GOLD,5,6))
+		number.add_theme_color_override("font_color",game.MILK)
+		game.place(number,center,365,y,250,49)
+		number.text_changed.connect(amount_text)
+		game.button(center,"",623,y,54,49,adjust.bind(step),"plus","flat").name="PlusOne"
+		game.button(center,"+"+str(step*10),685,y,98,49,adjust.bind(step*10),"","flat").name="PlusTen"
+		y+=63
+	var preview:=tentative()
+	var q:=N.rate(m,preview)
+	game.ornament(center,4,453,786)
+	decision_band(preview,q)
+	stamp.pressed.disconnect(reasoning)
+	stamp.pressed.connect(editor_factors)
+	if item>=0: game.button(center,"Убрать условие",0,625,203,54,remove_item,"","war").name="Remove"
+	game.button(center,"Назад",214,625,182,54,back,"","flat")
+	var done: Button=game.button(center,"Сохранить" if item>=0 else "В черновик",409,625,384,54,save,"","gold")
+	done.name="AddTerm"
+	update_editor()
+
+func editor_factors() -> void:
+	quote=N.rate(m,tentative())
+	reasoning()
+
+func choice_line(key: String,meaning: String,value: String,y: int,available: Array) -> void:
+	values[key]=available
+	game.label(center,meaning,0,y,202,49,18,game.TEXT,game.strong)
+	var bar: Panel=game.panel(center,203,y,580,49,game.DARK,game.LINE,4)
+	game.label(bar,value,65,2,452,44,18,game.MILK,game.strong,CENTER)
+	if available.size()>1:
+		game.button(bar,"−",1,1,61,47,select_value.bind(key,-1),"","flat").name="Prev_"+key
+		game.button(bar,"+",518,1,61,47,select_value.bind(key,1),"","flat").name="Next_"+key
+
+func select_value(key: String,step: int) -> void:
+	var choices: Array=values[key]
+	edited[key]=choices[posmod(choices.find(edited[key])+step,choices.size())]
+	if edited.kind=="pasture" and edited.site==2: edited.term=mini(2,edited.term)
+	goto(EDIT)
+
+func adjust(delta: int) -> void:
+	edited.amount=clampi(edited.amount+delta,1,999999)
+	number.text=str(edited.amount)
+	update_editor()
+
+func amount_text(value: String) -> void:
+	edited.amount=value.to_int() if value.is_valid_int() and value.to_int()>0 else 0
+	update_editor()
+
+func tentative() -> Dictionary:
+	var trial:=d.duplicate(true)
+	trial.by=trial.a
+	trial.seal=""
+	if item>=0: trial.rows[item]=edited.duplicate(true)
+	else: trial.rows.append(edited.duplicate(true))
+	return trial
+
+func update_editor() -> void:
+	var trial:=tentative()
+	var q:=N.rate(m,trial)
+	if not edited.amount: q.error="Введите положительное целое число."
+	stamp.text=rate_label(q)
+	stamp.tooltip_text=factors(q)
+	response.text=N.objection(m,trial,q)
+	finance.text=balance(trial)
+	# Some rows (e.g. winter pasture plus family passage) only become
+	# admissible together. Allow an incomplete draft, never a bad signature.
+	var button: Button=center.get_node("AddTerm")
+	button.disabled=not T.legal_row(edited)
+	if button.disabled: button.tooltip_text=q.error
+
+func remove_item() -> void:
+	d.rows.remove_at(item)
+	clear_seal()
+	item=-1
+	goto(DESK)
+
+func save() -> void:
+	if not T.legal_row(edited): return
+	d=tentative()
+	item=-1
+	goto(DESK)
+
+func comparison() -> void:
+	game.label(center,"Изменения выделены золотом",2,3,789,42,22,game.MILK,game.bold,CENTER)
+	for i in 2:
+		var x:=i*403
+		var card: Panel=game.panel(center,x,61,390,432,game.DARK,game.LINE,5)
+		game.label(card,["Ваши условия","Условия собеседника"][i],4,9,382,36,19,game.MILK,game.strong,CENTER)
+		game.ornament(card,13,57,364)
+		var list: VBoxContainer=game.scroll_box(card,13,70,364,351)
+		var other: Dictionary=alternative if i==0 else d
+		var rows: Array=d.rows if i==0 else alternative.rows
+		for row: Dictionary in rows:
+			var changed: bool=not row in other.rows
+			var prefix: String=HEADINGS[slot(row)]
+			var line:=prefix+"   ·   "+T.describe(m,row)
+			owner.wrapped(list,line,331,64,17,game.GOLD if changed else game.MUTED)
+	text(center,balance(alternative)+"\nСогласие нужно подтвердить отдельно.",0,498,788,110,17,game.GOLD,true,CENTER)
+	game.button(center,"Оставить свои условия",0,621,325,54,back,"","flat").name="KeepDraft"
+	game.button(center,"Принять в черновик",337,621,455,54,adopt,"","gold").name="AdoptCounter"
+
+func verification() -> void:
+	var k: String=d.rows[0].kind
+	var action: bool=ticket.single
+	game.label(center,"Обе стороны" if not action else "Ваше решение",0,3,520,44,22,game.MILK,game.bold)
+	var rating:=game.label(center,rate_label(ticket),458,3,333,44,18,game.GOLD,game.strong,RIGHT) as Label
+	rating.mouse_filter=Control.MOUSE_FILTER_STOP
+	rating.tooltip_text=factors(ticket)
+	var body: Panel=game.panel(center,0,56,794,424,game.DARK,game.LINE,6)
+	var list: VBoxContainer=game.scroll_box(body,17,12,757,399)
+	for line: String in ticket.text.split("\n"):
+		owner.wrapped(list,line,718,40,18,game.MILK)
+	if ticket.vote: owner.wrapped(list,vote_hint(d.rows[0]),716,57,16,game.GOLD)
+	for row: Dictionary in d.rows:
+		var effect: String=T.KINDS[row.kind][2]
+		if row.kind=="end": continue
+		owner.wrapped(list,effect,716,42,16,game.MUTED)
+	text(center,balance(d),0,481,791,82,16,game.GOLD,true,CENTER)
+	var warning: String="При срыве обязательств пострадает доверие. Условия вступят в силу вместе."
+	if action: warning="Это решение вступит в силу сразу. Согласие соседа не требуется."
+	if ticket.vote: warning="Решение вступит в силу после одобрения большинством."
+	if d.threat: warning="Ультиматум ухудшит отношение. При отказе начнётся война."
+	text(center,warning,1,560,793,51,16,game.RED if action or d.threat else game.MUTED,false,CENTER)
+	game.button(center,"Назад",0,624,159,55,back,"","flat","Esc").grab_focus()
+	game.button(center,"Отменить",169,624,173,55,owner.finish,"","flat").name="CancelReview"
+	var label: String="Принять условия" if ticket.firm else "Отправить предложение"
+	if action: label="Подтвердить решение"
+	if ticket.vote: label="Вынести на голосование"
+	var seal: Button=game.button(center,label,354,624,440,55,submit,"","war" if k in DANGER or d.threat else "gold")
+	seal.name="Sign"
+
+func refusal() -> void:
+	text(center,"Договор не вступит в силу. Письмо закроется.",0,124,794,64,21,game.TEXT,true,CENTER)
+	if incoming.rows[0].kind=="levy" and p.local and d.b==p.state:
+		text(center,"Отказ в подкреплении   ·   отношение хана −5",0,214,794,48,19,game.RED,true,CENTER)
+	game.button(center,"Назад",0,540,321,56,back,"","flat").grab_focus()
+	game.button(center,"Отклонить",334,540,459,56,decline,"","war").name="ConfirmDecline"
+
+func outcome() -> void:
+	var good: bool=result.status in ["signed","action","vote"]
+	var headline: String=ENDINGS[result.status]
+	game.art(center,game.BADGE,347,4,100,100)
+	text(center,headline,1,108,792,70,26,game.GREEN if good else game.RED,true,CENTER)
+	game.ornament(center,28,182,738)
+	var list: VBoxContainer=game.scroll_box(center,32,199,737,344)
+	for line: String in result.text.split("\n"):
+		owner.wrapped(list,line,696,44,18,game.MILK)
+	game.button(center,"Летопись",0,615,295,55,owner.finish.bind(true),"book","flat").name="ReadRecord"
+	game.button(center,"К договору на карте" if result.status=="signed" else "К карте связей",311,615,482,55,owner.finish,"map","gold").name="ViewDeal"

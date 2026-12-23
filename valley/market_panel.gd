@@ -165,7 +165,7 @@ func choose_guard() -> void:
 func show_raider(id: int) -> void:
 	if menu.previous or id<0: return
 	menu.close()
-	if id==March.Homes.CITY: game.diplomacy.open()
+	if id==March.Homes.CITY: game.foreign_affairs(id)
 	else: game.land_window.open(id)
 
 func actions(host: Panel,leg: Dictionary) -> void:

@@ -73,9 +73,16 @@ func render() -> void:
 		washes.append(Vector4(c.r,c.g,c.b,.87 if chosen else .65))
 		var b: Button=pins[id]
 		# Keep clustered courts at the Shu ford separately reachable.
-		var at: Vector2=place_pin(point,b.size,used)
+		var icons:=String(seals[id]).split(",",false)
+		var wide:=0.
+		for mark: String in icons: wide+=32. if mark.right(1) in ["←","→","↔"] else 19.
+		var footprint:=b.size
+		if diplomatic:
+			footprint.x=maxf(footprint.x+11.,wide+4.)
+			footprint.y+=26. if wide>0. else 10.
+		var at: Vector2=place_pin(point,footprint,used)
 		b.position=(at-b.size*.5).round()
-		used.append(b.get_rect().grow(2.))
+		used.append(Rect2(at-footprint*.5,footprint).grow(2.))
 		var edge: Color=game.MILK if chosen or id==focus else game.DEEP
 		var pad: float=3. if chosen else 1.
 		var ring: Panel=game.panel(b,-pad,-pad,b.size.x+pad*2.,b.size.y+pad*2.,c,edge,25)
@@ -84,10 +91,15 @@ func render() -> void:
 		if id in P.STATES: Faces.face(game,b,id,3,3,d-6.)
 		else:
 			game.art(b,Crests.plates[Crests.landmark(id)],3,3,d-6,d-6)
-		if not seals[id].is_empty():
-			var tag: Panel=game.panel(b,d-11,d-17,23,20,game.DEEP,c,5)
+		if icons:
+			var tag: Panel=game.panel(b,roundf((d-wide)*.5)-1,d-6,wide+2,20,game.DEEP,c,5)
 			tag.mouse_filter=MOUSE_FILTER_IGNORE
-			game.label(tag,seals[id],0,-1,23,21,14,game.MILK,game.strong,CENTER)
+			var x:=2
+			for mark: String in icons:
+				var arrow:=mark.right(1) if mark.right(1) in ["←","→","↔"] else ""
+				game.icon(tag,mark.trim_suffix(arrow),x,2,16,game.MILK)
+				if arrow: tag.draw.connect(draw_direction.bind(tag,x+16,arrow))
+				x+=32 if arrow else 19
 		if id in active:
 			b.mouse_entered.connect(accent.bind(b,true))
 			b.mouse_exited.connect(accent.bind(b,false))
@@ -116,6 +128,13 @@ func render() -> void:
 	plate.material.set_shader_parameter("points",points)
 	plate.material.set_shader_parameter("washes",washes)
 	plate.material.set_shader_parameter("seats",positions.size())
+
+func draw_direction(tag: Panel,x: int,arrow: String) -> void:
+	tag.draw_line(Vector2(x+1,10),Vector2(x+13,10),game.GOLD,1.7,true)
+	for signum in [-1,1]:
+		if (signum<0 and arrow=="→") or (signum>0 and arrow=="←"): continue
+		var end:=Vector2(x+7+6*signum,10)
+		for dy in [-4,4]: tag.draw_line(end,end+Vector2(-4*signum,dy),game.GOLD,1.7,true)
 
 func accent(b: Button,hover: bool) -> void:
 	b.modulate=Color(1.26,1.22,1.15) if hover else Color.WHITE

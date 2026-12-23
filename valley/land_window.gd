@@ -39,9 +39,20 @@ func setup(root: Node,state: March) -> void:
 		material_map.set_shader_parameter(key,game.field.land.get_shader_parameter(key))
 	hide()
 
-func open(site: int=-1) -> void:
+func open_unions(zone: int) -> void:
+	if sim.politics.local: return
+	open(-1,true)
+	if visible: regions.display(zone)
+
+func open(site: int=-1,internal:=false) -> void:
 	if sim.encounter or sim.ending or sim.realm.defeated or sim.court.pending or game.hidden_ui: return
 	if game.orders.warning or game.orders.open_book or game.help.visible or game.session.visible: return
+	if sim.politics.active and not internal:
+		if site<0: game.foreign_affairs(-1,4)
+		else:
+			if site in World.info: site=World.info[site].seat
+			game.foreign_affairs(site)
+		return
 	if game.diplomacy.visible: game.diplomacy.close()
 	if game.budget_window.visible or game.court_window.visible or game.command_window.visible: return
 	game.orders.cancel_aim()
@@ -65,6 +76,7 @@ func open(site: int=-1) -> void:
 			active=id
 			break
 	show()
+	if internal: return
 	if active==Frontier.Unions.danger(sim): regions.display(World.info[active].zone)
 	else: pick(active)
 
@@ -96,6 +108,10 @@ func find_patrol() -> void:
 	game.orders.choose(u.id,true)
 
 func pick(site: int) -> void:
+	if sim.politics.active:
+		close()
+		game.foreign_affairs(site)
+		return
 	active=site
 	councils=false
 	pending=""
@@ -104,6 +120,10 @@ func pick(site: int) -> void:
 	layout()
 
 func change_page() -> void:
+	if sim.politics.active:
+		close()
+		game.foreign_affairs(-1,4)
+		return
 	if councils: pick(active)
 	else: regions.display(World.info[active].zone if active in World.KIN else regions.zone)
 

@@ -364,7 +364,7 @@ func family_pass() -> bool:
 
 func sync_access() -> void:
 	passage=accords.active(season) and not war and not realm.owned
-	if (not passage or war) and not realm.owned: Migration.fold_winter(self)
+	if ((not passage and not family_pass()) or war) and not realm.owned: Migration.fold_winter(self)
 	var open:=passage or war or realm.owned
 	if nav.allowed==open: return
 	nav.access(open)

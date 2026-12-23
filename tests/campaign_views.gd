@@ -13,6 +13,7 @@ var profile: String
 var size: Vector2i
 var suffix: String
 var checks:=0
+var typography:=preload("res://tests/typography.gd").new()
 var failed:=false
 var args:=OS.get_cmdline_user_args()
 
@@ -47,7 +48,10 @@ func run() -> void:
 	await process_frame
 	if not verify(menu.visible and menu.front,"Title not visible"): return
 	if not await compare_roles(): return
-	if not await map_and_office(): return
+	if not "--talk" in args and not await map_and_office(): return
+	if not await diplomacy(): return
+	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
+	verify(typography.problems==0,"Unreadable UI")
 	print("Campaign views: %d checks, %s"%[checks,"failed" if failed else "ok"])
 	quit(1 if failed else 0)
 
@@ -55,6 +59,7 @@ func shot(tag: String) -> void:
 	if "--no-shots" in args: return
 	await process_frame
 	await RenderingServer.frame_post_draw
+	typography.inspect(game,tag)
 	var image:=root.get_texture().get_image()
 	verify(image.get_size()==size and image.save_png(directory.path_join("v980-"+tag+suffix+".png"))==OK,"Capture "+tag)
 	print("Image ",tag," ",image.get_size())
@@ -88,6 +93,18 @@ func tap(id: String,host: Node=null) -> bool:
 	if not verify(b!=null and not b.disabled,"Missing or inactive button "+id): return false
 	click(b.get_global_rect().get_center())
 	return true
+
+func scroll_tap(id: String,host: Node) -> bool:
+	await process_frame
+	await process_frame
+	var button:=find(host,id)
+	if not verify(button!=null,"List is missing "+id): return false
+	var scroll:=button.get_parent()
+	while scroll and not scroll is ScrollContainer: scroll=scroll.get_parent()
+	if scroll:
+		scroll.ensure_control_visible(button)
+		await process_frame
+	return tap(id,host)
 
 func compare_roles() -> bool:
 	var old:=sim.realm
@@ -164,9 +181,119 @@ func map_and_office() -> bool:
 	if not verify(sim.season==1,"Explicit Enter completes one season"): return false
 	key(KEY_ENTER)
 	if not verify(sim.season==1,"No delayed repeat"): return false
+	if not await correspondence(): return false
 	if not tap("Завершить сезон"): return false
 	for i in 60:
 		if game.turn_show.visible: key(KEY_SPACE)
 		if sim.season>1: break
 		await process_frame
 	return verify(sim.season==2,"Season button advances once")
+
+func correspondence() -> bool:
+	var p:=sim.politics
+	var score:=p.attitude(p.state,p.office)
+	if not verify(p.inbox.size()>0,"First summons from the khan"): return false
+	key(KEY_F2)
+	var meeting: Control=game.diplomacy.gathering
+	if not tap("EmbassyTab2",meeting): return false
+	await shot("mail")
+	if not await scroll_tap("Letter101",meeting): return false
+	var table: RefCounted=meeting.session
+	if not verify(table.quote.firm and table.d.rows[0].kind=="levy","Existing offer from our ruler"): return false
+	await shot("letter")
+	if not await scroll_tap("DraftRow1",meeting) or not tap("PlusOne",meeting) or not tap("AddTerm",meeting): return false
+	if not verify(not table.quote.firm and table.d.rows[1].amount==9,"An edit revokes an earlier guarantee"): return false
+	if not tap("DeclineLetter",meeting) or not verify(p.attitude(p.state,p.office)==score,"Decline needs confirmation"): return false
+	if not tap("ConfirmDecline",meeting) or not verify(p.attitude(p.state,p.office)==score-5 and table.result.status=="declined","Refusal has a price"): return false
+	if not tap("ReadRecord",meeting): return false
+	await shot("history")
+	key(KEY_F2)
+	return true
+
+func diplomacy() -> bool:
+	menu.begin(100,100)
+	game.guide.stop()
+	key(KEY_Q)
+	var selected:=sim.selected
+	game.map_tools.choose(3)
+	await process_frame
+	var camera: Vector2=game.view.goal
+	key(KEY_F2)
+	var meeting: Control=game.diplomacy.gathering
+	if not verify(game.diplomacy.visible and is_instance_valid(meeting) and meeting.actor==sim.politics.state and meeting.towards,"F2 focuses our court"): return false
+	await shot("f2")
+	click(meeting.search.get_global_rect().get_center())
+	for c: String in "беКзАт":
+		var ev:=InputEventKey.new()
+		ev.unicode=c.unicode_at(0)
+		ev.pressed=true
+		root.push_input(ev,true)
+	await process_frame
+	if not verify(meeting.address.get_child_count()==1 and find(meeting,"Address6")!=null,"Search by mixed-case leader name "+str([meeting.query,meeting.search.text,meeting.address.get_child_count()])): return false
+	key(KEY_ENTER)
+	if not verify(meeting.actor==6,"Enter opens the search result"): return false
+	if not tap("К моей державе",meeting) or not tap("EmbassyTab1",meeting) or not tap("Need1",meeting): return false
+	await shot("partners")
+	if not await scroll_tap("Candidate6",meeting): return false
+	var first: RefCounted=meeting.session
+	var reserve:=sim.realm.gold
+	if not tap("Counter",meeting) or not verify(first.stage==first.COMPARE,"Ask about acceptable price"): return false
+	await shot("counter")
+	if not tap("AdoptCounter",meeting) or not verify(first.quote.firm and first.stage==first.DESK and sim.realm.gold==reserve,"Counteroffer needs its own confirmation"): return false
+	if not tap("Review",meeting) or not tap("CancelReview",meeting): return false
+	if not verify(sim.realm.gold==reserve,"Discard revised offer"): return false
+	if not tap("Pin6",meeting) or not verify(meeting.actor==6 and not meeting.towards,"Select Akqala"): return false
+	if not verify(meeting.chart.pins[12].tooltip_text.contains("Аккала → Тараз"),"Third party relationship"): return false
+	if not tap("Towards",meeting) or not verify(meeting.chart.pins[12].tooltip_text.contains("Тараз → Аккала"),"Reverse influence"): return false
+	await shot("akh")
+	if not tap("Reasons",meeting): return false
+	await shot("causes")
+	key(KEY_ESCAPE)
+	if not verify(not meeting.explained,"Close reasons"): return false
+	var cash:=sim.realm.gold
+	var rep: int=sim.politics.attitude(6,100)
+	if not tap("Talk",meeting): return false
+	var table: RefCounted=meeting.session
+	if not verify(meeting.page==meeting.TALK and table.d.a==100 and table.d.b==6,"The issuing office never changes"): return false
+	await shot("audience")
+	if not tap("SkipSpeech",meeting) or not verify(table.quiet and not table.d.rows,"Skip is not acceptance"): return false
+	if not tap("Add0",meeting) or not tap("Group1",meeting) or not await scroll_tap("Term_gold",meeting): return false
+	if not tap("AddTerm",meeting) or not verify(table.d.rows[0].amount==8,"Eight gold "+str(table.d.rows)): return false
+	if not tap("Add1",meeting) or not tap("Group3",meeting) or not await scroll_tap("Term_migration",meeting): return false
+	if not tap("AddTerm",meeting): return false
+	if not tap("Add1",meeting) or not tap("Group3",meeting) or not await scroll_tap("Term_pasture",meeting): return false
+	await shot("winter-term")
+	if not tap("AddTerm",meeting): return false
+	var chance: int=table.quote.chance
+	if not tap("Add0",meeting) or not tap("Group4",meeting) or not await scroll_tap("Term_protect",meeting) or not tap("AddTerm",meeting): return false
+	if not verify(table.quote.chance>chance and table.d.rows.size()==4,"Bridge guard improves the offer"): return false
+	if not tap("SkipSpeech",meeting): return false
+	await shot("winter-draft")
+	if not tap("InspectMap",meeting) or not tap("Pin12",meeting): return false
+	if not verify(not find(meeting,"EmbassyTab2") and not find(meeting,"EmbassyTab1"),"Draft protected while reading the map"): return false
+	if not tap("К переговорам",meeting): return false
+	if not verify(table.d.rows.size()==4 and table.d.b==6,"Round trip preserves draft"): return false
+	if not tap("Review",meeting): return false
+	await shot("review")
+	if not tap("CancelReview",meeting): return false
+	if not verify(sim.realm.gold==cash and sim.politics.attitude(6,100)==rep and not sim.forces[1].has("duty"),"Cancel leaves the world unchanged"): return false
+	key(KEY_F2)
+	if not verify(not game.diplomacy.visible and game.theme_layer==3 and sim.selected==selected and camera==game.view.goal,"Restore camera, selection and layer"): return false
+	key(KEY_F6)
+	meeting=game.diplomacy.gathering
+	if not verify(meeting.mine and meeting.page==meeting.MAP,"F6 shares the diplomacy desk"): return false
+	key(KEY_F2)
+	game.foreign_affairs(6)
+	meeting=game.diplomacy.gathering
+	if not tap("Talk",meeting) or not tap("Add2",meeting) or not tap("Group1",meeting) or not await scroll_tap("Term_trade",meeting) or not tap("AddTerm",meeting): return false
+	if not verify(not sim.accords.trade,"No premature agreement"): return false
+	if not tap("Review",meeting) or not tap("Sign",meeting): return false
+	var finished: RefCounted=meeting.session
+	if not verify(sim.accords.trade and finished.result.status=="signed","Accept Akkala trade"): return false
+	await shot("signed")
+	if not tap("ViewDeal",meeting) or not verify(meeting.pin==100 and meeting.actor==6,"New contract appears on map"): return false
+	await shot("contract")
+	if not tap("Filter2",meeting) or not verify(find(meeting,"Address100")!=null,"Trade filter includes the new partner"): return false
+	if not tap("Filter4",meeting) or not verify(find(meeting,"Address100")==null,"A trade treaty is not tribute"): return false
+	key(KEY_F2)
+	return verify(sim.accords.trade and game.theme_layer==3,"Contract persists after closing")

@@ -8,7 +8,7 @@ var mesh:=Routes.new()
 static func needs_exit(m: RefCounted) -> bool:
 	var r: RefCounted=m.realm
 	var c: Clan=r.clan
-	return not r.owned and (not m.passage or m.war) and (m.nav.terrain[Routes.cell(c.p)]&Routes.FOREIGN)!=0
+	return not r.owned and (not (m.passage or m.family_pass()) or m.war) and (m.nav.terrain[Routes.cell(c.p)]&Routes.FOREIGN)!=0
 
 static func lease_error(m: RefCounted,cash_change:=0) -> String:
 	if m.realm.owned: return ""
@@ -27,7 +27,7 @@ static func lease(m: RefCounted) -> void:
 
 func prepare(m: RefCounted) -> void:
 	var r: RefCounted=m.realm
-	mesh.allowed=(m.passage and not m.war) or r.owned or needs_exit(m)
+	mesh.allowed=((m.passage or m.family_pass()) and not m.war) or r.owned or needs_exit(m)
 	mesh.camp_at(r.camp,not r.packed and not r.lost_camp,r.camp.distance_to(r.START)<.01)
 
 func order(m: RefCounted,index: int,automatic:=false,cash_change:=0) -> Dictionary:
@@ -40,7 +40,9 @@ func order(m: RefCounted,index: int,automatic:=false,cash_change:=0) -> Dictiona
 	if c.motion_turn==m.season or c.share<.001: return {"error":"Обоз исчерпал ход"}
 	var target: Vector2=Clan.PITCHES[index]
 	if c.zone==index: return {"error":"Род уже на этой стоянке"}
-	if index==2 and not r.owned and (not m.passage or m.war): return {"error":"Сначала откройте проход"}
+	if index==2 and not r.owned and (not (m.passage or m.family_pass()) or m.war): return {"error":"Сначала откройте проход"}
+	if index==2 and m.politics.active and not r.owned and c.winter_until<=m.season:
+		return {"error":"Согласуйте зимовку Бозтау с Аккалой"}
 	if needs_exit(m) and index==2: return {"error":"Нет права прохода"}
 	prepare(m)
 	for z in range(int(target.y)-3,int(target.y)+4):

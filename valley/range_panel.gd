@@ -50,7 +50,7 @@ func reveal(i: int) -> void:
 
 func negotiate(id: int) -> void:
 	menu.close()
-	if id==Homes.CITY: game.diplomacy.open()
+	if id==Homes.CITY: game.foreign_affairs(id)
 	else: game.land_window.open(id)
 
 func cost(i: int) -> String:

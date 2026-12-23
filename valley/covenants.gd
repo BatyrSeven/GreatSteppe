@@ -160,7 +160,9 @@ static func finish(m: RefCounted,row: Dictionary,reason: String) -> void:
 	if other==6:
 		if k=="defence": m.accords.alliance_until=-1
 		if (k=="pass" and a==6) or k=="mutual": m.accords.pass_until=-1
-		if k=="pasture" and a==6: m.end_lease()
+		if k=="pasture" and a==6:
+			if row.unit==-10: m.Migration.fold_winter(m)
+			else: m.end_lease()
 		m.sync_access()
 	if k=="pasture" and row.site>=3 and b==p.office:
 		var site: int=H.Grazing.owners[row.site]
@@ -277,6 +279,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 	var pair_rows:=T.contracts(m,a,b)
 	var previous: int=m.season
 	for past: Dictionary in pair_rows:
+		if k=="pasture" and (past.unit!=row.unit or past.site!=row.site): continue
 		if past.kind==k and (T.shared(k) or past.giver==a) and k in ["pass","migration","mutual","dues","tariff","pasture","respite"]:
 			previous=maxi(previous,past.until)
 			past.end=m.season
@@ -336,7 +339,8 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 		"pasture":
 			if b==p.office:
 				var landlord: int=H.Grazing.owners[row.site]
-				if row.site==2: m.realm.grazing_until=row.until
+				if row.site==2 and row.unit==-10: m.realm.clan.winter_until=row.until
+				elif row.site==2: m.realm.grazing_until=row.until
 				elif landlord in F.SEATS and not m.realm.controls(landlord):
 					var seat: Dictionary=m.realm.lands.seats[landlord]
 					seat.known=true

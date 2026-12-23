@@ -30,6 +30,8 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	var sums: Dictionary={}
 	var kinds: Array=[]
 	var safe_until:=maxi(m.accords.pass_until,m.accords.alliance_until)
+	for permit: Dictionary in T.contracts(m,p.office,6,["migration"]):
+		if permit.giver==6: safe_until=maxi(safe_until,permit.until)
 	var pasture_due:=-1
 	var allocated: Array=[]
 	var lands: Array=[]
@@ -47,7 +49,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if k in kinds and k not in ["land","prisoner"]: return "Одинаковые условия объедините в одну строку"
 		for family: Array in EXCLUSIVE:
 			if k in family and family.any(func(key: String)->bool: return key in kinds): return "Эти условия исключают друг друга"
-		var why:=T.availability(m,k,a,b)
+		var why:=T.availability(m,k,a,b,row.unit if k=="pasture" else 0)
 		if why: return T.label(k)+" · "+why
 		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
@@ -68,14 +70,14 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			var available: int=m.realm.prisoners if k=="prisoner" and a==p.office else p.goods[a][k]
 			if not consume(sums,k+str(a),row.amount,available): return "Нет обещанного запаса"
 		if k=="pasture":
-			var site:=T.source(m,b)
+			var site:=10 if row.unit==-10 else T.source(m,b)
 			if site<0 or m.realm.livestock[site]>row.amount: return "Лимит договора меньше стада"
-			if row.site==2 and b==p.office and not m.realm.owned: pasture_due=m.season+row.term
+			if row.site==2 and b==p.office and not m.realm.owned: pasture_due=T.ends(m,row)
 		if (k in ["pass","migration"] and a==6) or (k in ["mutual","defence"] and 6 in [a,b]):
-			safe_until=maxi(safe_until,m.season+row.term)
+			safe_until=maxi(safe_until,T.ends(m,row))
 		kinds.append(k)
 	if pasture_due>safe_until and m.accords.status!=m.Treaties.VASSAL:
-		if not T.has(m,d.a,6,["migration"]): return "Добавьте проход для семей на весь срок зимовки"
+		return "Добавьте проход для семей на весь срок зимовки"
 	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
 	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
 	if "mercenary" in kinds and "gold" not in kinds: return "Укажите аванс золотом"
@@ -275,6 +277,8 @@ static func objection(m: RefCounted,d: Dictionary,q: Dictionary) -> String:
 	for row: Dictionary in d.rows:
 		if row.kind=="pasture" and row.giver==d.b:
 			if m.forage[row.site]<mini(row.amount,6000): return "На этом лугу мало корма."
+			if d.rows.any(func(i: Dictionary)->bool: return i.kind=="protect" and i.giver==d.a):
+				return "Охрану учли. Продлите службу или предложите больше золота."
 			return "Предложите охрану переправы или прибавьте золота."
 		if row.kind in T.BONDS: return "Правителя беспокоит цена будущей войны."
 	return "Запрошено больше, чем готовы уступить. Измените обмен."

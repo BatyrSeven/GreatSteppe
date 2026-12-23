@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,political,war,aid,commerce,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -114,6 +114,27 @@ func nomads() -> bool:
 	expect(not m.forces[1].has("duty") and State.valid(State.capture(m)),"escort returns to command")
 	m.end_season()
 	expect(m.realm.grazing_until<0 and not m.realm.can_graze(2),"lease expires")
+	return true
+
+func second_herd() -> bool:
+	play(N.draft(m,10,"oath",false))
+	var draft:=N.draft(m,6,"pasture",false)
+	draft.rows[0].unit=-10
+	var pass_families:=T.make(m,"migration",6,100)
+	pass_families.term=1
+	draft.rows.append(pass_families)
+	draft.rows.append(T.make(m,"gold",100,6))
+	expect(not N.check(m,draft).is_empty(),"short crossing permission")
+	pass_families.term=4
+	var budget:=m.realm.gold
+	play(draft)
+	expect(m.realm.clan.winter_until==2 and m.realm.grazing_until==-1 and not m.passage,"permission reserved for Boztau")
+	expect(m.realm.gold==budget-8 and m.family_pass(),"one winter payment")
+	var s:=State.capture(m)
+	expect(State.restore(m,s) and m.realm.clan.winter_until==2,"save separate right")
+	expect(m.migration.set_out(m,2),"use family crossing "+m.message)
+	expect(m.realm.gold==budget-8 and not m.realm.rent_paid,"do not pay a second time")
+	expect(State.valid(State.capture(m)),"save winter route")
 	return true
 
 func political() -> bool:

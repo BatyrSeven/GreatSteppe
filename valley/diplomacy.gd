@@ -24,6 +24,8 @@ var pending:=""
 var confirming:=false
 var peace_choice:=-1
 var saved: Dictionary={}
+const Audience=preload("res://valley/audience.gd")
+var gathering: Audience
 var anchors: Array[Vector2]=[]
 
 func setup(root: Node,state: March) -> void:
@@ -35,12 +37,45 @@ func setup(root: Node,state: March) -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hide()
 
-func open_actor(actor: int=-1,_category: int=-1,_letters:=false) -> void:
-	open()
-	if actor==10: choose(TRIBE)
-	if actor==6: choose(CITY)
+func open_actor(actor: int=-1,category: int=-1,letters:=false) -> void:
+	if not sim.politics.active:
+		open()
+		if actor==10: choose(TRIBE)
+		if actor==6: choose(CITY)
+		return
+	if visible and is_instance_valid(gathering):
+		if category==4: gathering.holdings()
+		elif actor in March.Sovereignty.ACTORS: gathering.select_actor(actor)
+		return
+	if sim.encounter or sim.realm.defeated or game.help.visible or game.orders.open_book or game.orders.warning or sim.ending: return
+	if game.land_window.visible or game.session.visible or game.budget_window.visible or game.court_window.visible: return
+	game.orders.cancel_aim()
+	game.columns.finish()
+	game.view.drag=0
+	game.view.velocity=Vector2.ZERO
+	var cam: Camera3D=game.view
+	saved={"goal":cam.goal,"zoom":cam.zoom_goal,"tilt":cam.tilt_goal,"yaw":cam.yaw_goal,"theme":game.theme_layer,
+		"bearing":cam.bearing,"view_tilt":cam.tilt,"scale":cam.scale_height,"focus":cam.focus,"atlas":game.atlas,
+		"attention":get_viewport().gui_get_focus_owner()}
+	game.hud.hide()
+	game.map_text.hide()
+	game.orders.hide()
+	game.field.land.set_shader_parameter("show_march",false)
+	for node in get_children():
+		remove_child(node)
+		node.queue_free()
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	show()
+	gathering=Audience.new()
+	add_child(gathering)
+	gathering.setup(self,actor,category,letters)
+	queue_redraw()
+	game.sounds.play("page")
 
 func open() -> void:
+	if sim.politics.active:
+		open_actor()
+		return
 	if sim.encounter or sim.realm.defeated or visible or game.help.visible or game.orders.open_book or game.orders.warning: return
 	game.orders.cancel_aim()
 	game.view.drag=0
@@ -67,6 +102,18 @@ func open() -> void:
 func close() -> void:
 	if not visible: return
 	hide()
+	if is_instance_valid(gathering):
+		remove_child(gathering)
+		gathering.queue_free()
+		gathering=null
+		game.theme_layer=saved.theme
+		game.atlas=saved.atlas
+		game.view.focus=saved.focus
+		game.view.bearing=saved.bearing
+		game.view.tilt=saved.view_tilt
+		game.view.scale_height=saved.scale
+		game.view.aim()
+		mouse_filter=Control.MOUSE_FILTER_IGNORE
 	if sim.realm.packed and game.map_text.selected==March.Homes.CAMP and sim.selected<0:
 		game.map_text.selected=-1
 		sim.choose(0)
@@ -82,18 +129,27 @@ func close() -> void:
 	game.columns.refresh()
 	game.sync()
 	game.show_detail()
+	if is_instance_valid(saved.get("attention")) and saved.attention.is_visible_in_tree() and not saved.attention.is_queued_for_deletion(): saved.attention.grab_focus()
+	if sim.court.pending: game.court_window.open()
 	confirming=false
 	peace_choice=-1
 	pending=""
 	embassy=false
 
 func back() -> void:
+	if is_instance_valid(gathering):
+		if gathering.explained: gathering.render()
+		else: gathering.back()
+		return
 	if selection==TRIBE and council.tab=="lease": council.select_ground(2)
 	elif selection==TRIBE and council.tab: choose(TRIBE)
 	elif confirming or peace_choice>=0 or pending or embassy: choose(CITY)
 	else: close()
 
 func choose(id: int) -> void:
+	if is_instance_valid(gathering):
+		gathering.select_actor(sim.politics.state if id==KHAN else SITES[id])
+		return
 	council.reset()
 	selection=id
 	confirming=false
@@ -235,6 +291,9 @@ func banner(host: Control,id: int,x: float,y: float,width: float) -> Button:
 
 func layout() -> void:
 	if not visible: return
+	if is_instance_valid(gathering):
+		gathering.render()
+		return
 	for node in get_children():
 		remove_child(node)
 		node.queue_free()
@@ -365,7 +424,7 @@ func war_terms() -> void:
 		game.button(panel,title,17,533+56*i,355,45,terms.bind(i),"","active" if i==Pact.ANNEX else "flat","Сначала займите Аккалу" if locked else "Посмотреть условия договора",locked)
 
 func _process(_dt: float) -> void:
-	if visible: place_chips()
+	if visible and not is_instance_valid(gathering): place_chips()
 
 func place_chips() -> void:
 	var offsets:=[Vector2(-161,93),Vector2(35,-110),Vector2(-198,-162)]
@@ -384,6 +443,7 @@ func place_chips() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if is_instance_valid(gathering): return
 	if selection==TRIBE and council.tab=="move" and council.focus>=0:
 		var goal: Vector2=March.Homes.Clan.PITCHES[council.focus]
 		var target: Vector2=game.view.unproject_position(Vector3(goal.x,game.field.altitude(goal.x,goal.y),goal.y))
@@ -411,6 +471,7 @@ func _draw() -> void:
 		if i==selection: draw_arc(p,15.,0,TAU,48,col,2.,true)
 
 func pick(pos: Vector2) -> void:
+	if is_instance_valid(gathering): return
 	if confirming or peace_choice>=0 or pending: return
 	for i in anchors.size():
 		if chips[i].visible and anchors[i].distance_to(pos)<=25.:

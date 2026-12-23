@@ -704,6 +704,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync_camera()
 
 func _input(event: InputEvent) -> void:
+	if diplomacy.visible and get_viewport().gui_get_focus_owner() is LineEdit and event is InputEventKey:
+		if event.keycode==KEY_ESCAPE and event.pressed:
+			get_viewport().gui_release_focus()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed and event.double_click and orders.end_turn.is_visible_in_tree() and orders.end_turn.get_global_rect().has_point(event.position):
 		get_viewport().set_input_as_handled()
 		return

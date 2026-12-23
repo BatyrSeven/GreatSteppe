@@ -134,7 +134,7 @@ func display(host: Panel,site: int) -> void:
 		else: y=armies(host,site,y)
 		var location: String=World.info[site].land if site in World.CAPITALS else World.REGIONS[World.info[site].zone]
 		game.label(host,location+"   ·   "+sim.chief_at(site).name,16,y,328,31,16,game.MUTED)
-		game.button(host,"Совет земель   ·   F6",15,y+38,329,42,game.land_window.open.bind(site),"dip","active")
+		game.button(host,"Дипломатия" if sim.politics.active else "Совет земель   ·   F6",15,y+38,329,42,game.land_window.open.bind(site),"dip","active")
 		host.size.y=y+94
 		return
 	match page if mine else TROOPS:
@@ -149,13 +149,13 @@ func display(host: Panel,site: int) -> void:
 			var text:="Сбор %d золота   ·   "%c.dues+("На службе" if c.service else "Служба приостановлена")
 			game.label(host,text,16,y,329,27,15,game.TEXT)
 			y+=31
-		game.button(host,"Совет рода" if c.contact else "Встретиться с родом",15,y,329,42,game.diplomacy.open,"dip","active")
+		game.button(host,"Совет рода" if c.contact else "Встретиться с родом",15,y,329,42,game.foreign_affairs.bind(10),"dip","active")
 		y+=48
 	if city:
 		game.label(host,"Округ   ·   Сарыбулак и Кумдал",16,y,329,29,16,game.MUTED)
 		y+=36
 		if r.occupied or not r.owned:
-			game.button(host,"Условия мира" if r.occupied else "Дипломатия",15,y,329,41,game.diplomacy.open,"dip","active")
+			game.button(host,"Условия мира" if r.occupied else "Дипломатия",15,y,329,41,game.foreign_affairs.bind(6),"dip","active")
 			y+=47
 	elif site==Homes.CAMP:
 		if caravan and sim.exit_only(0):

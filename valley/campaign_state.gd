@@ -70,7 +70,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	put(m.realm.lands,LANDS,d.lands)
 	put(m.realm.clan,CLAN,d.clan)
 	# Through 9.3 an early departure could leave an obsolete payment marker.
-	if not m.passage or m.realm.clan.winter_until<=m.season: m.realm.clan.winter_until=-1
+	if not (m.passage or m.family_pass()) or m.realm.clan.winter_until<=m.season: m.realm.clan.winter_until=-1
 	put(m.accords,ACCORDS,d.accords)
 	put(m.freight,FREIGHT,d.silk)
 	put(m.leaders,PEOPLE,d.leaders)
@@ -228,7 +228,8 @@ static func assets(d: Dictionary) -> bool:
 	for store: Dictionary in [r.livestock,r.population]:
 		for key in CENTRES:
 			if not store.get(key) is int or store[key]<0 or store[key]>MAX_COUNT: return false
-	if r.grazing_until!=-1 and (r.grazing_until<=d.core.season or r.grazing_until>d.core.season+2): return false
+	var longest:=3 if d.politics.active else 2
+	if r.grazing_until!=-1 and (r.grazing_until<=d.core.season or r.grazing_until>d.core.season+longest): return false
 	if not r.packed and not r.captive and r.population[CAMP]>0:
 		var index:=Homes.Grazing.meadow(r.camp)
 		if index<0: return false
@@ -245,8 +246,13 @@ static func assets(d: Dictionary) -> bool:
 	if c.zone< -1 or c.zone>=Homes.Clan.PITCHES.size() or c.goal< -1 or c.goal>=Homes.Clan.PITCHES.size(): return false
 	if not point(c.p) or not fraction(c.share) or c.loyalty<0 or c.loyalty>100 or c.standing< -100 or c.standing>100: return false
 	if c.zone>=0 and c.p!=Homes.Clan.PITCHES[c.zone]: return false
-	if c.winter_until< -1 or c.winter_until>d.core.season+2: return false
-	if c.zone==2 and not r.owned and (not d.core.passage or c.winter_until<=d.core.season): return false
+	if c.winter_until< -1 or c.winter_until>d.core.season+longest: return false
+	if c.zone==2 and not r.owned:
+		var allowed: bool=d.core.passage
+		for row: Variant in d.politics.ledger:
+			if not March.Clauses.legal_row(row): return false
+			if row.kind=="migration" and row.giver==6 and row.taker==d.politics.office and not row.has("end") and row.get("until") is int and row.until>d.core.season: allowed=true
+		if not allowed or c.winter_until<=d.core.season: return false
 	if c.joined and (c.hostile or c.other_lord or c.defeated or not c.contact): return false
 	if c.local_stock<0 or c.local_stock>Homes.Clan.LOCAL_CAP or c.treasury<0: return false
 	if (r.captive or r.population[CAMP]==0) and not r.owned and not (c.joined and r.population[TRIBE]>0):

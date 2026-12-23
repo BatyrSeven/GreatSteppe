@@ -209,6 +209,18 @@ static func destination(m: RefCounted,row: Dictionary) -> String:
 	if s==9: return "Ставка"
 	return P.title(s)
 
+static func through(turn: int) -> String:
+	return "по %s %d"%[["весну","лето","осень","зиму"][turn%4],1465+floori(turn/4.)]
+
+static func ends(m: RefCounted,row: Dictionary) -> int:
+	if row.has("until"): return row.until
+	var date: int=m.season+row.term
+	if row.kind not in ["pass","migration","mutual","dues","tariff","pasture","respite"]: return date
+	for old: Dictionary in contracts(m,row.giver,row.taker,[row.kind]):
+		if row.kind=="pasture" and (old.unit!=row.unit or old.site!=row.site): continue
+		if shared(row.kind) or old.giver==row.giver: date=maxi(date,old.until+row.term)
+	return date
+
 static func describe(m: RefCounted,row: Dictionary) -> String:
 	var k: String=row.kind
 	var parts:=PackedStringArray([label(k)])
@@ -220,10 +232,9 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	var site:=destination(m,row)
 	if site: parts.append(site)
 	if row.unit>0: parts.append("войско №%d"%row.unit)
-	if row.unit<0: parts.append(P.title(-row.unit))
+	if row.unit<0: parts.append("стадо Бозтау" if k=="pasture" else P.title(-row.unit))
 	if row.term:
-		var date: int=row.get("until",m.season+row.term)
-		parts.append("по "+m.calendar(date-1).to_lower())
+		parts.append(through(ends(m,row)-1))
 	return " · ".join(parts)
 
 static func known_war(m: RefCounted,a: int) -> bool:
@@ -246,7 +257,7 @@ static func owned_market(m: RefCounted,id: int) -> int:
 		if s in World.CAPITALS: return s
 	return -1
 
-static func availability(m: RefCounted,k: String,a: int,b: int) -> String:
+static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=0) -> String:
 	var p: P=m.politics
 	if a==b or a not in P.ACTORS or b not in P.ACTORS or k not in KINDS: return "Нужен другой собеседник"
 	if k=="envoy":
@@ -264,6 +275,7 @@ static func availability(m: RefCounted,k: String,a: int,b: int) -> String:
 	if k in BONDS+["pact","marriage","guarantee","safe","autonomy","support_exit","powers","vassal","border"] and has(m,a,b,[k]): return "Договор уже действует"
 	if k in ["pass","migration","pasture","dues","mutual","respite","tariff"]:
 		for old: Dictionary in contracts(m,a,b,[k]):
+			if k=="pasture" and old.unit!=beneficiary: continue
 			if (old.giver==a or shared(k)) and old.until>m.season+1: return "Договор можно продлить в последний сезон"
 	if k in SOLDIERS and not army(m,a): return "Нет свободного отряда"
 	if k in THIRD+["land","pasture","end","expel"] and next_id(m,a,b,k).is_empty(): return "Нет подходящей цели"
@@ -300,7 +312,9 @@ static func availability(m: RefCounted,k: String,a: int,b: int) -> String:
 		"revoke":
 			if not has(m,a,b,["pass","mutual","migration"]) and not (b==6 and m.passage and not m.accords.allied(m.season)): return "Нет отдельного договора прохода"
 		"pasture":
-			if a==6 and m.realm.grazing_until>m.season+1: return "Зимовка уже оплачена"
+			var paid_until: int=m.realm.clan.winter_until if beneficiary==-10 else m.realm.grazing_until
+			if a==6 and paid_until>m.season+1: return "Зимовка уже оплачена"
+			if beneficiary==-10 and (a!=6 or b!=p.office or (not m.realm.clan.joined and m.realm.clan.protection<=m.season)): return "Бозтау не под вашей защитой"
 			if a in World.KIN and b==p.office and m.realm.lands.seats[a].lease>m.season+1: return "Выпас уже разрешён"
 		"oath":
 			if not P.tribe(a) or b not in P.STATES: return "Род присягает хану"
@@ -378,6 +392,7 @@ static func legal_row(row: Variant) -> bool:
 	if row.giver not in P.ACTORS or row.taker not in P.ACTORS or row.giver==row.taker: return false
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
+	if row.kind not in SOLDIERS and row.unit!=0 and not (row.kind=="pasture" and row.site==2 and row.giver==6 and row.unit==-10): return false
 	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
 	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS
 	if row.kind in ["campaign","convoy","levy","protect","objective"]: return row.site in [0,9] or row.site in P.SEATS

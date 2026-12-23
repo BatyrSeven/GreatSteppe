@@ -252,7 +252,7 @@ func pasture_detail(host: Panel,id: int) -> void:
 		game.button(host,text,15,387,329,40,game.land_window.open.bind(lord),"dip","active")
 	elif not meadow.allowed:
 		host.size.y+=51
-		game.button(host,"Право выпаса   ·   F2",15,387,329,40,game.diplomacy.open,"dip","active","Переговоры с Аккалой")
+		game.button(host,"Право выпаса   ·   F2",15,387,329,40,game.foreign_affairs.bind(6),"dip","active","Переговоры с Аккалой")
 	elif id==5 and sim.realm.grazing_until>sim.season:
 		host.size.y+=34
 		game.label(host,"Последний сезон выпаса   ·   "+March.calendar(sim.realm.grazing_until-1).to_lower(),16,383,327,28,15,game.GOLD)

@@ -148,7 +148,9 @@ func open_alert() -> void:
 	elif council_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(2)
-		if winter_due: game.diplomacy.council.page("move")
+		if winter_due:
+			if sim.politics.active: game.diplomacy.gathering.domestic.open(10)
+			else: game.diplomacy.council.page("move")
 	elif border_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(1)
@@ -404,6 +406,11 @@ func accept() -> void:
 		"last": execute(pending_action,true)
 		"reset":
 			warning=""
+			if sim.politics.active:
+				game.show_detail()
+				game.session.open()
+				game.session.choice.open(game.session)
+				return
 			if sim.rivals.active:
 				game.session.begin()
 				return
