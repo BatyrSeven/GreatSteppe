@@ -32,7 +32,7 @@ func build(art: RefCounted,enemy: bool,portrait: int,winner: bool) -> void:
 	player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	player.get_animation(&"Gallop").loop_mode=Animation.LOOP_LINEAR
 	player.play(&"Gallop")
-	var dye:=Soldier.appearance(art.livestock,portrait,1 if enemy else 3)
+	var dye:=Soldier.appearance(art.livestock,portrait,Soldier.STEEDS[portrait])
 	dye.set_shader_parameter("atlas",0.)
 	var skin: MeshInstance3D=bones.get_node("RiderClose")
 	skin.material_override=dye

@@ -31,7 +31,12 @@ void fragment() {
 	vec3 color=texture(pigment,UV).rgb*COLOR.rgb;
 	ivec2 tile=ivec2(floor(UV*4.));
 	if (sheltered && flock<0.) {
-		if ((tile==ivec2(1,3) && COLOR.a>.98) || abs(COLOR.a-.617)<.009) color*=hair;
+		if (abs(COLOR.a-.617)<.009) {
+			// Short hair lies flatter on the horse than on the pack animals.
+			// Preserve leg markings but soften the seams between muscle groups.
+			vec3 sable=vec3(.697,.597,.474)*COLOR.rgb;
+			color=mix(color,sable,.534)*hair;
+		} else if (tile==ivec2(1,3) && COLOR.a>.98) color*=hair;
 		if (abs(COLOR.a-.452)<.009) color*=coat;
 		if (abs(COLOR.a-.531)<.009) color*=facing;
 		if (abs(COLOR.a-.731)<.009) color*=beard;
@@ -90,5 +95,6 @@ void fragment() {
 	}
 	METALLIC=surface.b*(1.-snow)*(1.-haze);
 	NORMAL_MAP=relief;
-	NORMAL_MAP_DEPTH=.43*(1.-snow*.64)*(1.-atlas*.66);
+	float depth=sheltered && abs(COLOR.a-.617)<.009 ? .188 : .43;
+	NORMAL_MAP_DEPTH=depth*(1.-snow*.64)*(1.-atlas*.66);
 }

@@ -5,6 +5,9 @@ const GUARD=preload("res://valley/art/workshop/infantry.glb")
 const Faces=preload("res://valley/portraits.gd")
 const HIDES:=[Vector3(1.073,.917,.653),Vector3(.753,.463,.338),Vector3(.439,.324,.295),
 	Vector3(.973,1.036,1.173),Vector3(.657,.514,.371),Vector3(.898,.568,.323)]
+# The leading rider and the same person in the challenge keep their horse.
+# Index by the stable costume reference also used in old campaign records.
+const STEEDS:=[3,5,4,3,1,2,0,4,1]
 const HELMETS:=["c6d6d9","bb9567","7a9aa7","97afac","bfb5a3","9e937c","adcfe1","93aea0","c1a287"]
 var mounted:=false
 var equipment: MeshInstance3D

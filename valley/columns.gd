@@ -106,7 +106,8 @@ func soldiers(group: Node3D,u: Dictionary,portrait: int,standard: Node3D) -> voi
 		figure.name=("Rider" if mounted else "Guard")+str(i)
 		group.add_child(figure)
 		var officer:=portrait if i==0 else (4 if u.foreign else 3)
-		var fabric:=colors(officer,(int(u.id)+3)%6 if not mounted else (i*2+portrait)%6)
+		var steed: int=Soldier.STEEDS[portrait]+i*2 if mounted else 0
+		var fabric:=colors(officer,steed)
 		var armament: String="Standard" if i==0 else ("Bow" if mounted and i==1 else ("Pike" if i<3 else "Saber"))
 		figure.enlist(art,ground,fabric,u.id*7+i,mounted,armament,standard if i==0 else null)
 

@@ -692,6 +692,7 @@ func troops() -> void:
 	var army: Node=demo.columns
 	var places: Node=demo.places
 	m.choose(1)
+	var hides: Array[Vector3]=[]
 	for id in [0,1,2,-1]:
 		expect(m.appoint(id),"Appoint a new commander")
 		army.refresh()
@@ -702,6 +703,16 @@ func troops() -> void:
 		var palette: Array=lead.Faces.PALETTES[leader.portrait]
 		var tint: Color=lead.dye.get_shader_parameter("coat")
 		expect(tint.is_equal_approx(Color(palette[1])),"Officer palette")
+		var horse: Vector3=lead.dye.get_shader_parameter("hair")
+		if horse not in hides: hides.append(horse)
+		for enemy in [false,true]:
+			var veteran:=preload("res://valley/duel_rider.gd").new()
+			root.add_child(veteran)
+			veteran.build(places.art,enemy,leader.portrait,false)
+			var hide: Vector3=veteran.lance.material_override.get_shader_parameter("hair")
+			expect(horse.is_equal_approx(hide),"Same horse in the field and on either side of the challenge")
+			veteran.free()
+	expect(hides.size()>=3,"Different officers have recognizable horses")
 	var mixed: int=m.spawn(Vector2(-14,0),100,200)
 	m.forces[mixed].rows[0].clan=10
 	m.forces[mixed].rows[1].clan=10
