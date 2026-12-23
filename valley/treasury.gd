@@ -42,7 +42,7 @@ static func valid(b: Dictionary,season_number: int,balance: int,limit: int) -> b
 
 static func direct(m: RefCounted) -> Dictionary:
 	var r: RefCounted=m.realm
-	return {"muster":-r.recruitment_cost,"works":-r.construction_cost,
+	return {"diplomacy":m.politics.cash_delta,"muster":-r.recruitment_cost,"works":-r.construction_cost,
 		"loot":r.loot,"raids":-r.accounts.raids,"petitions":m.petitions.gold_delta,
 		"fair":r.exchange_gold,"gifts":-m.accords.spent,"lands":-r.lands.season_paid,
 		"boztau":-r.clan.spent,"pastures":-r.rent_paid,"court":-m.court.spent}

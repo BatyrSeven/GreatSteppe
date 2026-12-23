@@ -16,6 +16,8 @@ const Homes=preload("res://valley/households.gd")
 const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
 const Court=preload("res://valley/court.gd")
+const Sovereignty=preload("res://valley/sovereignty.gd")
+var politics:=Sovereignty.new()
 const Petitions=preload("res://valley/petitions.gd")
 const Ambitions=preload("res://valley/ambitions.gd")
 var ambitions:=Ambitions.new()
@@ -72,7 +74,7 @@ func start(data: PackedByteArray,commercial: Curve2D=null) -> void:
 	transit.access(true)
 	reset()
 
-func campaign(world_seed: int) -> void:
+func campaign(world_seed: int,nation: int=0,office: int=-1) -> void:
 	reset()
 	var gen:=RandomNumberGenerator.new()
 	gen.seed=world_seed
@@ -81,8 +83,10 @@ func campaign(world_seed: int) -> void:
 	council_rng.seed=gen.randi()
 	rivals.start(gen.randi_range(0,3),gen.randi_range(0,3))
 	for id: int in Frontier.SEATS: realm.lands.seats[id].motive=gen.randi_range(0,3)
+	if nation in Sovereignty.STATES: politics.begin(self,nation,office,world_seed)
 
 func reset() -> void:
+	politics=Sovereignty.new()
 	rivals=Neighbours.new()
 	court=Court.new()
 	petitions=Petitions.new()
@@ -497,6 +501,7 @@ func continue_season() -> Array:
 	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
 	if rivals.active:
 		court.season(self)
+		politics.season(self)
 		petitions.turn(self)
 		ambitions.settle(self)
 	var council:=Councils.danger(self)

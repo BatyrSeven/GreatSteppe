@@ -9,7 +9,7 @@ const OPERATIONS:={"taxes":"Налоги городов","dues":"Сборы с �
 	"trade":"Караваны и проводка","tribute":"Дань","upkeep":"Жалованье войскам","purchases":"Закупки казначея","unpaid":"Невыплаченное жалованье"}
 const ACTIONS:={"muster":"Наём войск","works":"Строительство","fair":"Сделки на ярмарке","pastures":"Аренда пастбищ",
 	"gifts":"Дары Аккале","boztau":"Переговоры с Бозтау","lands":"Договоры, роды и жузы","court":"Двор и браки",
-	"petitions":"Просители","loot":"Военные трофеи","raids":"Потери в набегах"}
+	"petitions":"Просители","loot":"Военные трофеи","raids":"Потери в набегах","diplomacy":"Договоры и доля казны"}
 var host: Control
 var game: Node
 var sim: RefCounted
@@ -95,7 +95,7 @@ func compare(panel: Panel) -> void:
 	for k: String in ACTIONS:
 		game.label(right,ACTIONS[k],17,y,271,31,16,game.TEXT)
 		line(right,moves[k],295,y,146,"Cash"+k)
-		y+=29
+		y+=27
 	var rest: int=r.gold-Funds.recorded(sim)
 	if rest!=0:
 		game.label(right,"Без разбивки",17,y,266,31,16,game.GOLD)

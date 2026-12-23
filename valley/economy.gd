@@ -58,6 +58,8 @@ static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Arr
 		var stock: int=m.forage[i]
 		var capacity: int=CAPACITY[i]
 		var extra: int=r.livestock[Homes.TRIBE] if i<3 and clan_zone==i else 0
+		if m.politics.local and r.lands.seats[m.politics.office].get("pitch",-1)==i:
+			extra+=r.livestock[m.politics.office]
 		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
@@ -95,6 +97,11 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
 	if id in r.lands.seats:
 		r.lands.quote(m,id,herd,s)
+		if r.lands.seats[id].has("pitch"):
+			var pitch: int=r.lands.seats[id].pitch
+			s.pasture=pitch
+			s.rate=fields[pitch].rate
+			s.growth=graze(herd,s.rate,fields[pitch].demand,fields[pitch].stock)
 	elif id==Homes.TRIBE:
 		var clan:=r.clan
 		if clan_zone==-2: clan_zone=clan.zone

@@ -52,6 +52,7 @@ func seed_households(rolls: Squads,people: Dictionary,herds: Dictionary) -> void
 			"pasture":9800,"winter":11200,"leaving":-1,"pressure":0,"motive":i%4,"losses":0,"news":"","grievance":"","change":""}
 
 func center(id: int) -> Vector2:
+	if seats.has(id) and seats[id].has("pitch"): return Grazing.centers[seats[id].pitch]
 	if id in World.KIN and seats.has(id): return World.point(id,seats[id].summer)
 	return World.point(id)
 
@@ -569,7 +570,7 @@ func advance(m: RefCounted,id: int) -> Dictionary:
 		news=s.news
 	var shift: Dictionary={}
 	if id in World.KIN:
-		shift=approach(m,id)
+		if not (m.politics.active and m.politics.office==id): shift=approach(m,id)
 		if shift and (s.attached or nearby(m,id,54.)) and not news and not unions.has(World.info[id].zone):
 			news="Род перешёл на летнее пастбище." if s.summer else "Обоз прибыл на зимнюю стоянку."
 			s.news=news

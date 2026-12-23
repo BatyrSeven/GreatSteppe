@@ -12,6 +12,7 @@ const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
 const LANDS:="holds seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
+const POLITICS:="active state office seed owners purses rulers relations causes ledger inbox votes coalitions wars journal serial cash_delta progress won last_news mandate"
 const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold accounts city_treasury city_loyalty tax_orders under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
@@ -49,7 +50,7 @@ static func capture(m: March,view: Dictionary={}) -> Dictionary:
 	# An unpitched Horde's wagon and its guard refer to the same companies.
 	if base.forces.has(0): base.forces[0].erase("rows")
 	return {"map":MAP,"core":base,"squad_serial":m.rolls.serial,"centres":take(m.realm,ECONOMY),
-		"ambitions":take(m.ambitions,AMBITIONS),
+		"ambitions":take(m.ambitions,AMBITIONS),"politics":take(m.politics,POLITICS),
 		"lands":take(m.realm.lands,LANDS),"petitions":take(m.petitions,STORIES),
 		"court":take(m.court,COURT),"rivals":take(m.rivals,NEIGHBOURS),"clan":take(m.realm.clan,CLAN),"accords":take(m.accords,ACCORDS),"silk":take(m.freight,FREIGHT),
 		"leaders":take(m.leaders,PEOPLE),"chronicle":Array(m.logbook),"view":view.duplicate(true),
@@ -60,6 +61,7 @@ static func restore(m: March,snapshot: Dictionary) -> bool:
 	var d:=snapshot.duplicate(true)
 	m.reset()
 	put(m,CORE,d.core)
+	put(m.politics,POLITICS,d.politics)
 	put(m.rivals,NEIGHBOURS,d.rivals)
 	put(m.court,COURT,d.court)
 	put(m.petitions,STORIES,d.petitions)
@@ -442,6 +444,7 @@ static func regions(d: Dictionary) -> bool:
 		var s: Variant=lands.seats.get(id)
 		if not structure(s,ref.seats[id]) or s.id!=id or not fraction(s.share): return false
 		var kin:=id in World.KIN
+		if s.has("pitch") and (not kin or not s.pitch is int or s.pitch<0 or s.pitch>=Homes.Grazing.COUNT): return false
 		if s.motive not in range(4) or s.level not in range(1,11) or s.treasury<0: return false
 		if absi(s.standing)>100 or s.loyalty<0 or s.loyalty>100: return false
 		if s.patron not in [-1,CAMP] or s.losses<0 or s.visits<0 or s.deliveries<0: return false
@@ -562,6 +565,7 @@ static func valid(d: Dictionary) -> bool:
 	for entry: Variant in d.chronicle:
 		if not entry is String: return false
 	var base:=March.new()
+	if not structure(d.get("politics"),take(base.politics,POLITICS)) or not March.Sovereignty.valid(d.politics,d.core.get("season",-1) if d.get("core") is Dictionary else -1): return false
 	if not structure(d.get("rivals"),take(base.rivals,NEIGHBOURS)): return false
 	if d.rivals.city not in range(4) or d.rivals.clan not in range(4): return false
 	if d.rivals.offer not in ["","pass","escort","alliance","trade"]: return false
