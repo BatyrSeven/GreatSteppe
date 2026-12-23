@@ -8,7 +8,7 @@
 
 ## Условия использования
 
-Для иллюстраций использованы только описания проекта без фотографий, изобразительных референсов и чужих персонажей. Договорные условия для результата определяются типом учётной записи. См. [условия OpenAI для частных пользователей вне ЕЭЗ](https://openai.com/policies/row-terms-of-use/) и [соглашение о сервисах, раздел 4](https://openai.com/policies/services-agreement/). В отношениях с OpenAI клиент получает права на результат в пределах применимого права. Это не гарантия исключительности или правовой охраны. Включение в пакет проверяет правообладатель. Для этих иллюстраций нет внешних графических источников с лицензией CC0. Сведения об ИИ указываются в титрах и в анкете.
+Для иллюстраций игры использованы описания проекта без фотографий, изобразительных референсов и чужих персонажей. Вертикальная обложка магазина опирается на созданный для проекта горизонтальный оригинал. Договорные условия для результата определяются типом учётной записи. См. [условия OpenAI для частных пользователей вне ЕЭЗ](https://openai.com/policies/row-terms-of-use/) и [соглашение о сервисах, раздел 4](https://openai.com/policies/services-agreement/). В отношениях с OpenAI клиент получает права на результат в пределах применимого права. Это не гарантия исключительности или правовой охраны. Включение в пакет проверяет правообладатель. Для этих иллюстраций нет внешних графических источников с лицензией CC0. Сведения об ИИ указываются в титрах и в анкете.
 
 ## Портреты
 
@@ -111,4 +111,31 @@ ROW TWO RIGHT — formal council, seen across the shoulders of two elders in fur
 ROW THREE LEFT — a street of a medieval Central Asian craft district, rough ochre mudbrick walls, deep arched gateway framed with patterned blue tiles, flowing canal with a large wooden water wheel in foreground, a craftsman carrying a basket. Afternoon light.
 ROW THREE RIGHT — cold snowy evening on a dangerous mountain pass, two horsemen wearing conical helmets and heavy brown and blue cloaks, one carries a burning torch, snow-capped rocky cliffs, pines, violet storm clouds; a tiny string of riders receding in the distance.
 Keep the scenes separate. No lettering, captions, interface, logos, signature, modern articles, modern flags, exotic fantasy, pagodas, miniskirts, firearms or other anachronisms. Exactly SIX distinct panels, straight uninterrupted edges.
+```
+
+
+## Оформление магазина
+
+Две картины подготовлены для Great Steppe через встроенный OpenAI image_gen, 23.12.2026. Это вымышленный всадник. Оригиналы сохранены без изменений. Они предназначены для обложек Steam и отделены от скриншотов, ролика и поставляемых файлов игры. Условия для изображений указаны выше. [Макет](../tools/art/store.gd) использует логотип и печать из самой игры. Сведения об использовании ИИ в рекламных материалах следует также включить в анкету.
+
+### Горизонтальная композиция
+
+[Оригинал rider.png](steam/art/rider.png), 1672 × 941, SHA-256 `442A24BE9929A4C06D81844A683DA0D13C3A0B4CCEFB8EBFF51C81B09161B1D7`. Только текстовый запрос.
+
+```text
+Original horizontal key art painted for the storefront of a serious historical PC strategy game about the Kazakh Khanate c. 1465. A standalone, full-bleed landscape illustration, WIDE horizontal 16:9. No lettering or branding of any kind. No game UI. No frame.
+
+THE SUBJECT — a young Kazakh leader of a nomadic migration, Seen close, in dignified left-facing profile near the RIGHT SIDE of the wide image. Noble, intelligent and weathered central Asian face, high cheekbones, short dark separated moustache and a wisp of beard. Strong quiet expression looking across his land. A compact dark sable-brimmed hat with a pointed oxblood fabric crown; the russet light picks out individual hairs. Fine dark teal caftan with understated ochre woven trim and an ivory shearling collar, real small iron lamellae at the shoulders. An old red-orange silk cloak from his shoulders streams off the right edge. He sits on a powerful dun horse, the horse also facing left. Sculptural believable anatomy, simple historic dark leather bridle, a circular brass cheek rosette. The horse's neck and expressive head, slightly darker than the golden background, form one bold silhouette with the rider. His anatomically correct hand closes gently over the reins. The portrait and the horse are so near that both are naturally cropped by the bottom edge, horse's head in the lower centre-right. Light strikes from the left. No sword flourishes, no weapons in hand.
+
+COMPOSITION designed for readability. His face at 76% across, 29% down; his figure fills the right third, the face quite large. The horse's head is at 60% across. A luminous ivory sky and wind-lit clouds behind his profile. Below at middle distance a winding river threads among warm rolling yellow-gold grassy plains, a handful of round felt yurts and a tiny camel train. Indigo mountains of the Tian Shan beyond. The entire LEFT 45 percent should be in deep PETROL BLUE shadow, strongly graded into very dark teal with large broad simple shapes of a dark foreground hill, deep cool clouds at left, quiet compact negative space for a separate logo. No focal points or people there. Do not split or frame the picture. No panels, labels or type.
+
+STYLE — an exceptional hand-painted historical adventure cover, fine realism built with confident strokes of opaque gouache and thin oils, visible sable brush direction in wind and dust and cloth. Detailed, sculpted, lifelike face and horse tack and bold simple silhouettes at distance. Edge-light and golden airborne dust; the darkest masses are midnight teal. Rich, restrained, premium. Credible late 15th-century steppe material culture. Absolutely no fantasy, no elaborate armour, no artificial lens flare, no photo, no watermark, no letters or words.
+```
+
+### Вертикальная композиция
+
+[Оригинал watch.png](steam/art/watch.png), 1024 × 1536, SHA-256 `75B74D1FC2BCCF7116EFA7591FA6EA4CFCCF7A4C453F5D969A6B6D245AF5404E`. Единственный графический материал на входе — [rider.png](steam/art/rider.png).
+
+```text
+Create the matching VERTICAL key art poster of the same historical strategy game as this reference, preserving the SAME young Kazakh leader and richly painted portrait, same dark teal, gold and russet palette and distant summer steppe with snowy mountains, small iron lamellar armour, cinematic warm light, and traditional dun horse tack. Strong 2:3 PORTRAIT format. A single illustration only, no lettering, no branding. Re-compose with the leader in three-quarter left profile with a quiet determined expression, eye and nose 62% across and 24% down, taking up much of the upper right half. His full fur-trimmed pointed hat should be present, well inside the composition. His red-orange cloak flies to the right. His dun horse, with a thin dark leather bridle and round engraved brass rosette, proud and looking left, frames the middle left around 43 percent down. The top 58% contains the subject and distant golden sunlit steppe with mountains and clouds behind him. The lower 42% is very deep near-black blue-green shadow with quiet indistinct sweeping forms of horse and richly draped cloak in shadow merging; keep plain and dark for a separate game title. Aim for authentic anatomy of a steppe horse and rider. Thin oil and opaque gouache narrative illustration, masterly brushwork, dramatic high contrast on the silhouette and fine facial and textile detail exactly like the reference. No text anywhere, no framing, no decorative borders, no watermarks, no typography, no letters.
 ```
