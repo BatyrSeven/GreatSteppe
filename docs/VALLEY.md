@@ -1,4 +1,4 @@
-# V9.5 · Бета
+# V9.6 · Бета
 
 Сцена по [GDD 3.0](GREAT_STEPPE_GDD_3.0.md). Ставки и города долины Шу связаны путями со степью, Семиречьем и Сырдарьёй. Пользователь выбрал [вариант A](concepts/a-steppe.png) с упрощёнными силуэтами B, атласом C и общим планом D. Снимки ниже сделаны в Godot.
 
@@ -12,7 +12,7 @@
 
 ## Запуск
 
-Запустите `builds/GreatSteppe-Valley-9.5.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-9.5-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+Запустите `builds/GreatSteppe-Valley-9.6.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-9.6-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
 
 ## Первая весна
 
@@ -34,7 +34,7 @@ F5 быстро сохраняет поход. F9 запрашивает заг�
 
 После поражения карту можно осмотреть. Кнопка «Итоги» откроет летопись, а «Загрузить» позволит вернуться к более раннему сезону. Завершённая партия не перезаписывает последнюю запись.
 
-Если из-за изменения рельефа отряд старого похода оказался на закрытом участке, во время загрузки он перейдёт на ближайший доступный проход на той же стороне границы. В таком случае появится уведомление. Старую запись можно сохранить отдельно, выбрав для нового сохранения другую ячейку. Новые записи используют формат 15. Его поддерживают версии игры начиная с 9.5. Чтобы вернуться к более ранней версии, оставьте исходную запись в отдельной ячейке.
+Если из-за изменения рельефа отряд старого похода оказался на закрытом участке, во время загрузки он перейдёт на ближайший доступный проход на той же стороне границы. В таком случае появится уведомление. Старую запись можно сохранить отдельно, выбрав для нового сохранения другую ячейку. Новые записи используют формат 16. Его поддерживают версии игры начиная с 9.6. Чтобы вернуться к более ранней версии, оставьте исходную запись в отдельной ячейке.
 
 [Меню](../screenshots/v370-start-menu.png) · [Записи](../screenshots/v370-slots.png) · [Резервная копия](../screenshots/v370-recovered.png)
 
@@ -307,9 +307,9 @@ python -B -X utf8 tools/campaign_text.py --po tests/fixtures/en.po
 python -B -X utf8 tests/test_campaign_text.py
 pwsh -File tools/verify_valley.ps1
 pwsh -File tools/verify_valley.ps1 -View guide -Resolution 1280x720
-pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-9.5.exe
-pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-9.5.exe
-pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.5.exe -Directory builds/inventory
+pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-9.6.exe
+pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-9.6.exe
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.6.exe -Directory builds/inventory
 ```
 
 Собирайте ZIP через `build_valley.ps1`. Он включает руководство, титры, уведомления Godot и обе лицензии шрифтов. Вызов `-Pack` читает данные EXE через редактор, запуск самого EXE проверяется при упаковке. [Подготовка переводов](localization/README.md) описывает проверку PO и обновление каталога.
