@@ -327,6 +327,7 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if k=="marriage":
 		parts.append("%s и %s · двор %s"%[spouse(row,true),spouse(row,false),P.title(row.residence)])
 	if k=="pasture": parts.append("до %d голов"%row.amount)
+	if row.has("drive"): parts.append("стадо рода %s · %s"%[P.title(row.drive),m.calendar(row.until-1).to_lower()])
 	if k=="gold" and row.get("on_arrival",false): parts.append("при размещении стада")
 	if k=="pasture" and row.has("payment"): parts.append("%d за размещение · "%row.payment+("внесено" if row.has("paid") else "ожидается"))
 	if k=="objective": parts.append("договор №%d"%row.contract)
@@ -351,7 +352,7 @@ static func superseded(m: RefCounted,row: Dictionary) -> Array:
 	var list: Array=[]
 	for agreement: Dictionary in m.politics.ledger:
 		if not current(m,agreement) or agreement.kind=="unify": continue
-		if agreement.get("market",-1) in affected or agreement.giver in affected or agreement.taker in affected:
+		if agreement.get("market",-1) in affected or agreement.get("drive",-1) in affected or agreement.giver in affected or agreement.taker in affected:
 			list.append(agreement)
 		elif row.kind=="unify" and (agreement.giver in [row.giver,row.taker] or agreement.taker in [row.giver,row.taker]):
 			list.append(agreement)
@@ -642,6 +643,10 @@ static func legal_row(row: Variant) -> bool:
 	if row.has("on_arrival") and (row.kind!="gold" or not row.on_arrival is bool): return false
 	if row.has("payment") and (row.kind!="pasture" or not row.payment is int or row.payment<1 or row.payment>1000000): return false
 	if row.has("delay") and (row.kind!="pasture" or row.unit!=-10 or not row.delay is int or row.delay<0 or row.delay>8): return false
+	if row.has("drive"):
+		if row.kind!="pasture" or row.drive not in World.KIN or row.taker not in P.STATES: return false
+		if row.term!=4 or row.site<3 or not P.Homes.Grazing.shelter(row.site) or P.Homes.Grazing.owners[row.site]!=row.giver: return false
+		if row.amount>7000 or row.has("payment") or row.has("delay"): return false
 	if row.has("paid") and (not row.has("payment") or not row.paid is int): return false
 	if row.kind=="vassal" and (row.amount>12 or not row.get("levy") is int or row.levy<0 or row.levy>4): return false
 	if row.kind=="marriage":

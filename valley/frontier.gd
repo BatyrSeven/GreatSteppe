@@ -1,4 +1,5 @@
 extends RefCounted
+const SEASON_RANGE:=72.
 ## A seat is either a mobile family with its own rolls or a district with
 ## two productive villages. The household ledger still owns all people.
 const Villages=preload("res://valley/villages.gd")
@@ -562,7 +563,7 @@ func approach(m: RefCounted,id: int) -> Dictionary:
 	if not m.realm.lost_camp and m.realm.camp.distance_to(destination)<15.: return {}
 	m.migration.prepare(m)
 	var nav: Routes=m.migration.mesh
-	var travel:=nav.travel(center(id),destination,72.,m.season%4==3)
+	var travel:=nav.travel(center(id),destination,SEASON_RANGE,m.season%4==3)
 	if travel.has("error") or travel.future.size()>0: return {}
 	s.summer=summer
 	m.footprint()

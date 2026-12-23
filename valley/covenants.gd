@@ -702,6 +702,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 		if row.since<0 or row.since>turn_number or row.id in seen or row.id<1 or row.id>p.serial: return false
 		seen[row.id]=row
 		if row.deal<1 or row.deal>row.id: return false
+		if row.has("drive") and (row.since%4!=0 or row.until!=row.since+4): return false
 		if row.term==0:
 			if row.until!=-1 or row.kind not in T.PERMANENT: return false
 		elif row.until<row.since+row.term or row.until>row.since+14 or (not row.has("end") and row.until<=turn_number): return false

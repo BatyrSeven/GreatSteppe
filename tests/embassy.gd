@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -635,6 +635,55 @@ func third_party() -> bool:
 		expect(State.valid(State.capture(m)),"AI diplomatic turn %d"%m.season)
 		if m.encounter: break
 	expect(not T.has(m,27,101,["levy"]),"return of temporary command")
+	return true
+
+func foreign_winter() -> bool:
+	m.campaign(1465,P.MOGHUL)
+	var field: int=P.Homes.Grazing.linked[30]
+	var rights:=T.contracts(m,100,30,["pasture"])
+	expect(rights.size()==1,"neighbours settle winter rights in spring")
+	if not rights: return false
+	var permit: Dictionary=rights[0]
+	var price: int=P.Homes.Grazing.LEASE
+	expect(m.politics.gold(m,30)==52+price,"landlord receives winter payment at signature")
+	var treasury:=m.realm.gold
+	expect(permit.get("drive")==29 and permit.site==field and permit.until==4 and T.describe(m,permit).contains("Буркит"),"a named herd and a named meadow")
+	var data:=State.capture(m)
+	expect(State.valid(data) and State.restore(m,Archive.Codec.new().read(Archive.Codec.new().write(data))),"spring lease survives a full reload")
+	var malformed:=State.capture(m)
+	for row: Dictionary in malformed.politics.ledger:
+		if row.has("drive"): row.drive=6
+	expect(not State.valid(malformed),"a city cannot be a driven herd")
+	var paid:=m.politics.gold(m,100)
+	expect(not N.winter_lease(m,100) and paid==m.politics.gold(m,100),"one fee per herd")
+	# Revisit the decision at the same date. The other court must be
+	# able to afford it, be at peace, and have grass left to buy.
+	C.finish(m,T.contracts(m,100,30,["pasture"])[0],"Отмена")
+	m.politics.purses[100]=price-1
+	expect(not N.winter_lease(m,100),"cash reserve")
+	m.politics.purses[100]=paid
+	m.politics.set_war(100,30,true)
+	expect(not N.winter_lease(m,100),"no grazing across a hostile frontier")
+	m.politics.set_war(100,30,false)
+	m.forage[field]=0
+	expect(not N.winter_lease(m,100),"no grazing on exhausted ground")
+	expect(State.restore(m,data) and m.realm.gold==treasury and m.politics.gold(m,100)==paid,"no player cost or charge on reload")
+	m.end_season()
+	expect(m.forecast().pastures[field].demand==0 and not m.realm.can_graze(field),"no summer consumption or right for the player")
+	m.end_season()
+	expect(m.forecast().pastures[field].demand==0,"no autumn consumption")
+	m.end_season()
+	var forecast: Dictionary=m.forecast().pastures[field]
+	expect(forecast.demand==m.realm.livestock[29] and forecast.demand>0,"only visiting animals consume in winter")
+	var winter:=State.capture(m)
+	C.change_war(m,100,30,true)
+	expect(m.forecast().pastures[field].demand==0,"war sends the herd home")
+	expect(State.restore(m,winter) and m.forecast().pastures[field]==forecast,"same winter forecast after reload")
+	var home: Vector2=m.realm.lands.center(29)
+	expect(home!=P.Homes.Grazing.centers[field],"families stay at their winter lodgings")
+	m.end_season()
+	expect(m.forage[field]==forecast.next,"meadow settles actual consumption once")
+	expect(not T.current(m,permit) and m.forecast().pastures[field].demand==0,"foreign lease expires in spring")
 	return true
 
 func probability() -> bool:

@@ -509,7 +509,7 @@ func journey(m: RefCounted,field: int,commit:=false) -> Dictionary:
 	for u: Dictionary in m.forces.values():
 		if u.p.distance_to(to)<5.: return {"error":"Стоянку занимает войско"}
 	m.migration.prepare(m)
-	var route: Dictionary=m.migration.mesh.travel(land.center(office),to,72.,m.season%4==3)
+	var route: Dictionary=m.migration.mesh.travel(land.center(office),to,Frontier.SEASON_RANGE,m.season%4==3)
 	if route.has("error"): return route
 	if route.future.size()>0: return {"error":"Далеко. Выберите ближнюю стоянку"}
 	if field>=0:

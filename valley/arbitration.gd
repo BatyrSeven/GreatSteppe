@@ -53,6 +53,12 @@ static func plot(m: RefCounted,id: int) -> int:
 	if id==m.politics.office: return -1
 	var row:=award(m,id)
 	if row and user(m,row)==id: return row.site
+	# Only the fourth season of a spring lease consumes winter forage.
+	if m.season%4==3:
+		for lease: Dictionary in m.politics.ledger:
+			if lease.get("drive",-1)!=id or lease.has("end") or lease.until!=m.season+1: continue
+			if m.politics.owner(id)!=lease.taker or m.realm.livestock[id]>lease.amount: continue
+			if not m.Clauses.enemy(m,lease.giver,lease.taker): return lease.site
 	return -1
 
 static func permission(m: RefCounted,id: int,field: int) -> String:

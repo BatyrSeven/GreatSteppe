@@ -549,10 +549,54 @@ static func frontier_clash(m: RefCounted,a: int,b: int) -> void:
 		loss+=losses
 	if loss: p.record(m,"Столкновение дозоров · %s и %s. Выбыло бойцов — %d."%[P.title(origin),P.title(target),loss])
 
+## In spring an independent court can reserve a sheltered field for a
+## dependent herd. The herders have three marches before winter. Their
+## families keep their own lodgings, treasury and normal migration.
+static func winter_lease(m: RefCounted,nation: int) -> bool:
+	var p: P=m.politics
+	if not p.active or m.season%4!=0 or nation not in P.STATES or nation==p.state or p.owner(nation)!=nation: return false
+	var reach: float=P.Frontier.SEASON_RANGE*3.
+	var price: int=P.Homes.Grazing.LEASE
+	if p.gold(m,nation)<price*2 or T.contracts(m,nation,-1,["pasture"]): return false
+	for id: int in p.domains(nation):
+		if id not in P.World.KIN or id==p.office or T.Arbitration.award(m,id): continue
+		var seat: Dictionary=m.realm.lands.seats[id]
+		var head: int=m.realm.livestock[id]
+		if head<=0 or seat.war or seat.occupied or seat.has("pitch"): continue
+		# Two autumn/winter pairs and a margin for a late spring departure.
+		if seat.winter>=head*5: continue
+		var start: Vector2=m.realm.lands.center(id)
+		var limit:=mini(7000,ceili(head*1.4))
+		for field in range(3,P.Homes.Grazing.COUNT):
+			if not P.Homes.Grazing.shelter(field) or m.forage[field]<limit: continue
+			var host: int=P.Homes.Grazing.owners[field]
+			if host not in P.Frontier.SEATS or p.owner(host) in [nation,p.state] or host==p.office: continue
+			if T.enemy(m,host,nation) or p.attitude(host,nation)<0: continue
+			var land: Dictionary=m.realm.lands.seats[host]
+			if land.war or land.occupied or T.contracts(m,host,-1,["pasture","border"]): continue
+			var destination: Vector2=P.Homes.Grazing.centers[field]
+			if start.distance_to(destination)>reach: continue
+			m.migration.prepare(m)
+			var route: Dictionary=m.migration.mesh.travel(start,destination,reach,false)
+			if route.has("error") or route.future: continue
+			var permit:=T.make(m,"pasture",host,nation)
+			permit.site=field
+			permit.term=4
+			permit.amount=limit
+			permit.drive=id
+			var fee:=T.make(m,"gold",nation,host)
+			fee.amount=price
+			C.sign(m,{"a":nation,"b":host,"rows":[permit,fee]})
+			if T.contacts(m,host):
+				p.record(m,"%s платит %d золотых за зимовку. Стадо рода %s прибудет на угодье %s · %s."%[P.title(nation),price,P.title(id),P.Homes.Grazing.names[field],m.calendar(m.season+3).to_lower()])
+			return true
+	return false
+
 static func other_courts(m: RefCounted) -> void:
 	var p: P=m.politics
 	if not p.active or m.realm.defeated: return
 	var others:=P.STATES.filter(func(n: int)->bool: return n!=p.state and p.owner(n)==n)
+	for nation: int in others: winter_lease(m,nation)
 	if others.size()<2:
 		incoming(m)
 		return
