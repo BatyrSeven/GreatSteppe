@@ -133,7 +133,7 @@ func display(host: Panel,site: int) -> void:
 			y+=169
 		else: y=armies(host,site,y)
 		var location: String=World.info[site].land if site in World.CAPITALS else World.REGIONS[World.info[site].zone]
-		game.label(host,location+"   ·   "+March.Frontier.leader(site),16,y,328,31,16,game.MUTED)
+		game.label(host,location+"   ·   "+sim.chief_at(site).name,16,y,328,31,16,game.MUTED)
 		game.button(host,"Совет земель   ·   F6",15,y+38,329,42,game.land_window.open.bind(site),"dip","active")
 		host.size.y=y+94
 		return

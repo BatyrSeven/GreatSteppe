@@ -22,7 +22,7 @@ const STORIES:="seed next_at current follow last history gold_delta wind_plot wi
 const COURT:="princes ruler candidates accession next_spring pending senior last_office last_feast last_betrothal nominee pledged supporters alliances marriages ties history decisions disputed spent news"
 const NEIGHBOURS:="active city clan warning last_muster last_petition city_news clan_news offer"
 const FREIGHT:="guard reserved last_delivery total_deliveries escorted blocked"
-const PEOPLE:="people champions rival_champion"
+const PEOPLE:="people champions rival_champion posts"
 const MAP:="shu"
 const MAX_TURN:=1000000
 const MAX_COUNT:=1000000000
@@ -146,6 +146,14 @@ static func troops(d: Dictionary) -> bool:
 	var r: Dictionary=d.centres
 	var seen: Dictionary={}
 	var leading: Dictionary={}
+	# A governor and a field commander draw from the same three officers.
+	for town: Variant in d.leaders.posts:
+		if not town is int or not March.Councils.city(town) or town in d.lands.holds: return false
+		if not (r.owned if town==CITY else d.lands.seats[town].attached): return false
+		var id: Variant=d.leaders.posts[town]
+		if not id is int or id<0 or id>=d.leaders.people.size() or leading.has(id): return false
+		if March.Commanders.Duel.health(d.leaders.people[id],base.season): return false
+		leading[id]=true
 	var serial: int=d.squad_serial
 	for seat: Dictionary in d.lands.seats.values():
 		if not entities(seat.rows,seen,serial): return false

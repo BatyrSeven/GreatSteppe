@@ -38,6 +38,7 @@ static func capture(m: RefCounted,id: int,u: Dictionary) -> String:
 	u.share=0.
 	u.plan={}
 	u.p=m.realm.place(id)
+	m.leaders.posts.erase(id)
 	land.holds[id]={"source":u.source,"unit":u.id,"due":m.season+TERM}
 	var msg: String="Враг занял город %s. Освободите его или заключите мир до конца сезона «%s»."%[title(id),m.calendar(m.season+TERM)]
 	land.announce(m,u.source,msg)
@@ -80,6 +81,7 @@ static func release(m: RefCounted,id: int) -> void:
 static func independence(m: RefCounted,id: int,supplier: int) -> void:
 	var r: RefCounted=m.realm
 	var land: RefCounted=r.lands
+	m.leaders.posts.erase(id)
 	r.tax_orders.erase(id)
 	if id==CITY:
 		r.city_loyalty=m.Councils.ESTABLISHED

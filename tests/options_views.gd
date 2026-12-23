@@ -1964,7 +1964,7 @@ func city_governance() -> void:
 	key(KEY_F5)
 	await process_frame
 	var closed: Dictionary=menu.saves.find(0)
-	if not verify(closed.get("version")==15 and closed.state.core.previous_budget.departed==6,"Record historical tax basis"): return
+	if not verify(closed.get("version")==menu.saves.VERSION and closed.state.core.previous_budget.departed==6,"Record historical tax basis"): return
 	key(KEY_F9)
 	btn("Загрузить")
 	await process_frame

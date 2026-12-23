@@ -65,6 +65,8 @@ static func alive(m: RefCounted,id: int) -> bool:
 	return id>=0 and id<m.leaders.people.size() and not m.leaders.people[id].get("dead",false)
 
 func mandate(m: RefCounted,id: int) -> String:
+	var town: int=m.leaders.post_of(id)
+	if town>=0: return "Наместник · "+m.Occupation.title(town)
 	if id==2 and m.realm.controls(Homes.TRIBE): return "Голос Бозтау"
 	if id==1 and m.realm.owned: return "Голос Аккалы"
 	return "Военный совет"
@@ -74,6 +76,7 @@ func voice(m: RefCounted,id: int) -> int:
 	var h: Dictionary=m.leaders.people[id]
 	var base: int=floori(h.fame/10.)+2*h.level+mini(4,h.get("duel_wins",0))+mini(4,h.wins)
 	if id==senior: base+=6
+	if m.leaders.post_of(id)>=0: base+=m.Councils.VOTES
 	if id==1 and m.realm.owned: base+=m.realm.level
 	if id==2 and m.realm.controls(Homes.TRIBE): base+=floori(m.realm.clan.loyalty/10.)
 	if alliances[id]==princes[supporters[id]].branch: base+=5

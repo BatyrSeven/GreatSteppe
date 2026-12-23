@@ -211,7 +211,7 @@ func draw_seat() -> void:
 	game.label(panel,title,477,104,276,48,29,game.MILK,game.bold)
 	var note: String=World.REGIONS[d.zone] if kin else d.land
 	game.label(panel,note+"   /   "+land.status(active),480,149,289,32,15,tint(active),game.strong)
-	var head_name: String=("Бий   " if kin else "Наместник   ")+Frontier.leader(active)
+	var head_name: String=("Бий   " if kin else "Наместник   ")+sim.chief_at(active).name
 	game.label(panel,head_name,389,187,249,31,18,game.TEXT,game.strong)
 	if not s.attached and s.known:
 		game.label(panel,March.Neighbours.MOTIVES[s.motive],614,189,130,28,16,tint(active),game.strong,END)

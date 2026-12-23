@@ -864,6 +864,10 @@ func home_force() -> Dictionary:
 # Garrison leaders may share a name with a patrol commander. The post
 # distinguishes the two in the council, a siege and a battle report.
 func chief_at(id: int) -> Dictionary:
+	if id in leaders.posts: return leaders.people[leaders.posts[id]]
+	return local_chief(id)
+
+func local_chief(id: int) -> Dictionary:
 	if id in Frontier.SEATS:
 		var chief:=Commanders.Duel.fighter(Frontier.leader(id),3,(id*2+1)%9)
 		chief.post=id
@@ -874,8 +878,9 @@ func chief_at(id: int) -> Dictionary:
 
 func post_force(id: int) -> Dictionary:
 	var unit:={"id":-id,"foreign":false,"p":realm.place(id),"leader":Commanders.NONE}
-	unit.captain=chief_at(id)
+	unit.captain=local_chief(id)
 	Squads.assign_rows(unit,stationed(id))
+	if unit.rows and id in leaders.posts: unit.leader=leaders.posts[id]
 	return unit
 
 func defend_seat(id: int,invader: Dictionary) -> void:

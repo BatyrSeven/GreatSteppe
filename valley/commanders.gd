@@ -17,6 +17,8 @@ const OFFICERS:=["Асан","Мирас","Арман","Канат","Кайрат
 const RANK:=["I","II","III"]
 const MAX_XP:=200
 var people: Array[Dictionary]=[]
+# City id to general. Councils without an appointment keep their own captain.
+var posts: Dictionary={}
 
 func _init() -> void:
 	for id in PROFILES.size():
@@ -42,11 +44,16 @@ static func assigned_to(forces: Dictionary,id: int) -> int:
 			if unit.get("leader",NONE)==id: return unit.id
 	return NONE
 
+func post_of(id: int) -> int:
+	var town: Variant=posts.find_key(id)
+	return NONE if town==null else town
+
 func unavailable(forces: Dictionary,id: int,season: int) -> String:
 	if id==NONE: return ""
 	if id<0 or id>=people.size(): return "Неизвестный полководец"
 	var health:=Duel.health(people[id],season)
 	if health: return health
+	if post_of(id)!=NONE: return "Назначен наместником"
 	if assigned_to(forces,id)!=NONE: return "Уже командует войском"
 	if people[id].last_battle==season: return "Будет доступен в следующем сезоне"
 	return ""

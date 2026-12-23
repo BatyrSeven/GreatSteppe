@@ -4,7 +4,7 @@ extends RefCounted
 const State=preload("res://valley/campaign_state.gd")
 const Codec=preload("res://valley/save_codec.gd")
 const March=State.March
-const VERSION:=15
+const VERSION:=16
 const OldPasses=preload("res://valley/previous_passes.gd")
 const LIMIT:=8*1024*1024
 const QUICK:=0
@@ -91,6 +91,9 @@ static func read_one(file: String) -> Dictionary:
 		if not snapshot.get("centres") is Dictionary: return bad
 		snapshot.centres.city_loyalty=March.Councils.ESTABLISHED
 		snapshot.centres.tax_orders={}
+	if version<=15:
+		if not snapshot.get("leaders") is Dictionary: return bad
+		snapshot.leaders.posts={}
 	if not State.valid(snapshot): return bad
 	var adjusted:=version<=12 and adjust_positions(snapshot)
 	if adjusted and not State.valid(snapshot): return bad

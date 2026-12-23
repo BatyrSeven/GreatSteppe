@@ -73,6 +73,7 @@ func layout() -> void:
 	var why:=sim.appointment_error(candidate)
 	var hint: String="Назначение действует на всё войско."
 	if active: hint="После снятия командование примет "+unit.captain.name+"."
+	elif sim.leaders.post_of(candidate)>=0: hint="Сначала отзовите наместника в F3 · Города."
 	elif why: hint=why+"."
 	elif unit.leader!=Officers.NONE: hint=current.name+" вернётся в резерв с накопленным опытом."
 	game.label(panel,hint,24,487,563,32,17,game.MILK,game.strong)
@@ -92,6 +93,9 @@ func choice(person: Dictionary) -> void:
 	elif active:
 		status="Ведёт это войско"
 		tint=game.GOLD
+	elif sim.leaders.post_of(id)>=0:
+		status="Наместник · "+March.Occupation.title(sim.leaders.post_of(id))
+		tint=game.MUTED
 	elif army>=0:
 		status="В походе   ·   "+Count.say(March.number(sim.forces[army]),Count.TROOPS)
 		tint=game.MUTED

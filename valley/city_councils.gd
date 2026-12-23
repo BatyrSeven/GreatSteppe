@@ -16,6 +16,7 @@ const REQUIREMENT:=45
 const GUARD:=100
 const BREAK:=25
 const WEAK:=30
+const VOTES:=2
 
 static func city(id: int) -> bool:
 	return id==CITY or id in World.CAPITALS
@@ -57,6 +58,29 @@ static func order(m: RefCounted,id: int,law: int) -> bool:
 	m.measure()
 	return true
 
+static func commission_error(m: RefCounted,id: int,hero: int) -> String:
+	var reason:=error(m,id,ORDINARY)
+	if reason: return reason
+	if m.leaders.posts.get(id,-1)==hero: return "Назначение уже действует"
+	return m.leaders.unavailable(m.forces,hero,m.season)
+
+static func commission(m: RefCounted,id: int,hero: int) -> bool:
+	var why:=commission_error(m,id,hero)
+	if why:
+		m.message=why
+		return false
+	if hero==-1:
+		m.leaders.posts.erase(id)
+		m.note(Occupation.title(id)+". Городом снова управляет местный совет.")
+	else:
+		m.leaders.posts[id]=hero
+		m.note(Occupation.title(id)+". Новый наместник — "+m.leaders.people[hero].name+".")
+	m.measure()
+	return true
+
+static func support(person: Dictionary) -> int:
+	return 3+person.level
+
 static func guard(m: RefCounted,id: int) -> int:
 	return Squads.amount(m.stationed(id))
 
@@ -72,6 +96,8 @@ static func outlook(m: RefCounted,report: Dictionary,id: int,law: int) -> Dictio
 		if law==LEVY: add(result,"Военный сбор",-14)
 		if report.authority>=60: add(result,"Авторитет хана",2)
 		elif report.authority<WEAK: add(result,"Слабая власть",-5)
+		if id in m.leaders.posts:
+			add(result,"Наместник",support(m.leaders.people[m.leaders.posts[id]]))
 		if result.guard>=GUARD: add(result,"Гарнизон",2)
 		if site.crisis: add(result,"Кризис снабжения",-10)
 		if id==CITY and (r.grain_blocked or r.craft_blocked): add(result,"Набег на деревни",-3)

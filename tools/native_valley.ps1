@@ -389,11 +389,20 @@ function Invoke-CampaignInputs {
     else {Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"}
 }
 
+function Test-UnassignedCouncil {
+    param([string] $Name,$State)
+    if ($State.leaders.posts -isnot [System.Collections.IDictionary] -or $State.leaders.posts.Count) {
+        throw "Invalid new governorships at $Name"
+    }
+    [void]$State.leaders.Remove('posts')
+}
+
 function Compare-UpgradedCampaign {
     param([string] $Name,$Old,$New)
-    if ($Old.version -ne 13 -or $New.version -ne 15) { throw "Unexpected schema at $Name" }
+    if ($Old.version -ne 13 -or $New.version -ne 16) { throw "Unexpected schema at $Name" }
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UnassignedCouncil $Name $b
     $ledger=$b.centres.accounts
     $posted=$ledger.taxes+$ledger.dues+$ledger.crafts+$ledger.market+$ledger.trade+$ledger.tribute-$ledger.upkeep-$ledger.purchases+$ledger.unpaid
     if ($ledger.carry -ne 379 -or $ledger.start -ne 15 -or $ledger.carry+$posted -ne $b.centres.seasonal_gold) {
@@ -410,7 +419,7 @@ function Compare-UpgradedCampaign {
     $timeline.Add([ordered]@{
         event="upgrade-$Name"; season=$b.core.season; old_schema=$Old.version; new_schema=$New.version
         carried=$ledger.carry; posted=$posted; gold=$b.centres.gold; support=$expectedSupport
-        compared='all campaign and view data except the new accounts, initial support and tax orders checked separately'
+        compared='all campaign and view data except new accounts, initial support, tax orders and empty posts checked separately'
     })
 }
 
@@ -438,9 +447,10 @@ function Invoke-CampaignUpgrade {
 
 function Compare-CouncilUpgrade {
     param([string] $Name,$Old,$New,[switch] $Levy)
-    if ($Old.version -ne 14 -or $New.version -ne 15) {throw "Unexpected council migration at $Name"}
+    if ($Old.version -ne 14 -or $New.version -ne 16) {throw "Unexpected council migration at $Name"}
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UnassignedCouncil $Name $b
     $orders=$b.centres.tax_orders
     if ($b.centres.city_loyalty -ne 60 -or $orders -isnot [System.Collections.IDictionary] -or
         ($Levy -and ($orders.Count -ne 1 -or $orders['~6'] -ne 1)) -or (!$Levy -and $orders.Count)) {
@@ -470,8 +480,9 @@ function Invoke-CouncilUpgrade {
     Advance-Campaign
     $new=Read-CampaignProof 'levy-spring' $summer 16 $before.time
     $state=$new.body | ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UnassignedCouncil 'collected' $state
     $city=$state.centres
-    if ($new.version -ne 15 -or $city.tax_orders.Count -or $city.city_loyalty -ne 50 -or
+    if ($new.version -ne 16 -or $city.tax_orders.Count -or $city.city_loyalty -ne 50 -or
         $city.gold -ne 352 -or $state.core.previous_budget.taxes -ne 15 -or $city.accounts.taxes -ne 123) {
         throw "Unexpected receipts after the tax order in $dir"
     }

@@ -15,7 +15,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var cases: Array[Callable]=[enact,integrity,turns,frontier,weakness,recovery,assembly,rescue,protection,liberation]
+	var cases: Array[Callable]=[instead_of_army,at_the_gates,seasoned,enact,integrity,turns,frontier,weakness,recovery,assembly,rescue,protection,liberation]
 	for test in cases:
 		m.reset()
 		test.call()
@@ -274,3 +274,130 @@ func liberation() -> void:
 	March.Occupation.capture(m,CITY,enemy)
 	March.Occupation.release(m,CITY)
 	expect(r.tax_orders.is_empty() and r.city_loyalty==60 and not r.owned,"Remove orders on forced cession")
+
+func instead_of_army() -> void:
+	var people:=m.leaders
+	for site: int in [6,9,10,12,27,7,-1]:
+		expect(not C.commission(m,site,0),"Only owned cities take officials")
+	home()
+	district(12,68,200)
+	var ordinary:=m.forecast()
+	var local:=m.accords.governor
+	expect(m.chief_at(CITY).name==local and m.post_force(CITY).leader==-1,"Default governor leads the guard")
+	var votes:=m.court.voice(m,2)
+	m.choose(1)
+	expect(m.appoint(0),"First commander goes on campaign")
+	expect(not C.commission(m,CITY,0) and m.forces[1].leader==0,"Cannot detach somebody in the field")
+	m.leaders.people[1].ready=1
+	expect(not C.commission(m,CITY,1),"No wounded governor")
+	m.leaders.people[1].erase("ready")
+	for invalid: int in [-3,3,99]: expect(not C.commission(m,CITY,invalid),"Invalid person")
+	if not expect(C.commission(m,CITY,2),"Appoint city governor"): return
+	expect(people.posts=={CITY:2} and people.post_of(2)==CITY,"One city, one general")
+	expect(m.chief_at(CITY)==people.people[2] and m.post_force(CITY).leader==2,"Governor commands the walls")
+	expect(not C.commission(m,12,2) and not m.appoint(2),"Cannot command field army or second town")
+	expect(m.court.voice(m,2)==votes+C.VOTES and m.court.mandate(m,2).contains("Аккала"),"Consequences for succession")
+	var projection:=m.forecast()
+	expect(projection.gold==ordinary.gold and projection.troops==ordinary.troops,"No extra income or men")
+	expect(C.outlook(m,projection,CITY,0).after==72,"Trust from governor")
+	expect(C.commission(m,12,1) and m.leaders.posts.size()==2,"Two independent offices")
+	var saves:=State.capture(m)
+	if not expect(State.valid(saves) and State.restore(m,saves) and State.capture(m)==saves,"Full two-city restore"): return
+	for wrong: Variant in [{CITY:0},{CITY:2,12:2},{CAMP:2},{10:1},{7:1},{15:2},{12:99},{6:-1},{"6":2},{12:true},{6:2.},null,[]]:
+		var bad:=saves.duplicate(true)
+		bad.leaders.posts=wrong
+		expect(not State.valid(bad),"Broken appointment "+str(wrong))
+	for key: String in ["dead","ready"]:
+		var bad:=saves.duplicate(true)
+		bad.leaders.people[2][key]=true if key=="dead" else 1
+		expect(not State.valid(bad),"Invalid governor health "+key)
+	m.end_season()
+	expect(m.realm.city_loyalty==72 and m.leaders.post_of(2)==CITY,"Service persists across seasons")
+	expect(C.commission(m,CITY,-1) and m.chief_at(CITY).name==local,"Council resumes its post")
+	m.choose(1)
+	expect(m.appoint(2) and m.leaders.post_of(2)<0,"Former governor leads a column")
+	expect(C.commission(m,12,0) and m.leaders.post_of(1)<0,"Replacement releases the outgoing official")
+	expect(State.valid(State.capture(m)),"No duplicates after transfers")
+
+func at_the_gates() -> void:
+	home()
+	var r:=m.realm
+	if not expect(C.commission(m,CITY,1),"Place officer at the gate"): return
+	var enemy: Dictionary=m.forces[m.spawn(r.place(CITY),0,40,true)]
+	enemy.source=15
+	var lord: Dictionary=r.lands.seats[15]
+	lord.known=true
+	lord.war=true
+	lord.motive=March.Occupation.CONQUEROR
+	m.defend_seat(CITY,enemy)
+	if not expect(m.encounter!=null and m.encounter.ours.commander.id==1 and not m.encounter.duel,"Governor fights at the walls without a duel"): return
+	expect(m.resolve(0) and m.encounter.result.won,"Repulse the raid")
+	m.close_report()
+	expect(m.leaders.people[1].xp==60 and m.leaders.posts=={CITY:1},"Victory grants one officer award")
+	expect(C.commission(m,CITY,-1),"Recall after defence")
+	m.choose(1)
+	expect(not m.appoint(1) and not C.commission(m,CITY,1),"No second post after battle in one season")
+	r.garrison=[]
+	if not expect(C.commission(m,CITY,0),"Governor without troops"): return
+	var second: Dictionary=m.forces[m.spawn(r.place(CITY),0,400,true)]
+	second.source=15
+	m.defend_seat(CITY,second)
+	expect(not m.encounter and CITY in r.lands.holds and m.leaders.posts.is_empty(),"Occupation ends governorship")
+	expect(m.leaders.people[0].xp==0 and m.leaders.people[0].battles==0,"Empty walls do not grant experience")
+	expect(not C.commission(m,CITY,2),"Only a free city can appoint")
+	var at_war:=State.capture(m)
+	if not expect(State.valid(at_war),"Valid occupation with released leader"): return
+	at_war.leaders.posts={CITY:0}
+	expect(not State.valid(at_war),"No retained governor behind enemy lines")
+	March.Occupation.lift(m,CITY)
+	expect(m.chief_at(CITY).name==m.accords.governor and C.commission(m,CITY,2),"No ghost commander on liberation")
+	m.reset()
+	discontent()
+	m.realm.garrison=m.rolls.muster(0,40)
+	expect(C.commission(m,CITY,0),"Office in troubled city")
+	expect(C.danger(m)==CITY,"A single official cannot replace a garrison")
+	m.end_season()
+	expect(m.leaders.posts.is_empty() and not m.realm.owned and State.valid(State.capture(m)),"Secession frees the officer")
+
+func seasoned() -> void:
+	home()
+	district(12,92,200)
+	var r:=m.realm
+	var history:=m.logbook.size()
+	m.court.pending=true
+	expect(not C.commission(m,CITY,0),"No late switch during elections")
+	m.court.pending=false
+	m.leaders.people[0].dead=true
+	expect(not C.commission(m,CITY,0),"No dead candidates")
+	m.leaders.people[0].erase("dead")
+	expect(m.logbook.size()==history,"No announcement for invalid orders")
+	for rank in 3:
+		m.leaders.people[1].level=rank
+		m.leaders.people[1].xp=rank*100
+		m.leaders.people[1].art=rank+March.Commanders.PROFILES[1].art
+		var votes:=m.court.voice(m,1)
+		if not expect(C.commission(m,12,1),"Appoint fortress specialist"): return
+		expect(m.court.voice(m,1)==votes+2,"No vote stacking per veteran rank")
+		expect(m.chief_at(12).id==1 and m.post_force(12).leader==1,"Remote city shows the new face")
+		var original:=State.capture(m)
+		expect(not C.commission(m,12,1),"Repeated click is inert")
+		var q:=m.forecast()
+		var report:=C.outlook(m,q,12,0)
+		expect(report.after==mini(100,99+rank),"Experienced steward in second city")
+		expect(C.outlook(m,q,CITY,0).after==69,"Does not influence the rest of the realm")
+		expect(State.capture(m)==original,"Projections leave offices unchanged")
+		expect(C.commission(m,12,-1) and m.chief_at(12).name==m.Frontier.leader(12),"Return a remote seat to the local council")
+		expect(m.court.voice(m,1)==votes,"Votes return immediately upon recall")
+	r.authority=23
+	r.city_loyalty=21
+	r.craft_blocked=true
+	if not expect(C.commission(m,CITY,1),"Governor before a troubled winter"): return
+	var crisis:=m.forecast()
+	for site: Dictionary in crisis.sites:
+		if site.id==CITY: site.crisis=true
+	var bad:=C.outlook(m,crisis,CITY,C.RELIEF)
+	expect(bad.changes.size()==6 and bad.after==20,"Show six reasons without dropping a penalty")
+	var before:=State.capture(m)
+	var invalid:=before.duplicate(true)
+	invalid.leaders.posts={CITY:1,12:1}
+	expect(not State.restore(m,invalid) and State.capture(m)==before,"Reject duplicate appointments atomically")
