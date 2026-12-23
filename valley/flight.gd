@@ -24,7 +24,7 @@ var enabled:=true
 var near:=true
 var calls:=0.
 var locked:=false
-signal overhead(point: Vector3,flock: bool)
+signal overhead(point: Vector3,flock: bool,lead: Node3D)
 
 func prepare(field: Surface,fabric: ShaderMaterial) -> void:
 	name="Migrants"
@@ -122,11 +122,11 @@ static func in_air(cam: Orbit,p: Vector3,aspect: float,margin: float) -> bool:
 	var off:=p-Vector3(cam.focus.x,.0,cam.focus.y)
 	return absf(cam.basis.x.dot(off))<cam.size*.5*aspect+margin and absf(cam.basis.y.dot(off))<cam.size*.5+margin
 
-func glimpse(camera: Orbit,p: Vector3,aspect: float,flock: bool) -> void:
+func glimpse(camera: Orbit,p: Vector3,aspect: float,flock: bool,lead: Node3D) -> void:
 	if calls>0. or locked or not in_air(camera,p,aspect,-1.5): return
 	if not flock and camera.size>48.: return
 	calls=24. if flock else 43.
-	overhead.emit(p,flock)
+	overhead.emit(p,flock,lead)
 
 func advance(dt: float,camera: Orbit,season: int,atlas: float) -> void:
 	if not locked: seconds+=dt
@@ -151,7 +151,7 @@ func advance(dt: float,camera: Orbit,season: int,atlas: float) -> void:
 			eagles[i].hide()
 			continue
 		eagles[i].pose(point,seconds,near)
-		if visibility>.53: glimpse(camera,point.origin,aspect,false)
+		if visibility>.53: glimpse(camera,point.origin,aspect,false,eagles[i])
 	for lane in TRACKS.size():
 		var lead:=passage(lane,0,seconds,north) if migration>0. else Transform3D.IDENTITY
 		var draw:=migration>.0 and in_air(camera,lead.origin,aspect,11.)
@@ -162,4 +162,4 @@ func advance(dt: float,camera: Orbit,season: int,atlas: float) -> void:
 				continue
 			var pose:=lead if i==0 else passage(lane,i,seconds,north)
 			crane.pose(pose,seconds,near)
-		if draw and migration>.9 and visibility>.53: glimpse(camera,lead.origin,aspect,true)
+		if draw and migration>.9 and visibility>.53: glimpse(camera,lead.origin,aspect,true,cranes[lane*GROUP+3])

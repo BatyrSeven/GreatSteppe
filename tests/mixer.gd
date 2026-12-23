@@ -141,6 +141,7 @@ func march() -> void:
 func ambient() -> void:
 	var beds: Node=scene.weather
 	game.places.caravan.playing=false
+	scene.life.enabled=false
 	beds.active=true
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
 	for entry in [
@@ -180,6 +181,104 @@ func ambient() -> void:
 	scene.silence()
 	for player: AudioStreamPlayer in beds.beds: expect(not player.playing,"All layers stopped")
 
+func inhabited() -> void:
+	var life: RefCounted=scene.life
+	var trail: Node=game.flight
+	var camels: Node=game.places.caravan
+	camels.playing=false
+	trail.locked=true
+	life.rng.seed=89
+	scene.weather.active=true
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	# Shorten only the wait for a cue, not its envelope or its spatial rules.
+	for place in [
+			["lamb",&"flock",Vector2(-18.,7.),3.8],
+			["tents",&"banner",Vector2(-24.,4.9),3.2],
+			["horse",&"horse",Vector2(-11.,8.),4.6],
+			["potter",&"wheel",Vector2(48.,-6.),3.4],
+			["smithy",&"smith",Vector2(23.,-9.),4.3],
+			["grove",&"song",Vector2(-4.,26.),3.9]]:
+		var label: String=place[0]
+		var key: StringName=place[1]
+		life.quiet=INF
+		aim(place[2],16.)
+		await create_timer(.75).timeout
+		start()
+		expect(life.scores.has(key),label+" in view "+str(life.points))
+		for k: StringName in life.INTERVALS: life.after[k]=INF
+		life.after[key]=.0
+		life.due[key]=life.elapsed+.42
+		life.quiet=.0
+		await create_timer(place[3]).timeout
+		save(label)
+		if key==&"flock": expect(events.has("bleat") or events.has("flock"),"Sheep heard")
+		elif key==&"horse": expect(events.has("whinny") or events.has("snort"),"Idle horse heard")
+		else: expect(events.get(key,0)==1,label+" once")
+	life.quiet=INF
+	var farm:=game.places.center(7) as Vector3
+	aim(Vector2(farm.x,farm.z-1.),15.)
+	await create_timer(.76).timeout
+	for figure: Node3D in game.places.life.people:
+		if figure.site==7 and figure.job==&"Grain": figure.pose(.08)
+	start()
+	await create_timer(3.66).timeout
+	save("bread")
+	expect(events.get("sandal",0)>=4,"Baker walks across field")
+	for group: bool in [true,false]:
+		var which:="cranes" if group else "eagle"
+		trail.seconds=29.
+		trail.north=true
+		trail.migration=1.
+		var p: Vector3=trail.passage(0,0,29.,true).origin if group else trail.soar(0,29.).origin
+		aim(Vector2(p.x,p.z-p.y/tan(deg_to_rad(53.))),21.)
+		await create_timer(.73).timeout
+		start()
+		trail.calls=.29
+		trail.locked=false
+		await create_timer(.89).timeout
+		var follows:=false
+		for voice: AudioStreamPlayer3D in scene.voices:
+			if voice.playing and is_instance_valid(voice.follow) and voice.follow.is_visible_in_tree():
+				follows=voice.location.distance_to(voice.follow.global_position)<1.
+		expect(follows,"Source moves with "+which)
+		await create_timer(3.21 if group else 2.63).timeout
+		save(which)
+		trail.locked=true
+		expect(events.get(which,0)==1,which+" overhead")
+	life.after.clear()
+	aim(Vector2(-7.,.0),17.)
+	camels.distance=game.field.trail.get_closest_offset(Vector2(-14.,0.))
+	camels.pose()
+	await create_timer(.81).timeout
+	start()
+	camels.playing=true
+	await create_timer(4.31).timeout
+	camels.playing=false
+	save("camel")
+	expect(events.get("merchant",0)>=2 and called>8,"Trading caravan bell with feet")
+	aim(Vector2(-16.,7.),16.)
+	expect(game.march.pack(),"Packed")
+	game.places.update_camp(game.march.realm,game.field,game.scenery)
+	game.columns.refresh()
+	await create_timer(.74).timeout
+	start()
+	var haul: Dictionary=game.march.commit(Vector2(-11.,7.))
+	game.columns.play_orders([haul])
+	await create_timer(2.68).timeout
+	save("axle")
+	expect(events.has("yoke") and called>=3,"Wagon turns with draught animals")
+	expect(not events.has("bleat") and not events.has("flock"),"Packed camp")
+	game.march.choose(1)
+	game.columns.refresh()
+	await create_timer(.4).timeout
+	start()
+	var charge: Dictionary=game.march.commit(Vector2(-23.,8.))
+	game.columns.play_orders([charge])
+	await create_timer(1.91).timeout
+	save("bridle")
+	expect(events.has("bridle") and called>=3,"Tack with hooves")
+	scene.silence()
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -215,6 +314,7 @@ func run() -> void:
 			await ear()
 			await march()
 		"ambience": await ambient()
+		"life": await inhabited()
 		_: expect(false,"Unknown sequence")
 	expect(tap.get_discarded_frames()==0,"No discarded samples")
 	AudioServer.remove_bus_effect(0,index)

@@ -95,6 +95,87 @@ func valley_air(stage: Node) -> void:
 	beds.active=false
 	for player: AudioStreamPlayer in beds.beds: expect(not player.playing,"Ambient drain")
 
+func villagers(stage: Node) -> void:
+	var bank: RefCounted=stage.bank
+	var life: RefCounted=stage.life
+	var hashes: Dictionary={}
+	var total:=0
+	for key: StringName in [&"flock",&"bleat",&"snort",&"whinny",&"merchant",&"bridle",&"yoke",
+			&"wheel",&"banner",&"smith",&"song",&"cranes",&"eagle",&"sandal"]:
+		expect(bank.takes.has(key) and bank.takes[key].size()>=2,"Variants of "+key)
+		for clip: AudioStreamWAV in bank.takes[key]:
+			var data:=clip.data
+			total+=data.size()
+			var h:=HashingContext.new()
+			h.start(HashingContext.HASH_SHA256)
+			h.update(data)
+			hashes[h.finish().hex_encode()]=true
+			expect(clip.mix_rate==48000 and not data.decode_s16(0) and not data.decode_s16(data.size()-2),"PCM ramp "+key)
+		var previous: AudioStreamWAV
+		var same:=0
+		for i in 32:
+			var sample: AudioStreamWAV=bank.sample(key)
+			if previous==sample: same+=1
+			previous=sample
+		expect(same==0,"No repeat "+key)
+	expect(total==preload("res://valley/audio/life.wav").data.size() and hashes.size()==48,"No gaps or copies")
+	print("Livelihood PCM ",hashes.size()," takes ",total," bytes")
+	demo.sounds.enabled=true
+	demo.places.caravan.playing=false
+	demo.atlas=.0
+	var eye: Camera3D=demo.view
+	eye.bearing=.0
+	eye.tilt=53.
+	eye.scale_height=12.
+	eye.focus=Vector2(-18.,7.)
+	eye.aim()
+	stage.aspect=1.78
+	stage.weather.active=true
+	stage.weather.sample(demo)
+	life.tick(.5,stage)
+	expect(life.present(stage) and life.due.has(&"flock"),"Inhabited camp in shot")
+	life.due[&"flock"]=.0
+	for k: StringName in life.INTERVALS:
+		if k!=&"flock": life.after[k]=INF
+	var arrivals: Array=[]
+	var record:=func(k: StringName,v: AudioStreamPlayer3D) -> void: arrivals.append([k,v.bus])
+	stage.emitted.connect(record)
+	for i in 100: life.tick(.111,stage)
+	expect(arrivals.size()==1 and arrivals[0][0] in [&"flock",&"bleat"] and arrivals[0][1]==&"Ambience","Cooldown holds through 11 seconds")
+	var sheep: Node3D=demo.places.flocks[9]
+	sheep.populate(0)
+	life.tick(.22,stage)
+	expect(not life.due.has(&"flock") and not life.points.has(&"flock"),"Empty pasture")
+	sheep.populate(demo.march.realm.livestock[9])
+	life.tick(.22,stage)
+	expect(life.points.has(&"flock") and arrivals.size()==1,"Restoring livestock cannot bypass interval")
+	sheep.pack(true)
+	life.tick(.22,stage)
+	expect(not life.due.has(&"flock") and not life.points.has(&"flock"),"No grazing in transit")
+	sheep.pack(false)
+	demo.atlas=1.
+	demo.flight.overhead.emit(Vector3(-18.,3.,7.),true,null)
+	expect(not life.present(stage) and arrivals.size()==1,"Atlas blocks fly-by")
+	demo.atlas=.0
+	demo.flight.overhead.emit(Vector3(-18.,3.,7.),true,null)
+	expect(arrivals.size()==2 and arrivals.back()[0]==&"cranes","Low fly-by")
+	eye.focus=Vector2(48.,-6.)
+	eye.aim()
+	var works: RefCounted=demo.places.life
+	var potter: Node3D
+	for actor: Node3D in works.people:
+		if actor.site==8 and actor.job==&"Wheel": potter=actor
+	for blockade: bool in [false,true]:
+		demo.march.realm.craft_blocked=blockade
+		potter.visible=works.at_work(potter,demo.places,demo.march.realm,.0)
+		life.locate(stage)
+		expect(life.points.has(&"wheel")!=blockade,"Wheel follows closure "+str(blockade))
+	demo.march.realm.craft_blocked=false
+	stage.emitted.disconnect(record)
+	stage.silence()
+	stage.weather.active=false
+	expect(not life.after and not life.due,"Drain returns to quiet")
+
 func cut(stage: Node) -> void:
 	var cam: Camera3D=demo.view
 	demo.places.caravan.playing=false
@@ -141,6 +222,7 @@ func test() -> void:
 		expect(id>0 and AudioServer.get_bus_send(id)==&"Mix","Bus "+str(group))
 	bank_checks(demo.soundscape)
 	valley_air(demo.soundscape)
+	villagers(demo.soundscape)
 	await cut(demo.soundscape)
 	print("Listening: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

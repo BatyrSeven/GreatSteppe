@@ -4,6 +4,7 @@ extends AudioStreamPlayer3D
 var location:=Vector3.ZERO
 var level:=.0
 var impact:=false
+var follow: Node3D
 
 func _ready() -> void:
 	attenuation_model=ATTENUATION_DISABLED
@@ -29,5 +30,6 @@ func target(offset: Vector2,amount: float) -> void:
 	volume_db=level+linear_to_db(maxf(.0001,amount))
 
 func track(camera: Camera3D,aspect: float,amount: float) -> void:
+	if is_instance_valid(follow): location=follow.global_position
 	var offset:=screen(camera,location,aspect)
 	target(offset,gain(offset,camera.size)*amount)

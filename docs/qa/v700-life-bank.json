@@ -1,0 +1,66 @@
+{
+  "file": "valley/audio/life.wav",
+  "source": [
+    "tools/audio/life.py",
+    "tools/audio/press.py"
+  ],
+  "takes": 48,
+  "sha256": "777f06abf13aff85e892621f354fbfc2c3f192f32a9484175ae0412a775e82c1",
+  "pcm_sha256": "517312d9ae3ffc4e0a413f4c262f5643826e4bf37b40dc836a046d01f33ed538",
+  "index_sha256": "d67f537c625a036c240acdca367d68b7c5ec80ac7c33049d4626fb615c236095",
+  "identifiers": "docs/recordings.json",
+  "recordings_per_cue": {
+    "bleat": [
+      "2343",
+      "2345"
+    ],
+    "flock": [
+      "2971"
+    ],
+    "snort": [
+      "0287",
+      "1543"
+    ],
+    "whinny": [
+      "0863",
+      "1542"
+    ],
+    "bridle": [
+      "0619"
+    ],
+    "yoke": [
+      "2517",
+      "3053"
+    ],
+    "merchant": [
+      "0619"
+    ],
+    "banner": [
+      "1633"
+    ],
+    "wheel": [
+      "0013"
+    ],
+    "smith": [
+      "3589"
+    ],
+    "song": [
+      "1667"
+    ],
+    "cranes": [
+      "1633",
+      "2891"
+    ],
+    "eagle": [
+      "1633",
+      "2891"
+    ],
+    "sandal": [
+      "0510"
+    ]
+  },
+  "generated": "2026-12-23",
+  "project": "Great Steppe with OpenAI Codex",
+  "max_peak_db": -3.2,
+  "seconds": 79.26833
+}

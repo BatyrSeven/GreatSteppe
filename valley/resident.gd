@@ -22,6 +22,7 @@ var timer:=0.
 var level:=-1
 var phase:=&""
 var job:=&""
+signal stepped(at: Vector3)
 
 func dress(parent: Node3D,id: int,kind: String,duty: StringName,cloth: ShaderMaterial,
 		a: Vector3,b: Vector3,yaw: float,size: float,seed_id: int) -> void:
@@ -103,4 +104,7 @@ func advance(dt: float,active: bool,lod: int) -> void:
 	var step:=timer*cadence
 	timer=0.
 	if not fresh and phase!=&"": player.advance(step)
+	var foot:=floori(fposmod(clock,period*.5)/.6) if phase==&"Carry" and not fresh else -1
 	pose(clock+step,not fresh)
+	if foot>=0 and phase==&"Carry" and foot<floori(fposmod(clock,period*.5)/.6):
+		stepped.emit(global_position)

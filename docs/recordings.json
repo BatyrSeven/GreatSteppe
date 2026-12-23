@@ -170,6 +170,36 @@
       "frames": 42187,
       "sha256": "3adf76bffe698ba28dd73834a0bc2e6dd92b93479636f7757ace989817e2f1dd"
     },
+    "2517": {
+      "name": "Squeaky wheelbarrow #2",
+      "url": "https://bigsoundbank.com/squeaky-wheelbarrow-2-s2517.html",
+      "media": "https://bigsoundbank.com/UPLOAD/flac/2517.flac",
+      "author": "Joseph Sardin",
+      "date_obtained": "2026-12-23",
+      "license": "CC0-1.0",
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "credit": "Optional",
+      "size": 1896151,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 949174,
+      "sha256": "cba6edb0a7f867fb7e9d252dc3440fc0930b92c5dcf8eb605e0c2c3e44f94cfe"
+    },
+    "2891": {
+      "name": "Flight Bird #1",
+      "url": "https://bigsoundbank.com/flight-bird-1-s2891.html",
+      "media": "https://bigsoundbank.com/UPLOAD/flac/2891.flac",
+      "author": "Joseph Sardin",
+      "date_obtained": "2026-12-23",
+      "license": "CC0-1.0",
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "credit": "Optional",
+      "size": 248449,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 127189,
+      "sha256": "be13c11a27800cbaac579a38a54f8731271cd871160a8e8b9c46f7309512741e"
+    },
     "2971": {
       "name": "Herd of 300 sheep #1",
       "url": "https://bigsoundbank.com/herd-of-300-sheep-1-s2971.html",
@@ -184,6 +214,21 @@
       "rate": 48000,
       "frames": 3387252,
       "sha256": "81ce0841cf0fef7fe515a333923ea2f14c32b6ef76e97fa16ed933924543f0ae"
+    },
+    "3053": {
+      "name": "Squeaking parquet #3",
+      "url": "https://bigsoundbank.com/squeaking-parquet-3-s3053.html",
+      "media": "https://bigsoundbank.com/UPLOAD/flac/3053.flac",
+      "author": "Joseph Sardin",
+      "date_obtained": "2026-12-23",
+      "license": "CC0-1.0",
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "credit": "Optional",
+      "size": 92599,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 58301,
+      "sha256": "e8222d0e23edeaff9d5ff10532e65e96e34d95654a3a4052600e17e93860ed9c"
     },
     "3218": {
       "name": "Mountain stream #5",
@@ -289,6 +334,21 @@
       "rate": 48000,
       "frames": 478182,
       "sha256": "346f52d1529a960a849d480aba5de9fb0819936aeb85238c58cdb90a504bdbb8"
+    },
+    "0539": {
+      "name": "Creaking barn door",
+      "url": "https://bigsoundbank.com/creaking-barn-door-s0539.html",
+      "media": "https://bigsoundbank.com/UPLOAD/bwf-en/0539.wav",
+      "author": "Joseph Sardin",
+      "date_obtained": "2026-12-23",
+      "license": "CC0-1.0",
+      "terms": "https://bigsoundbank.com/licenses.html",
+      "credit": "Optional",
+      "size": 2624150,
+      "channels": 1,
+      "rate": 48000,
+      "frames": 1311498,
+      "sha256": "58b3af8a522d381c3c320c07e941e8fae7b24a3bde4f564016228aa663c9fb8e"
     },
     "0619": {
       "name": "Medium chain",

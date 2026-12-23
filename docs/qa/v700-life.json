@@ -1,0 +1,156 @@
+{
+  "run": "Mix life 60 fps limit | 1E7036D852BB6C49B63BC375AF8E45C9591971EA38BF661145407131B018D54E",
+  "clips": {
+    "lamb": {
+      "frames": 183296,
+      "seconds": 3.8187,
+      "lufs": -34.36,
+      "peak_dbfs": -22.586,
+      "oversampled_db": -22.536,
+      "rms_dbfs": [
+        -37.019,
+        -37.88
+      ]
+    },
+    "tents": {
+      "frames": 154624,
+      "seconds": 3.2213,
+      "lufs": -33.79,
+      "peak_dbfs": -20.936,
+      "oversampled_db": -20.829,
+      "rms_dbfs": [
+        -36.761,
+        -36.871
+      ]
+    },
+    "horse": {
+      "frames": 221184,
+      "seconds": 4.608,
+      "lufs": -34.6,
+      "peak_dbfs": -19.44,
+      "oversampled_db": -19.424,
+      "rms_dbfs": [
+        -37.784,
+        -36.869
+      ]
+    },
+    "potter": {
+      "frames": 163840,
+      "seconds": 3.4133,
+      "lufs": -33.11,
+      "peak_dbfs": -20.384,
+      "oversampled_db": -20.384,
+      "rms_dbfs": [
+        -35.795,
+        -36.233
+      ]
+    },
+    "smithy": {
+      "frames": 207360,
+      "seconds": 4.32,
+      "lufs": -35.47,
+      "peak_dbfs": -23.281,
+      "oversampled_db": -23.249,
+      "rms_dbfs": [
+        -38.053,
+        -38.156
+      ]
+    },
+    "grove": {
+      "frames": 187392,
+      "seconds": 3.904,
+      "lufs": -32.51,
+      "peak_dbfs": -21.472,
+      "oversampled_db": -21.472,
+      "rms_dbfs": [
+        -35.62,
+        -35.993
+      ]
+    },
+    "bread": {
+      "frames": 176640,
+      "seconds": 3.68,
+      "lufs": -36.66,
+      "peak_dbfs": -24.886,
+      "oversampled_db": -24.878,
+      "rms_dbfs": [
+        -39.288,
+        -39.371
+      ]
+    },
+    "cranes": {
+      "frames": 197632,
+      "seconds": 4.1173,
+      "lufs": -34.94,
+      "peak_dbfs": -22.902,
+      "oversampled_db": -22.87,
+      "rms_dbfs": [
+        -36.364,
+        -39.68
+      ]
+    },
+    "eagle": {
+      "frames": 169472,
+      "seconds": 3.5307,
+      "lufs": -35.68,
+      "peak_dbfs": -21.983,
+      "oversampled_db": -21.964,
+      "rms_dbfs": [
+        -38.421,
+        -38.155
+      ]
+    },
+    "camel": {
+      "frames": 207360,
+      "seconds": 4.32,
+      "lufs": -32.6,
+      "peak_dbfs": -19.239,
+      "oversampled_db": -19.227,
+      "rms_dbfs": [
+        -37.067,
+        -34.219
+      ]
+    },
+    "axle": {
+      "frames": 129024,
+      "seconds": 2.688,
+      "lufs": -33.09,
+      "peak_dbfs": -18.882,
+      "oversampled_db": -18.882,
+      "rms_dbfs": [
+        -35.626,
+        -36.489
+      ]
+    },
+    "bridle": {
+      "frames": 91648,
+      "seconds": 1.9093,
+      "lufs": -32.47,
+      "peak_dbfs": -16.947,
+      "oversampled_db": -16.947,
+      "rms_dbfs": [
+        -35.27,
+        -35.796
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "lamb",
+      "tents",
+      "horse",
+      "potter",
+      "smithy",
+      "grove",
+      "bread",
+      "cranes",
+      "eagle",
+      "camel",
+      "axle",
+      "bridle"
+    ],
+    "sha256": "524cde42ee7f25519998f2f1c9247a81f887520480d4454affda2745673fdf42"
+  }
+}

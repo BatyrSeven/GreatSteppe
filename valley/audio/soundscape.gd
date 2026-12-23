@@ -7,6 +7,7 @@ const LIMIT:=14
 const GROUND:=["grass","road","rock","water","timber","snow"]
 const STEPS:={"Rider":"rider","Guard":"guard","Camel":"camel","Draught":"camel"}
 var weather:=preload("res://valley/audio/weather.gd").new()
+var life:=preload("res://valley/audio/life.gd").new()
 var game: Node
 var bank:=Bank.new()
 var ear:=AudioListener3D.new()
@@ -14,6 +15,7 @@ var voices: Array[Point]=[]
 var next_step: Dictionary={}
 var next_beat:=0
 var stride:=0
+var amble:=0
 var mute_until:=0
 var available:=false
 var aspect:=1.
@@ -27,6 +29,10 @@ func prepare(host: Node) -> void:
 	if not available:
 		push_error("Cannot load footfall reel")
 		return
+	available=bank.load_reel(preload("res://valley/audio/life.wav"),"res://valley/audio/life.json")
+	if not available:
+		push_error("Cannot load life reel")
+		return
 	add_child(weather)
 	weather.prepare()
 	add_child(ear)
@@ -38,12 +44,21 @@ func prepare(host: Node) -> void:
 	aspect=get_viewport().get_visible_rect().size.aspect()
 	game.sounds.stopping.connect(silence)
 	game.field.stepped.connect(footfall)
+	game.flight.overhead.connect(flyover)
+	for person: Node3D in game.places.life.people: person.stepped.connect(resident)
+
+func flyover(p: Vector3,flock: bool,lead: Node3D) -> void:
+	if audible(): life.sky(self,p,flock,lead)
+
+func resident(p: Vector3) -> void:
+	if audible(): life.walk(self,p)
 
 func audible() -> bool:
 	return available and game.sounds.enabled and not game.sounds.closing
 
 func silence() -> void:
 	weather.halt()
+	life.reset()
 	for voice in voices: voice.stop()
 	next_step.clear()
 	next_beat=0
@@ -54,7 +69,7 @@ func cut_turn() -> void:
 	game.sounds.cut_march()
 	mute_until=Time.get_ticks_msec()+100
 
-func nearby(key: StringName,p: Vector3,db: float,pitch: float,step:=false) -> bool:
+func nearby(key: StringName,p: Vector3,db: float,pitch: float,step:=false,follow: Node3D=null) -> bool:
 	var offset:=Point.screen(game.view,p,aspect)
 	var power: float=Point.gain(offset,game.view.size)*(1.-game.atlas)
 	if power<.025: return false
@@ -66,6 +81,7 @@ func nearby(key: StringName,p: Vector3,db: float,pitch: float,step:=false) -> bo
 		v.pitch_scale=pitch
 		v.level=db
 		v.location=p
+		v.follow=follow
 		v.target(offset,power)
 		v.play()
 		emitted.emit(key,v)
@@ -81,16 +97,20 @@ func footfall(p: Vector3,_forward: Vector3,walker: StringName,kind: int) -> void
 	if game.frost>.58 and kind<=Surface.Terrain.ROCK: kind=5
 	# A strategic march compresses a long route into seconds. Sample real
 	# contacts across the column, with breathing room for the next attack.
-	var gap: int=[71,68,94,151][stride] if actor=="rider" else (127 if actor=="guard" else 153)
-	var strength:=-6.7 if actor=="rider" else (-9.3 if actor=="guard" else -7.9)
+	var gap: int=[71,68,94,151][stride] if actor=="rider" else (127 if actor=="guard" else [121,267,153,236][amble])
+	var strength:=-6.7 if actor=="rider" else (-9.3 if actor=="guard" else -9.8)
+	if actor=="camel" and amble%2==1: strength-=3.1
 	if nearby(actor+"_"+GROUND[kind],p,strength+rng.randf_range(-2.,.75)-(2.6 if stride==1 and actor=="rider" else 0.),rng.randf_range(.928,1.057),true):
 		if actor=="rider": stride=(stride+1)%4
+		if actor=="camel": amble=(amble+1)%4
 		next_step[actor]=now+gap+rng.randi_range(-14,21)
 		next_beat=now+42
+		life.equipment(self,p,walker)
 
 func advance(dt: float) -> void:
 	if not audible(): return
 	weather.advance(dt,game,1.)
 	aspect=get_viewport().get_visible_rect().size.aspect()
+	if life.enabled and weather.active: life.tick(dt,self)
 	for voice in voices:
 		if voice.playing: voice.track(game.view,aspect,1.-game.atlas)
