@@ -1,0 +1,529 @@
+{
+  "build": "GreatSteppe-Valley-9.7.exe",
+  "sha256": "EE9E1E7D14707833B9934F1A150C8BB3414A871234A14DFC24576EC88E8614C7",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "one-autumn-checkpoint",
+    "hold-village",
+    "buy-peace",
+    "dispatch-two-companies",
+    "victory",
+    "three-springs",
+    "compare-every-autosave-except-view"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "shared-checkpoint",
+      "sha256": "00FD291C74DE4FB271372D68CD3A7B2CB2861A024AE670A46D7345283B4D03EB",
+      "season": 14
+    },
+    {
+      "event": "wait-playback",
+      "expected_ms": 2750,
+      "elapsed_ms": 3654,
+      "missed": 0
+    },
+    {
+      "event": "wait-input",
+      "ms": 9851,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 84,
+      "elapsed_ms": 454
+    },
+    {
+      "event": "wait-input",
+      "ms": 10306,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 87,
+      "elapsed_ms": 324
+    },
+    {
+      "event": "wait-15",
+      "process": 18108,
+      "season": 15,
+      "schema": 16,
+      "gold": 288,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 10660,
+      "working_bytes": 752435200,
+      "committed_bytes": 1277599744,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "38C3891EA13CBE91C74A87576EB558EE69FBF68F85920C53C04B732361F570FC",
+      "campaign": "463DCA0C7A820C18D7BEDE4F1D8D7DF251EAF54F02F36615D458E31BD75EC202"
+    },
+    {
+      "event": "wait-input",
+      "ms": 10691,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 440
+    },
+    {
+      "event": "wait-input",
+      "ms": 11131,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 73,
+      "elapsed_ms": 311
+    },
+    {
+      "event": "wait-16",
+      "process": 18108,
+      "season": 16,
+      "schema": 16,
+      "gold": 305,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 11445,
+      "working_bytes": 752619520,
+      "committed_bytes": 1277849600,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "FEB00A53E25CE496CDFD3193BC110100196E9DC32D7CE457F78409D8840A493D",
+      "campaign": "967C87C9C86CD888E7C02EE32A69724CCABCBB3C28925D1D0DD808A958C229E5"
+    },
+    {
+      "event": "wait-result",
+      "process": 18108,
+      "season": 16,
+      "schema": 16,
+      "gold": 305,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 11856,
+      "working_bytes": 744452096,
+      "committed_bytes": 1269551104,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "D0D649A697279C4DDBA99CB4CC05309D6D5CDFA2669E406BC403C33A4F7A1D4E"
+    },
+    {
+      "event": "wait-end",
+      "inputs": 4,
+      "autosaves": 2,
+      "earned": {
+        "herd": 1897,
+        "support": 92,
+        "gold": 305,
+        "troops": 1400,
+        "battles": 0,
+        "losses": 0
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "wait-exit",
+      "process": 18108,
+      "code": 0,
+      "ms": 12403,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    },
+    {
+      "event": "truce-playback",
+      "expected_ms": 2750,
+      "elapsed_ms": 3693,
+      "missed": 0
+    },
+    {
+      "event": "truce-input",
+      "ms": 22075,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 65,
+      "elapsed_ms": 261
+    },
+    {
+      "event": "truce-input",
+      "ms": 22336,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 163
+      },
+      "response_ms": 66,
+      "elapsed_ms": 405
+    },
+    {
+      "event": "truce-input",
+      "ms": 22741,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 67,
+      "elapsed_ms": 405
+    },
+    {
+      "event": "truce-input",
+      "ms": 23146,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 56,
+      "elapsed_ms": 251
+    },
+    {
+      "event": "truce-input",
+      "ms": 23397,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 71,
+      "elapsed_ms": 435
+    },
+    {
+      "event": "truce-input",
+      "ms": 23832,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 103,
+      "elapsed_ms": 346
+    },
+    {
+      "event": "truce-15",
+      "process": 18604,
+      "season": 15,
+      "schema": 16,
+      "gold": 278,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 24180,
+      "working_bytes": 750534656,
+      "committed_bytes": 1276674048,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "235AD202A3556C7A3C97F2B72529BF7E44E9D497E849185488DD4393CC332EFA",
+      "campaign": "BAC67B2365CAC3592EEF6E9ADDB68B6AB5D233DB4AA55173A83F7556527CB601"
+    },
+    {
+      "event": "truce-input",
+      "ms": 24186,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 83,
+      "elapsed_ms": 444
+    },
+    {
+      "event": "truce-input",
+      "ms": 24630,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 72,
+      "elapsed_ms": 314
+    },
+    {
+      "event": "truce-16",
+      "process": 18604,
+      "season": 16,
+      "schema": 16,
+      "gold": 295,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 24946,
+      "working_bytes": 750809088,
+      "committed_bytes": 1277067264,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "46DA3CD6C5B825862FD8D76B4FD708FE64E92930B980C3B521385EC588F3E681",
+      "campaign": "8C9B1344AF2269E7CB8F2FB39617AE6ECBC5734247CFBF0B5F6E2A81B9E114D9"
+    },
+    {
+      "event": "truce-result",
+      "process": 18604,
+      "season": 16,
+      "schema": 16,
+      "gold": 295,
+      "forces": 1,
+      "guide": 0,
+      "seed": 3,
+      "ms": 25385,
+      "working_bytes": 751054848,
+      "committed_bytes": 1277214720,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "82879C97AA39C365F9272E2B72A65656E1F0092DB783B0BF67C3A93C51D48EC7"
+    },
+    {
+      "event": "truce-end",
+      "inputs": 8,
+      "autosaves": 2,
+      "earned": {
+        "herd": 2142,
+        "support": 98,
+        "gold": 295,
+        "troops": 1400,
+        "battles": 0,
+        "losses": 0
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "truce-exit",
+      "process": 18604,
+      "code": 0,
+      "ms": 25917,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    },
+    {
+      "event": "counterattack-playback",
+      "expected_ms": 2750,
+      "elapsed_ms": 3639,
+      "missed": 0
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 35451,
+      "command": {
+        "button": 1,
+        "x": 715,
+        "y": 132
+      },
+      "response_ms": 66,
+      "elapsed_ms": 402
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 35853,
+      "command": {
+        "button": 1,
+        "x": 169,
+        "y": 279
+      },
+      "response_ms": 66,
+      "elapsed_ms": 437
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 36290,
+      "command": {
+        "button": 1,
+        "x": 169,
+        "y": 321
+      },
+      "response_ms": 66,
+      "elapsed_ms": 435
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 36725,
+      "command": {
+        "key": "2"
+      },
+      "response_ms": 90,
+      "elapsed_ms": 280
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 37005,
+      "command": {
+        "wait": 1650
+      },
+      "elapsed_ms": 2177
+    },
+    {
+      "event": "counterattack-playback",
+      "expected_ms": 1650,
+      "elapsed_ms": 2175,
+      "missed": 0
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 39182,
+      "command": {
+        "button": 2,
+        "x": 550,
+        "y": 466
+      },
+      "response_ms": 66,
+      "elapsed_ms": 392
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 39574,
+      "command": {
+        "wait": 2200
+      },
+      "elapsed_ms": 2908
+    },
+    {
+      "event": "counterattack-playback",
+      "expected_ms": 2200,
+      "elapsed_ms": 2908,
+      "missed": 0
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 42482,
+      "command": {
+        "button": 1,
+        "x": 895,
+        "y": 598
+      },
+      "response_ms": 66,
+      "elapsed_ms": 410
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 42892,
+      "command": {
+        "button": 1,
+        "x": 895,
+        "y": 493
+      },
+      "response_ms": 66,
+      "elapsed_ms": 422
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 43314,
+      "command": {
+        "wait": 950
+      },
+      "elapsed_ms": 1302
+    },
+    {
+      "event": "counterattack-playback",
+      "expected_ms": 950,
+      "elapsed_ms": 1301,
+      "missed": 0
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 44616,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 423
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 45039,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 109,
+      "elapsed_ms": 343
+    },
+    {
+      "event": "counterattack-15",
+      "process": 18644,
+      "season": 15,
+      "schema": 16,
+      "gold": 294,
+      "forces": 2,
+      "guide": 0,
+      "seed": 3,
+      "ms": 45387,
+      "working_bytes": 750067712,
+      "committed_bytes": 1274376192,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "3E82DFC5ED634C937707CC12A6C30FA0B312846CF8CD9682B6CA378B80119EAA",
+      "campaign": "93F721B8E5C50F1A1BBE6D71592A524366AFF67ABB8549DAAD9CCB671B3A6C8C"
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 45397,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 51,
+      "elapsed_ms": 426
+    },
+    {
+      "event": "counterattack-input",
+      "ms": 45823,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 92,
+      "elapsed_ms": 325
+    },
+    {
+      "event": "counterattack-16",
+      "process": 18644,
+      "season": 16,
+      "schema": 16,
+      "gold": 311,
+      "forces": 2,
+      "guide": 0,
+      "seed": 3,
+      "ms": 46150,
+      "working_bytes": 757567488,
+      "committed_bytes": 1281904640,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "2D8284F2A69DD1DCEF96AA0642B7BCBA8A32941A3245185E77BA26E8710F7F92",
+      "campaign": "AB77DCCC43307710A2F8CD633B4C2E0FF1D6465CB61900567F193ED6CE8523DC"
+    },
+    {
+      "event": "counterattack-result",
+      "process": 18644,
+      "season": 16,
+      "schema": 16,
+      "gold": 311,
+      "forces": 2,
+      "guide": 0,
+      "seed": 3,
+      "ms": 46543,
+      "working_bytes": 757575680,
+      "committed_bytes": 1281904640,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "BA5A045C88DDA2A768327DFC6BA51BAF71E2D6EB5EE402170DB8A06A020F982D"
+    },
+    {
+      "event": "counterattack-end",
+      "inputs": 11,
+      "autosaves": 2,
+      "earned": {
+        "herd": 2152,
+        "support": 98,
+        "gold": 311,
+        "troops": 1310,
+        "battles": 1,
+        "losses": 90
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "counterattack-exit",
+      "process": 18644,
+      "code": 0,
+      "ms": 47039,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

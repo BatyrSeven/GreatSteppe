@@ -339,6 +339,25 @@ func supply() -> void:
 	expect(scene.life.scores.has(&"wheel"),"Workshop audible after peace")
 	expect(events.get("wheel",0)+played==1,"One wheel sound after peace")
 	expect(root.get_texture().get_image().save_png(out+"/resumed.png")==OK,"Capture the kiln")
+	# Keep the very same lit kiln, then turn the listener through 180 degrees.
+	# Measure the campaign mix, including the wind on the other side.
+	scene.life.enabled=false
+	var beds: Node=scene.weather
+	var source: Vector3=beds.fire_at
+	var edge:=Vector2(source.x-6.8,source.z)
+	for i in 2:
+		var label: String=["kiln_right","kiln_left"][i]
+		aim(edge,14.,PI*i)
+		await create_timer(1.15).timeout
+		start()
+		await create_timer(3.6).timeout
+		var pair:=save(label)
+		var pan: float=beds.pans[1].pan
+		print("AUDIO Kiln ",label," position ",beds.fire_at," gain ",beds.gains[beds.FIRE]," pan ",pan)
+		expect(source.is_equal_approx(beds.fire_at) and beds.gains[beds.FIRE]>.38,"Same audible kiln after camera turn")
+		if i==0: expect(pan>.5 and pair.y>pair.x*1.07,"Hot coals on the right")
+		else: expect(pan<-.5 and pair.x>pair.y*1.07,"Same fire on the left")
+		expect(root.get_texture().get_image().save_png(out+"/"+label+".png")==OK,"Capture the camera bearing")
 	scene.silence()
 
 func order_sound(key: String) -> void:
