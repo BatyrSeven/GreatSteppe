@@ -48,10 +48,9 @@ func reveal(i: int) -> void:
 	game.map_text.show_names=true
 	game.sync()
 
-func negotiate(id: int) -> void:
+func negotiate(i: int) -> void:
 	menu.close()
-	if id==Homes.CITY: game.foreign_affairs(id)
-	else: game.land_window.open(id)
+	game.grazing_terms(i)
 
 func cost(i: int) -> String:
 	if costs.has(i): return costs[i]
@@ -102,7 +101,8 @@ func item(host: Panel,i: int) -> void:
 			var expiry: int=sim.realm.grazing_until if owner==Homes.CITY else sim.realm.lands.seats[owner].lease
 			hint+="\nПоследний доступный сезон   ·   "+sim.calendar(expiry-1)
 			text="Выпас · "+sim.calendar(expiry-1).to_lower()
-		var treaty: Button=game.button(card,text,538,11,192,44,negotiate.bind(owner),"" if f.allowed else "dip","flat",hint)
+		var treaty: Button=game.button(card,text,538,11,192,44,negotiate.bind(i),"" if f.allowed else "dip","flat",hint)
+		treaty.name="Lease%d"%i
 		treaty.set_meta("lease",owner)
 	var show: Button=game.button(card,"К пастбищу",538,68,192,48,reveal.bind(i),"map","active" if f.allowed else "flat","Показать на карте без приказа")
 	show.set_meta("pasture",i)

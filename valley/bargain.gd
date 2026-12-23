@@ -368,9 +368,11 @@ func reasoning() -> void:
 func balance(offer: Dictionary) -> String:
 	var coins:={offer.a:0,offer.b:0}
 	var due:={offer.a:0,offer.b:0}
+	var rent:=0
 	var forage:=""
 	for row: Dictionary in offer.rows:
 		if row.kind in N.CASH or row.kind in ["tariff","vassal"]:
+			if row.kind=="gold" and row.get("on_arrival",false): rent=row.amount
 			if row.kind in N.CASH and T.paid_now(m,row):
 				coins[row.giver]-=row.amount
 				coins[row.taker]+=row.amount
@@ -398,6 +400,7 @@ func balance(offer: Dictionary) -> String:
 		if coins[id]: line+=" → "+game.num(initial+coins[id])
 		if due[id]: line+="   (%+d за сезон)"%due[id]
 		parts.append(line)
+	if rent: forage+="   ·   при прибытии −%d"%rent
 	return "Казна   ·   "+"      /      ".join(parts)+forage
 
 func options(which: int) -> Dictionary:
@@ -532,6 +535,7 @@ func editor() -> void:
 	if edited.term:
 		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
 		if k=="call": periods=[edited.term]
+		if k=="migration": periods=range(1,11)
 		if k=="border": periods=[2,4]
 		var expiry:=T.through(T.ends(m,edited)-1)
 		choice_line("term","Сезонов",str(edited.term)+"    ·    "+expiry,y,periods)
@@ -551,6 +555,10 @@ func editor() -> void:
 		y+=63
 	if k=="tariff":
 		choice_line("amount","За сезон",str(edited.amount)+" золота",y,[1,2,3])
+		y+=63
+	if k=="gold" and edited.giver==p.office and d.rows.any(func(row: Dictionary)->bool: return row.kind=="pasture" and row.taker==p.office):
+		if not edited.has("on_arrival"): edited.on_arrival=false
+		choice_line("on_arrival","Оплата выпаса","При размещении стада" if edited.on_arrival else "При подписании",y,[false,true])
 		y+=63
 	if k in T.GOODS or k=="pasture":
 		var what: String="Предел стада" if k=="pasture" else ("Сотни голов" if k in T.LIVESTOCK or k=="calves" else ("Золото за сезон" if k=="dues" else "Количество"))
@@ -643,6 +651,9 @@ func update_editor() -> void:
 	if button.disabled: button.tooltip_text=q.error
 
 func remove_item() -> void:
+	if edited.kind=="pasture":
+		for part: Dictionary in d.rows:
+			if part.kind=="gold": part.on_arrival=false
 	d.rows.remove_at(item)
 	clear_seal()
 	item=-1

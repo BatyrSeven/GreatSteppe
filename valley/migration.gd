@@ -60,10 +60,38 @@ func order(m: RefCounted,index: int,automatic:=false,cash_change:=0) -> Dictiona
 		var denial:=lease_error(m,cash_change)
 		if denial: return {"error":denial}
 		route.fee=r.GRAZING_FEE
+	elif route.camp and m.politics.active:
+		var obligation: Dictionary=m.Covenants.unpaid(m,index,-10)
+		if obligation:
+			var refusal: String=m.Covenants.entry(m,index,-10,false,cash_change)
+			if refusal: return {"error":refusal}
+			route.fee=obligation.payment
+			route.contract=true
 	return route
 
 # Follow the road with the same ford, frost and pitching costs as advance().
 # Only the migration mesh is scratch space. No goal, right or order is changed.
+func negotiated_arrival(m: RefCounted) -> int:
+	var c: Clan=m.realm.clan
+	if c.zone==2: return 0
+	prepare(m)
+	var allowed:=mesh.allowed
+	mesh.access(true)
+	var stop:=c.p
+	var result:=-1
+	for offset in range(0,9):
+		var budget: float=Clan.BUDGET*(c.share if offset==0 else 1.)
+		if offset==0 and (c.motion_turn==m.season or budget<=0.): continue
+		mesh.spread(stop,budget,(m.season+offset)%4==3,false,true)
+		var leg:=mesh.plan(Clan.PITCHES[2])
+		if leg.has("error"): break
+		if leg.future.is_empty() and leg.cost+Clan.CAMP_COST<=budget+.0001:
+			result=offset
+			break
+		stop=leg.goal
+	mesh.access(allowed)
+	return result
+
 func winter_delay(m: RefCounted,route: Dictionary) -> int:
 	if route.has("error"): return -1
 	if route.camp: return 0
@@ -105,7 +133,9 @@ func set_out(m: RefCounted,index: int,automatic:=false) -> bool:
 			c.goal=-1
 			m.note("Переезд Бозтау прерван. "+route.error+".")
 		return false
-	if route.get("fee",0)>0: lease(m)
+	if route.get("contract",false):
+		if m.Covenants.entry(m,index,-10,true): return false
+	elif route.get("fee",0)>0: lease(m)
 	if not automatic and not c.joined and c.zone==Clan.FOOTHILLS and index!=c.zone and not c.grazing_gift:
 		c.grazing_gift=true
 		c.standing=mini(100,c.standing+10)

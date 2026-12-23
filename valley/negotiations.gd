@@ -16,6 +16,29 @@ static func draft(m: RefCounted,other: int,kind: String="",offer:=true) -> Dicti
 	if kind: result.rows.append(T.make(m,kind,a if offer else b,b if offer else a))
 	return result
 
+static func grazing(m: RefCounted,site: int,boztau:=false) -> Dictionary:
+	var landlord: int=P.Homes.Grazing.owners[site]
+	var d:=draft(m,landlord,"pasture",false)
+	var row: Dictionary=d.rows[0]
+	row.site=site
+	if boztau:
+		row.unit=-10
+		row.delay=maxi(0,m.migration.negotiated_arrival(m))
+	var home:=10 if boztau else T.source(m,d.a)
+	if home>=0: row.amount=maxi(row.amount,m.realm.livestock[home])
+	if site==2 and not m.realm.owned and not m.accords.status==m.Treaties.VASSAL:
+		var sufficient: int=maxi(m.accords.remaining(m.season),m.accords.alliance_until-m.season)
+		for old: Dictionary in T.contracts(m,d.a,landlord,["migration"]):
+			if old.giver==landlord: sufficient=maxi(sufficient,old.until-m.season)
+		if sufficient<T.ends(m,row)-m.season:
+			var route:=T.make(m,"migration",landlord,d.a)
+			route.term=T.ends(m,row)-m.season
+			d.rows.append(route)
+	var fee:=T.make(m,"gold",d.a,landlord)
+	fee.on_arrival=boztau and m.realm.clan.zone!=site
+	d.rows.append(fee)
+	return d
+
 static func consume(sum: Dictionary,name: String,n: int,available: int) -> bool:
 	sum[name]=sum.get(name,0)+n
 	return sum[name]<=available
@@ -36,6 +59,8 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	var pasture_due:=-1
 	var allocated: Array=[]
 	var lands: Array=[]
+	var rent: Dictionary={}
+	var arrival: Dictionary={}
 	var vote:=false
 	for item: Variant in d.rows:
 		if not T.legal_row(item) or not T.pair(item,d.a,d.b): return "Условие изменилось. Соберите предложение заново"
@@ -52,7 +77,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			if k in family and family.any(func(key: String)->bool: return key in kinds): return "Эти условия исключают друг друга"
 		var why:=T.availability(m,k,a,b,row.unit if k=="pasture" else 0)
 		if why: return T.label(k)+" · "+why
-		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
+		if row.term>(10 if k=="migration" else 4) or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
 		if k=="call" and row.term!=T.call_term(m,b,a): return "Срок помощи определяет действующий договор"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
 		if k=="border" and row.first not in T.Arbitration.parties(m,a,b): return "Сменились участники спора"
@@ -70,6 +95,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			if m.realm.controls(row.site) and m.realm.support(row.site)<0: return "Это последнее владение"
 		if k in CASH and T.paid_now(m,row):
 			if not consume(sums,"gold"+str(a),row.amount,p.gold(m,a)): return "В казне не хватает золота · "+P.title(a)
+		if k=="gold" and row.get("on_arrival",false): arrival=row
 		if k in T.LIVESTOCK:
 			var source:=T.source(m,a)
 			if not consume(sums,"herd"+str(source),row.amount*100,m.realm.livestock[source]): return "В стаде не хватает скота"
@@ -77,6 +103,9 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			var available: int=m.realm.prisoners if k=="prisoner" and a==p.office else p.goods[a][k]
 			if not consume(sums,k+str(a),row.amount,available): return "Нет обещанного запаса"
 		if k=="pasture":
+			rent=row
+			if row.unit==-10 and row.has("delay") and m.migration.negotiated_arrival(m)!=row.delay:
+				return "Изменился путь Бозтау. Пересмотрите срок зимовки"
 			var site:=10 if row.unit==-10 else T.source(m,b)
 			if site<0 or m.realm.livestock[site]>row.amount: return "Лимит договора меньше стада"
 			if row.site==2 and b==p.office and not m.realm.owned: pasture_due=T.ends(m,row)
@@ -85,6 +114,11 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		kinds.append(k)
 	if pasture_due>safe_until and m.accords.status!=m.Treaties.VASSAL:
 		return "Добавьте проход для семей на весь срок зимовки"
+	if arrival:
+		if not rent or arrival.giver!=p.office or rent.taker!=p.office: return "Для оплаты при размещении нужен выпас нашего стада"
+		if p.local and not P.tribe(p.office): return "Перекочёвку согласует глава рода"
+		if C.placed(m,rent): return "Стадо уже на месте. Выберите оплату сейчас"
+		if C.unpaid(m,rent.site,rent.unit): return "Сначала оплатите предыдущее размещение"
 	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
 	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
 	if "autonomy" in kinds and "vassal" in kinds:
@@ -136,6 +170,8 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 		if r.kind in ["land","annex","unify","oath"]: part+="/"+T.succession_summary(m,r)
 		if r.kind=="objective": part+="/"+str(r.contract)
 		if r.kind=="vassal": part+="/"+str(r.levy)
+		if r.kind=="gold": part+="/"+str(r.get("on_arrival",false))
+		if r.kind=="pasture": part+="/"+str(r.get("delay",0))
 		if r.kind in T.Service.TERMS: part+="/"+str([r.muster,r.supplier,r.spoils,r.reward])
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
@@ -285,8 +321,11 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k in CASH and T.paid_now(m,row):
 			balance[row.giver]-=row.amount
 			balance[row.taker]+=row.amount
+		if k=="gold" and row.get("on_arrival",false):
+			lines.append("При размещении · %d золота. Без оплаты стадо не сможет встать на луг. Смена пути не списывает деньги."%row.amount)
 		if k=="pasture":
 			var index: int=row.site
+			if row.get("delay",0)>0: lines.append("Прибытие Бозтау · %s. По договору на выпас отведено %d сез."%[m.calendar(m.season+row.delay),row.term])
 			lines.append("Корм на угодье %d · предел стада %d"%[m.forage[index],row.amount])
 		if k in T.SOLDIERS:
 			var remaining: int=(m.number(m.forces[row.unit]) if row.unit>0 else P.Squads.amount(m.stationed(-row.unit)))-P.Squads.amount(T.contingent(m,row))

@@ -679,7 +679,9 @@ func fold_camp() -> void:
 
 func pitch_reason() -> String:
 	if not realm.packed: return "Орда на стоянке"
-	return realm.pitch_error(realm.camp,left(forces[0]),nav,forces)
+	var reason:=realm.pitch_error(realm.camp,left(forces[0]),nav,forces)
+	if reason: return reason
+	return Covenants.entry(self,realm.pasture(realm.camp))
 
 func pitch() -> bool:
 	var why:=pitch_reason()
@@ -687,6 +689,7 @@ func pitch() -> bool:
 	if why or not meetings.is_empty():
 		message=why
 		return false
+	if Covenants.entry(self,realm.pasture(forces[0].p),0,true): return false
 	realm.pitch(forces[0].p,season)
 	guard_share=0.
 	forces.erase(0)

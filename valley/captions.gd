@@ -227,7 +227,7 @@ func pasture_detail(host: Panel,id: int) -> void:
 		if sim.politics.tribe(sim.politics.office) and meadow.allowed:
 			game.button(host,"Перекочёвка",15,254,329,41,game.banner.open_ground.bind(index),"tent","active")
 		elif lord>=0:
-			game.button(host,"Переговоры   ·   "+sim.politics.title(lord),15,254,329,41,game.foreign_affairs.bind(lord),"dip","active")
+			game.button(host,"Переговоры   ·   "+sim.politics.title(lord),15,254,329,41,game.grazing_terms.bind(index),"dip","active")
 		else: host.size.y=259
 		return
 	if sim.realm.lost_camp or sim.realm.livestock[Homes.CAMP]==0:
@@ -249,10 +249,10 @@ func pasture_detail(host: Panel,id: int) -> void:
 		var text: String="Право выпаса   ·   "+March.Frontier.name_of(lord)
 		if seat.lease>sim.season: text="Выпас   ·   "+sim.calendar(seat.lease-1).to_lower()+" включ."
 		if seat.attached: text="Земли ханства   ·   "+March.Frontier.name_of(lord)
-		game.button(host,text,15,387,329,40,game.land_window.open.bind(lord),"dip","active")
+		game.button(host,text,15,387,329,40,game.grazing_terms.bind(index),"dip","active")
 	elif not meadow.allowed:
 		host.size.y+=51
-		game.button(host,"Право выпаса   ·   F2",15,387,329,40,game.foreign_affairs.bind(6),"dip","active","Переговоры с Аккалой")
+		game.button(host,"Право выпаса",15,387,329,40,game.grazing_terms.bind(index),"dip","active","Переговоры с Аккалой")
 	elif id==5 and sim.realm.grazing_until>sim.season:
 		host.size.y+=34
 		game.label(host,"Последний сезон выпаса   ·   "+March.calendar(sim.realm.grazing_until-1).to_lower(),16,383,327,28,15,game.GOLD)

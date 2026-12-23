@@ -288,7 +288,9 @@ func migrate() -> void:
 	for field: int in choices:
 		var route:=p.journey(m,field)
 		var title: String="Родная зимовка" if field==-1 else "Летнее жайлау" if field==-2 else M.Homes.Grazing.names[field]
-		var item: Button=game.button(scroll,"",0,0,0,0,preview.bind(field),"","active" if trip==field else "flat","",route.has("error"))
+		var landlord: int=M.Homes.Grazing.owners[field] if field>=0 else -1
+		var ask: bool=landlord>=0 and not m.realm.can_graze(field) and not m.realm.controls(landlord)
+		var item: Button=game.button(scroll,"",0,0,0,0,lease.bind(field) if ask else preview.bind(field),"","active" if trip==field or ask else "flat","",not ask and route.has("error"))
 		item.name="Meadow"+str(field)
 		item.custom_minimum_size=Vector2(615,58)
 		game.label(item,title,14,9,240,40,18,game.GOLD if trip==field else game.MILK,game.strong)
@@ -296,9 +298,14 @@ func migrate() -> void:
 		if field>=0:
 			line="Корм %s · стадо %s"%[game.num(m.forage[field]),game.num(m.realm.livestock[p.office])]
 			if T.Arbitration.award(m,p.office).get("site",-1)==field: line="Ваша очередь · "+line
-		game.label(item,route.get("error",line),250,2,370,54,16,game.MUTED if route.has("error") else game.GREEN,game.sans,RIGHT).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var tip: String="Запросить выпас · "+P.title(landlord) if ask else route.get("error",line)
+		game.label(item,tip,250,2,370,54,16,game.GOLD if ask else (game.MUTED if route.has("error") else game.GREEN),game.sans,RIGHT).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	game.button(panel,"Назад",26,515,204,51,draw,"","flat").grab_focus()
 	game.button(panel,"Перевести семьи",364,515,326,51,move_families,"tent","gold","Один переход в сезон",trip== -3 or p.journey(m,trip).has("error"))
+
+func lease(field: int) -> void:
+	close()
+	game.grazing_terms(field)
 
 func preview(field: int) -> void:
 	trip=field

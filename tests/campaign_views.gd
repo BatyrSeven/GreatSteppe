@@ -431,6 +431,24 @@ func court_session() -> bool:
 func obligations() -> bool:
 	menu.begin(100,100)
 	game.guide.stop()
+	key(KEY_V)
+	await process_frame
+	if not tap("Lease2"): return false
+	var grazing: Control=game.diplomacy.gathering
+	if not verify(grazing.visible and grazing.session.d.rows[0].site==2 and grazing.session.d.rows[1].kind=="migration","direct grazing offer from V"): return false
+	var original: Array=grazing.session.d.rows.duplicate(true)
+	if not await scroll_tap("DraftRow2",grazing) or not tap("Next_on_arrival",grazing): return false
+	await shot("arrival")
+	if not tap("AddTerm",grazing) or not tap("Review",grazing): return false
+	if not verify(grazing.session.ticket.text.contains("При размещении"),"deferred payment on review"): return false
+	if not tap("CancelReview",grazing): return false
+	key(KEY_F2)
+	game.select(5)
+	await process_frame
+	if not tap("Право выпаса",game.detail): return false
+	grazing=game.diplomacy.gathering
+	if not verify(grazing.visible and grazing.session.d.rows==original,"selected 3D pasture opens same draft as V"): return false
+	key(KEY_F2)
 	game.foreign_affairs(101)
 	var meeting: Control=game.diplomacy.gathering
 	if not tap("Talk",meeting) or not tap("Add0",meeting) or not tap("Group4",meeting): return false

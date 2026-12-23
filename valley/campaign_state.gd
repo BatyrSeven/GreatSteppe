@@ -246,7 +246,13 @@ static func assets(d: Dictionary) -> bool:
 	if c.zone< -1 or c.zone>=Homes.Clan.PITCHES.size() or c.goal< -1 or c.goal>=Homes.Clan.PITCHES.size(): return false
 	if not point(c.p) or not fraction(c.share) or c.loyalty<0 or c.loyalty>100 or c.standing< -100 or c.standing>100: return false
 	if c.zone>=0 and c.p!=Homes.Clan.PITCHES[c.zone]: return false
-	if c.winter_until< -1 or c.winter_until>d.core.season+longest: return false
+	if c.winter_until< -1: return false
+	if c.winter_until>d.core.season+longest:
+		var booked:=false
+		for row: Variant in d.politics.ledger:
+			if not March.Clauses.legal_row(row): return false
+			if row.kind=="pasture" and row.unit==-10 and not row.has("end") and row.get("until")==c.winter_until and row.get("delay",0)>0: booked=true
+		if not booked: return false
 	if c.zone==2 and not r.owned:
 		var allowed: bool=d.core.passage
 		for row: Variant in d.politics.ledger:

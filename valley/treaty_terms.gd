@@ -270,6 +270,7 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	if kind=="vassal":
 		row.amount=3
 		row.levy=2
+	if kind=="gold": row.on_arrival=false
 	if kind=="call": row.term=call_term(m,b,a)
 	if kind=="objective":
 		var assigned:=contracts(m,a,b,Service.TERMS)
@@ -298,7 +299,7 @@ static func through(turn: int) -> String:
 
 static func ends(m: RefCounted,row: Dictionary) -> int:
 	if row.has("until"): return row.until
-	var date: int=m.season+row.term
+	var date: int=m.season+row.term+row.get("delay",0)
 	if row.kind not in ["pass","migration","mutual","dues","tariff","pasture","respite"]: return date
 	for old: Dictionary in contracts(m,row.giver,row.taker,[row.kind]):
 		if row.kind=="pasture" and (old.unit!=row.unit or old.site!=row.site): continue
@@ -306,6 +307,7 @@ static func ends(m: RefCounted,row: Dictionary) -> int:
 	return date
 
 static func paid_now(m: RefCounted,row: Dictionary) -> bool:
+	if row.kind=="gold" and row.get("on_arrival",false): return false
 	return row.kind!="dues" or ends(m,row)==m.season+row.term
 
 static func describe(m: RefCounted,row: Dictionary) -> String:
@@ -321,6 +323,8 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if k=="marriage":
 		parts.append("%s и %s · двор %s"%[spouse(row,true),spouse(row,false),P.title(row.residence)])
 	if k=="pasture": parts.append("до %d голов"%row.amount)
+	if k=="gold" and row.get("on_arrival",false): parts.append("при размещении стада")
+	if k=="pasture" and row.has("payment"): parts.append("%d за размещение · "%row.payment+("внесено" if row.has("paid") else "ожидается"))
 	if k=="objective": parts.append("договор №%d"%row.contract)
 	if k in Service.TERMS and row.has("objective"): parts.append("новая цель · "+Service.name_at(row.objective))
 	var site:=destination(m,row)
@@ -596,6 +600,10 @@ static func legal_row(row: Variant) -> bool:
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
 	if row.kind=="tariff" and row.amount>3: return false
+	if row.has("on_arrival") and (row.kind!="gold" or not row.on_arrival is bool): return false
+	if row.has("payment") and (row.kind!="pasture" or not row.payment is int or row.payment<1 or row.payment>1000000): return false
+	if row.has("delay") and (row.kind!="pasture" or row.unit!=-10 or not row.delay is int or row.delay<0 or row.delay>8): return false
+	if row.has("paid") and (not row.has("payment") or not row.paid is int): return false
 	if row.kind=="vassal" and (row.amount>12 or not row.get("levy") is int or row.levy<0 or row.levy>4): return false
 	if row.kind=="marriage":
 		if row.get("bride") not in [0,1,2] or row.get("groom") not in [0,1,2]: return false

@@ -95,6 +95,29 @@ static func cash(m: RefCounted,a: int,b: int,n: int) -> bool:
 	p.pay(m,b,n)
 	return true
 
+static func placed(m: RefCounted,row: Dictionary) -> bool:
+	if row.unit==-10: return m.realm.clan.zone==row.site
+	var p: P=m.politics
+	if p.local: return m.realm.lands.seats[p.office].get("pitch",-1)==row.site
+	return not m.realm.packed and not m.realm.lost_camp and m.realm.pasture(m.realm.camp)==row.site
+
+static func unpaid(m: RefCounted,site: int,herd_id:=0) -> Dictionary:
+	for row: Dictionary in T.contracts(m,m.politics.office,-1,["pasture"]):
+		if row.taker!=m.politics.office or row.unit!=herd_id or row.site!=site: continue
+		if row.has("payment") and not row.has("paid"): return row
+	return {}
+
+static func entry(m: RefCounted,site: int,herd_id:=0,pay:=false,change:=0) -> String:
+	if not m.politics.active: return ""
+	var row:=unpaid(m,site,herd_id)
+	if not row: return ""
+	if m.realm.gold+change<row.payment: return "Для размещения нужно %d золота"%row.payment
+	if pay:
+		if not cash(m,row.taker,row.giver,row.payment): return "Не хватает золота для размещения"
+		row.paid=m.season
+		m.politics.record(m,"Размещение стада · %s. Уплачено %d золота."%[H.Grazing.names[site],row.payment])
+	return ""
+
 static func herd(m: RefCounted,a: int,b: int,n: int) -> bool:
 	var home:=T.source(m,a)
 	var destination:=T.source(m,b)
@@ -336,7 +359,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 	row.id=p.serial
 	row.deal=deal
 	row.since=m.season
-	row.until=previous+row.term if row.term else -1
+	row.until=maxi(previous,m.season+row.get("delay",0))+row.term if row.term else -1
 	if k in T.JOINT:
 		vote(m,row)
 		return
@@ -489,13 +512,21 @@ static func sign(m: RefCounted,d: Dictionary) -> void:
 	var p: P=m.politics
 	var deal:=p.serial+1
 	var gift: bool=d.rows.size()==1 and d.rows[0].kind in T.GOODS
+	var rent:=0
+	for term: Dictionary in d.rows:
+		if term.kind=="gold" and term.get("on_arrival",false): rent=term.amount
 	# Always settle portable goods before a change of jurisdiction, regardless
 	# of the order in which the two columns were edited.
 	for phase in 3:
 		for row: Dictionary in d.rows:
 			var k: String=row.kind
 			var step:=0 if k in T.GOODS else (2 if k in ["land","unify","annex","oath","patron"] else 1)
-			if phase==step: apply(m,row,deal)
+			if phase!=step or (rent and k=="gold"): continue
+			if rent and k=="pasture":
+				var lease:=row.duplicate(true)
+				lease.payment=rent
+				apply(m,lease,deal)
+			else: apply(m,row,deal)
 	if gift:
 		var row: Dictionary=d.rows[0]
 		var bonus:=clampi(ceili(row.amount*float(T.KINDS[row.kind][4])*1.55),1,25)

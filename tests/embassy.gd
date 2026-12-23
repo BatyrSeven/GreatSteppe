@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -150,6 +150,46 @@ func second_herd() -> bool:
 	expect(m.migration.set_out(m,2),"use family crossing "+m.message)
 	expect(m.realm.gold==budget-8 and not m.realm.rent_paid,"do not pay a second time")
 	expect(State.valid(State.capture(m)),"save winter route")
+	return true
+
+func arrival() -> bool:
+	play(N.draft(m,10,"oath",false))
+	var d:=N.grazing(m,2,true)
+	var budget:=m.realm.gold
+	var market:=m.realm.city_treasury
+	expect(d.rows[0].site==2 and d.rows[0].unit==-10 and d.rows.back().on_arrival,"Boztau appointment")
+	play(d)
+	expect(m.realm.gold==budget and not C.unpaid(m,2,-10).is_empty(),"no charge at signature")
+	expect(C.entry(m,1,-10,true)=="" and C.entry(m,2,0,true)=="" and m.realm.gold==budget,"other pasture or herd does not trigger payment")
+	var signed:=State.capture(m)
+	if not State.restore(m,signed): return false
+	expect(d.rows[0].delay==2 and m.realm.clan.winter_until==4,"reserve two seasons from autumn arrival")
+	expect(m.migration.set_out(m,2) and m.realm.clan.zone==-1,"Boztau leave the foothills")
+	m.end_season()
+	m.end_season()
+	var c:=m.realm.clan
+	expect(c.goal==2 and c.zone==-1 and m.season==2,"two travel seasons")
+	var route:=m.migration.order(m,2)
+	expect(route.get("camp",false),"arrival route "+str(route))
+	budget=m.realm.gold
+	market=m.realm.city_treasury
+	m.realm.gold=7
+	expect(not m.migration.set_out(m,2) and c.zone!=2 and m.realm.gold==7,"insufficient funds prevent settlement")
+	m.realm.gold=budget
+	var q:=m.forecast()
+	expect(q.get("lease_due",0)==8 and m.realm.gold==budget,"preview never charges")
+	var autumn:=State.capture(m)
+	if not m.migration.set_out(m,2): return false
+	expect(c.zone==2 and m.realm.gold==budget-8 and m.realm.city_treasury==market+8,"pay on arrival")
+	expect(C.unpaid(m,2,-10).is_empty() and m.Homes.Treasury.recorded(m)==m.realm.gold,"paid lease in the books")
+	expect(State.restore(m,State.capture(m)),"save on pasture")
+	expect(C.entry(m,2,-10,true)=="" and m.realm.gold==budget-8,"reload cannot collect twice")
+	if not State.restore(m,autumn): return false
+	m.end_season()
+	expect(m.realm.clan.zone==2 and m.realm.clan.winter_until==4 and m.realm.gold==q.gold,"automatic arrival matches projected treasury")
+	expect(State.valid(State.capture(m)) and C.unpaid(m,2,-10).is_empty(),"automatic arrival remains saveable")
+	m.end_season()
+	expect(m.realm.clan.winter_until<0 and not m.family_pass(),"return after two paid seasons")
 	return true
 
 func political() -> bool:

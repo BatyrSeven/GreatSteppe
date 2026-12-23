@@ -129,11 +129,7 @@ func preview(index: int) -> void:
 	owner.render()
 
 func winter() -> void:
-	var draft:=M.Negotiations.draft(m,6,"pasture",false)
-	draft.rows[0].unit=-10
-	if not m.passage and not m.family_pass(): draft.rows.append(M.Clauses.make(m,"migration",6,draft.a))
-	draft.rows.append(M.Clauses.make(m,"gold",draft.a,6))
-	owner.start(draft)
+	owner.start(M.Negotiations.grazing(m,2,true))
 
 func confirm(action: String) -> void:
 	pending=action

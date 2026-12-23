@@ -487,6 +487,9 @@ func journey(m: RefCounted,field: int,commit:=false) -> Dictionary:
 	var route: Dictionary=m.migration.mesh.travel(land.center(office),to,72.,m.season%4==3)
 	if route.has("error"): return route
 	if route.future.size()>0: return {"error":"Далеко. Выберите ближнюю стоянку"}
+	if field>=0:
+		var placement: String=m.Covenants.entry(m,field,0,commit)
+		if placement: return {"error":placement}
 	if commit:
 		if field>=0: s.pitch=field
 		else: s.erase("pitch")

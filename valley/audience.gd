@@ -658,10 +658,7 @@ func suggest(id: int,k: String) -> Dictionary:
 				row.site=idx
 				break
 		if row.site<0: return {}
-		if row.site==2 and not m.realm.owned and m.accords.remaining(m.season)<2 and not T.has(m,id,p.office,["migration"]):
-			var entry:=T.make(m,"migration",id,p.office)
-			entry.term=2
-			d.rows.append(entry)
+		if M.Homes.Grazing.owners[row.site]==id: return N.grazing(m,row.site)
 		d.rows.append(T.make(m,"gold",p.office,id))
 	return d
 

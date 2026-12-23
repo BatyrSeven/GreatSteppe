@@ -532,6 +532,19 @@ func foreign_affairs(actor: int=-1,category: int=-1,letters:=false) -> void:
 		diplomacy.open_actor(actor,category,letters)
 	else: diplomacy.open()
 
+func grazing_terms(field: int) -> void:
+	var owner_id: int=march.Homes.Grazing.owners[field]
+	if owner_id<0: return
+	if not march.politics.active:
+		if owner_id==march.Homes.CITY: foreign_affairs(owner_id)
+		else: land_window.open(owner_id)
+		return
+	foreign_affairs(owner_id)
+	if not diplomacy.visible or not diplomacy.gathering: return
+	if march.realm.controls(owner_id) or (march.politics.local and not march.politics.tribe(march.politics.office)): return
+	if not march.Clauses.availability(march,"pasture",owner_id,march.politics.office):
+		diplomacy.gathering.start(march.Negotiations.grazing(march,field))
+
 func toggle_help(keep_page:=false) -> void:
 	view.drag=0
 	orders.cancel_aim()

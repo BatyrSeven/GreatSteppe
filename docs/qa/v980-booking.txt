@@ -1,0 +1,20 @@
+Godot 4.7.2 · --headless --path . -s res://tests/<name>.gd
+embassy.gd
+Embassy: 395 checks, 0 failed
+clauses.gd
+Clauses: 915 checks, 0 failed
+sovereignty.gd
+Sovereignty: 445 checks, 0 failed
+clans.gd
+Clans: 157 checks, 0 failed
+ranges.gd
+Ranges: 424 checks, 0 failed
+economy.gd
+Economy: 1702 checks, 0 failed
+mandates.gd
+Long game S200 elections 5 troops 1000 cash 6401 population 9373 food crises 0
+Loss scenario S182 people 0 hunger 97 gold 0
+Mandates: 5046 checks, 0 failed
+Type arrival checked 27 issues 0
+Typography: 1275 labels, 0 issues
+Campaign views: 234 checks, ok
