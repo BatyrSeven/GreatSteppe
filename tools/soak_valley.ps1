@@ -3,7 +3,7 @@
 .SYNOPSIS
 Compare continuous and save/load campaigns with a full 200-season horizon.
 .EXAMPLE
-pwsh -File tools/soak_valley.ps1 -Pack builds/GreatSteppe-Valley-9.1.exe
+pwsh -File tools/soak_valley.ps1 -Pack builds/GreatSteppe-Valley-9.2.exe
 .EXAMPLE
 pwsh -File tools/soak_valley.ps1 -Cases 'trade-15,trade-1024,siege-20'
 #>

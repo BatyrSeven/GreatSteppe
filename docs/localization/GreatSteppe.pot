@@ -1677,7 +1677,7 @@ msgid "Великая степь"
 msgstr ""
 
 #: valley/valley.gd:207
-msgid "Великая степь · 1465 · V9.1"
+msgid "Великая степь · 1465 · V9.2"
 msgstr ""
 
 #: project.godot:4
