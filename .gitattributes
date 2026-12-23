@@ -12,3 +12,6 @@ valley/*.gdshaderinc text eol=lf
 docs/*.txt text eol=lf
 *.glb binary
 *.png binary
+*.ttf binary
+# Retain the publishers' original trailing spaces in the two license files.
+docs/licenses/*-OFL.txt whitespace=-blank-at-eol

@@ -34,6 +34,13 @@ var quitting:=false
 var layer:=0
 var route_mode:=0
 
+func set_typefaces() -> void:
+	const Type=preload("res://valley/typefaces.gd")
+	serif=Type.SERIF
+	bold=Type.BOLD
+	sans=Type.SANS
+	strong=Type.STRONG
+
 func _ready() -> void:
 	if not field.load_fields():
 		push_error("Cannot load terrain fields")

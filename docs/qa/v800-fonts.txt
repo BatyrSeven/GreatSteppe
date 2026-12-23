@@ -1,0 +1,21 @@
+Godot 4.7.2. Fonts in source and --main-pack. Two deterministic Steppe Marks builds with Python 3.12 and fontTools 4.69.1.
+check-settings
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Typeface SteppeMarks.ttf 1308 bytes 555d9bb45293c43855d1038f91c3446229ad4acfbd1b86363c12de70bdcc6c22
+Typeface PT_Serif-Web-Regular.ttf 359048 bytes a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+Typeface PT_Serif-Web-Bold.ttf 339996 bytes 038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e
+Typeface PT_Sans-Web-Regular.ttf 442960 bytes 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+Typeface PT_Sans-Web-Bold.ttf 470240 bytes 3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05
+Settings: 1292 checks, 0 failed
+type-pack-settings
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Typeface SteppeMarks.ttf 1308 bytes 555d9bb45293c43855d1038f91c3446229ad4acfbd1b86363c12de70bdcc6c22
+Typeface PT_Serif-Web-Regular.ttf 359048 bytes a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+Typeface PT_Serif-Web-Bold.ttf 339996 bytes 038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e
+Typeface PT_Sans-Web-Regular.ttf 442960 bytes 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+Typeface PT_Sans-Web-Bold.ttf 470240 bytes 3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05
+Settings: 1292 checks, 0 failed
+ptsans-OFL.txt 2758CF7A872827F39661CF8CC24188113C030447AEFB5CA7145993650076CA8C
+ptserif-OFL.txt DDF311C28DDF5A5AD9747649837346B67BED9D356789C3072BB27DBCE49E514D

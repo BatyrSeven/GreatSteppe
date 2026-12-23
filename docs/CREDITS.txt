@@ -41,6 +41,15 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Летний выпас
 Сигнальные огни
 
+ШРИФТЫ  /  TYPEFACES
+PT Sans • Copyright © 2009 ParaType Ltd. All rights reserved.
+PT Serif • Copyright © 2010 ParaType Ltd. All rights reserved.
+A. Korolkova, O. Umpeleva, V. Yefimov
+Оригиналы из Google Fonts. Условия SIL Open Font License 1.1 приложены
+в файлах ptsans-OFL.txt и ptserif-OFL.txt.
+Unmodified fonts from Google Fonts. See ptsans-OFL.txt and ptserif-OFL.txt.
+Steppe Marks • Символы интерфейса нарисованы для этой игры.
+
 ДВИЖОК  /  ENGINE
 Godot Engine • Juan Linietsky, Ariel Manzur and contributors
 https://godotengine.org/

@@ -75,6 +75,9 @@ try {
     Invoke-ValleyEngine 'notices' @('--script','res://tools/notices.gd')
     if ((Get-Content $notices -Raw -Encoding utf8) -notmatch 'Godot Engine 4\.7\.2-stable') { throw 'Invalid engine notices' }
     $payload=@($exe,$readme,$notices,$credits)
+    foreach ($font in 'ptsans','ptserif') {
+        $payload+=Join-Path $project "docs/licenses/$font-OFL.txt"
+    }
     $hashes=[ordered]@{}
     $archive=[IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
     try {

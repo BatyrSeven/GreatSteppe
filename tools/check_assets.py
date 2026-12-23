@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 QA = DOCS / "qa"
 IMPORTED = {".glb": ".scn", ".png": ".ctex", ".svg": ".ctex",
-            ".ogg": ".oggvorbisstr", ".wav": ".sample"}
+            ".ogg": ".oggvorbisstr", ".wav": ".sample", ".ttf": ".fontdata"}
 DIRECT = {".bin", ".json"}
 CC0 = "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
 
@@ -92,6 +92,21 @@ def artwork(assets, counts):
         for tool in source["prompt_or_source_record"].split(", "):
             if tool.startswith("tools/"):
                 require(local(tool).is_file(), f"Missing generator {tool}")
+        if name.endswith(".ttf"):
+            require("allow_system_fallback=false" in local(name+".import").read_text(encoding="utf8"),
+                    f"System fallback enabled in {name}")
+            if name == "valley/fonts/SteppeMarks.ttf":
+                require(source["prompt_or_source_record"] == "tools/art/symbols.py", "Missing glyph source")
+            else:
+                complete(source, "accessed copyright license_file license_sha256 url_or_tool git_blob", name)
+                date.fromisoformat(source["accessed"])
+                require(source["license"] == "SIL Open Font License 1.1", name)
+                family = Path(name).name.split("-")[0].lower().replace("_", "")
+                require(family in {"ptserif", "ptsans"}, f"Unreviewed typeface {name}")
+                require(source["license_file"] == f"docs/licenses/{family}-OFL.txt", name)
+                same(local(source["license_file"]), source["license_sha256"])
+                require(source["url_or_tool"].endswith("/ofl/"+family+"/"+Path(name).name), name)
+                counts["licensed_fonts"] += 1
         if name.endswith(".glb"):
             with local(name).open("rb") as f:
                 magic, version, total, length, kind = struct.unpack("<4sIII4s", f.read(20))

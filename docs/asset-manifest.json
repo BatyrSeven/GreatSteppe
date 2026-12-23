@@ -1794,6 +1794,209 @@
         "approved_by": null,
         "evidence": "docs/qa/v800-paintings.txt"
       }
+    },
+    {
+      "id": "pt-serif-web-bold",
+      "path": "valley/fonts/PT_Serif-Web-Bold.ttf",
+      "role": "PT Serif for map landmarks and narrative headings, bold",
+      "status": "tested in Godot",
+      "sha256": "038BA7336BD7EA14F12AD155BED51A4345CAC5153275D521DEC3BA04021C526E",
+      "bytes": 339996,
+      "technical": {
+        "format": "TrueType",
+        "version": "1.000W OFL",
+        "style": "Bold",
+        "cmap_entries": 723
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/PT_Serif-Web-Bold.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptserif-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/OFL.txt",
+        "git_blob": "0483e59fa9d9669c5e98a2b2a1b7cd059db98888",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2010 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptserif-OFL.txt",
+        "license_sha256": "DDF311C28DDF5A5AD9747649837346B67BED9D356789C3072BB27DBCE49E514D",
+        "copyright_year": "2010",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-serif-web-regular",
+      "path": "valley/fonts/PT_Serif-Web-Regular.ttf",
+      "role": "PT Serif for map landmarks and narrative headings, regular",
+      "status": "tested in Godot",
+      "sha256": "A4951FADE06FF8F09B7673AA81FFB65A8CD409E24D3289A6DC670BC4DDA2557A",
+      "bytes": 359048,
+      "technical": {
+        "format": "TrueType",
+        "version": "1.000W OFL",
+        "style": "Regular",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/PT_Serif-Web-Regular.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptserif-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/OFL.txt",
+        "git_blob": "5310691a999658437d6db608b9447d606598753e",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2010 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptserif-OFL.txt",
+        "license_sha256": "DDF311C28DDF5A5AD9747649837346B67BED9D356789C3072BB27DBCE49E514D",
+        "copyright_year": "2010",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-sans-web-bold",
+      "path": "valley/fonts/PT_Sans-Web-Bold.ttf",
+      "role": "PT Sans for actions and reports, bold",
+      "status": "tested in Godot",
+      "sha256": "3128BD5ECF01816E59A23D54C57A7A6B14615B07DB53FF277C77376010265B05",
+      "bytes": 470240,
+      "technical": {
+        "format": "TrueType",
+        "version": "2.003W OFL",
+        "style": "Bold",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/PT_Sans-Web-Bold.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptsans-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/OFL.txt",
+        "git_blob": "3d4e6fe2f9f5282806cda0553d3ab321605ae37c",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2009 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptsans-OFL.txt",
+        "license_sha256": "2758CF7A872827F39661CF8CC24188113C030447AEFB5CA7145993650076CA8C",
+        "copyright_year": "2009",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-sans-web-regular",
+      "path": "valley/fonts/PT_Sans-Web-Regular.ttf",
+      "role": "PT Sans for actions and reports, regular",
+      "status": "tested in Godot",
+      "sha256": "9CC831490532009BAE2B3CE0D39C62ADFC889060BEB421593BFD9D2396D0F10A",
+      "bytes": 442960,
+      "technical": {
+        "format": "TrueType",
+        "version": "2.003W OFL",
+        "style": "Regular",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/PT_Sans-Web-Regular.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptsans-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/OFL.txt",
+        "git_blob": "83a21b724c47127a95e725b5c6bdfa30fcc1a7be",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2009 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptsans-OFL.txt",
+        "license_sha256": "2758CF7A872827F39661CF8CC24188113C030447AEFB5CA7145993650076CA8C",
+        "copyright_year": "2009",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "SteppeMarks-ttf",
+      "path": "valley/fonts/SteppeMarks.ttf",
+      "role": "Fallback glyphs for thin spaces, forecast arrow, market square and circle",
+      "status": "tested in Godot",
+      "sha256": "555D9BB45293C43855D1038F91C3446229AD4ACFBD1B86363C12DE70BDCC6C22",
+      "bytes": 1308,
+      "technical": {
+        "format": "TrueType",
+        "style": "Regular",
+        "version": "1.000",
+        "cmap_entries": 5
+      },
+      "visual_locks": [
+        "unambiguous direction of forecast arrow",
+        "thin digit groups",
+        "solid marker shapes"
+      ],
+      "source": {
+        "kind": "Original project typeface with AI-assisted authoring",
+        "url_or_tool": "Python 3.12, fonttools 4.69.1",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "Drawn for this game. No third party outlines or font data used.",
+        "prompt_or_source_record": "tools/art/symbols.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
     }
   ]
 }

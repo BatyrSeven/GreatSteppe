@@ -32,6 +32,7 @@ func open(menu: Control) -> void:
 	game.label(p,"BigSoundBank  ·  Joseph Sardin",32,473,472,27,17,game.TEXT)
 	game.label(p,"VSCO 2 CE, VCSL  ·  Sam Gossner, Simon Dalzell",32,502,480,27,17,game.TEXT)
 	game.label(p,"Исходные записи  ·  CC0 1.0",32,533,467,26,16,game.MUTED)
+	game.label(p,"PT Serif и PT Sans  ·  ParaType  ·  OFL 1.1",32,570,467,26,16,game.TEXT)
 	game.stripe(p,524,121,1,467,game.LINE)
 	game.label(p,"Музыка Великой степи",554,113,464,38,24,game.GOLD,game.bold)
 	buttons.clear()

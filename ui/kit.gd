@@ -11,23 +11,32 @@ const DEEP := Color("0c1d20")
 const LINE := Color("735f3f")
 const DIM := Color("404e46")
 const BUTTON := Color("233b3a")
-var serif := SystemFont.new()
-var bold := SystemFont.new()
-var sans := SystemFont.new()
-var strong := SystemFont.new()
+var serif: Font
+var bold: Font
+var sans: Font
+var strong: Font
 var skin := Theme.new()
 const Sounds=preload("res://ui/sounds.gd")
 var sounds: Sounds
 
+func system_face(names: PackedStringArray,weight: int) -> SystemFont:
+	var face:=SystemFont.new()
+	face.font_names=names
+	face.font_weight=weight
+	return face
+
+func set_typefaces() -> void:
+	var titles:=PackedStringArray(["Georgia","Cambria","Times New Roman"])
+	var body:=PackedStringArray(["Segoe UI","Arial"])
+	serif=system_face(titles,400)
+	bold=system_face(titles,700)
+	sans=system_face(body,400)
+	strong=system_face(body,600)
+
 func init_style(audio: Sounds=null) -> void:
 	sounds=audio if audio else Sounds.new()
 	add_child(sounds)
-	serif.font_names = ["Georgia","Cambria","Times New Roman"]
-	bold.font_names = serif.font_names
-	bold.font_weight = 700
-	sans.font_names = ["Segoe UI","Arial"]
-	strong.font_names = sans.font_names
-	strong.font_weight = 600
+	set_typefaces()
 	skin.default_font = sans
 	skin.default_font_size = 17
 	skin.set_color("font_color","TooltipLabel",MILK)
