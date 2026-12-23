@@ -273,6 +273,8 @@ def main():
     args = parser.parse_args()
     assets = {}
     counts = Counter()
+    from terrain_limits import validate
+    validate(ROOT)
     artwork(assets, counts)
     sound(assets, counts, args.masters)
     tracked = tracked_sources()

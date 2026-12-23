@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Terrain (1920, 1080) NVIDIA GeForce RTX 3060 MSAA 1
+LIMIT {"bounded":4000946,"coarse":4492466,"delta":{"changed":2,"longest":1,"over_two":2,"peak":21},"flagged":false,"name":"river-0"}
+LIMIT {"bounded":4558020,"coarse":5016772,"delta":{"changed":8,"longest":1,"over_two":8,"peak":47},"flagged":false,"name":"river-47"}
+LIMIT {"bounded":4094538,"coarse":4454986,"delta":{"changed":2,"longest":1,"over_two":2,"peak":17},"flagged":false,"name":"river-103"}
+LIMIT {"bounded":4080276,"coarse":4342420,"delta":{"changed":3,"longest":1,"over_two":3,"peak":26},"flagged":false,"name":"river-159"}
+LIMIT {"bounded":2224984,"coarse":2716504,"delta":{"changed":1,"longest":1,"over_two":1,"peak":24},"flagged":false,"name":"ascent-0"}
+LIMIT {"bounded":3170852,"coarse":3826212,"delta":{"changed":4,"longest":1,"over_two":4,"peak":53},"flagged":false,"name":"ascent-77"}
+LIMIT {"bounded":6104886,"coarse":6694710,"delta":{"changed":15,"longest":1,"over_two":15,"peak":44},"flagged":false,"name":"ascent-130"}
+LIMIT {"bounded":7644012,"coarse":8233836,"delta":{"changed":8,"longest":1,"over_two":8,"peak":22},"flagged":false,"name":"ascent-146"}
+LIMIT {"bounded":8372724,"coarse":8831476,"delta":{"changed":9,"longest":1,"over_two":8,"peak":31},"flagged":false,"name":"ascent-151"}
+LIMIT {"bounded":5481386,"coarse":5743530,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ascent-152"}
+LIMIT {"bounded":5514330,"coarse":5776474,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ascent-153"}
+LIMIT {"bounded":5614172,"coarse":5876316,"delta":{"changed":2,"longest":1,"over_two":2,"peak":15},"flagged":false,"name":"ascent-154"}
+LIMIT {"bounded":5204452,"coarse":5532132,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ascent-180"}
+LIMIT {"bounded":9429754,"coarse":9691898,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ascent-218"}
+LIMIT {"bounded":4717432,"coarse":5110648,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ascent-239"}
+LIMIT {"bounded":3476910,"coarse":3673518,"delta":{"changed":4,"longest":1,"over_two":4,"peak":14},"flagged":false,"name":"survey-0"}
+LIMIT {"bounded":4129370,"coarse":4522586,"delta":{"changed":5,"longest":1,"over_two":5,"peak":13},"flagged":false,"name":"survey-43"}
+LIMIT {"bounded":8151736,"coarse":8381112,"delta":{"changed":12,"longest":1,"over_two":12,"peak":36},"flagged":false,"name":"survey-119"}
+LIMIT {"bounded":4620962,"coarse":5145250,"delta":{"changed":2,"longest":1,"over_two":2,"peak":17},"flagged":false,"name":"survey-202"}
+LIMIT {"bounded":3227040,"coarse":3554720,"delta":{"changed":3,"longest":1,"over_two":3,"peak":14},"flagged":false,"name":"survey-239"}
+LIMIT {"bounded":3174360,"coarse":3796952,"delta":{"changed":2956,"longest":0,"over_two":0,"peak":1},"flagged":false,"name":"pitch"}
+LIMIT {"bounded":3378234,"coarse":3640378,"delta":{"changed":0,"longest":0,"over_two":0,"peak":0},"flagged":false,"name":"ridge"}
+LIMIT {"bounded":3627848,"coarse":3857224,"delta":{"changed":1,"longest":1,"over_two":1,"peak":23},"flagged":false,"name":"steppe"}
+LIMIT {"bounded":7558456,"coarse":7820600,"delta":{"changed":1,"longest":1,"over_two":1,"peak":18},"flagged":false,"name":"west"}
+LIMIT {"bounded":3068166,"coarse":3461382,"delta":{"changed":2,"longest":1,"over_two":2,"peak":43},"flagged":false,"name":"corner"}
+Limits done

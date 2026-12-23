@@ -1,0 +1,564 @@
+{
+  "date": "2026-12-23",
+  "render": "Godot 4.7.2-stable Mono editor with exported pack, OpenGL, RTX 3060, 1920x1080, 2x MSAA",
+  "timing": "Winter. Four matched pairs, order AB BA AB BA after warm-up. 240 frames per view. A full height, B per tile.",
+  "pack": "GreatSteppe-Valley-pilot97a.exe",
+  "runs": [
+    {
+      "stage": "orbit",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 4.3205,
+      "p95": 5.025,
+      "p99": 5.826,
+      "worst": 6.921,
+      "over_60": 0,
+      "avg_draws": 286.58,
+      "avg_primitives": 5024449
+    },
+    {
+      "stage": "orbit",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 4.1047,
+      "p95": 4.66,
+      "p99": 4.941,
+      "worst": 11.812,
+      "over_60": 0,
+      "avg_draws": 271.83,
+      "avg_primitives": 4539543
+    },
+    {
+      "stage": "ascend",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 5.3833,
+      "p95": 8.352,
+      "p99": 9.326,
+      "worst": 9.698,
+      "over_60": 0,
+      "avg_draws": 438.8,
+      "avg_primitives": 5692860
+    },
+    {
+      "stage": "ascend",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 5.266,
+      "p95": 8.276,
+      "p99": 9.302,
+      "worst": 9.878,
+      "over_60": 0,
+      "avg_draws": 424.35,
+      "avg_primitives": 5127317
+    },
+    {
+      "stage": "survey",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 7.313,
+      "p95": 9.143,
+      "p99": 9.459,
+      "worst": 9.734,
+      "over_60": 0,
+      "avg_draws": 588.89,
+      "avg_primitives": 6473326
+    },
+    {
+      "stage": "survey",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 7.2267,
+      "p95": 9.11,
+      "p99": 9.394,
+      "worst": 9.862,
+      "over_60": 0,
+      "avg_draws": 571.3,
+      "avg_primitives": 5897025
+    },
+    {
+      "stage": "descend",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 5.3194,
+      "p95": 8.004,
+      "p99": 8.844,
+      "worst": 9.17,
+      "over_60": 0,
+      "avg_draws": 433.75,
+      "avg_primitives": 5241728
+    },
+    {
+      "stage": "descend",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 5.1508,
+      "p95": 7.746,
+      "p99": 8.723,
+      "worst": 9.64,
+      "over_60": 0,
+      "avg_draws": 421.46,
+      "avg_primitives": 4747906
+    },
+    {
+      "stage": "all",
+      "tight": false,
+      "frames": 3840,
+      "mean_ms": 5.584,
+      "p95": 8.776,
+      "p99": 9.295,
+      "worst": 9.734,
+      "over_60": 0,
+      "avg_draws": 437.0,
+      "avg_primitives": 5608091
+    },
+    {
+      "stage": "all",
+      "tight": true,
+      "frames": 3840,
+      "mean_ms": 5.437,
+      "p95": 8.714,
+      "p99": 9.199,
+      "worst": 11.812,
+      "over_60": 0,
+      "avg_draws": 422.24,
+      "avg_primitives": 5077948
+    }
+  ],
+  "pack_a": "F1124BE6294D6AE284F2221F47E5D082D6975FB5591E6BB63C509691640E0512",
+  "pack_b": "75DDA12DBD3652EBB51CE7A40327BE17D5743FBA3A2002FDB72FAF1A1A697693",
+  "pixels": "pilot97b.exe. Each frozen scene drawn with and without limits, no HUD. Stronger means >2 of 255 in at least one RGB channel. Longest run per row.",
+  "frames": [
+    {
+      "bounded": 4000946,
+      "coarse": 4492466,
+      "delta": {
+        "changed": 5,
+        "longest": 1,
+        "over_two": 5,
+        "peak": 43
+      },
+      "flagged": false,
+      "name": "river-0"
+    },
+    {
+      "bounded": 4558020,
+      "coarse": 5016772,
+      "delta": {
+        "changed": 5,
+        "longest": 1,
+        "over_two": 5,
+        "peak": 8
+      },
+      "flagged": false,
+      "name": "river-47"
+    },
+    {
+      "bounded": 4094538,
+      "coarse": 4454986,
+      "delta": {
+        "changed": 4,
+        "longest": 1,
+        "over_two": 4,
+        "peak": 54
+      },
+      "flagged": false,
+      "name": "river-103"
+    },
+    {
+      "bounded": 4080276,
+      "coarse": 4342420,
+      "delta": {
+        "changed": 4,
+        "longest": 1,
+        "over_two": 4,
+        "peak": 13
+      },
+      "flagged": false,
+      "name": "river-159"
+    },
+    {
+      "bounded": 2224984,
+      "coarse": 2716504,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-0"
+    },
+    {
+      "bounded": 3170852,
+      "coarse": 3826212,
+      "delta": {
+        "changed": 8,
+        "longest": 1,
+        "over_two": 8,
+        "peak": 28
+      },
+      "flagged": false,
+      "name": "ascent-77"
+    },
+    {
+      "bounded": 6104886,
+      "coarse": 6694710,
+      "delta": {
+        "changed": 15,
+        "longest": 1,
+        "over_two": 15,
+        "peak": 39
+      },
+      "flagged": false,
+      "name": "ascent-130"
+    },
+    {
+      "bounded": 7644012,
+      "coarse": 8233836,
+      "delta": {
+        "changed": 13,
+        "longest": 1,
+        "over_two": 13,
+        "peak": 38
+      },
+      "flagged": false,
+      "name": "ascent-146"
+    },
+    {
+      "bounded": 8372724,
+      "coarse": 8831476,
+      "delta": {
+        "changed": 5,
+        "longest": 1,
+        "over_two": 4,
+        "peak": 31
+      },
+      "flagged": false,
+      "name": "ascent-151"
+    },
+    {
+      "bounded": 5481386,
+      "coarse": 5743530,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-152"
+    },
+    {
+      "bounded": 5514330,
+      "coarse": 5776474,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-153"
+    },
+    {
+      "bounded": 5614172,
+      "coarse": 5876316,
+      "delta": {
+        "changed": 3,
+        "longest": 1,
+        "over_two": 3,
+        "peak": 15
+      },
+      "flagged": false,
+      "name": "ascent-154"
+    },
+    {
+      "bounded": 5204452,
+      "coarse": 5532132,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-180"
+    },
+    {
+      "bounded": 9429754,
+      "coarse": 9691898,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-218"
+    },
+    {
+      "bounded": 4717432,
+      "coarse": 5110648,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ascent-239"
+    },
+    {
+      "bounded": 3476910,
+      "coarse": 3673518,
+      "delta": {
+        "changed": 4,
+        "longest": 1,
+        "over_two": 4,
+        "peak": 14
+      },
+      "flagged": false,
+      "name": "survey-0"
+    },
+    {
+      "bounded": 4129370,
+      "coarse": 4522586,
+      "delta": {
+        "changed": 6,
+        "longest": 1,
+        "over_two": 6,
+        "peak": 17
+      },
+      "flagged": false,
+      "name": "survey-43"
+    },
+    {
+      "bounded": 8151736,
+      "coarse": 8381112,
+      "delta": {
+        "changed": 13,
+        "longest": 1,
+        "over_two": 13,
+        "peak": 36
+      },
+      "flagged": false,
+      "name": "survey-119"
+    },
+    {
+      "bounded": 4620962,
+      "coarse": 5145250,
+      "delta": {
+        "changed": 3,
+        "longest": 1,
+        "over_two": 3,
+        "peak": 17
+      },
+      "flagged": false,
+      "name": "survey-202"
+    },
+    {
+      "bounded": 3227040,
+      "coarse": 3554720,
+      "delta": {
+        "changed": 3,
+        "longest": 1,
+        "over_two": 3,
+        "peak": 14
+      },
+      "flagged": false,
+      "name": "survey-239"
+    },
+    {
+      "bounded": 3174360,
+      "coarse": 3796952,
+      "delta": {
+        "changed": 2934,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 1
+      },
+      "flagged": false,
+      "name": "pitch"
+    },
+    {
+      "bounded": 3378234,
+      "coarse": 3640378,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "ridge"
+    },
+    {
+      "bounded": 3627848,
+      "coarse": 3857224,
+      "delta": {
+        "changed": 1,
+        "longest": 1,
+        "over_two": 1,
+        "peak": 23
+      },
+      "flagged": false,
+      "name": "steppe"
+    },
+    {
+      "bounded": 7558456,
+      "coarse": 7820600,
+      "delta": {
+        "changed": 0,
+        "longest": 0,
+        "over_two": 0,
+        "peak": 0
+      },
+      "flagged": false,
+      "name": "west"
+    },
+    {
+      "bounded": 3068166,
+      "coarse": 3461382,
+      "delta": {
+        "changed": 4,
+        "longest": 1,
+        "over_two": 4,
+        "peak": 46
+      },
+      "flagged": false,
+      "name": "corner"
+    }
+  ],
+  "summary": {
+    "frames": 25,
+    "identical": 8,
+    "changed_pixels": 3030,
+    "stronger": 95,
+    "longest": 1,
+    "old": 134194102,
+    "new": 124625846
+  },
+  "confirming_runs_B": [
+    {
+      "stage": "orbit",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 4.285,
+      "p95": 4.903,
+      "p99": 5.395,
+      "worst": 5.756,
+      "over_60": 0,
+      "avg_draws": 286.59,
+      "avg_primitives": 5024472
+    },
+    {
+      "stage": "orbit",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 4.0914,
+      "p95": 4.647,
+      "p99": 4.908,
+      "worst": 11.274,
+      "over_60": 0,
+      "avg_draws": 271.82,
+      "avg_primitives": 4539405
+    },
+    {
+      "stage": "ascend",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 5.392,
+      "p95": 8.382,
+      "p99": 9.111,
+      "worst": 9.713,
+      "over_60": 0,
+      "avg_draws": 438.77,
+      "avg_primitives": 5692853
+    },
+    {
+      "stage": "ascend",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 5.2482,
+      "p95": 8.313,
+      "p99": 9.244,
+      "worst": 10.118,
+      "over_60": 0,
+      "avg_draws": 424.35,
+      "avg_primitives": 5127341
+    },
+    {
+      "stage": "survey",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 7.312,
+      "p95": 9.131,
+      "p99": 9.468,
+      "worst": 9.736,
+      "over_60": 0,
+      "avg_draws": 588.89,
+      "avg_primitives": 6473326
+    },
+    {
+      "stage": "survey",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 7.2168,
+      "p95": 9.082,
+      "p99": 9.417,
+      "worst": 9.63,
+      "over_60": 0,
+      "avg_draws": 571.32,
+      "avg_primitives": 5897027
+    },
+    {
+      "stage": "descend",
+      "tight": false,
+      "frames": 960,
+      "mean_ms": 5.2223,
+      "p95": 7.947,
+      "p99": 8.757,
+      "worst": 9.381,
+      "over_60": 0,
+      "avg_draws": 433.73,
+      "avg_primitives": 5241803
+    },
+    {
+      "stage": "descend",
+      "tight": true,
+      "frames": 960,
+      "mean_ms": 5.1312,
+      "p95": 7.888,
+      "p99": 8.693,
+      "worst": 11.233,
+      "over_60": 0,
+      "avg_draws": 421.32,
+      "avg_primitives": 4747860
+    },
+    {
+      "stage": "all",
+      "tight": false,
+      "frames": 3840,
+      "mean_ms": 5.5528,
+      "p95": 8.775,
+      "p99": 9.241,
+      "worst": 9.736,
+      "over_60": 0,
+      "avg_draws": 436.99,
+      "avg_primitives": 5608114
+    },
+    {
+      "stage": "all",
+      "tight": true,
+      "frames": 3840,
+      "mean_ms": 5.4219,
+      "p95": 8.686,
+      "p99": 9.237,
+      "worst": 11.274,
+      "over_60": 0,
+      "avg_draws": 422.2,
+      "avg_primitives": 5077908
+    }
+  ]
+}

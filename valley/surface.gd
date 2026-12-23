@@ -4,7 +4,8 @@ const Pages=preload("res://valley/terrain_pages.gd")
 const DATA:=Pages.DATA
 const Routes=preload("res://valley/routes.gd")
 const MARKS:=Pages.MARKS
-const CHUNK := 128
+const Limits=preload("res://valley/terrain_limits.gd")
+const CHUNK:=Limits.CHUNK
 var prepared: Pages
 var steps: int
 var half: float
@@ -139,6 +140,19 @@ func detail_for(size: float) -> void:
 	mesh_level=next
 	layers[mesh_level].show()
 
+# The vertex shader displaces a flat plane. Bound the displacements, including
+# mobile camp clearings, so invisible terrain leaves the camera and shadow
+# passes. A coarser patch must cover the union of all of its finer patches.
+func ground_box(span: Vector2,x: int,z: int,block: int) -> AABB:
+	var bottom:=INF
+	var top:=-INF
+	for i in range(x,x+block):
+		var pairs: Array=Limits.BANDS[i]
+		for j in range(z*2,(z+block)*2,2):
+			bottom=minf(bottom,pairs[j]*.25)
+			top=maxf(top,pairs[j+1]*.25)
+	return AABB(Vector3(-span.x*.5,bottom,-span.y*.5),Vector3(span.x,top-bottom,span.y))
+
 func relief(parent: Node3D, level: int) -> void:
 	var layer:=Node3D.new()
 	layer.name="Terrain"+str(level)
@@ -159,7 +173,8 @@ func relief(parent: Node3D, level: int) -> void:
 				meshes[span]=ground_mesh(span,level,block)
 			tile.mesh=meshes[span]
 			tile.position=Vector3(corner.x+span.x*.5,0.,corner.y+span.y*.5)
-			tile.custom_aabb=AABB(Vector3(-span.x/2,-1,-span.y/2),Vector3(span.x,40,span.y))
+			@warning_ignore("integer_division")
+			tile.custom_aabb=ground_box(span,x/CHUNK,z/CHUNK,block)
 			layer.add_child(tile)
 
 func build(parent: Node3D) -> void:

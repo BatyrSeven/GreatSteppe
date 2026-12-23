@@ -1143,6 +1143,50 @@ func duel_motion(won: bool,unfit: bool) -> void:
 	stage.free()
 
 
+# The shader moves vertices off the flat plane. Check each box using the
+# actual node's position (independent of node order) and every finest grid
+# height. Coarser layers must enclose all four children, including the extra
+# footprint used when pitching the Khan's camp just outside a tile.
+func ground_limits(field: RefCounted) -> void:
+	var previous: Dictionary={}
+	var width: int=field.steps+1
+	var heights: PackedFloat32Array=field.height
+	for grade in 3:
+		var step: int=field.CHUNK<<grade
+		var boxes: Dictionary={}
+		var thickness:=0.
+		for node: MeshInstance3D in field.layers[grade].get_children():
+			var plane: PlaneMesh=node.mesh
+			var first:=Vector2(node.position.x,node.position.z)-plane.size*.5
+			var bounds:=node.custom_aabb
+			if Vector2(bounds.size.x,bounds.size.z)!=plane.size or Vector2(bounds.position.x,bounds.position.z)!=plane.size*-.5:
+				expect(false,"Culling box must match its ground footprint")
+				return
+			boxes[first]=bounds
+			thickness+=bounds.size.y
+		expect(thickness/boxes.size()<[18.,21.,25.][grade],"Limit unnecessary terrain work for grade "+str(grade))
+		for x in range(0,field.steps,step):
+			for z in range(0,field.steps,step):
+				var bounds: AABB=boxes[Vector2(field.axis(x),field.axis(z))]
+				var low:=bounds.position.y
+				var high:=bounds.end.y
+				if grade==0:
+					for j in range(z,z+step+1):
+						var start:=j*width+x
+						for k in range(start,start+step+1):
+							if heights[k]<low or heights[k]>high:
+								expect(false,"Ground outside its box "+str(Vector2i(x,z)))
+								return
+				else:
+					for u in [x,x+(step>>1)]:
+						for v in [z,z+(step>>1)]:
+							var child: AABB=previous[Vector2(field.axis(u),field.axis(v))]
+							if child.position.y<low or child.end.y>high:
+								expect(false,"Missing ground at detail change "+str(Vector2i(x,z)))
+								return
+		previous=boxes
+		expect(true,"Conservative height intervals at grade "+str(grade))
+
 func tiled_ground() -> void:
 	var field: RefCounted=demo.field
 	for grade in 3:
@@ -1517,6 +1561,7 @@ func test() -> void:
 	group("Stall",8000)
 	group("Fold",8000)
 	tiled_ground()
+	ground_limits(demo.field)
 	materials()
 	ink_roads()
 	groves()
