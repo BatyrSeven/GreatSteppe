@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,arrival,political,war,aid,summons,frontier_raid,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,arrival,camp_fee,political,war,aid,summons,frontier_raid,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -218,6 +218,26 @@ func arrival() -> bool:
 	expect(State.valid(State.capture(m)) and C.unpaid(m,2,-10).is_empty(),"automatic arrival remains saveable")
 	m.end_season()
 	expect(m.realm.clan.winter_until<0 and not m.family_pass(),"return after two paid seasons")
+	return true
+
+func camp_fee() -> bool:
+	var d:=N.grazing(m,2)
+	d.rows.back().on_arrival=true
+	play(d)
+	if not m.pack(): return false
+	var target:=March.Homes.Grazing.WINTER_CAMP
+	m.realm.camp=target+Vector2(-3,0)
+	m.forces[0].p=m.realm.camp
+	m.choose(0)
+	m.realm.gold=0
+	var low:=m.preview(target)
+	expect(low.get("pitch","").contains("8 золота") and not C.unpaid(m,2).is_empty(),"warn at proposed stop · "+str(low))
+	m.realm.gold=20
+	var order:=m.preview(target)
+	expect(order.get("pitch","?")=="" and order.get("rent_due",0)==8 and m.realm.gold==20,"show rent before payment · "+str(order))
+	if m.commit(target).has("error"): return false
+	expect(m.realm.gold==20 and m.pitch() and m.realm.gold==12,"pay for grazing only at camp")
+	expect(C.unpaid(m,2).is_empty() and not m.pitch() and m.realm.gold==12,"pitch once")
 	return true
 
 func political() -> bool:

@@ -237,8 +237,11 @@ func market_open() -> bool:
 	return at_road() and not war and freight.checkpoint(self).is_empty()
 
 func at_road() -> bool:
-	if realm.packed or realm.lost_camp or not road: return false
-	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE or Homes.Grazing.at_road(realm.camp,Economy.TRADE_DISTANCE)
+	return not realm.packed and not realm.lost_camp and road_near(realm.camp)
+
+func road_near(point: Vector2) -> bool:
+	if not road: return false
+	return point.distance_to(road.get_closest_point(point))<=Economy.TRADE_DISTANCE or Homes.Grazing.at_road(point,Economy.TRADE_DISTANCE)
 
 # Display only. At settlement the caravan has already moved and its fee is
 # in rent_paid. Never pass this projected fee back into the posting routine.
@@ -846,7 +849,15 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 		var other: Dictionary=forces[join]
 		order.after=minf(order.after/speed(u),other.share)*minf(speed(u),speed(other))
 	elif back and guard: order.after=minf(order.after,guard_share*speed(u))
-	if wagon and order.enemy<0: order.pitch=realm.pitch_error(order.goal,order.after,nav,forces)
+	if wagon and order.enemy<0:
+		order.pitch=realm.pitch_error(order.goal,order.after,nav,forces)
+		if not order.pitch and politics.active:
+			var field:=realm.pasture(order.goal)
+			var lease:=Covenants.unpaid(self,field)
+			if lease:
+				order.rent_due=lease.payment
+				order.pitch=Covenants.entry(self,field)
+		if not order.pitch: order.road_near=road_near(order.goal)
 	return order
 
 # Use the same first contact and intact river links for either side.

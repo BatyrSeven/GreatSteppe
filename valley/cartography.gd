@@ -218,6 +218,9 @@ func refresh() -> void:
 			var q:=sim.forecast()
 			main_legend.text="Торговля   ·   "+game.signed_num(q.trade+q.market)+"   ·   рейсы и рынки"
 			status.text="Доход и охрана рейса. Крест — перехват." if q.get("links",[]) else "Нет рейсов между городами. Открыть рынки."
+			if not p.local and not sim.realm.lost_camp and not sim.realm.packed:
+				var market: String="Вдали от тракта" if not sim.at_road() else ("Ярмарка рядом" if sim.market_open() else "Ярмарка закрыта")
+				mark_at(sim.realm.camp,M.Homes.CAMP,market,game.GREEN if sim.market_open() else game.GOLD,"trade")
 			for leg: Dictionary in q.get("links",[]):
 				var txt: String=game.signed_num(leg.amount)+"   ·   "+game.num(leg.guard)
 				mark_at(p.point(sim,leg.id),leg.id,txt,game.RED if leg.why else game.GREEN if leg.enemy else game.GOLD,"war" if leg.why else "shield")
@@ -284,6 +287,8 @@ func pick(pos: Vector2) -> bool:
 				if id==sim.politics.office: game.banner.open()
 				else: game.foreign_affairs(id)
 			ARMIES: game.select(id)
-			TRADE: game.budget_window.open_markets(id)
+			TRADE:
+				if id==M.Homes.CAMP: game.budget_window.open_food(id)
+				else: game.budget_window.open_markets(id)
 		return true
 	return false

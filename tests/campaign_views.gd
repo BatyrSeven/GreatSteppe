@@ -53,6 +53,7 @@ func run() -> void:
 	if not await compare_roles(): return
 	if not "--talk" in args and not await map_and_office(): return
 	if not "--talk" in args and not await goals(): return
+	if not "--talk" in args and not await roadside(): return
 	if not await vocabulary(): return
 	if not await supplies(): return
 	if not await diplomacy(): return
@@ -285,6 +286,59 @@ func goals() -> bool:
 			if not verify(sim.politics.won==4 and game.orders.chronicle.page==3,"Victory as head of a household"): return false
 			await shot("winter-won")
 			if not tap("Продолжить",card) or not verify(not game.orders.open_book and not sim.ambitions.pending,"Continue after victory"): return false
+	return true
+
+func roadside() -> bool:
+	menu.begin(102,102)
+	game.guide.stop()
+	game.view.goal=sim.realm.camp
+	game.view.preset(1,true)
+	var tools: RefCounted=game.map_tools
+	tools.choose(tools.TRADE)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	if not verify(not sim.at_road() and tools.hit.has(M.Homes.CAMP),"Sygnak market badge outside reach"): return false
+	await shot("camp-trade")
+	click(tools.hit[M.Homes.CAMP].get_center())
+	if not verify(game.budget_window.visible and game.budget_window.fair,"Camp badge opens the supply ledger"): return false
+	key(KEY_ESCAPE)
+	if not verify(sim.pack(),"Move the ruler's camp"): return false
+	game.orders.choose(0,true)
+	game.view.preset(0,true)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	# Project a legal nearby site and use the same right-button gesture
+	# as a player. The cursor must not snap to an existing map label.
+	var start:=sim.realm.camp
+	var cursor:=Vector2.INF
+	for i in range(3,11):
+		for j in range(12):
+			var target: Vector2=start+Vector2.DOWN.rotated(j*TAU/12.)*i
+			if not sim.road_near(target): continue
+			var at: Vector2=game.orders.project(target)
+			if not game.orders.over_map(at): continue
+			var aim: Dictionary=game.orders.intent(at)
+			if not aim.has("p") or aim.target>=0 or aim.back or aim.join>=0: continue
+			if sim.preview(aim.p).get("road_near",false):
+				cursor=at
+				break
+		if cursor!=Vector2.INF: break
+	if not verify(cursor!=Vector2.INF,"A legal site can be targeted with the pointer"): return false
+	var press:=InputEventMouseButton.new()
+	press.position=cursor
+	press.button_index=MOUSE_BUTTON_RIGHT
+	press.pressed=true
+	root.push_input(press,true)
+	if not verify(game.orders.aiming and game.orders.prompt.text.contains("у тракта") and sim.realm.camp==start,"Preview before committing the move"): return false
+	await shot("camp-preview")
+	press.pressed=false
+	root.push_input(press,true)
+	if not verify(not game.orders.aiming and sim.realm.camp!=start and sim.pitch() and sim.at_road(),"Market in range after releasing RMB and making camp"): return false
+	game.columns.refresh()
+	game.orders.updated()
+	tools.refresh()
+	if not verify(tools.marks.any(func(b: Array) -> bool: return b[1]==M.Homes.CAMP and b[2]=="Ярмарка рядом"),"Updated market access after travel"): return false
+	tools.choose(tools.NORMAL)
 	return true
 
 func vocabulary() -> bool:

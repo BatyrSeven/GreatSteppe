@@ -10,7 +10,8 @@ const H=March.Homes
 const C=March.Councils
 const P=March.Sovereignty
 const N=March.Negotiations
-const OFFICES:={"office100":100,"office12":12,"office29":29,"office101":101,"office24":24,"office27":27,"office28":28,"office102":102,"office15":15,"office31":31,"office32":32}
+const OFFICES:={"office100":100,"office12":12,"office29":29,"office101":101,"office24":24,"office27":27,"office28":28,"office102":102,"office15":15,"office31":31,"office32":32,
+	"sygnakroad":102,"sygnakaid":102}
 const COUNCILS:=["levy","steward","rotation"]
 const Cases:=COUNCILS+["trade","oath","border","siege","wait","petitions","relief","lastchance"]
 var main:=March.new()
@@ -99,6 +100,10 @@ func run_case() -> void:
 		totals.office=office
 		totals.succession=0
 		totals.letters=0
+		if office==P.STEPPE:
+			totals.first_shortage=-1
+			totals.first_departure=-1
+			totals.aid=0
 	for m: March in [main,replay]: m.campaign(key_id,nation,office)
 	desk=Saves.new(folder)
 	if check(State.capture(main)==State.capture(replay),"different starts"):
@@ -111,6 +116,8 @@ func run_case() -> void:
 	for id: int in main.ambitions.earned:
 		totals["victory_"+str(id)]=main.ambitions.earned[id].season
 	if not failure:
+		if strategy=="sygnakaid" and key_id==1465:
+			check(main.season==TURNS and not r.defeated and not totals.crises and totals.aid>0 and main.at_road(),"protected market lost")
 		if strategy in COUNCILS and key_id==0:
 			check(main.ambitions.earned.has(2) and main.season==TURNS,"city strategy victory")
 			check(totals.council.levies>=20 and totals.council.winter_loads>=40,"insufficient council activity")
@@ -170,6 +177,11 @@ func stream() -> void:
 			"troops":main.total(),"authority":r.authority,"war":main.war,"crisis":b.crisis,
 			"battles":main.ambitions.battles-old_battles,"ruler":main.court.ruler,
 			"issues":main.ambitions.issue,"camps":main.ambitions.cohort(main).size(),"level":r.level if r.owned else 0})
+		if totals.has("first_shortage"):
+			if b.crisis and totals.first_shortage<0: totals.first_shortage=main.season
+			if r.packed and totals.first_departure<0: totals.first_departure=main.season
+			bench.history.back().merge({"road":main.at_road(),"packed":r.packed,"camp_herd":r.livestock[H.CAMP],
+				"akbura":r.lands.seats[31].loyalty,"kulan":r.lands.seats[32].loyalty})
 		if strategy=="border": frontier_report(bench.history.back())
 		if (t+1)%50==0: print("Season ",strategy," ",t+1," loaded, gold ",r.gold," herd ",r.total(r.livestock))
 	check(main.season==TURNS or main.realm.defeated,"missing ending")
@@ -341,6 +353,20 @@ func govern(m: March) -> bool:
 				action(m,not ride.has("error"))
 		elif m.realm.lands.seats[p.office].level<6 and not m.realm.lands.error(m,p.office,"build"):
 			action(m,m.realm.lands.act(m,p.office,"build"))
+	# Use the same seed, contracts, finance policy and choices as office102.
+	# Test an actual relocation to the edge of the same pasture, then relief.
+	if strategy in ["sygnakroad","sygnakaid"] and m.season==20:
+		if not check(action(m,m.pack()),"cannot fold Sygnak camp"): return false
+		var target:=Vector2(-240,-71)
+		var plan:=m.preview(target)
+		if not check(plan.get("pitch","?")=="" and plan.get("road_near",false),"market missing from legal route preview"): return false
+		if not check(action(m,not m.commit(target).has("error")) and action(m,m.pitch()) and m.at_road(),"could not reach Sygnak road"): return false
+	if strategy=="sygnakaid":
+		for id: int in [31,32]:
+			var seat: Dictionary=m.realm.lands.seats[id]
+			if seat.attached and seat.loyalty<40 and not m.realm.lands.error(m,id,"relief"):
+				if not check(action(m,m.realm.lands.act(m,id,"relief")),"failed to assist an allied clan"): return false
+				if m==main: totals.aid+=1
 	for letter: Dictionary in p.inbox.duplicate():
 		var offer:=N.review(m,letter)
 		if not offer.error and offer.firm:

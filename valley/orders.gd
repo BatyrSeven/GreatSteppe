@@ -765,7 +765,9 @@ func preview_at(pos: Vector2) -> void:
 	if action.approach and last_order.action=="Перейти": last_order.action=action.approach
 	var via: String="  ·  "+last_order.crossing if last_order.crossing else ""
 	if last_order.has("pitch"):
-		var check: String=last_order.pitch if last_order.pitch else "Можно разбить лагерь"
+		var check: String=last_order.pitch
+		if not check: check="Стоянка у тракта" if last_order.road_near else "Стоянка вдали от тракта"
+		if not last_order.pitch and last_order.has("rent_due"): check+="  ·  %d золота за выпас"%last_order.rent_due
 		tell(("%.1f ОД   /   останется %.1f   /   %s"%[last_order.cost,last_order.after,check]).replace(".",","),last_order.pitch!="")
 	elif not last_order.future.is_empty():
 		tell(("%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"%[last_order.action,via,last_order.cost,last_order.full_cost-last_order.cost]).replace(".",",")+trade_hint())
