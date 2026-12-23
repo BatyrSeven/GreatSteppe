@@ -1,5 +1,6 @@
 extends RefCounted
 ## A page of the land council. Commands also work from the mouse without shortcuts.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Crests=preload("res://valley/insignia.gd")
 const World=March.World
@@ -118,7 +119,7 @@ func layout() -> void:
 			command("delegate",i,"Глава   ·   "+World.info[id].biy,"Передать полномочия",id)
 		window.paragraph(panel,"Роды сохранят свои стада, войска и право уйти из ханства. Вы можете продолжить прямое управление и оставить оба знамени независимыми друг от друга.",388,546,726,101,17,game.MUTED)
 	else:
-		command("levy",0,LABEL.levy,"%d бойцов   ·   Недовольство +15"%U.troops(sim,zone))
+		command("levy",0,LABEL.levy,"%s   ·   Недовольство +15"%Count.say(U.troops(sim,zone),Count.TROOPS))
 		command("mediate",1,LABEL.mediate,"Недовольство −40   ·   Влияние −10")
 		command("replace",2,LABEL.replace,World.info[U.other(zone,g.leader)].biy+"   ·   Влияние −24")
 		command("revoke",3,LABEL.revoke,"Преданность −14   ·   Авторитет −4")
@@ -174,7 +175,7 @@ func confirm(g: Dictionary) -> void:
 		"delegate":
 			note="Бий %s получит власть над сбором ополчения. Влияние растёт каждый сезон. Если оно превысит авторитет хана, начнутся споры."%World.info[candidate].biy
 		"levy":
-			note="%d всадников выйдут из охраны двух стоянок. Сбор у знамени рода %s. Влияние +12, недовольство +15 и преданность обоих родов −6. Повторный сбор через год."%[U.troops(sim,zone),World.info[g.leader].title]
+			note="Число всадников из охраны двух стоянок — %d. Сбор у знамени рода %s. Влияние +12, недовольство +15 и преданность обоих родов −6. Повторный сбор через год."%[U.troops(sim,zone),World.info[g.leader].title]
 		"replace":
 			note="Новый бий — %s. Влияние −24, недовольство −12. Род %s потеряет 10 преданности. Через год можно провести новый выбор."%[World.info[U.other(zone,g.leader)].biy,World.info[g.leader].title]
 		"revoke":

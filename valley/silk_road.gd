@@ -1,5 +1,6 @@
 extends RefCounted
 ## One manifest per season. The preview caravan only reads these values.
+const Count=preload("res://valley/counts.gd")
 const Homes=preload("res://valley/households.gd")
 const Routes=preload("res://valley/routes.gd")
 const MUSTER:=Vector2(-12,2)
@@ -108,7 +109,7 @@ func hire(m: RefCounted) -> Dictionary:
 	approach.mounted=u.horse>0
 	approach.wagon=false
 	m.choose(guard)
-	m.note("Охрана каравана · %d бойцов. До ворот %.1f ОД. При доставке +%d золота."%[proposal.size,proposal.escort,FEE])
+	m.note("Охрана каравана · %s. До ворот %.1f ОД. При доставке +%d золота."%[Count.say(proposal.size,Count.TROOPS),proposal.escort,FEE])
 	return approach
 
 func cancel(m: RefCounted,forced:=false) -> bool:

@@ -1,6 +1,7 @@
 extends RefCounted
 ## A view into the actual household. The only state here is the open page
 ## and the prospective pasture. Even the chance preview is deterministic.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Clan=March.Homes.Clan
 var owner: Control
@@ -79,8 +80,10 @@ func show() -> void:
 		return
 	line(c.leader+"   ·   "+c.site_name(),403,game.GOLD,true)
 	var count:=c.kin_count(m)
-	line("%s жителей   ·   %s голов скота"%[game.num(m.realm.population[10]),game.num(m.realm.livestock[10])],431,game.TEXT)
-	line("%d воинов рода   ·   Казна %d"%[count,c.treasury],459,game.TEXT)
+	var residents: int=m.realm.population[10]
+	var livestock: int=m.realm.livestock[10]
+	line("%s   ·   %s скота"%[Count.say(residents,Count.PEOPLE,game.num(residents)),Count.say(livestock,Count.HERD,game.num(livestock))],431,game.TEXT)
+	line("%s рода   ·   Казна %d"%[Count.say(count,Count.WARRIORS),c.treasury],459,game.TEXT)
 	if not c.contact:
 		line("Подведите войско к стойбищу",516,game.MUTED)
 		line("или отправьте послов.",544,game.MUTED)
@@ -110,7 +113,7 @@ func show() -> void:
 		button("call","Собрать сотню   ·   −18",17,665,355,"Раз в год из 100 жителей. Служба со следующего сезона")
 	else:
 		var protected_now:=c.protection>m.season
-		var status: String="Под защитой хана ещё %d сез."%(c.protection-m.season) if protected_now else "Защита на 4 сезона даёт +15."
+		var status: String="Под защитой хана ещё "+Count.say(c.protection-m.season,Count.SEASONS) if protected_now else "Защита на 4 сезона даёт +15."
 		if c.other_lord: status="Смена покровителя   ·   Аккала −25"
 		line(status,492,game.MUTED)
 		if c.offers(m): line("Арыстан предлагает присягу.",521,game.GREEN,true)
@@ -133,7 +136,7 @@ func terms() -> void:
 	line("Шанс   ·   %d %%     Преданность   ·   %d"%[chance,c.initial(m,force)],405,game.GOLD,true)
 	line("Жители   +%s     Скот   +%s"%[game.num(m.realm.population[10]),game.num(m.realm.livestock[10])],437,game.TEXT)
 	var e:=March.Economy.proposal(m,c.zone)
-	line("%d воинов   ·   Содержание %d зол."%[c.kin_count(m),e.cost],465,game.TEXT)
+	line("%s   ·   Содержание %d зол."%[Count.say(c.kin_count(m),Count.WARRIORS),e.cost],465,game.TEXT)
 	line(c.site_name()+"   ·   Корм %d %%"%roundi(e.coverage*100),501,game.GREEN if e.coverage>=1 else game.RED,true)
 	var here:=m.realm.pasture(m.realm.camp)
 	var shared:=March.Economy.proposal(m,here if here in [0,1,2] and not m.realm.packed and not m.realm.lost_camp else 0)
@@ -166,7 +169,7 @@ func pastures() -> void:
 	line("Два стада" if e.shared else "Стадо рода",548,game.MUTED)
 	game.label(owner.panel,"Корм %d %%"%roundi(e.coverage*100),175,548,180,27,16,game.GREEN if e.coverage>=1 else game.RED,game.strong)
 	line("Нужно %s   ·   Есть %s"%[game.num(e.demand),game.num(e.stock)],576,game.TEXT)
-	line("Прирост при стоянке   ·   %+d голов"%e.growth,604,game.MUTED)
+	line("Прирост при стоянке   ·   "+Count.say(e.growth,Count.HERD,"%+d"%e.growth),604,game.MUTED)
 	if preview.has("error"):
 		line(preview.error,654,game.RED)
 		return

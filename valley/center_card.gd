@@ -1,6 +1,7 @@
 extends RefCounted
 ## The same army rows serve the camp, convoy and city. A row selection is only
 ## a preview; the simulation removes troops when the player confirms a route.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Crests=preload("res://valley/insignia.gd")
 const World=March.World
@@ -206,7 +207,7 @@ func recruitment(host: Panel,site: int,y: int) -> int:
 		var horse:=action==Homes.HORSE
 		var count: int=Homes.RECRUITS[action]
 		var speed:=March.speed({"foot":0 if horse else count})
-		var details: String="%d жителей   ·   %d ОД за сезон"%[count,speed]
+		var details: String="%s   ·   %d ОД за сезон"%[Count.say(count,Count.PEOPLE),speed]
 		var hint: String="Степная конница   ·   только в ставке" if horse else ("В ставке один отряд за сезон" if camp else "В городе нет сезонного лимита")
 		option(host,site,action,y,Crests.HORSE if horse else Crests.FOOT,"%s   ·   %d"%[Homes.ACTIONS[action],count],details,hint)
 		y+=113

@@ -1,6 +1,7 @@
 extends RefCounted
 ## One offer per field contact. Only commit consumes randomness. Animation,
 ## tactical previews and report toggles all read the same completed roll.
+const Count=preload("res://valley/counts.gd")
 const MORALE:=15
 const WOUND:=30
 const DEATH:=5
@@ -19,7 +20,7 @@ static func fighter(title: String,skill: int,portrait: int) -> Dictionary:
 static func health(person: Dictionary,season: int) -> String:
 	if person.get("dead",false): return "Погиб"
 	var left: int=person.get("ready",0)-season
-	if left>0: return "Ранен   ·   ещё %d сез."%left
+	if left>0: return "Ранен   ·   ещё "+Count.say(left,Count.SEASONS)
 	return ""
 
 static func status(person: Dictionary,season: int) -> String:

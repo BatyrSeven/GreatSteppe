@@ -1,5 +1,6 @@
 extends RefCounted
 ## Campaign state and turn resolution for the Shu valley.
+const Count=preload("res://valley/counts.gd")
 const Frontier=preload("res://valley/frontier.gd")
 const World=Frontier.World
 const Patrols=Frontier.Patrols
@@ -458,7 +459,7 @@ func continue_season() -> Array:
 	realm.clan.share=1.
 	note("Новый сезон. Движение стоит на 25 % дороже." if season%4==3 else "Новый сезон. Очки движения восстановлены.")
 	if season%4==0 and not realm.defeated:
-		note("Зима позади. В ханстве %d жителей и %d голов скота."%[b.people,b.herd])
+		note("Зима позади. В ханстве %s и %s скота."%[Count.say(b.people,Count.PEOPLE),Count.say(b.herd,Count.HERD)])
 	if realm.grazing_until==season: end_lease()
 	Homes.Grazing.expire(self)
 	if realm.clan.winter_until==season: Migration.fold_winter(self)
@@ -1086,19 +1087,19 @@ func commit(dest: Vector2, join: int=-1, back:=false, site: int=-1,supply: int=-
 		seat.share=minf(seat.share,u.share) if seat.rows else float(u.share)
 		seat.rows.append_array(u.rows)
 		forces.erase(selected)
-		note("%s. В охране %d бойцов."%[Frontier.name_of(order.region),Squads.amount(seat.rows)])
+		note("%s. В охране %s."%[Frontier.name_of(order.region),Count.say(Squads.amount(seat.rows),Count.TROOPS)])
 		choose(-1)
 	elif order.enter and order.kin:
 		realm.clan.share=minf(realm.clan.share,u.share) if realm.kin else float(u.share)
 		realm.kin.append_array(u.rows)
 		forces.erase(selected)
-		note("В охране рода теперь %d бойцов."%Squads.amount(realm.kin))
+		note("В охране рода теперь %s."%Count.say(Squads.amount(realm.kin),Count.TROOPS))
 		choose(-1)
 	elif order.enter:
 		realm.city_share=minf(realm.city_share,u.share) if realm.garrison else float(u.share)
 		realm.garrison.append_array(u.rows)
 		forces.erase(selected)
-		note("В гарнизоне Аккалы теперь %d бойцов."%Squads.amount(realm.garrison))
+		note("В гарнизоне Аккалы теперь %s."%Count.say(Squads.amount(realm.garrison),Count.TROOPS))
 		choose(-1)
 	elif back:
 		guard_share=minf(guard_share,u.share) if guard else float(u.share)

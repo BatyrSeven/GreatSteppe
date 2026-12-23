@@ -1,5 +1,6 @@
 extends Control
 ## Field appointment is voluntary. Inspecting a profile never changes the map.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Officers=March.Commanders
 const Faces=preload("res://valley/portraits.gd")
@@ -61,7 +62,7 @@ func layout() -> void:
 	var current: Dictionary=sim.leaders.leading(unit)
 	game.art(panel,game.BADGE,23,16,58,58)
 	game.label(panel,"Полководцы ханства",96,11,606,39,27,game.MILK,game.bold)
-	game.label(panel,"Войско   ·   %d бойцов      /      Командует   ·   %s"%[March.number(unit),current.name],97,48,704,25,16,game.MUTED)
+	game.label(panel,"Войско   ·   %s      /      Командует   ·   %s"%[Count.say(March.number(unit),Count.TROOPS),current.name],97,48,704,25,16,game.MUTED)
 	game.button(panel,"",827,22,44,44,close,"close","flat","Вернуться без изменений   ·   Esc")
 	game.ornament(panel,23,91,W-46)
 	for person: Dictionary in sim.leaders.people: choice(person)
@@ -92,7 +93,7 @@ func choice(person: Dictionary) -> void:
 		status="Ведёт это войско"
 		tint=game.GOLD
 	elif army>=0:
-		status="В походе   ·   %d бойцов"%March.number(sim.forces[army])
+		status="В походе   ·   "+Count.say(March.number(sim.forces[army]),Count.TROOPS)
 		tint=game.MUTED
 	elif person.last_battle==sim.season:
 		status="Отдыхает до смены сезона"

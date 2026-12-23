@@ -46,6 +46,7 @@ if ($Pack) { Write-Output "Pack $Pack" } else { Write-Output "Source $project" }
 
 $suites = [ordered]@{
     clans   = '(?m)^Clans: [1-9]\d* checks, 0 failed\r?$'
+    language= '(?m)^Language: [1-9]\d* checks, 0 failed\r?$'
     settings= '(?m)^Settings: [1-9]\d* checks, 0 failed\r?$'
     saves   = '(?m)^Saves: [1-9]\d* checks, 0 failed\r?$'
     rivals  = '(?m)^Rivals: [1-9]\d* checks, 0 failed\r?$'
@@ -138,7 +139,7 @@ foreach ($suite in $suites.Keys) {
     $errorPattern = '(?im)^[ \t]*(?:(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error|Leaked instance):|TYPE!|WARNING: .*?(?:leak|still in use)).*$'
     $problem = [regex]::Match($report + [Environment]::NewLine + $console, $errorPattern)
     $done = [regex]::Match($report, $suites[$suite])
-    if ($View) {
+    if ($View -and !$problem.Success -and $code -eq 0 -and $done.Success) {
         $size = $Resolution.Split('x')
         $pattern = '(?m)^\S+ \(' + $size[0] + ', ' + $size[1] + '\) labels '
         $rendered = [regex]::Matches($report,$pattern).Count

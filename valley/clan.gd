@@ -1,5 +1,6 @@
 extends RefCounted
 ## One oath binds households, not land. No army or family is copied on admission.
+const Count=preload("res://valley/counts.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
 const ID:=10
@@ -324,5 +325,5 @@ func leave(m: RefCounted) -> void:
 	coerced=false
 	var cause:=grievance
 	clear_warning()
-	m.note((cause+". " if cause else "")+"Род Бозтау отозвал %d бойцов. "%Squads.amount(home)+("Теперь он под защитой Аккалы." if other_lord else ("Род восстал." if hostile else "Род покинул ханство.")))
+	m.note((cause+". " if cause else "")+"Род Бозтау отозвал %s. "%Count.recalled(Squads.amount(home))+("Теперь он под защитой Аккалы." if other_lord else ("Род восстал." if hostile else "Род покинул ханство.")))
 	m.choose(m.selected)

@@ -1,6 +1,7 @@
 extends Control
 ## The overview uses the same camera and holdings as the map. Only the settled
 ## polity owns a province. The two mobile factions are anchored at their camps.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const KHAN:=0
 const CITY:=1
@@ -232,7 +233,7 @@ func details() -> void:
 	game.label(panel,headline,19,356,353,39,22,game.MILK,game.bold)
 	match selection:
 		KHAN:
-			var home: String=("Обоз в пути" if r.packed else "Ханская ставка")+"   ·   %d жителей"%r.population[9]
+			var home: String=("Обоз в пути" if r.packed else "Ханская ставка")+"   ·   "+Count.say(r.population[9],Count.PEOPLE)
 			lines_at(["Ваша держава","Орда утрачена" if r.lost_camp else home,"Войска ханства   ·   %d"%sim.total(),"Округ Аккалы" if r.owned else "Городов во владении нет."])
 		TRIBE: council.show()
 		CITY:
@@ -278,7 +279,7 @@ func city_deals() -> void:
 	var title:="Зимовка оплачена" if sim.realm.grazing_until>sim.season else "Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE
 	game.button(panel,title,17,602,355,42,rent,"herd","flat",why if why else "Два сезона, включая этот. Истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
 	var tip: String={"pass":"Бекзат предлагает открыть проход","trade":"Купцы ждут торгового договора","escort":"Ищут охрану каравана за 5 золота","alliance":"Предложен союз · «Посольство»"}.get(sim.rivals.offer,"Подробности торговли   ·   F3, «Путь»")
-	if sim.rivals.offer=="pass" and sim.passage: tip="Проход действует ещё %d сез."%a.remaining(sim.season)
+	if sim.rivals.offer=="pass" and sim.passage: tip="Проход действует ещё "+Count.say(a.remaining(sim.season),Count.SEASONS)
 	if sim.rivals.offer=="trade" and a.trade: tip="Договор о торговле заключён"
 	if sim.rivals.warning>=0: tip="Набег близко. Договор сохранит мир."
 	game.label(panel,tip,18,655,354,28,15,game.RED if sim.rivals.warning>=0 else game.MUTED)

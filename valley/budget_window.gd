@@ -1,5 +1,6 @@
 extends Control
 ## The historical page reads its own snapshot, including the old army roster.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Crests=preload("res://valley/insignia.gd")
 const Provisions=March.Economy.Provisions
@@ -251,7 +252,7 @@ func show_fair(height: int) -> void:
 		game.art(box,Crests.plates[Crests.landmark(site.id)],12,12,49,49)
 		game.label(box,short_name(site) if site.get("held",false) else site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
-		var stock_text: String="Сейчас   "+game.num(herd)+" голов"
+		var stock_text: String="Сейчас   "+Count.say(herd,Count.HERD,game.num(herd))
 		if target and mode>=0 and not site.get("held",false):
 			stock_text="Стадо %s   ·   цель %s"%[game.num(herd),game.num(Provisions.demand(site)*target)]
 		game.label(box,stock_text,21,59,302,32,17,game.TEXT,game.strong)
@@ -462,7 +463,7 @@ func guidance() -> void:
 		var percent:=mini(99,(mini(99,roundi(field.coverage*100)) if field.coverage<1. else 100)) if field.coverage<1. else 100
 		var growth: String=game.signed_num(rate) if rate else "0"
 		title="%s    ·    Корма на %d %% стада    ·    Базовый прирост %s %%"%[field.title,percent,growth]
-		advice="К следующему сезону корма на %s голов. "%game.num(field.next)
+		advice="К следующему сезону корма хватит на %s. "%Count.say(field.next,Count.HERD_OBJECT,game.num(field.next))
 		if field.coverage<1.:
 			advice+="От нехватки корма часть стада гибнет."
 			tint=game.RED
@@ -478,7 +479,7 @@ func guidance() -> void:
 			for line: Dictionary in report.sites:
 				if Provisions.near_shortage(line):
 					title=short_name(line)+"   ·   Запас меньше сезонного расхода"
-					advice="К концу сезона останется %d голов при расходе %d. Проверьте ярмарку."%[line.herd,Provisions.demand(line)]
+					advice="К концу сезона останется %s при расходе %d. Проверьте ярмарку."%[Count.say(line.herd,Count.HERD),Provisions.demand(line)]
 					break
 	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
 	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS

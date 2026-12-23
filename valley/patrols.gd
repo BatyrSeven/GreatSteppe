@@ -1,6 +1,7 @@
 extends RefCounted
 ## One field patrol per district or independent family. Reinforcements are
 ## real companies from the local reserve or the neighbouring households.
+const Count=preload("res://valley/counts.gd")
 const World=preload("res://valley/geography.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
@@ -336,4 +337,4 @@ static func plunder(m: RefCounted,seat: int,raiders: Dictionary) -> String:
 		r.lands.vigil(m,seat,"Разорено кочевье")
 	elif seat==10:
 		r.clan.loyalty=maxi(0,r.clan.loyalty-18)
-	return "%s. Увели %d голов и захватили %d золота."%[title(seat),herd,coin]
+	return "%s. Увели %s и захватили %d золота."%[title(seat),Count.say(herd,Count.HERD_OBJECT),coin]
