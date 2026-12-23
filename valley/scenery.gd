@@ -109,7 +109,10 @@ func detail_for(size: float, pixels: float) -> void:
 	var next:=level
 	if size<34. or (size<56. and pixels>=34.): next=0
 	elif size>149. or pixels<=6.4: next=2
-	elif size>39. and (size>62. or pixels<29.) and size<138. and pixels>7.5: next=1
+	# A jump can land inside the other pair's hysteresis interval.
+	# Retain an old grade only within its own exit thresholds.
+	elif level==2 and size<138. and pixels>7.5: next=1
+	elif level==0 and size>39. and (size>62. or pixels<29.): next=1
 	if next==level: return
 	layers[level].hide()
 	level=next

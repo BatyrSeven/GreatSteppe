@@ -919,7 +919,8 @@ func tiled_ground() -> void:
 				valid=valid and corners.has(Vector2(field.axis(x),field.axis(z)))
 		expect(area==float(field.half*field.half*4.) and layer.get_child_count()==[576,144,36][grade],"Coverage grade "+str(grade))
 		expect(valid and vertices==[9437184,6553600,1638400][grade],"All subdivisions and shared edges "+str(grade))
-	for entry in [[80.,0],[121.,0],[131.,1],[362.,2],[339.,2],[316.,1],[80.,0]]:
+	for entry in [[80.,0],[121.,0],[131.,1],[362.,2],[339.,2],[316.,1],[80.,0],
+			[322.,1],[352.,1],[411.,2],[128.,1],[116.,1],[80.,0]]:
 		field.detail_for(entry[0])
 		for i in 3:
 			expect(field.layers[i].visible==(i==entry[1]),"Continuous ground "+str(entry))
@@ -1021,7 +1022,10 @@ func groves() -> void:
 			previous=n
 			var bounds:=mesh.get_aabb()
 			expect(bounds.position.y<0. and bounds.end.y>.17,species+grade+" anchored")
-	for entry in [[22.,48.,0],[37.,27.,0],[45.,22.,1],[145.,8.,1],[157.,6.,2],[144.,9.,2],[120.,10.,1]]:
+	for entry in [[22.,48.,0],[37.,27.,0],[45.,22.,1],[145.,8.,1],[157.,6.,2],[144.,9.,2],[120.,10.,1],
+			[476.,4.,2],[36.,22.5,1],[34.,33.,1],[34.,34.,0],[39.,26.,0],[40.,28.,1],
+			[500.,8.,2],[38.,54.,0],[145.,9.,1],[137.,7.,1],[140.,6.4,2],
+			[47.,29.,1],[13.,65.,0],[114.,7.5,1],[145.,7.1,1]]:
 		forest.detail_for(entry[0],entry[1])
 		for i in 3:
 			expect(forest.layers[i].visible==(i==entry[2]),"Only one tree layer "+str(entry))

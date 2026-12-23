@@ -142,9 +142,8 @@ func detail_for(size: float) -> void:
 	var next:=mesh_level
 	if size>352.: next=2
 	elif size<116.: next=0
-	elif size>128. and size<322.: next=1
-	elif size>322. and next==0: next=1
-	elif size<128. and next==2: next=1
+	elif mesh_level==0 and size>128.: next=1
+	elif mesh_level==2 and size<322.: next=1
 	if next==mesh_level: return
 	layers[mesh_level].hide()
 	mesh_level=next
