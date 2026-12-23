@@ -4,20 +4,22 @@
 Exercise an unmodified exported Windows campaign across two local sessions.
 .EXAMPLE
 pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-8.0.exe
+.EXAMPLE
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-8.0.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
 .NOTES
+-TraceDirectory replays the most recent supplied campaign recordings instead of
+the two-session quicksave check. Each trace begins with a clean seeded save.
 Requires the unpacked Windows game under builds. Uses only the created process
 and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string] $Executable)
+param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
 $project=Split-Path -Parent $PSScriptRoot
 if ($exe.Name -notlike 'GreatSteppe-Valley-*.exe' -or !$exe.FullName.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) { throw 'Expected a local Great Steppe build' }
 $dir=(New-Item -ItemType Directory -Path (Join-Path $project "builds/native-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$PID")).FullName
-$profile=Join-Path $dir 'GreatSteppe'
-$log=Join-Path $profile 'logs/godot.log'
 Write-Output "Isolated Windows profile $dir"
 # Input is addressed only to the HWND and process that this script starts.
 # No global keyboard, foreground activation, cursor control or clipboard.
@@ -54,20 +56,28 @@ public static class SteppeFrame {
         if (!Own(h,id)) throw new Exception("Lost game window");
         long scan=MapVirtualKey(key,0);
         long data=1|(scan<<16);
+        if (key==0x24) data|=1L<<24;
         if (!PostMessage(h,0x100,(IntPtr)key,(IntPtr)data) || !PostMessage(h,0x101,(IntPtr)key,(IntPtr)(data|0xc0000000L)))
             throw new Exception("Post key failed");
+    }
+    [StructLayout(LayoutKind.Sequential)] private struct Bounds { public int Left,Top,Right,Bottom; }
+    [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr handle,out Bounds area);
+    public static void Click(IntPtr h,uint id,int x,int y) {
+        Bounds area;
+        if (!Own(h,id) || !GetClientRect(h,out area) || area.Right!=1280 || area.Bottom!=720)
+            throw new Exception("Expected a 1280 by 720 game window");
+        if (x<0 || x>=1280 || y<0 || y>=720) throw new Exception("Point outside campaign");
+        IntPtr point=(IntPtr)(x|(y<<16));
+        if (!PostMessage(h,0x200,IntPtr.Zero,point) || !PostMessage(h,0x201,(IntPtr)1,point) ||
+            !PostMessage(h,0x202,IntPtr.Zero,point)) throw new Exception("Post click failed");
     }
     public static void Close(IntPtr h,uint id) {
         if (!Own(h,id) || !PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero)) throw new Exception("Close window failed");
     }
 }
 '@
-$sandbox=@{ APPDATA=$dir; LOCALAPPDATA=$dir }
 $timeline=[Collections.Generic.List[object]]::new()
 $binary=(Get-FileHash -LiteralPath $exe.FullName).Hash
-$quick=Join-Path $profile 'campaigns/quick.json'
-$summer=Join-Path $profile 'campaigns/auto-2.json'
-$autumn=Join-Path $profile 'campaigns/auto-3.json'
 $stepTime=[Diagnostics.Stopwatch]::StartNew()
 
 function Send-CampaignKey {
@@ -118,7 +128,83 @@ function Advance-Campaign {
     Send-CampaignKey 0x20 300
 }
 
-foreach ($phase in 'start','resume') {
+function Invoke-CampaignInputs {
+    param([hashtable] $Case)
+    $codes=@{Escape=0x1B; Home=0x24; Space=0x20; F2=0x71; F3=0x72; F6=0x75; J=0x4A; T=0x54}
+    $prior=Get-Content -LiteralPath $quick -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
+    $inputs=0
+    $season=0
+    foreach ($event in $Case.events) {
+        if ($game.HasExited) { throw "Game closed at $phase, $inputs inputs" }
+        if ($event.Contains('key')) {
+            if (!$codes.ContainsKey($event.key)) { throw "Unknown campaign key $($event.key)" }
+            $delay=switch ($event.key) { Home {1250} T {350} Space {220} default {185} }
+            Send-CampaignKey $codes[$event.key] $delay
+        } elseif ($event.Contains('x') -and $event.button -eq 1) {
+            [SteppeFrame]::Click($window,$game.Id,$event.x,$event.y)
+            Start-Sleep -Milliseconds 190
+        } elseif ($event.Contains('turn')) {
+            ++$season
+            if ($event.turn -ne $season) {throw 'Unexpected checkpoint order'}
+            $path=Join-Path $profile ("campaigns/auto-"+(1+$season%3)+'.json')
+            $prior=Read-CampaignProof "$phase-$season" $path $season $prior.time
+            $line=$prior.body|ConvertFrom-Json -AsHashtable -Depth 100
+            if ($line.centres.gold -ne $event.gold) { throw "Treasury differs at $phase $season. Observed $($line.centres.gold), expected $($event.gold)" }
+            continue
+        } else { throw 'Unrecognized input' }
+        ++$inputs
+    }
+    Send-CampaignKey 0x74 300
+    $record=Read-CampaignProof "$phase-result" $quick $Case.season $prior.time
+    $final=$record.body|ConvertFrom-Json -AsHashtable -Depth 100
+    $aim=if ($phase -eq 'oath') {'~1'} else {'~2'}
+    $won=$final.ambitions.earned[$aim]
+    if (!$won -or $won.season -ne ($season-1)) { throw "Win and continue $phase" }
+    # Camera and viewing options may differ between a live Windows session and the editor.
+    $reference=$Case.result|ConvertFrom-Json -AsHashtable -Depth 100
+    [void]$final.Remove('view')
+    [void]$reference.Remove('view')
+    $check=($final|ConvertTo-Json -Depth 100 -Compress)
+    $expected=($reference|ConvertTo-Json -Depth 100 -Compress)
+    Compare-CampaignProof $phase @{body=$expected} @{body=$check}
+    $timeline.Add([ordered]@{ event="$phase-end"; inputs=$inputs; autosaves=$season; earned=$won; compared='all campaign data except view' })
+    Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"
+}
+
+$phases=@('start','resume')
+$checks=@('resume','backup','quickload','replay')
+if ($TraceDirectory) {
+    $trace=(Get-Item -LiteralPath $TraceDirectory -ErrorAction Stop).FullName
+    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or !$trace.EndsWith('-ambitions-1280x720')) {
+        throw 'Expected the output folder from -Pack -View ambitions -Resolution 1280x720'
+    }
+    $tag=Get-Content -LiteralPath (Join-Path $trace 'campaigns.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
+    if ($tag.sha256 -cne $binary) { throw 'Campaign recordings do not match this binary' }
+    $phases=@('oath','trade')
+    $checks=@('oath','trade','autosave-after-every-season','continue-after-each-victory')
+}
+foreach ($phase in $phases) {
+    $roaming=$dir
+    if ($TraceDirectory) { $roaming=Join-Path $dir $phase }
+    $sandbox=@{ APPDATA=$roaming; LOCALAPPDATA=$roaming }
+    $profile=Join-Path $roaming 'GreatSteppe'
+    $log=Join-Path $profile 'logs/godot.log'
+    $quick=Join-Path $profile 'campaigns/quick.json'
+    $summer=Join-Path $profile 'campaigns/auto-2.json'
+    $autumn=Join-Path $profile 'campaigns/auto-3.json'
+    if ($TraceDirectory) {
+        $seed=if ($phase -eq 'oath') {1223} else {0}
+        $start=Join-Path $trace "start-$seed"
+        foreach ($leaf in 'inputs.json','quick.json') {
+            if ((Get-FileHash -LiteralPath (Join-Path $start $leaf)).Hash -cne $tag.files["start-$seed/$leaf"]) {
+                throw "Changed recording $start/$leaf"
+            }
+        }
+        $case=Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $start 'inputs.json')|ConvertFrom-Json -AsHashtable
+        if ($case.width -ne 1280 -or $case.height -ne 720 -or !$case.events.Count) { throw "Wrong capture $start" }
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
+        Copy-Item -LiteralPath (Join-Path $start 'quick.json') -Destination $quick
+    }
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
     $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList '--windowed --resolution 1280x720 --audio-driver Dummy --max-fps 30 --disable-vsync' -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
@@ -134,13 +220,16 @@ foreach ($phase in 'start','resume') {
         if ($window -eq [IntPtr]::Zero) { throw "No isolated game window at $phase" }
         Start-Sleep -Milliseconds 1250
         Send-CampaignKey 0x0d 900
-        Send-CampaignKey 0x74 300
-        if ($phase -eq 'start') {
+        if ($TraceDirectory) {
+            Invoke-CampaignInputs $case
+        } elseif ($phase -eq 'start') {
+            Send-CampaignKey 0x74 300
             $first=Read-CampaignProof 'spring' $quick 0
             Advance-Campaign
             $auto=Read-CampaignProof 'summer' $summer 1
             if ($first.time -ge $auto.time) {throw 'No progress'}
         } else {
+            Send-CampaignKey 0x74 300
             $again=Read-CampaignProof 'resumed' $quick 1 $auto.time
             Compare-CampaignProof 'resume' $auto $again
             $prior=Read-CampaignProof 'backup' "$quick.bak" 0
@@ -180,6 +269,6 @@ foreach ($phase in 'start','resume') {
 if ($binary -ne (Get-FileHash -LiteralPath $exe.FullName).Hash) { throw 'Binary changed during run' }
 $report=Join-Path $dir 'verified.json'
 [ordered]@{build=$exe.Name; sha256=$binary; resolution='1280x720'; audio='Dummy'
-    checks=@('resume','backup','quickload','replay'); timeline=$timeline
+    checks=$checks; timeline=$timeline
 } |ConvertTo-Json -Depth 8|Set-Content -LiteralPath $report -Encoding utf8
 Write-Output "Native session proof $report"

@@ -7,11 +7,12 @@ pwsh -File tools/build_valley.ps1
 .NOTES
 The verified EXE and ZIP are copied out of an isolated staging folder last.
 Python 3.10+ (stdlib only) checks the asset inventory. Use -Masters to recheck the authoring libraries too.
+-Native includes cold resume and both Windows campaign victories (PowerShell 7.4+).
 Old milestones are never deleted. A repeated build uses the same versioned names.
 #>
 [CmdletBinding()]
 param([string] $Godot=$env:GODOT_BIN, [switch] $Profile,
-      [string] $Python=$env:GREAT_STEPPE_PYTHON, [switch] $Masters)
+      [string] $Python=$env:GREAT_STEPPE_PYTHON, [switch] $Masters, [switch] $Native)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -107,11 +108,24 @@ try {
             throw "Unexpected output from installed EXE. See $log"
         }
     } finally { $game.Dispose() }
+    $paths=@()
+    if ($Native) {
+        $result=Join-Path $stage 'campaigns.txt'
+        & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine -Pack (Join-Path $inspect "$name.exe") -View ambitions -Resolution 1280x720 -Native | Tee-Object -FilePath $result
+        $paths=@(Get-Content -LiteralPath $result|Where-Object {$_ -like 'Native session proof *'}|ForEach-Object {$_.Substring('Native session proof '.Length)})
+        if ($paths.Count -ne 2) {throw 'Expected two native reports'}
+        foreach ($i in 0,1) {
+            $nativeReport=Get-Content -LiteralPath $paths[$i] -Raw -Encoding utf8|ConvertFrom-Json
+            if ($nativeReport.sha256 -cne $hashes["$name.exe"]) {throw 'Mismatched native test result'}
+            Copy-Item -LiteralPath $paths[$i] -Destination (Join-Path $stage "native-$i.json")
+        }
+    }
     if ($Profile) { & (Join-Path $PSScriptRoot 'profile_valley.ps1') -Executable $exe }
     $manifest=Join-Path $stage "$name-build.json"
     [ordered]@{ version=$version; commit=$revision; dirty=$dirty; engine=$engineVersion
         assets=$audit.summary; resources_sha256=$audit.resources_sha256
         inventory_sha256=(Get-FileHash -LiteralPath $rights).Hash
+        native_reports=@($paths | ForEach-Object { (Get-FileHash -LiteralPath $_).Hash })
         files=$hashes; archive_sha256=(Get-FileHash -LiteralPath $zip).Hash
         tests=@(Get-Content $report | Where-Object {$_ -match 'checks'}); smoke=$startup.Trim()
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifest -Encoding utf8

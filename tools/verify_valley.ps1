@@ -8,7 +8,8 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-3.4.exe -Godot 'C:\Godot\godot.exe'
 .NOTES
 -Godot overrides GODOT_BIN, the sibling Godot 4.7.2 install and PATH, in that order.
--TimeoutSeconds applies to each suite. The game executable is read as data, never launched.
+-TimeoutSeconds applies to each suite. By default the game executable is read as data.
+-Native with a local -Pack -View ambitions -Resolution 1280x720 also launches the game in isolated profiles on Windows.
 -View opens an actual window and checks render dimensions, new captures, errors and completion.
 #>
 [CmdletBinding()]
@@ -17,6 +18,7 @@ param(
     [string] $Godot = $env:GODOT_BIN,
     [ValidateSet('language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
+    [switch] $Native,
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
 
@@ -39,6 +41,12 @@ if ($Pack) {
     if (-not (Test-Path -LiteralPath $Pack -PathType Leaf)) { throw "Missing Valley pack $Pack" }
     $Pack = (Get-Item -LiteralPath $Pack).FullName
     $mode = 'pack'
+}
+if ($Native -and (!$Pack -or $View -ne 'ambitions' -or $Resolution -ne '1280x720')) {
+    throw '-Native requires -Pack -View ambitions -Resolution 1280x720'
+}
+if ($Pack -and $View -eq 'ambitions' -and $Resolution -eq '1280x720') {
+    $packHash=(Get-FileHash -LiteralPath $Pack).Hash
 }
 $run = "verify-valley-$mode-$(Get-Date -Format yyyyMMdd-HHmmss)-$PID"
 Write-Output "Editor $editor"
@@ -165,3 +173,19 @@ foreach ($suite in $suites.Keys) {
 }
 }
 if ($failed) { throw "Failed suites $($failed -join ', '). See $builds\$run-*.log" }
+if ($Pack -and $View -eq 'ambitions' -and $Resolution -eq '1280x720') {
+    $recordings=[ordered]@{}
+    foreach ($seed in 1223,0) {
+        foreach ($leaf in 'inputs.json','quick.json') {
+            $key="start-$seed/$leaf"
+            $recordings[$key]=(Get-FileHash -LiteralPath (Join-Path $captures $key)).Hash
+        }
+    }
+    if ($packHash -cne (Get-FileHash -LiteralPath $Pack).Hash) {throw 'Pack changed during recording'}
+    [ordered]@{sha256=$packHash; files=$recordings} |ConvertTo-Json -Depth 4|
+        Set-Content -Encoding utf8 -LiteralPath (Join-Path $captures 'campaigns.json')
+    if ($Native) {
+        & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack
+        & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack -TraceDirectory $captures
+    }
+}

@@ -68,6 +68,9 @@ func finish() -> void:
 	quit(1 if failed else 0)
 
 func click(point: Vector2,b:=MOUSE_BUTTON_LEFT) -> void:
+	if trace_out:
+		var pt:=Vector2i((point*Vector2(expected)/root.get_visible_rect().size).round())
+		pointer_log.append({"x":pt.x,"y":pt.y,"button":b})
 	for down in [true,false]:
 		var press:=InputEventMouseButton.new()
 		press.position=point
@@ -548,6 +551,7 @@ func clan_council() -> void:
 const Archives=preload("res://valley/archives.gd")
 
 func key(k: Key) -> void:
+	if trace_out: pointer_log.append({"key":OS.get_keycode_string(k)})
 	for down in [true,false]:
 		var press:=InputEventKey.new()
 		press.keycode=k
@@ -1496,10 +1500,46 @@ func stories_check() -> void:
 		key(KEY_ESCAPE)
 	print("56 responses rendered, two accepted and a promise honoured after three seasons")
 
+# Record inputs that can also be sent to the Windows executable. The initial
+# file is a standard untouched campaign with a repeatable random seed.
+var trace_out:=""
+var pointer_log: Array=[]
+
+func choose_home(id: int) -> bool:
+	key(KEY_HOME)
+	await create_timer(1.1).timeout
+	await RenderingServer.frame_post_draw
+	if not verify(demo.map_text.targets.has(id),"Missing home label "+str(id)): return false
+	click(demo.map_text.targets[id].get_center())
+	return verify(demo.map_text.selected==id and demo.detail.visible,"Select home "+str(id))
+
+func trace_start(seed_value: int) -> bool:
+	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
+	if folder=="": return true
+	trace_out=folder.path_join("start-"+str(seed_value))
+	pointer_log.clear()
+	var archive:=Archives.new(trace_out)
+	return verify(archive.store(Archives.QUICK,demo.march,demo.session.view_state()),"Store clean start")
+
+func trace_save() -> bool:
+	if not trace_out: return true
+	var m: Archives.March=demo.march
+	var state:=Archives.State.capture(m)
+	if not verify(not state.is_empty(),"Save after campaign"): return false
+	var log_file:=FileAccess.open(trace_out.path_join("inputs.json"),FileAccess.WRITE)
+	if not verify(log_file!=null,"Record Windows input"): return false
+	log_file.store_string(JSON.stringify({"width":expected.x,"height":expected.y,
+		"events":pointer_log,"season":m.season,"result":Archives.Codec.new().write(state)}))
+	log_file.close()
+	print("Recorded ",pointer_log.size()," inputs for ",m.season," seasons")
+	trace_out=""
+	return true
+
 func step_campaign(turn: int) -> bool:
 	key(KEY_T)
 	if demo.turn_show.visible: key(KEY_SPACE)
 	await process_frame
+	if trace_out: pointer_log.append({"turn":turn,"gold":demo.march.realm.gold})
 	return verify(demo.march.season==turn and not demo.march.ending,"Play season "+str(turn))
 
 func court_path() -> bool:
@@ -1521,10 +1561,10 @@ func court_path() -> bool:
 	key(KEY_F2)
 	button_in(demo.diplomacy.panel,"Торговля  +3")
 	key(KEY_ESCAPE)
-	demo.select(9)
+	if not await choose_home(9): return false
 	button_in(demo.detail,"Постройки")
 	button_in(demo.detail,"30")
-	demo.select(-1)
+	key(KEY_ESCAPE)
 	if not verify(m.accords.trade and m.realm.provision==0 and m.realm.buildings.has(m.Homes.TENT) and m.ambitions.chosen==1,"Treaty, procurement and trade tent"): return false
 	key(KEY_F6)
 	for id: int in [27,28,29]:
@@ -1582,10 +1622,10 @@ func city_path() -> bool:
 				button_in(demo.diplomacy.panel,"Подтвердить")
 			key(KEY_ESCAPE)
 		if m.realm.owned and m.realm.level<6 and m.realm.gold>=m.realm.cost(m.Homes.UPGRADE):
-			demo.select(6)
+			if not await choose_home(6): return false
 			button_in(demo.detail,"Постройки")
 			button_in(demo.detail,str(m.realm.cost(m.Homes.UPGRADE)))
-			demo.select(-1)
+			key(KEY_ESCAPE)
 		if t<5:
 			key(KEY_F6)
 			for id: int in [12,15,18]:
@@ -1612,13 +1652,16 @@ func ambitions_check() -> void:
 	var m: Archives.March=demo.march
 	for seed: int in [1223,0]:
 		m.campaign(seed)
+		demo.session.restore_scene({})
 		demo.select(-1)
 		demo.columns.refresh()
 		demo.orders.updated()
 		demo.sync()
 		await RenderingServer.frame_post_draw
+		if not trace_start(seed): return
 		if seed==1223 and not await court_path(): return
 		if seed==0 and not await city_path(): return
+		if not trace_save(): return
 
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")
