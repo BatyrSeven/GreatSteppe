@@ -262,6 +262,10 @@ def main():
     else:
         logotype()
         w,h,y,base=560,368,184,'logotype'
+    render(args,w,h,y,base)
+
+
+def render(args,w,h,y,base,lighting=None):
     beads()
     if args.preview:
         shape('Test field',[[(-1000,-1000),(1000,-1000),(1000,1000),(-1000,1000)]],PITCH,-4)
@@ -274,10 +278,13 @@ def main():
     aim=point(0,y,0)
     scene.world=bpy.data.worlds.new('Morning')
     scene.world.color=(.17,.195,.23)
-    light('Window',-1.8,3.63,7.75,690,7.2,3.4,(1,.931,.819),aim)
-    light('Cool fill',5.8,-2.8,5.7,250,4.5,3,(.8,.927,1),aim)
-    light('West',-7,1.4,1.85,360,1.5,5,(1,.734,.569),aim)
-    light('North',5,4,3.1,355,2,2.1,(.91,.943,1),aim)
+    if lighting is not None:
+        lighting(aim)
+    else:
+        light('Window',-1.8,3.63,7.75,690,7.2,3.4,(1,.931,.819),aim)
+        light('Cool fill',5.8,-2.8,5.7,250,4.5,3,(.8,.927,1),aim)
+        light('West',-7,1.4,1.85,360,1.5,5,(1,.734,.569),aim)
+        light('North',5,4,3.1,355,2,2.1,(.91,.943,1),aim)
     scene.render.engine='CYCLES'
     if args.gpu:
         p=bpy.context.preferences.addons['cycles'].preferences
@@ -306,4 +313,5 @@ def main():
     bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__=='__main__':
+    main()

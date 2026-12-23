@@ -1,0 +1,68 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+start (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 538
+before (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+challenge (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 594
+Duel render (1728, 704) in (1920, 1080)
+approach (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 811
+duel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 776
+winner (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 815
+morale (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+reckoning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 590
+condition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 633
+company (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 571
+leaders (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 626
+appointed (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 573
+leader (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 611
+leader-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 587
+leader-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 614
+experienced (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 631
+guard (1920, 1080) labels [9, 11] draws 300
+recruit (1920, 1080) labels [9, 11] draws 279
+build (1920, 1080) labels [9, 11] draws 278
+built (1920, 1080) labels [9] draws 278
+pastures (1920, 1080) labels [3, 4, 5, 6, 11, 7, 8, 0, 2] draws 647
+wagon (1920, 1080) labels [] draws 303
+arrival (1920, 1080) labels [3, 39, 40, 6, 11, 7, 10, 0, 2] draws 617
+pasture-camp (1920, 1080) labels [9] draws 283
+composition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 587
+march (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 638
+diplomacy (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1] draws 383
+riders (1920, 1080) labels [6] draws 335
+journal (1920, 1080) labels [6] draws 361
+long (1920, 1080) labels [6, 9, 10, 12, 18] draws 572
+planned (1920, 1080) labels [6, 9, 10, 12, 18] draws 503
+war (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 375
+battle (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+aggressive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+defensive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+battle-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 588
+battle-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 629
+survivors (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 588
+siege (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 608
+siege-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 628
+siege-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 671
+occupied (1920, 1080) labels [6] draws 348
+terms (1920, 1080) labels [6] draws 412
+annex (1920, 1080) labels [6] draws 407
+city-upgrade (1920, 1080) labels [6] draws 266
+city-recruit (1920, 1080) labels [6] draws 267
+city-training (1920, 1080) labels [6] draws 269
+recruits (1920, 1080) labels [6] draws 266
+owned (1920, 1080) labels [6] draws 276
+city (1920, 1080) labels [6] draws 285
+horde (1920, 1080) labels [9, 11] draws 300
+grain (1920, 1080) labels [7] draws 283
+craft (1920, 1080) labels [8] draws 245
+tribe (1920, 1080) labels [10] draws 234
+silk (1920, 1080) labels [11, 9] draws 258
+crossing (1920, 1080) labels [11, 9, 0] draws 297
+far (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 565
+bridge (1920, 1080) labels [0] draws 272
+atlas (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 341
+pass (1920, 1080) labels [1] draws 197
+winter (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 342
+help (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 454
+Valley captures complete, failed false

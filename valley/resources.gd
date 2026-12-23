@@ -2,6 +2,7 @@ extends Panel
 ## Current stocks and a separate, signed end-of-season forecast.
 const March=preload("res://valley/march.gd")
 const Homes=March.Homes
+const Crests=preload("res://valley/insignia.gd")
 const TITLES:=["Казна","Жители","Скот","Войска","Авторитет"]
 const GLYPHS:=["gold","people","herd","horse","authority"]
 const ARMY:=3
@@ -41,7 +42,7 @@ func setup(root: Node,state: March,parent: Control,left: float,right: float,y: f
 		cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		cells.append(cell)
 		if i in [1,2] or (overview and i>0): game.stripe(cell,-2,8,1,42,game.DIM)
-		game.icon(cell,GLYPHS[i],10,5,20,game.GOLD)
+		game.art(cell,Crests.plates[Crests.RESOURCES[i]],2 if i==4 else 5,0,28,28)
 		game.label(cell,TITLES[i],30 if i==4 else 36,4,82,21,13 if i==4 else 14,game.TEXT if i==ARMY and not overview else game.MUTED,game.strong)
 		if i in [0,4] and not overview: game.label(cell,"F3" if i==0 else "F4",99 if i==4 else 91,4,22,21,13 if i==4 else 14,game.GOLD,game.strong)
 		values.append(game.label(cell,"",10,22,87,33,22,game.MILK,game.strong))

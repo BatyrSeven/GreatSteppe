@@ -152,3 +152,18 @@ godot --headless --path . --import
 godot --path . --script res://tools/art/cover.gd
 godot --headless --path . --import
 ```
+
+
+## Городские печати
+
+В [лист 6 × 4](../valley/art/insignia.png) вошли 24 рельефа из цветной эмали и чеканного металла. Шесть наверший повторяют строения в центре городского двора. Отдельные знаки есть у ставки с бирюзовым знаменем, кочевья рода, земледельческой и ремесленной деревень, каравана, обоза, переправ, перевала, конницы, пехоты и смешанной армии. В верхней строке видны пять знаков ресурсов. Рядом с каждым числом на карте остаётся цвет стороны. Красная рамка показывает противника. Основной размер изображения в листе 240 × 240. В общей проекции рисунок занимает 40 условных пикселей. Все подписи и числа Godot набирает шрифтом отдельно.
+
+[Художественный источник](../tools/art/insignia.py) использует освещение с четырёх сторон. Разница в яркости по полю снижена после первого пробного рендера. Рабочая сцена Blender необязательна для запуска игры.
+
+```powershell
+blender -b --factory-startup --threads 4 --python-exit-code 1 --python tools/art/insignia.py -- --gpu --samples 64 --scale 2 --blend builds/workshop/insignia.blend
+godot --headless --path . --import
+pwsh -File tools/verify_valley.ps1 -View signs -Resolution 1920x1080
+```
+
+[Долина Шу](../screenshots/v800-map-river.png) · [Обзор](../screenshots/v800-map-domains.png) · [Приказ армии](../screenshots/v800-map-to-syganak.png) · [У ворот](../screenshots/v800-map-in-taraz.png) · [Восемь войск в испытании на плотность](../screenshots/v800-map-gathering.png).

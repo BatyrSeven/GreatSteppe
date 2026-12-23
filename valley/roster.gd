@@ -1,6 +1,7 @@
 extends RefCounted
 
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const STEP:=50
 var game: Node
 var sim: March
@@ -48,7 +49,7 @@ func row_view(parent: Control,row: Dictionary,mine: bool,width: int) -> void:
 	if training: kind="Обучение"
 	var ratio: float=float(row.size_now)/row.full
 	var state: Color=game.MUTED if training else (game.GREEN if ratio>=.99 else (game.GOLD if ratio>=.5 else game.RED))
-	game.icon(cell,"horse" if row.mounted else "foot",10,10,24,game.GOLD if mine else game.RED)
+	game.art(cell,Crests.plates[Crests.HORSE if row.mounted else Crests.FOOT],5,5,34,34)
 	game.label(cell,kind,43,0,135,32,16,game.MILK,game.strong)
 	var right:=width-37 if mine else width-13
 	game.label(cell,"%d / %d"%[row.size_now,row.full],right-94,0,94,32,16,state,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)

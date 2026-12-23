@@ -2,6 +2,7 @@ extends Control
 ## Map orders and feedback share a single preview with the movement simulation.
 const March=preload("res://valley/march.gd")
 const Columns=preload("res://valley/columns.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Faces=preload("res://valley/portraits.gd")
 const Roster=preload("res://valley/roster.gd")
 const Center=preload("res://valley/center_card.gd")
@@ -49,6 +50,7 @@ var hover:=-1
 func setup(root: Node, state: March, models: Columns) -> void:
 	game=root
 	sim=state
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	chronicle=Chronicle.new(self)
 	list=Roster.new(root,state)
 	center_card=Center.new(root,state)
@@ -442,19 +444,33 @@ func stop_march() -> void:
 func join(id: int) -> void:
 	execute({"p":Vector2.ZERO,"join":id,"back":false})
 
+const OFFSETS:=[
+	Vector2(0,-24),Vector2(0,-66),Vector2(62,0),Vector2(-62,0),Vector2(0,48),
+	Vector2(-64,-54),Vector2(64,-54),Vector2(-64,54),Vector2(64,54),Vector2(0,-108),
+	Vector2(99,-24),Vector2(-99,-24),Vector2(-99,-72),Vector2(99,-72),Vector2(0,96),
+	Vector2(99,24),Vector2(-99,24),Vector2(99,72),Vector2(-99,72),Vector2(0,-150),
+	Vector2(159,0),Vector2(-159,0),Vector2(159,-48),Vector2(-159,-48),Vector2(159,48),Vector2(-159,48),
+	Vector2(159,-96),Vector2(-159,-96),Vector2(159,96),Vector2(-159,96),Vector2(0,144)
+]
+
 func reserve(shapes: Array[Rect2]) -> void:
 	badges.clear()
-	if notice.visible: shapes.append(notice.get_rect())
-	for id: int in sim.forces:
+	for holder: Control in [notice,visitor,goal,alert]:
+		if holder.visible: shapes.append(holder.get_rect())
+	var order:=sim.forces.keys()
+	if sim.selected in order:
+		order.erase(sim.selected)
+		order.push_front(sim.selected)
+	var bounds:=Rect2(Vector2.ONE*4,size-Vector2.ONE*8)
+	for id: int in order:
 		if not figures.columns.has(id): continue
 		var pos: Vector3=figures.columns[id].position
 		var head: Vector2=game.view.unproject_position(pos+Vector3.UP*4.3)
-		var rect:=Rect2(head.round()-Vector2(40,38),Vector2(80,32))
-		for level in 9:
-			# Keep a banner visible if the top bars leave no space above.
-			if level==7: rect.position=head.round()+Vector2(17,-18)
-			if level==8: rect.position=head.round()-Vector2(97,18)
-			var fits:=Rect2(Vector2.ONE*4,size-Vector2.ONE*8).encloses(rect)
+		if not bounds.grow(30.).has_point(head) and not bounds.has_point(game.view.unproject_position(pos)): continue
+		for offset: Vector2 in OFFSETS:
+			var rect:=Rect2(head.round()+offset-Vector2(45,18),Vector2(90,36))
+			if not bounds.encloses(rect): continue
+			var fits:=true
 			for used in shapes:
 				if used.grow(4).intersects(rect):
 					fits=false
@@ -463,7 +479,6 @@ func reserve(shapes: Array[Rect2]) -> void:
 				badges[id]=rect
 				shapes.append(rect)
 				break
-			rect.position.y-=37.
 
 	# Keep site titles clear of nearby figure groups at close zoom.
 	if game.view.size<48.:
@@ -475,6 +490,9 @@ func reserve(shapes: Array[Rect2]) -> void:
 func pick(pos: Vector2) -> int:
 	for id: int in badges:
 		if id in sim.forces and badges[id].has_point(pos): return id
+	# A name or shield in the foreground takes precedence over 3D figures
+	# underneath. This matters when an army is standing in the city gate.
+	if game.map_text.sign_at(pos)>=0: return -1
 	var nearest: float=maxf(12.,size.y/game.view.size*1.65)
 	var chosen:=-1
 	for id: int in sim.forces:
@@ -658,8 +676,8 @@ func project(p: Vector2) -> Vector2:
 	return game.view.unproject_position(figures.surface(p)+Vector3.UP*.18)
 
 func stroke(points: PackedVector2Array,tint: Color,thickness: float) -> void:
-	draw_polyline(points,Color("142522cf"),thickness+2.8,true)
-	draw_polyline(points,tint,thickness,true)
+	game.map_text.draw_polyline(points,Color("142522cf"),thickness+2.8,true)
+	game.map_text.draw_polyline(points,tint,thickness,true)
 
 func ring(p: Vector2,r: float,col: Color) -> void:
 	var points:=PackedVector2Array()
@@ -682,12 +700,12 @@ func dotted_path(path: PackedVector2Array) -> void:
 		var d:=beyond[i-1].distance_to(beyond[i])
 		while until<d:
 			var dot:=beyond[i-1].lerp(beyond[i],until/d)
-			draw_circle(dot,3.6,game.DEEP,true,-1,true)
-			draw_circle(dot,2.3,game.MILK,true,-1,true)
+			game.map_text.draw_circle(dot,3.6,game.DEEP,true,-1,true)
+			game.map_text.draw_circle(dot,2.3,game.MILK,true,-1,true)
 			until+=10.
 		until-=d
-	draw_circle(beyond[-1],10.,game.DEEP,true,-1,true)
-	draw_circle(beyond[-1],7.,game.MILK,false,2.5,true)
+	game.map_text.draw_circle(beyond[-1],10.,game.DEEP,true,-1,true)
+	game.map_text.draw_circle(beyond[-1],7.,game.MILK,false,2.5,true)
 
 func itinerary() -> void:
 	var points:=projected_path(last_order.path)
@@ -699,11 +717,11 @@ func itinerary() -> void:
 	for i in range(1,points.size()):
 		var d:=points[i-1].distance_to(points[i])
 		while left<d:
-			draw_circle(points[i-1].lerp(points[i],left/d),2.8,game.MILK,true,-1,true)
+			game.map_text.draw_circle(points[i-1].lerp(points[i],left/d),2.8,game.MILK,true,-1,true)
 			left+=16.
 		left-=d
-	draw_circle(points[-1],9.,game.DEEP,true,-1,true)
-	draw_circle(points[-1],7.,tint,false,3.,true)
+	game.map_text.draw_circle(points[-1],9.,game.DEEP,true,-1,true)
+	game.map_text.draw_circle(points[-1],7.,tint,false,3.,true)
 
 func destination_pin() -> void:
 	if figures.active>=0 or sim.selected<0 or not sim.own() or aiming or sim.dispatching(): return
@@ -718,11 +736,11 @@ func destination_pin() -> void:
 	var pos: Vector2=sim.forces[plan.join].p if sim.forces.has(plan.join) else plan.p
 	dotted_path(plan.line)
 	var pin:=project(pos)
-	draw_circle(pin,7.,game.DEEP,true,-1,true)
-	draw_circle(pin,4.,game.GOLD,true,-1,true)
-	draw_line(pin,pin-Vector2(0.,31.),game.DEEP,4.,true)
-	draw_line(pin,pin-Vector2(0.,31.),game.GOLD,2.,true)
-	draw_colored_polygon([pin-Vector2(0,31),pin+Vector2(19,-25),pin-Vector2(0,19)],game.GOLD)
+	game.map_text.draw_circle(pin,7.,game.DEEP,true,-1,true)
+	game.map_text.draw_circle(pin,4.,game.GOLD,true,-1,true)
+	game.map_text.draw_line(pin,pin-Vector2(0.,31.),game.DEEP,4.,true)
+	game.map_text.draw_line(pin,pin-Vector2(0.,31.),game.GOLD,2.,true)
+	game.map_text.draw_colored_polygon([pin-Vector2(0,31),pin+Vector2(19,-25),pin-Vector2(0,19)],game.GOLD)
 
 func draw_commerce(canvas: Control) -> void:
 	if game.route_mode!=1 or aiming or game.diplomacy.visible: return
@@ -741,32 +759,47 @@ func draw_commerce(canvas: Control) -> void:
 			canvas.draw_line(p-Vector2.ONE*6,p+Vector2.ONE*6,tint,3.,true)
 			canvas.draw_line(p+Vector2(6,-6),p+Vector2(-6,6),tint,3.,true)
 
-func _draw() -> void:
+# Called in the captions canvas, before signs, to keep a route legible
+# without tracing lines across a name or a grazing forecast.
+func draw_routes() -> void:
 	destination_pin()
 	if figures.active<0:
 		for unit: Dictionary in sim.forces.values():
 			if unit.id==sim.selected and unit.id!=0: ring(unit.p,2.15,game.GOLD)
 			if sim.hostile(unit): ring(unit.p,March.CONTACT,game.RED)
 		if aiming and last_order.has("path"): itinerary()
+
+func border_for(id: int) -> Color:
+	if sim.selected==id or hover==id: return game.MILK
+	return game.RED if sim.hostile(sim.forces[id]) else game.GOLD
+
+func draw_stems(canvas: Control) -> void:
+	for id: int in badges:
+		var r: Rect2=badges[id]
+		var border:=border_for(id)
+		var end: Vector2=game.view.unproject_position(figures.columns[id].position+Vector3.UP*4.3)
+		var offset:=end-r.get_center()
+		var axis:=Vector2.DOWN*signf(offset.y)
+		var tip:=Vector2(clampf(end.x,r.position.x+9.,r.end.x-9.),r.end.y if axis.y>0. else r.position.y)
+		if absf(offset.x)*r.size.y>absf(offset.y)*r.size.x:
+			axis=Vector2.RIGHT*signf(offset.x)
+			tip=Vector2(r.end.x if axis.x>0. else r.position.x,clampf(end.y,r.position.y+8.,r.end.y-8.))
+		var crossbar:=axis.orthogonal()*6.
+		canvas.draw_line(tip,end,Color("172421bf"),3.,true)
+		canvas.draw_line(tip,end,border,1.4,true)
+		canvas.draw_colored_polygon([tip-crossbar,tip+crossbar,tip+axis*6.],border)
+
+func _draw() -> void:
 	for id: int in badges:
 		if not sim.forces.has(id): continue
 		var unit: Dictionary=sim.forces[id]
 		var r: Rect2=badges[id]
 		var fill:=March.World.color(unit.source).darkened(.23) if unit.foreign else Color("0e4444")
-		var border: Color=game.RED if sim.hostile(unit) else game.GOLD
-		if sim.selected==id or hover==id: border=game.MILK
+		var border:=border_for(id)
 		if sim.selected==id: fill=fill.lightened(.19)
-		var end: Vector2=game.view.unproject_position(figures.columns[id].position+Vector3.UP*4.3)
-		var tip:=Vector2(r.get_center().x,r.end.y)
-		var axis:=Vector2.DOWN
-		if absf(r.get_center().x-end.x)>45.:
-			axis=Vector2.RIGHT*signf(end.x-r.get_center().x)
-			tip=r.get_center()+axis*r.size.x*.5
-		var crossbar:=axis.orthogonal()*6.
-		draw_line(tip,end,border,1.5,true)
-		draw_colored_polygon([tip-crossbar,tip+crossbar,tip+axis*6.],border)
 		var plate: StyleBoxFlat=game.box(fill,border,5)
 		if sim.selected==id: plate.set_border_width_all(2)
 		draw_style_box(plate,r)
-		draw_texture_rect(Icons.get_icon("tent" if id==0 else ("mixed" if unit.horse and unit.foot else ("horse" if unit.horse else "foot"))),Rect2(r.position+Vector2(7,5),Vector2(22,22)),false,border)
-		draw_string(game.strong,r.position+Vector2(30,22),"Орда" if id==0 else str(March.number(unit)),HORIZONTAL_ALIGNMENT_CENTER,45,16,game.MILK)
+		Crests.stamp(self,Crests.force(unit),r.position+Vector2(20,18),34)
+		var count: String="Орда" if id==0 else str(March.number(unit))
+		draw_string(game.strong,r.position+Vector2(36,24),count,HORIZONTAL_ALIGNMENT_CENTER,49,17 if count.length()<5 else 14,game.MILK)

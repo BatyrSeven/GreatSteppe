@@ -1513,6 +1513,50 @@
         "approved_by": null,
         "evidence": "docs/qa/v800-seal.txt"
       }
+    },
+    {
+      "id": "insignia-png",
+      "path": "valley/art/insignia.png",
+      "role": "24 original enamel reliefs for cities, map markers, field units and the treasury",
+      "status": "tested in Godot",
+      "sha256": "2AF917B4EA26574C183417FB04B53F3C9F3C431FE4CB185A07EEB8B6B69BA6E0",
+      "bytes": 1011125,
+      "technical": {
+        "size": [
+          1440,
+          960
+        ],
+        "grid": [
+          6,
+          4
+        ],
+        "tile": 240,
+        "alpha": true,
+        "mipmaps": true,
+        "color_space": "sRGB",
+        "samples": 64
+      },
+      "visual_locks": [
+        "six distinct silhouettes matching the city courtyards",
+        "one set for map, resource bar and roster",
+        "gold with lapis, malachite and madder"
+      ],
+      "source": {
+        "kind": "Project geometry and materials made with OpenAI Codex",
+        "url_or_tool": "Blender 5.3.0 Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/insignia.py, tools/art/mint.py, tools/art/letters.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-map.txt"
+      }
     }
   ]
 }

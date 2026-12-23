@@ -46,7 +46,8 @@ func capture() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
-	if "--guide" in args: await lesson()
+	if "--signs" in args: await signs()
+	elif "--guide" in args: await lesson()
 	elif "--welcome" in args: await portrait()
 	elif "--return-options" in args: await returning()
 	else: await setup()
@@ -493,3 +494,136 @@ func book() -> void:
 	verify(library.page==library.TOPICS.size()-1,"Cycle in reverse")
 	if not on_panel(game.help,"Управление"): return
 	verify(library.page==0,"Select by mouse")
+
+
+func inspect_marks(dense: bool) -> void:
+	var text: Control=game.map_text
+	var occupied: Array[Rect2]=[]
+	for block: Control in [game.detail,game.guide.box,game.orders.notice,game.orders.goal,game.orders.visitor,game.orders.alert]:
+		if block.visible: occupied.append(block.get_rect())
+	var posts: Array[Rect2]=[]
+	for group: Dictionary in [text.badges,text.targets,game.orders.badges]:
+		for id: int in group:
+			var mark: Rect2=group[id]
+			if is_same(group,text.targets) and text.badges.has(id) and text.badges[id]==mark: continue
+			if not verify(not occupied.any(func(r: Rect2) -> bool: return r.intersects(mark)),"Overlapping map button "+str(id)+" "+str(mark)): return
+			var center:=mark.get_center()
+			if is_same(group,game.orders.badges):
+				if not verify(game.orders.pick(center)==id,"Missed army "+str(id)): return
+			else:
+				if not verify(text.locate(center)==id and game.orders.pick(center)<0,"Obstructed place "+str(id)): return
+			occupied.append(mark)
+			posts.append(mark)
+	if dense:
+		verify(text.badges.has_all([6,9,10]+text.World.CAPITALS+text.World.KIN),"Missing settlement on the overview")
+		verify(game.orders.badges.has_all([1,2]),"Missing army on the overview")
+	print("Map signs ",posts.size()," army ",game.orders.badges.size()," seats ",text.badges.size()," zoom ",snappedf(game.view.size,.1)," angle ",roundi(rad_to_deg(game.view.bearing)))
+
+func signs() -> void:
+	var text: Control=game.map_text
+	var view: Camera3D=game.view
+	var marks: GDScript=load("res://valley/insignia.gd")
+	verify(marks.ATLAS.get_size()==Vector2(1440,960),"Texture sheet size")
+	for i in 24:
+		verify(marks.plates[i].get_size()==Vector2.ONE*240.,"Wrong crop "+str(i))
+	for id: int in range(6,text.World.LAST+1):
+		var index: int=marks.landmark(id)
+		verify(index>=0 and index<24,"Unknown seal "+str(id))
+		if id in text.World.CAPITALS: verify(index==1+text.World.CAPITALS.find(id),"City insigne "+str(id))
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await shot("river")
+	if not verify(text.targets.has_all([0,1,2,6,7,8,9,10,11]),"Missing river labels "+str(text.targets.keys())): return
+	inspect_marks(false)
+	for id: int in [6,7,8,9,10,0,1,2]:
+		if not verify(text.targets.has(id),"Missing point "+str(id)): return
+		var sign: Rect2=text.targets[id]
+		click(sign.position+Vector2(17,sign.size.y*.5))
+		if not verify(text.selected==id and game.detail.visible,"Left click on art "+str(id)): return
+		game.select(-1)
+		game.go(1)
+		view.preset(1,true)
+		await RenderingServer.frame_post_draw
+	if not verify(game.orders.badges.has_all([1,2]),"Army buttons in valley"): return
+	click(game.orders.badges[1].get_center())
+	if not verify(game.march.selected==1,"Horseman"): return
+	await shot("squadrons")
+	inspect_marks(false)
+	key(KEY_ESCAPE)
+	key(KEY_4)
+	var during:=false
+	for i in 100:
+		await RenderingServer.frame_post_draw
+		if text.overview_mix>0 and text.overview_mix<1.: during=true
+		if text.overview_mix>=1.: break
+	if not verify(during and text.overview_mix==1.,"Fade into world map"): return
+	game.go(3)
+	view.preset(3,true)
+	await shot("domains")
+	inspect_marks(true)
+	if failed: return
+	for id: int in [6,9,10]+text.World.CAPITALS+text.World.KIN:
+		if not verify(text.badges.has(id),"City missing "+str(id)): return
+		click(text.badges[id].get_center())
+		if not verify(text.selected==id and game.detail.visible,"Left click on a settlement "+str(id)): return
+		game.select(-1)
+		game.go(3)
+		view.preset(3,true)
+		await RenderingServer.frame_post_draw
+	key(KEY_L)
+	await create_timer(.32).timeout
+	if not verify(text.badges.is_empty() and text.targets.is_empty(),"Atlas seals still visible after hiding names"): return
+	key(KEY_L)
+	await create_timer(.32).timeout
+	for degrees in [-45,-25,24,69,90,135,175,235,310,0]:
+		view.yaw_goal=deg_to_rad(degrees)
+		view.preset(3,true)
+		await RenderingServer.frame_post_draw
+		if not verify(game.orders.badges.has_all([1,2]),"Army behind a seal at "+str(degrees)): return
+		inspect_marks(degrees==0)
+		if failed: return
+	click(game.orders.badges[1].get_center())
+	game.go(3)
+	view.preset(3,true)
+	await shot("campaign")
+	inspect_marks(true)
+	if failed: return
+	click(text.badges[15].get_center(),MOUSE_BUTTON_RIGHT)
+	await RenderingServer.frame_post_draw
+	var plan: Dictionary=game.march.forces[1].plan
+	if not verify(plan.get("site")==15,"Order to Syganak"): return
+	if game.columns.active>=0: game.columns.finish()
+	await shot("to-syganak")
+	inspect_marks(true)
+	if failed: return
+	var gate: Vector2=view.unproject_position(game.columns.columns[1].position)
+	var cover: int=text.sign_at(gate)
+	if cover>=0: verify(game.orders.pick(gate)==-1,"3D unit took precedence over foreground label")
+	print("At gate ",gate," foreground ",cover)
+	click(text.badges[12].get_center())
+	if not verify(text.selected==12,"Could not select Taraz next to the army"): return
+	view.preset(0,true)
+	await shot("in-taraz")
+	inspect_marks(false)
+	key(KEY_ESCAPE)
+	game.go(2)
+	view.preset(2,true)
+	await shot("region")
+	inspect_marks(false)
+	for id in [7,8,11,13,14]:
+		verify(not text.targets.has(id),"Faint village intercepted a map click")
+	# A stress fixture, isolated after the actual walk to Taraz.
+	game.go(3)
+	view.preset(3,true)
+	game.march.forces[1].p=game.march.World.point(12)
+	for i in 6:
+		game.march.spawn(Vector2(-10.+i*6.,.5+i),100,200 if i%2==0 else 0)
+	game.columns.refresh()
+	await shot("gathering")
+	inspect_marks(true)
+	verify(game.orders.badges.size()==8,"Losing an army in dense formation")
+	var city: Vector2=view.unproject_position(game.columns.columns[1].position)
+	verify(text.sign_at(city)==12 and game.orders.pick(city)==-1,"Army under a city seal must not steal clicks")
+	click(city)
+	verify(text.selected==12,"Click through a deployed army")
