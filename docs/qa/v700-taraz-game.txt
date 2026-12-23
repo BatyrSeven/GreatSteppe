@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+partners (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 635
+ambush (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 702
+eastern-trade (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 700
+cut-road (1280, 720) labels [9, 11, 10, 12, 13, 14] draws 494
+escort (1280, 720) labels [9, 11, 10] draws 669
+contracts (1280, 720) labels [9, 11, 10] draws 609
+Protected the Talas road and reopened three of five treaties worth seven gold
+blockade (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 625
+Autonomous regional interdiction and recovery by treaty
+Markets captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+start-menu (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 354
+pause (1920, 1080) labels [0, 2] draws 193
+write (1920, 1080) labels [0, 2] draws 189
+Saved in process 10676 at Осень 1465
+Archive captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+continue (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 357
+slots (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 388
+loaded (1920, 1080) labels [9, 0, 2] draws 287
+restore (1920, 1080) labels [9, 0, 2] draws 219
+quick (1920, 1080) labels [0, 2] draws 323
+recovered (1920, 1080) labels [0, 2] draws 323
+Restored in process 384 from Осень 1465
+Council save, pause, load and election agree, Бурундук
+Archive captures complete, failed false

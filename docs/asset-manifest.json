@@ -806,12 +806,12 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "418F7ADCE4C98FA00804BDCCB2550DD7B44D5C0AD16AB095A9C258393FE7D04C",
-      "bytes": 6688926,
+      "sha256": "0B51849ABDBB7DF71C65769926E87DAACAECCB614F55BB80E1A0EDD603BB846A",
+      "bytes": 6689302,
       "technical": {
         "format": "GSF1",
         "seed": 701465,
-        "instances": 217459,
+        "instances": 217460,
         "groups": 1364
       },
       "visual_locks": [
@@ -834,7 +834,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-inlet.txt"
+        "evidence": "docs/qa/v700-taraz.txt"
       }
     },
     {
@@ -842,8 +842,8 @@
       "path": "valley/shu.bin",
       "role": "Terrain grid, route and passability fields",
       "status": "tested in Godot",
-      "sha256": "BF86F4641D4C19518586DB495CE1CBDE378EFCECAE65887EB08F8DD9D437C153",
-      "bytes": 67026577,
+      "sha256": "841141486D59E3FC14D65BEC1DD7ABBC90962DCC203578311BF1B114CC2F1A48",
+      "bytes": 67026576,
       "technical": {
         "format": "SHU5",
         "seed": 1465,
@@ -869,7 +869,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-inlet.txt"
+        "evidence": "docs/qa/v700-taraz.txt"
       }
     },
     {
@@ -877,8 +877,8 @@
       "path": "valley/landmarks.bin",
       "role": "Precalculated shortest-path acceleration",
       "status": "tested in Godot",
-      "sha256": "002CB99E2825CD2C4FCF0136FD03C294D52161F8A43B12EB20ACCA3AFF425499",
-      "bytes": 20435690,
+      "sha256": "855B15B5392C2384F2A64AB91EEB821C73FB0B6ABCE912E915BBA9CFB5F86C70",
+      "bytes": 20435710,
       "technical": {
         "format": "ALT2",
         "passages": 25,
@@ -904,7 +904,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-inlet.txt"
+        "evidence": "docs/qa/v700-taraz.txt"
       }
     },
     {

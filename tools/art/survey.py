@@ -14,6 +14,7 @@ parser.add_argument("--regions",type=Path,default=VALLEY/"regions.json")
 parser.add_argument("--check",action="store_true")
 parser.add_argument("--wear-only",type=Path,help="Reference terrain before a cosmetic repaint")
 parser.add_argument("--basin",type=Path,help="Terrain prior to the southern inlet")
+parser.add_argument("--approach",type=Path,help="Terrain before correcting the Taraz junction")
 args=parser.parse_args()
 WORLD=json.loads(args.regions.read_text(encoding="utf-8"))
 h,bio,paths=terrain(args.terrain)
@@ -158,6 +159,35 @@ def verify_basin(old):
         print("Continuous 3-cell or wider blocked channel in all 71 rows")
 
 
+def verify_approach(old):
+    print("Before junction",hashlib.sha256(old.read_bytes()).hexdigest())
+    with old.open("rb") as src,args.terrain.open("rb") as dst:
+        assert src.read(12)==dst.read(12)
+        for name in ("Elevation","Biome","Routes","Grain"):
+            before,after=packet(src),packet(dst)
+            if name=="Grain":
+                assert before==after
+                continue
+            changed=np.frombuffer(before,"u4")!=np.frombuffer(after,"u4")
+            print(name,"modified samples",int(changed.sum()))
+            if name=="Routes":
+                assert before[3::4]==after[3::4]
+        a,b=[np.frombuffer(packet(f),"u1").reshape((673,673)) for f in [src,dst]]
+        assert src.read()==dst.read()
+        valid=(a&15)>=3
+        fresh=(b&15)>=3
+        assert not np.any(valid&~fresh)
+        assert np.array_equal(a&16,b&16)
+        print("Road move costs changed",np.count_nonzero((a!=b)&valid))
+        print("New accessible cells",np.count_nonzero(~valid&fresh))
+        print("All previous cells still accessible",int(valid.sum()))
+        print("Border, grain and caravan identical")
+        y,x=np.nonzero(a!=b)
+        assert (abs(x-336+118)<11).all() and (abs(y-336+17)<5).all()
+        for i,j in zip(y,x):
+            print("Cell",j-336,i-336,int(a[i,j]),"to",int(b[i,j]))
+
+
 def verify_repaint(old):
     print("Before repaint",hashlib.sha256(old.read_bytes()).hexdigest())
     with old.open("rb") as source,args.terrain.open("rb") as target:
@@ -190,6 +220,7 @@ def verify_repaint(old):
 
 
 if __name__=="__main__":
+    if args.approach: verify_approach(args.approach)
     if args.basin: verify_basin(args.basin)
     if args.wear_only: verify_repaint(args.wear_only)
     survey()
