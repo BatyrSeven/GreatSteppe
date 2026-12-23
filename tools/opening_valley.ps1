@@ -13,7 +13,8 @@ param(
     [Parameter(Mandatory)][string] $Trial,
     [string] $Godot=$env:GODOT_BIN,
     [ValidatePattern('^[0-9]+x[0-9]+$')][string] $Resolution='1920x1080',
-    [ValidateRange(1,30)][int] $Repeats=7
+    [ValidateRange(1,30)][int] $Repeats=7,
+    [switch] $CheckEarlyClose
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -31,22 +32,32 @@ $results=[ordered]@{control=(Get-FileHash -LiteralPath $paths.control).Hash;tria
     godot=(& $editor --version|Out-String).Trim(); audio='Dummy'; resolution=$Resolution; runs=@()}
 $reference=$null
 $renderer=$null
+function New-OpeningProcessInfo([string] $File,[string] $Folder) {
+    $launch=[Diagnostics.ProcessStartInfo]::new($File)
+    $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+    $launch.UseShellExecute=$false
+    $launch.RedirectStandardOutput=$true
+    $launch.RedirectStandardError=$true
+    $launch.WorkingDirectory=$folder
+    foreach ($key in 'APPDATA','LOCALAPPDATA') { $launch.Environment[$key]=$folder }
+    return $launch
+}
+
 foreach ($round in 1..$Repeats) {
     $order=if ($round%2) { 'control','trial' } else { 'trial','control' }
     foreach ($role in $order) {
         $folder=(New-Item -ItemType Directory -Path "$base/$round-$role").FullName
-        $launch=[Diagnostics.ProcessStartInfo]::new($engine)
-        $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
-        $launch.UseShellExecute=$false
-        $launch.WorkingDirectory=$folder
-        foreach ($key in 'APPDATA','LOCALAPPDATA','GREAT_STEPPE_START') { $launch.Environment[$key]=$folder }
+        $launch=New-OpeningProcessInfo $engine $folder
+        $launch.Environment["GREAT_STEPPE_START"]=$folder
         $log=Join-Path $folder 'opening.log'
         foreach ($arg in '--windowed','--resolution',$Resolution,'--disable-vsync','--audio-driver','Dummy',
-                '--main-pack',$paths[$role],'--script',$script,'--log-file',$log,'--quit-after','300','--') {
+                '--main-pack',$paths[$role],'--script',$script,'--log-file',$log,'--quit-after','4100','--',"--size=$Resolution") {
             $launch.ArgumentList.Add($arg)
         }
         if ($round -eq 1) { $launch.ArgumentList.Add('--snap') }
         $run=[Diagnostics.Process]::Start($launch)
+        $stdout=$run.StandardOutput.ReadToEndAsync()
+        $stderr=$run.StandardError.ReadToEndAsync()
         $peak=0L
         try {
             $timer=[Diagnostics.Stopwatch]::StartNew()
@@ -55,6 +66,9 @@ foreach ($round in 1..$Repeats) {
                 $run.Refresh()
                 if (!$run.HasExited) { $peak=[Math]::Max($peak,$run.PeakWorkingSet64) }
             }
+            $console=$stdout.GetAwaiter().GetResult()+[Environment]::NewLine+$stderr.GetAwaiter().GetResult()
+            $console |Set-Content -LiteralPath "$folder/console.log" -Encoding utf8
+            if ($console -match '(?m)^(SCRIPT ERROR|ERROR|FATAL ERROR|WARNING):') { throw "Engine error on startup or shutdown $folder" }
             $lines=Get-Content -LiteralPath $log -Encoding utf8
             $open=@($lines -match '^OPEN ')
             if ($run.ExitCode -or $peak -lt 100mb -or ($lines -match 'ERROR:|WARNING:') -or $open.Count -ne 1 -or
@@ -68,6 +82,34 @@ foreach ($round in 1..$Repeats) {
             $data.peak_working_set=$peak
             $results.runs+=,$data
             Write-Host "$round $role $($data.menu_ms) ms"
+        } finally { $run.Dispose() }
+    }
+}
+if ($CheckEarlyClose) {
+    $results.interrupted=@()
+    # The trial must have a loading scene. Exit on its first two frames,
+    # before the game creates audio streams or enables the menu.
+    foreach ($frame in 1,2) {
+        $folder=(New-Item -ItemType Directory -Path "$base/close-$frame").FullName
+        $launch=New-OpeningProcessInfo $paths.trial $folder
+        $log=Join-Path $folder 'closing.log'
+        foreach ($arg in '--windowed','--resolution',$Resolution,'--disable-vsync','--audio-driver','Dummy',
+                '--log-file',$log,'--quit-after',"$frame") {
+            $launch.ArgumentList.Add($arg)
+        }
+        $run=[Diagnostics.Process]::Start($launch)
+        try {
+            $stdout=$run.StandardOutput.ReadToEndAsync()
+            $stderr=$run.StandardError.ReadToEndAsync()
+            if (!$run.WaitForExit(90000)) { $run.Kill($true); throw "Timeout $folder" }
+            $console=$stdout.GetAwaiter().GetResult()+[Environment]::NewLine+$stderr.GetAwaiter().GetResult()
+            $console |Set-Content -LiteralPath "$folder/console.log" -Encoding utf8
+            $output=(Get-Content -LiteralPath $log -Raw -Encoding utf8)+[Environment]::NewLine+$console
+            if ($run.ExitCode -or $output -notmatch 'OpenGL API' -or $output -match '(?m)^(SCRIPT ERROR:|ERROR:|FATAL ERROR:|WARNING:|Shu valley loaded)') {
+                throw "Early shutdown failed or campaign already running $folder"
+            }
+            $results.interrupted+=,[ordered]@{native=$true;quit_after=$frame;exit=$run.ExitCode
+                elapsed_ms=[int]($run.ExitTime-$run.StartTime).TotalMilliseconds;warnings=0}
         } finally { $run.Dispose() }
     }
 }

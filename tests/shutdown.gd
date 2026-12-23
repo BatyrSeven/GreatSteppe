@@ -27,7 +27,9 @@ func run() -> void:
 	var start:=entry.instantiate()
 	root.add_child(start)
 	current_scene=start
-	await process_frame
+	for i in 3200:
+		await process_frame
+		if demo and not is_instance_valid(start): break
 	await process_frame
 	node_added.disconnect(isolate)
 	if not demo or current_scene!=demo:

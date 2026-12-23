@@ -2684,6 +2684,10 @@ msgstr ""
 msgid "Города и кочевья"
 msgstr ""
 
+#: valley/preparation.gd:62
+msgid "Города и поля"
+msgstr ""
+
 #: valley/diplomacy.gd:286
 msgid "Городов во владении нет."
 msgstr ""
@@ -2707,6 +2711,10 @@ msgstr ""
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/treaties.gd:162
 msgid "Городской совет принял присягу. "
+msgstr ""
+
+#: valley/preparation.gd:9
+msgid "Готовим карту"
 msgstr ""
 
 #: valley/land_window.gd:193
@@ -4702,6 +4710,10 @@ msgstr ""
 msgid "Летопись · B"
 msgstr ""
 
+#: valley/preparation.gd:63
+msgid "Летопись и портреты"
+msgstr ""
+
 #: valley/handbook.gd:78
 msgid "Листать    ·    Page Up  /  Page Down"
 msgstr ""
@@ -6225,6 +6237,10 @@ msgstr ""
 
 #: valley/diplomacy.gd:351
 msgid "Откроются найм и строительство."
+msgstr ""
+
+#: valley/preparation.gd:61
+msgid "Открываем долину"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.

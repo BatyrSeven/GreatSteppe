@@ -2,6 +2,10 @@
 <#
 .SYNOPSIS
 Measure rendered frames in the exported game, with warm-up and no frame cap.
+.DESCRIPTION
+-FreshProfile gives each trial an isolated profile and a byte-identical EXE
+under a new name. This may miss an application-specific driver cache. It does
+not clear system caches or guarantee cold disk reads.
 .EXAMPLE
 pwsh -File tools/profile_valley.ps1 -Executable builds/GreatSteppe-Valley-3.5.exe
 #>
@@ -13,6 +17,7 @@ param(
     [switch] $Motion,
     [switch] $Winter,
     [switch] $Flight,
+    [switch] $FreshProfile,
     [ValidateRange(1,200)][double] $BudgetMs = 16.67
 )
 $ErrorActionPreference='Stop'
@@ -32,6 +37,7 @@ if ($Flight) {
     $base += '-flight'
     $expected='river,eagle,talas,pass'
 }
+if ($FreshProfile) { $base += '-fresh' }
 $trials = @()
 foreach ($i in 1..$Repeats) {
     $log = "$base-$i.log"
@@ -40,8 +46,25 @@ foreach ($i in 1..$Repeats) {
     if ($Flight) { $arguments += '--flight' }
     if ($Motion) { $arguments += '--motion' }
     if ($Winter) { $arguments += '--winter' }
-    $p = Start-Process -FilePath $exe.FullName -ArgumentList $arguments -PassThru -WindowStyle Hidden -WorkingDirectory $exe.DirectoryName
+    $job = [Diagnostics.ProcessStartInfo]::new($exe.FullName)
+    $job.UseShellExecute = $false
+    $job.RedirectStandardError = $true
+    $job.RedirectStandardOutput = $true
+    $job.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
+    $job.WorkingDirectory = $exe.DirectoryName
+    $job.Arguments = $arguments -join ' '
+    if ($FreshProfile) {
+        $root = (New-Item -ItemType Directory -Path "$base-$i").FullName
+        $job.FileName = Join-Path $root ("Steppe-{0}.exe" -f [Guid]::NewGuid().ToString('N'))
+        Copy-Item -LiteralPath $exe.FullName -Destination $job.FileName
+        if ((Get-FileHash -LiteralPath $job.FileName).Hash -ne $hash) { throw 'Different binary in fresh profile' }
+        $job.WorkingDirectory = $root
+        foreach ($key in 'APPDATA','LOCALAPPDATA') { $job.Environment[$key] = $root }
+    }
+    $p = [Diagnostics.Process]::Start($job)
     try {
+        $stderr = $p.StandardError.ReadToEndAsync()
+        $stdout = $p.StandardOutput.ReadToEndAsync()
         $peak = 0L
         $timer = [Diagnostics.Stopwatch]::StartNew()
         while (-not $p.WaitForExit(250)) {
@@ -52,8 +75,12 @@ foreach ($i in 1..$Repeats) {
             $p.Refresh()
             if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PeakWorkingSet64) }
         }
+        # Godot closes the file logger before ObjectDB reports leaks.
+        $console = $stdout.GetAwaiter().GetResult() + [Environment]::NewLine + $stderr.GetAwaiter().GetResult()
+        $console | Set-Content -LiteralPath "$log.console" -Encoding utf8
+        if ($console -match '(?m)^(SCRIPT ERROR|ERROR|FATAL ERROR|WARNING):') { throw "Engine warning or error. See $log.console" }
         $lines = Get-Content -LiteralPath $log -Encoding utf8
-        if ($p.ExitCode -ne 0 -or ($lines -match '^(SCRIPT ERROR|ERROR|FATAL ERROR):') -or $lines -notcontains 'BENCH_DONE') {
+        if ($p.ExitCode -ne 0 -or ($lines -match '^(SCRIPT ERROR|ERROR|FATAL ERROR|WARNING):') -or $lines -notcontains 'BENCH_DONE') {
             throw "Incomplete benchmark. See $log"
         }
         $device = ($lines -match '^BENCH ' -replace '^BENCH ','') | ConvertFrom-Json
@@ -76,7 +103,12 @@ foreach ($i in 1..$Repeats) {
         if (($Motion -or $Flight) -and ($samples | Where-Object { $_.peaks.Count -ne 6 -or $_.peak_draws -le 0 })) {
             throw "Missing motion diagnostics. See $log"
         }
-        $trials += @{ run=$i; device=$device; samples=$samples; peak_working_set=$peak }
+        $trial = @{ run=$i; device=$device; samples=$samples; peak_working_set=$peak }
+        if ($FreshProfile) {
+            $trial.fresh_exe = Split-Path $job.FileName -Leaf
+            if (!(Test-Path -LiteralPath (Join-Path $root 'GreatSteppe') -PathType Container)) { throw 'Missing isolated profile' }
+        }
+        $trials += $trial
         $samples | Format-Table -Property view,avg,p95,p99,worst,draws,primitives,over_60
     } finally { $p.Dispose() }
 }

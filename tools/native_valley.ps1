@@ -706,7 +706,9 @@ foreach ($phase in $phases) {
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
     $argsForGame="--windowed --resolution 1280x720 --audio-driver Dummy --max-fps $ReplayFps --disable-vsync"
     if ($phase -eq 'sortie') { $argsForGame+=' --print-fps' }
-    $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList $argsForGame -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
+    $outLog=Join-Path $dir "$phase.stdout"
+    $errLog=Join-Path $dir "$phase.stderr"
+    $game=Start-Process -RedirectStandardOutput $outLog -RedirectStandardError $errLog -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList $argsForGame -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
     try {
         $until=[datetime]::UtcNow.AddSeconds(60)
@@ -777,6 +779,12 @@ foreach ($phase in $phases) {
         }
         [SteppeFrame]::Close($window,$game.Id)
         if (!$game.WaitForExit(25000)) { throw "Exit timeout at $phase" }
+        $game.WaitForExit()
+        # Resource errors can be emitted after Godot closes logs/godot.log.
+        $console=(Get-Content -LiteralPath $outLog,$errLog -Raw -Encoding utf8) -join [Environment]::NewLine
+        if ($console -notmatch 'Shutdown complete window' -or $console -match '(?m)^(?:SCRIPT ERROR|FATAL ERROR|ERROR|WARNING):') {
+            throw "Invalid $phase console output. See $outLog and $errLog"
+        }
         $message=Get-Content -LiteralPath $log -Encoding utf8 -Raw
         if ($game.ExitCode -or $message -notmatch 'Shu valley loaded V' -or $message -notmatch 'Shutdown complete window' -or $message -match '(?m)^(?:SCRIPT ERROR|FATAL ERROR|ERROR|WARNING):') {
             throw "Invalid $phase exit or log. See $log"
