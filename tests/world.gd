@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[links,distances,expeditions]
+	var scenarios: Array[Callable]=[links,distances,expeditions,reselection]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -50,6 +50,49 @@ func links() -> bool:
 			nav.spread(bank,fee*1.25,true,false,true)
 			var cross:=nav.plan(dest)
 			expect(not cross.has("error") and cross.goal==dest and is_equal_approx(cross.cost,fee*1.25) and cross.crossing.contains("Брод")==span.ford,"Winter crossing "+span.title)
+	return true
+
+# Compare against a second search whose terrain is refreshed every time.
+# This checks every retained price and predecessor, including beyond the tint.
+func same_map(nav: Routes,fresh: Routes,p: Vector2,points: float,winter: bool,why: String) -> void:
+	nav.spread(p,points,winter)
+	fresh.access(nav.allowed)
+	fresh.spread(p,points,winter)
+	expect(nav.price==fresh.price and nav.parent==fresh.parent and nav.reachable==fresh.reachable,why+" field")
+	expect(nav.bins==fresh.bins and nav.next_bin==fresh.next_bin and nav.exit_cell==-1 and not nav.point_query,why+" frontier")
+	expect(nav.plan(Vector2(-5,0))==fresh.plan(Vector2(-5,0)),why+" approach")
+
+func reselection() -> bool:
+	var nav:=m.nav
+	var fresh:=m.transit
+	var p: Vector2=m.forces[1].p
+	var nearby:=p+Vector2(.085,-.111)
+	same_map(nav,fresh,p,100.,false,"Initial")
+	same_map(nav,fresh,p,100.,false,"Reselect")
+	same_map(nav,fresh,p,60.,false,"Mixed party")
+	same_map(nav,fresh,p,60.,true,"Winter")
+	same_map(nav,fresh,nearby,60.,true,"Same cell different origin")
+	same_map(nav,fresh,nearby,60.,false,"Thaw")
+	same_map(nav,fresh,p,20.,false,"Short budget")
+	var frontier:=nav.next_bin
+	nav.expand_to(Routes.cell(Vector2(-51.,-3.)))
+	expect(nav.next_bin>frontier,"Preview extended the frontier")
+	same_map(nav,fresh,p,20.,false,"After a long preview")
+	nav.spread(p,20.,false,false,true)
+	same_map(nav,fresh,p,20.,false,"After a point search")
+	nav.access(true)
+	nav.escape(Homes.GATE,100.,false)
+	same_map(nav,fresh,Homes.GATE,100.,false,"After escaping")
+	same_map(nav,fresh,p,100.,false,"Passage granted")
+	expect(nav.reachable[Routes.cell(Homes.GATE)]==255,"Gate reachable")
+	nav.access(false)
+	same_map(nav,fresh,p,100.,false,"Passage expired")
+	expect(nav.reachable[Routes.cell(Homes.GATE)]==0,"Gate closed again")
+	var old:=Routes.cell(Homes.START)
+	expect(nav.reachable[old]==0,"Camp occupied")
+	expect(m.pack(),"Pack the original camp")
+	same_map(nav,fresh,p,100.,false,"Folded")
+	expect(nav.reachable[old]==255,"Camp cleared")
 	return true
 
 func distances() -> bool:

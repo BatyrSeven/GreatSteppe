@@ -34,9 +34,11 @@ var allowed:=false
 var limit:=0.
 var bins: Array[Array]=[]
 var next_bin:=0
+var season_frontier:=-1
 var season:=1.
 
 func add_link(a: Vector2,b: Vector2,ford: bool) -> void:
+	season_frontier=-1
 	links[cell(a)]=cell(b)
 	links[cell(b)]=cell(a)
 	if ford:
@@ -94,6 +96,7 @@ func camp_at(p: Vector2,standing: bool,initial: bool,other:=Vector2.INF,home:=fa
 	access(allowed)
 
 func access(open: bool) -> void:
+	season_frontier=-1
 	allowed=open
 	# Fixed terrain never moves. Only the two footprints change between seasons.
 	weights=(open_weights if open else closed_weights).duplicate()
@@ -125,10 +128,17 @@ func escape(start: Vector2,points: float,winter: bool) -> Dictionary:
 	return plan(center(exit_cell))
 
 func spread(start: Vector2, points: float, winter: bool,escaping:=false,target_only:=false) -> void:
+	# Reselecting the same force after closing a card can reuse a complete
+	# seasonal search. Access or settlement changes reset the frontier.
+	# Inspecting a distant destination may advance next_bin beyond it.
+	var factor:=1.25 if winter else 1.
+	if not escaping and not target_only and season_frontier==next_bin:
+		if start==source and season==factor and limit==points/factor: return
+	season_frontier=-1
 	exit_cell=-1
 	point_query=target_only
 	source=start
-	season=1.25 if winter else 1.
+	season=factor
 	limit=points/season
 	var root:=cell(start)
 	bins.clear()
@@ -142,7 +152,9 @@ func spread(start: Vector2, points: float, winter: bool,escaping:=false,target_o
 	# Dijkstra buckets are narrower than the cheapest edge (0.75).
 	# Bucket indices are quantized, movement costs are kept at full precision.
 	bins.append([root])
-	if not target_only: expand_to(-2 if escaping else -1)
+	if not target_only:
+		expand_to(-2 if escaping else -1)
+		if not escaping: season_frontier=next_bin
 
 # Retain the frontier. A distant order extends the same shortest-path search
 # only as far as needed; inspecting a nearby point still costs just one season.
@@ -158,20 +170,29 @@ func expand_to(target: int) -> void:
 			if target==-2 and not (terrain[i]&FOREIGN):
 				if exit_cell<0 or price[i]<price[exit_cell]: exit_cell=i
 				continue
-			if price[i]<=limit: reachable[i]=255
+			var effort:=price[i]
+			if effort<=limit: reachable[i]=255
+			var from_weight:=weights[i]
+			# A road has the minimum weight of 3. Skip already cheaper paths
+			# before testing the two neighbours of each diagonal.
+			var threshold:=effort+.125*(from_weight+3)
 			for offset: int in STEPS:
 				var j:=i+offset
-				if weights[j]==0: continue
+				var alt:=price[j]
+				if alt<=threshold: continue
+				var to_weight:=weights[j]
+				if not to_weight: continue
 				var diagonal:=absi(offset)!=1 and absi(offset)!=N
+				var d:=effort+(.1767766952966369 if diagonal else .125)*(from_weight+to_weight)
+				if d>=alt: continue
 				if diagonal:
 					var side:=offset-signi(offset)*N
 					if weights[i+side]==0 or weights[j-side]==0: continue
-				var d:=price[i]+(.1767766952966369 if diagonal else .125)*(weights[i]+weights[j])
-				if d<price[j]:
-					price[j]=d
-					parent[j]=i
-					while bins.size()<=int(d*2.): bins.append([])
-					bins[int(d*2.)].append(j)
+				price[j]=d
+				parent[j]=i
+				var slot:=int(d*2.)
+				while bins.size()<=slot: bins.append([])
+				bins[slot].append(j)
 			if links.has(i):
 				var j: int=links[i]
 				if not weights[j]: continue
@@ -235,6 +256,7 @@ func line_cost(a: Vector2,b: Vector2) -> float:
 # completed point-to-point orders. Combat is checked afresh on each leg and
 # the player's live reachability map never reads these snapshots.
 func travel(a: Vector2,b: Vector2,points: float,winter: bool) -> Dictionary:
+	season_frontier=-1
 	season=1.25 if winter else 1.
 	for i in itineraries.size():
 		var q: Dictionary=itineraries[i]

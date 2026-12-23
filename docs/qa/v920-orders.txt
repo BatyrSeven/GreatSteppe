@@ -1,0 +1,74 @@
+Headless, old version of valley/routes.gd from b774758 (unchanged since 653f4df) copied into builds/routes_910.gd. Data from current pre-release.
+All fields compare array contents. Fingerprints are separately recorded in v920-selection.json.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Passage false complete
+Passage true complete
+Exact compare V9.1 to V9.2 seed 920, 96 continuous starts across two access rules, with and without winter.
+Allowance maps 192 price and parent plus reach elements each 86962368 full queues identical, orders including rejections 576 identical
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Route profile {"max":19844,"median":7683,"p95":15186,"samples":200,"unit":"us","unrestricted_scan":[344966,338754]}
+Тараз seasons (horse, foot, carts) [[1, 1], [2, 2], [3, 3]]
+Сыгнак seasons (horse, foot, carts) [[3, 3], [5, 5], [7, 7]]
+Сауран seasons (horse, foot, carts) [[3, 3], [4, 4], [6, 6]]
+Отрар seasons (horse, foot, carts) [[2, 3], [4, 4], [6, 6]]
+Коксу seasons (horse, foot, carts) [[5, 5], [9, 9], [12, 12]]
+Шынар seasons (horse, foot, carts) [[5, 5], [8, 8], [11, 12]]
+Карагай seasons (horse, foot, carts) [[5, 5], [9, 9], [13, 12]]
+Буркит seasons (horse, foot, carts) [[3, 3], [4, 4], [6, 6]]
+Тулпар seasons (horse, foot, carts) [[4, 4], [7, 7], [10, 10]]
+Акбура seasons (horse, foot, carts) [[2, 3], [4, 4], [6, 6]]
+Кулан seasons (horse, foot, carts) [[3, 3], [5, 5], [7, 7]]
+World: 767 checks, 0 failed
+Comparison script, run from builds/selection_oracle.gd. Temporary baseline excluded from game.
+extends SceneTree
+func _initialize(): call_deferred("test")
+func test():
+	var March=load("res://valley/march.gd")
+	var a=load("res://builds/routes_910.gd").new()
+	var m=March.new()
+	var field=March.Surface.new()
+	if not field.load_fields():
+		quit(1)
+		return
+	m.start(field.navigation,field.trail)
+	var b=m.nav
+	a.prepare(field.navigation)
+	a.terrain=b.terrain.duplicate()
+	a.occupied=b.occupied.duplicate()
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=920
+	var count:=0
+	var prices:=0
+	var orders:=0
+	for access in [false,true]:
+		a.access(access)
+		b.access(access)
+		for t in 48:
+			var p=Vector2.ZERO
+			for i in 500:
+				p=Vector2(rng.randf_range(-335.,335.),rng.randf_range(-220.,220.))
+				if not a.reason(p):break
+			var budget=rng.randf_range(.75,120.)
+			for winter in [false,true]:
+				for z in [a,b]:
+					z.spread(p,budget,winter)
+				if a.price!=b.price or a.parent!=b.parent or a.reachable!=b.reachable or a.bins!=b.bins or a.next_bin!=b.next_bin:
+					push_error("Different field "+str(p))
+					quit(1)
+					return
+				prices+=a.price.size()
+				for target in [p+Vector2(4.,6.),p-Vector2(34.,18.),March.Routes.World.approach(12+(t%5)*3)]:
+					var old=a.plan(target)
+					var now=b.plan(target)
+					if old!=now:
+						push_error("Different path from "+str(p)+" to "+str(target))
+						quit(1)
+						return
+					orders+=1
+				count+=1
+		print("Passage ",access," complete")
+	print("Exact compare V9.1 to V9.2 seed 920, 96 continuous starts across two access rules, with and without winter.")
+	print("Allowance maps ",count," price and parent plus reach elements each ",prices," full queues identical, orders including rejections ",orders," identical")
+	quit()
