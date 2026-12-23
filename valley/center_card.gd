@@ -2,6 +2,7 @@ extends RefCounted
 ## The same army rows serve the camp, convoy and city. A row selection is only
 ## a preview; the simulation removes troops when the player confirms a route.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const World=March.World
 const Homes=preload("res://valley/households.gd")
 var game: Node
@@ -83,7 +84,7 @@ func display(host: Panel,site: int) -> void:
 	for i in 2:
 		var col:=16+176*i
 		var value: int=r.population[site] if i==0 else r.livestock[site]
-		game.icon(host,"people" if i==0 else "herd",col,85,21,game.GOLD)
+		game.art(host,Crests.plates[Crests.PEOPLE if i==0 else Crests.HERD],col-5,81,29,29)
 		game.label(host,"Жители" if i==0 else "Скот",col+27,80,60,31,15,game.MUTED)
 		game.label(host,game.num(value),col+86,80,63,31,17,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.stripe(host,178,88,1,16,game.DIM)
@@ -164,14 +165,14 @@ func display(host: Panel,site: int) -> void:
 		y+=51
 	host.size.y=y+9
 
-func option(host: Panel,site: int,action: int,y: int,glyph: String,title: String,details: String,hint: String) -> void:
+func option(host: Panel,site: int,action: int,y: int,emblem: int,title: String,details: String,hint: String) -> void:
 	var r:=sim.realm
 	var why:=r.unavailable(site,action,sim.season)
 	var built:=action in r.buildings
 	var maxed:=action==Homes.UPGRADE and r.level>=10
 	var card: Panel=game.panel(host,15,y,329,105,game.DEEP,game.DIM,5)
 	card.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	game.icon(card,glyph,12,15,25,game.GOLD)
+	game.art(card,Crests.plates[emblem],7,8,36,36)
 	game.label(card,title,46,8,178,37,17,game.MILK,game.strong)
 	game.label(card,details,13,46,306,24,15,game.TEXT)
 	if built or maxed:
@@ -207,7 +208,7 @@ func recruitment(host: Panel,site: int,y: int) -> int:
 		var speed:=March.speed({"foot":0 if horse else count})
 		var details: String="%d жителей   ·   %d ОД за сезон"%[count,speed]
 		var hint: String="Степная конница   ·   только в ставке" if horse else ("В ставке один отряд за сезон" if camp else "В городе нет сезонного лимита")
-		option(host,site,action,y,"horse" if horse else "foot","%s   ·   %d"%[Homes.ACTIONS[action],count],details,hint)
+		option(host,site,action,y,Crests.HORSE if horse else Crests.FOOT,"%s   ·   %d"%[Homes.ACTIONS[action],count],details,hint)
 		y+=113
 	if not camp:
 		game.label(host,"Конницу нанимают в ханской ставке.",16,y,328,27,15,game.MUTED)
@@ -222,13 +223,13 @@ func buildings(host: Panel,site: int,y: int) -> int:
 		game.label(host,"Развитие Аккалы   ·   %d из 10"%r.level,16,y,329,31,17,game.GOLD,game.strong)
 		for i in 10: game.stripe(host,16+33*i,y+38,29,5,game.GOLD if i<r.level else game.DIM)
 		var text: String="Улучшить город" if r.level<10 else "Город развит"
-		option(host,site,Homes.UPGRADE,y+60,"city",text,"Уровень %d   →   %d"%[r.level,mini(10,r.level+1)] if r.level<10 else "Уровень 10 из 10","Улучшение останется в округе")
+		option(host,site,Homes.UPGRADE,y+60,Crests.landmark(site),text,"Уровень %d   →   %d"%[r.level,mini(10,r.level+1)] if r.level<10 else "Уровень 10 из 10","Улучшение останется в округе")
 		game.label(host,"Каждый уровень даёт +3 золота за сезон.",16,y+175,329,25,15,game.MUTED)
 		return y+211
 	game.label(host,"Переносные постройки   ·   %d из 2"%r.buildings.size(),16,y,329,31,17,game.GOLD,game.strong)
 	y+=39
-	option(host,site,Homes.TENT,y,"trade",Homes.ACTIONS[Homes.TENT],"+3 золота у открытого пути","Со следующего сезона, в радиусе 10")
-	option(host,site,Homes.PEN,y+113,"herd",Homes.ACTIONS[Homes.PEN],"+2 п. п. к приросту стада на выпасе","Со следующего сезона, кроме зимы")
+	option(host,site,Homes.TENT,y,Crests.CARAVAN,Homes.ACTIONS[Homes.TENT],"+3 золота у открытого пути","Со следующего сезона, в радиусе 10")
+	option(host,site,Homes.PEN,y+113,Crests.HERD,Homes.ACTIONS[Homes.PEN],"+2 п. п. к приросту стада на выпасе","Со следующего сезона, кроме зимы")
 	game.label(host,"Постройки переезжают вместе с Ордой.",16,y+228,330,28,15,game.MUTED)
 	return y+268
 

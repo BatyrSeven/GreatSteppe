@@ -1,6 +1,7 @@
 extends Control
 ## Captures input from contact until the report closes, including the approach.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Art=preload("res://valley/paintings.gd")
 const Battle=March.Battle
 const Faces=preload("res://valley/portraits.gd")
@@ -101,7 +102,7 @@ func formation(side: Dictionary,x: int,color: Color) -> void:
 	if not side.count: signature="Нет бойцов"
 	game.label(box,signature,82,34,337,27,15,game.GOLD if bonus else game.MUTED,game.strong)
 	for i in 2:
-		game.icon(box,["horse","foot"][i],16+i*162,74,21,game.GOLD)
+		game.art(box,Crests.plates[Crests.HORSE if i==0 else Crests.FOOT],12+i*162,70,29,29)
 		var kind: String=["Конница","Пехота"][i]
 		game.label(box,kind+"  "+game.num([side.horse,side.foot][i]),44+i*162,70,134,28,15,game.TEXT)
 	var percent:=roundi(100.*side.count/maxi(1,side.full))
@@ -214,9 +215,9 @@ func draw_report() -> void:
 	if fight.duel and fight.duel.morale:
 		game.label(panel,fight.duel.result.text,25,bottom-198,862,32,16,game.GOLD,game.strong)
 	game.label(panel,r.effect,25,bottom-166,862,34,18,game.MILK,game.strong)
-	game.icon(panel,"authority",25,bottom-122,23)
+	game.art(panel,Crests.plates[Crests.AUTHORITY],22,bottom-127,31,31)
 	game.label(panel,"Авторитет   "+game.signed_num(r.authority),59,bottom-127,174,32,17,game.TEXT,game.strong)
-	game.icon(panel,"gold",235,bottom-122,23)
+	game.art(panel,Crests.plates[Crests.GOLD],232,bottom-127,31,31)
 	game.label(panel,"Трофеи   "+(game.signed_num(r.gold)+" золота" if r.gold else "нет"),268,bottom-127,210,32,17,game.TEXT,game.strong)
 	game.label(panel,March.Commanders.progress(r.gain),463,bottom-127,424,32,17,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.ornament(panel,24,bottom-88,864)
@@ -236,7 +237,7 @@ func company_report() -> void:
 			line.custom_minimum_size.y=30
 			list.add_child(line)
 			var tint:=TEAL if i==0 else OCHRE
-			game.icon(line,"horse" if row.mounted else "foot",11,4,22,tint)
+			game.art(line,Crests.plates[Crests.HORSE if row.mounted else Crests.FOOT],9,1,27,27)
 			game.label(line,company(row),46,0,158,30,16,tint,game.strong)
 			figures(line,-4,row,false,false,24)
 			game.stripe(line,10,29,820,1,game.DIM)

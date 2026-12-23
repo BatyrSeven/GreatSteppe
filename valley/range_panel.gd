@@ -2,6 +2,7 @@ extends RefCounted
 ## A survey uses the migration planner, never the orders of the current banner.
 ## Costs refer to today's terrain and borders. They are not a guarantee of passage.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Homes=March.Homes
 const Fields=Homes.Grazing
 const END=HORIZONTAL_ALIGNMENT_RIGHT
@@ -111,7 +112,7 @@ func layout() -> void:
 	game.art(host,game.BADGE,23,16,57,57)
 	game.label(host,"СТАВКА    /    "+sim.date().to_upper(),96,11,420,25,14,game.GOLD,game.strong)
 	game.label(host,"Сезонные пастбища",94,32,496,45,29,game.MILK,game.bold)
-	game.icon(host,"herd",586,26,35,game.GOLD)
+	game.art(host,Crests.plates[Crests.HERD],580,20,47,47)
 	game.label(host,game.num(sim.realm.livestock[Homes.CAMP]) if not sim.realm.lost_camp else "—",637,20,152,49,22,game.MILK,game.strong)
 	game.button(host,"Хозяйство",819,22,183,43,menu.select_tab.bind(false),"gold","flat")
 	game.button(host,"",1019,22,44,43,menu.close,"close","flat","На карту   ·   Esc")

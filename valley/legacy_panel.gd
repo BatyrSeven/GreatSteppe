@@ -2,6 +2,7 @@ extends RefCounted
 ## Goals live in the chronicle. The campaign only pauses for a chosen victory
 ## or the loss of the last free household, never for a progress notification.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Art=preload("res://valley/paintings.gd")
 const Goals=March.Ambitions
 const Markets=March.Frontier.Markets
@@ -137,7 +138,7 @@ func finish(tag: int) -> void:
 	if t.battles==0:
 		names.resize(8)
 		game.stripe(panel,37,510,966,54,game.DARK)
-		game.icon(panel,"dip",54,523,28)
+		game.art(panel,Crests.plates[Crests.PEOPLE],50,518,38,38)
 		game.label(panel,"Поход прошёл без сражений. Наибольшее число жителей за это время — %s."%game.num(t.peak),97,510,878,54,18,game.MILK,game.strong)
 	for i in names.size():
 		var x:=37+244*(i%4)

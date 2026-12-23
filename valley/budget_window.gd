@@ -1,6 +1,7 @@
 extends Control
 ## The historical page reads its own snapshot, including the old army roster.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Provisions=March.Economy.Provisions
 const Bar=preload("res://valley/resources.gd")
 const W:=1088
@@ -176,7 +177,10 @@ func show_road() -> void:
 		var tint: Color=game.GOLD if stopped<0 or i<stopped else (game.RED if i==stopped else game.DIM)
 		if i>0:
 			for j in 18: game.stripe(strip,x-227+j*11,70,6,2,tint)
-		game.icon(strip,["trade","move","city","mount"][i],x-17,54,34,tint)
+		var emblem: int=[Crests.CARAVAN,Crests.BRIDGE,Crests.AKKALA,Crests.PASS][i]
+		var faded: bool=stopped>=0 and i>stopped
+		game.art(strip,Crests.plates[emblem],x-24,47,48,48,Color.WHITE if not faded else Color(1,1,1,.38))
+		if stopped==i: game.stripe(strip,x-22,92,44,2,game.RED)
 		game.label(strip,["Шёлк и пряности","Мост через Шу","Рынок Аккалы","Перевал"][i],x-118,95,236,31,17,tint,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	var box: Panel=game.panel(panel,24,356,509,277,game.DARK,game.DIM,5)
 	game.label(box,"Торговля и договоры",18,8,440,36,20,game.GOLD,game.bold)
@@ -244,7 +248,7 @@ func show_fair(height: int) -> void:
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var box: Panel=game.panel(panel,24,242+166*i,W-48,151,game.DARK,game.DIM,6)
-		game.icon(box,"city" if site.id==March.Homes.CITY or site.id in March.World.CAPITALS else "tent",18,18,37)
+		game.art(box,Crests.plates[Crests.landmark(site.id)],12,12,49,49)
 		game.label(box,short_name(site) if site.get("held",false) else site.title,69,11,272,44,22,game.MILK,game.bold)
 		var herd: int=sim.realm.livestock[site.id]
 		var stock_text: String="Сейчас   "+game.num(herd)+" голов"
@@ -308,7 +312,7 @@ func summary() -> void:
 		if i: game.stripe(box,x,12,1,51,game.DIM)
 		var value: int=report[METRICS[i]]
 		var change: int=report[METRICS[i]+"_delta"]
-		game.icon(box,Bar.GLYPHS[i],x+16,10,21)
+		game.art(box,Crests.plates[Crests.RESOURCES[i]],x+12,6,29,29)
 		game.label(box,Bar.TITLES[i],x+45,7,86,26,15,game.TEXT,game.strong)
 		game.label(box,signed_amount(change),x+130,7,62,26,16,ink(change),game.strong,END)
 		game.label(box,game.num(value-change),x+15,35,69,31,17,game.MUTED)

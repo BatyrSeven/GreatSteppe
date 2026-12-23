@@ -2,9 +2,9 @@ extends RefCounted
 ## The selected line is from the report. A historical shipment must not be
 ## recomputed with a new garrison or a market that changed hands this season.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const Frontier=March.Frontier
 const Markets=Frontier.Markets
-const World=March.World
 const END=HORIZONTAL_ALIGNMENT_RIGHT
 var game: Node
 var menu: Control
@@ -148,7 +148,7 @@ func layout() -> void:
 	game.art(host,game.BADGE,23,16,57,57)
 	game.label(host,menu.report.date.to_upper()+"    /    "+("ИТОГИ СЕЗОНА" if menu.previous else "ПРОГНОЗ"),96,11,387,25,14,game.GOLD,game.strong)
 	game.label(host,"Караванные пути",94,32,376,43,28,game.MILK,game.bold)
-	game.icon(host,"gold",465,29,30,game.GOLD)
+	game.art(host,Crests.plates[Crests.GOLD],461,25,38,38)
 	game.label(host,"+%d"%menu.report.get("regional_trade",0),509,21,96,48,22,game.GREEN,game.strong)
 	game.button(host,"К прогнозу" if menu.previous else "Итоги сезона",632,22,177,43,start.bind(not menu.previous,active),"book","flat","Сравнить с прошлым сезоном",sim.previous_budget.is_empty())
 	game.button(host,"Путь Шу",820,22,181,43,menu.select_tab.bind(menu.previous,false,true),"trade","flat")
@@ -166,7 +166,7 @@ func layout() -> void:
 		if leg:
 			status="+%d"%leg.amount if leg.amount>0 else "Нет рейса"
 			tint=game.GREEN if leg.amount else game.RED
-		game.icon(b,"tent" if id in World.KIN else "city",10,9,24,tint)
+		game.art(b,Crests.plates[Crests.landmark(id)],5,2,36,36)
 		game.label(b,Markets.name_of(id),47,2,145,36,18,game.MILK,game.strong)
 		game.label(b,status,185,2,125,36,16,tint,game.strong,END)
 		if id==active: b.grab_focus()

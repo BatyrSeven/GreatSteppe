@@ -1,6 +1,7 @@
 extends RefCounted
 ## A page of the land council. Commands also work from the mouse without shortcuts.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const World=March.World
 const U=March.Frontier.Unions
 const RIGHT=HORIZONTAL_ALIGNMENT_RIGHT
@@ -61,7 +62,7 @@ func selector(i: int) -> Button:
 	for id: int in U.MEMBERS[i]:
 		if land.hands(id): count+=1
 	var edge: Color=game.RED if g and g.warning>=0 else game.GOLD if g else game.MUTED
-	game.icon(b,"authority" if g else "tent",15,16,36,edge)
+	game.art(b,Crests.plates[Crests.AUTHORITY if g else Crests.CLAN],11,11,45,45)
 	game.label(b,U.NAMES[i],64,7,245,40,22,game.MILK,game.bold)
 	line(b,World.REGIONS[i],65,43,221,25,16,game.TEXT)
 	var brief: String="Присягнули   %d / 2"%count
@@ -77,7 +78,7 @@ func family(i: int,g: Dictionary) -> void:
 	var b: Button=game.button(panel,"",388+378*i,173,366,113,window.pick.bind(id),"","active" if chief else "flat","К договору с родом")
 	b.set_meta("family",id)
 	var tint: Color=window.tint(id)
-	game.icon(b,"authority" if chief else "tent",15,15,35,game.GOLD if chief else tint)
+	game.art(b,Crests.plates[Crests.AUTHORITY if chief else Crests.CLAN],10,10,45,45)
 	game.label(b,World.info[id].title,64,6,194,38,23,game.MILK,game.bold)
 	var status: String="Подчинение" if s.coerced else "Преданность" if s.attached else land.status(id)
 	line(b,status,173,6,176,38,16,tint,RIGHT)
@@ -162,7 +163,7 @@ func command(action: String,index: int,title: String,info: String,id: int=-1) ->
 	line(b,title,16,4,268,29,18,game.RED if action=="revoke" else game.MILK)
 	if price:
 		line(b,str(price),276,4,43,29,18,game.GOLD,RIGHT)
-		game.icon(b,"gold",329,9,20,game.GOLD)
+		game.art(b,Crests.plates[Crests.GOLD],326,5,28,28)
 	line(b,why if why else info,16,34,337,28,15,game.MUTED if why else game.TEXT)
 
 func confirm(g: Dictionary) -> void:
