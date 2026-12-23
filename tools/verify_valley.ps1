@@ -43,10 +43,12 @@ if ($Pack) {
     $Pack = (Get-Item -LiteralPath $Pack).FullName
     $mode = 'pack'
 }
-if ($Native -and (!$Pack -or $View -notin @('campaign','ambitions','reign','sortie','farmtrial','defeattrial') -or $Resolution -ne '1280x720')) {
+$traceView=$Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720'
+$campaignView=$Pack -and $View -eq 'campaign' -and $Resolution -eq '1280x720'
+if ($Native -and !($traceView -or $campaignView)) {
     throw '-Native requires -Pack -View campaign, ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720'
 }
-if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
+if ($Native -or $traceView) {
     $packHash=(Get-FileHash -LiteralPath $Pack).Hash
 }
 $run = "verify-valley-$mode-$(Get-Date -Format yyyyMMdd-HHmmss)-$PID"
@@ -183,12 +185,12 @@ foreach ($suite in $suites.Keys) {
 }
 }
 if ($failed) { throw "Failed suites $($failed -join ', '). See $builds\$run-*.log" }
-if ($Native -and $View -eq 'campaign') {
+if ($Native -and $campaignView) {
     if ($packHash -cne (Get-FileHash -LiteralPath $Pack).Hash) {throw 'Pack changed during UI validation'}
     & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack
     & (Join-Path $PSScriptRoot 'verify_finales.ps1') -Pack $Pack -Godot $editor
 }
-if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
+if ($traceView) {
     $recordings=[ordered]@{}
     $seeds=if ($View -eq 'farmtrial') {301,302,303} elseif ($View -eq 'sortie') {1465} elseif ($View -eq 'defeattrial') {192} else {1223,0}
     foreach ($seed in $seeds) {

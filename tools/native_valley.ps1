@@ -842,7 +842,24 @@ function Invoke-ReviewSave {
         $goal=if ($phase -like 'ending-*') {$turn+1} elseif ($phase -eq '07-trade') {14} else {24}
         if ($Sample.following.Count -ne ($goal-$turn+1)) {throw "Incorrect replay length at $phase"}
         foreach ($expected in $Sample.following) {
-            if ($turn -eq $goal) {
+            if ($turn -eq $goal -and $phase -like 'ending-*') {
+                # The autosave is written before the victory panel is drawn.
+                # Close it using the documented shortcut. A separate F5 proves
+                # that the campaign resumed without spending another season.
+                Wait-CampaignPresentation 900
+                Send-CampaignKey 0x1B 400
+                Send-CampaignKey 0x74 350
+                $continued=Read-CampaignProof "$phase-continued" $quick $turn $lastStamp
+                $prior='"ambitions":{"chosen":'+$score.chosen+',"pending":'+$score.pending+','
+                $after='"ambitions":{"chosen":0,"pending":0,'
+                if (!$next.body.Contains($prior)) {throw "Missing victory state in $phase"}
+                $resumed=Get-CampaignFingerprint $continued.body
+                if ($resumed -cne (Get-CampaignFingerprint $next.body.Replace($prior,$after))) {
+                    throw "Unexpected changes when continuing after $phase"
+                }
+                $timeline[-1].campaign=$resumed
+                $lastStamp=$continued.time
+            } elseif ($turn -eq $goal) {
                 Start-Sleep -Milliseconds 500
                 [SteppeFrame]::Click($window,$game.Id,937,607)
                 Start-Sleep -Milliseconds 300
@@ -880,7 +897,7 @@ if ($ReviewDirectory) {
     if ($manifest.sha256 -cne $binary) {throw 'Review binary mismatch'}
     if ($manifest['suite'] -eq 'role-outcomes') {
         $phases=@('ending-100-1','ending-100-2')+@(foreach ($seat in 101,102,12,29,24,27,28,15,31,32) { "ending-$seat-3" })
-        $checks=@('isolated-manual-slot','load-and-compare-except-view','all-twelve-victories','continue-every-mandate','preserve-manual')
+        $checks=@('isolated-manual-slot','load-and-compare-except-view','all-twelve-victories','continue-every-mandate','compare-on-continue','preserve-manual')
         foreach ($tag in $phases) {
             $entry=$manifest.samples[$tag]
             if (!$entry -or $tag -ne "ending-$($entry.office)-$($entry.route)" -or $entry.following.Count -ne 2) {throw "Incomplete $tag"}
