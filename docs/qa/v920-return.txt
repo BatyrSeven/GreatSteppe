@@ -1,0 +1,109 @@
+32 captures, 1208 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (1280, 720) labels 0 time 12458
+Type last-legend checked 53 issues 0
+last-legend (1280, 720) labels 0 time 12919
+Defeat Лето 1497 season 129 residents 0
+Type last-map checked 29 issues 0
+last-map (1280, 720) labels 0 time 13684
+Type last-read checked 26 issues 0
+last-read (1280, 720) labels 2 time 14187
+Defeat Лето 1497 season 129 residents 0
+Type last-question checked 28 issues 0
+last-question (1280, 720) labels 3 time 15073
+Type last-restart checked 30 issues 0
+last-restart (1280, 720) labels 3 time 16660
+Type last-aid checked 77 issues 0
+last-aid (1280, 720) labels 3 time 17368
+Type last-rescue checked 29 issues 0
+last-rescue (1280, 720) labels 3 time 18675
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 33 recovery steps
+Options 302 checks, process 16216
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (1920, 1080) labels 0 time 12768
+Type last-legend checked 53 issues 0
+last-legend (1920, 1080) labels 0 time 13476
+Defeat Лето 1497 season 129 residents 0
+Type last-map checked 29 issues 0
+last-map (1920, 1080) labels 0 time 14930
+Type last-read checked 26 issues 0
+last-read (1920, 1080) labels 2 time 16400
+Defeat Лето 1497 season 129 residents 0
+Type last-question checked 28 issues 0
+last-question (1920, 1080) labels 3 time 17639
+Type last-restart checked 30 issues 0
+last-restart (1920, 1080) labels 3 time 18706
+Type last-aid checked 77 issues 0
+last-aid (1920, 1080) labels 3 time 19636
+Type last-rescue checked 29 issues 0
+last-rescue (1920, 1080) labels 3 time 21070
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 33 recovery steps
+Options 302 checks, process 16004
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (2560, 1080) labels 0 time 13042
+Type last-legend checked 53 issues 0
+last-legend (2560, 1080) labels 0 time 13969
+Defeat Лето 1497 season 129 residents 0
+Type last-map checked 29 issues 0
+last-map (2560, 1080) labels 0 time 15403
+Type last-read checked 26 issues 0
+last-read (2560, 1080) labels 2 time 16983
+Defeat Лето 1497 season 129 residents 0
+Type last-question checked 28 issues 0
+last-question (2560, 1080) labels 3 time 18535
+Type last-restart checked 30 issues 0
+last-restart (2560, 1080) labels 3 time 19855
+Type last-aid checked 77 issues 0
+last-aid (2560, 1080) labels 3 time 21086
+Type last-rescue checked 29 issues 0
+last-rescue (2560, 1080) labels 3 time 22346
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 33 recovery steps
+Options 302 checks, process 5900
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (3840, 2160) labels 0 time 16809
+Type last-legend checked 53 issues 0
+last-legend (3840, 2160) labels 0 time 18633
+Defeat Лето 1497 season 129 residents 0
+Type last-map checked 29 issues 0
+last-map (3840, 2160) labels 0 time 21555
+Type last-read checked 26 issues 0
+last-read (3840, 2160) labels 2 time 24046
+Defeat Лето 1497 season 129 residents 0
+Type last-question checked 28 issues 0
+last-question (3840, 2160) labels 3 time 27521
+Type last-restart checked 30 issues 0
+last-restart (3840, 2160) labels 3 time 30750
+Type last-aid checked 77 issues 0
+last-aid (3840, 2160) labels 3 time 32887
+Type last-rescue checked 29 issues 0
+last-rescue (3840, 2160) labels 3 time 36105
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 33 recovery steps
+Options 302 checks, process 8424
+Options captures complete, failed false

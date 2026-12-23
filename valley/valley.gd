@@ -269,7 +269,7 @@ func layout() -> void:
 	var layers:=panel(hud,20,h-73,308,52,Color("102526f5"),LINE,6)
 	for i in 3:
 		options.append(button(layers,["Границы","Путь","Подписи"][i],[6,113,193][i],6,[104,77,109][i],40,option.bind(i),"","flat",["Границы владений   ·   G","Шёлковый путь   ·   P","Названия на карте   ·   L"][i]))
-	button(hud,"Земли",335,h-73,111,52,land_window.open,"city","flat","Совет земель   ·   F6")
+	orders.lands_button=button(hud,"Земли",335,h-73,111,52,land_window.open,"city","flat","Совет земель   ·   F6")
 	var nav:=panel(hud,w-444,h-73,164,52,Color("102526f5"),LINE,6)
 	button(nav,"",6,6,47,40,zoom_view.bind(1.25),"minus","flat","Отдалить")
 	button(nav,"",58,6,48,40,home_view,"center","flat","Общий вид   ·   Home")
@@ -378,10 +378,12 @@ func show_detail() -> void:
 		return
 	if march.realm.defeated:
 		detail.visible=true
-		detail.size.y=145
+		detail.size.y=195
 		label(detail,"Поход окончен",16,9,330,37,22,GOLD,bold)
 		label(detail,"Не осталось ни городов, ни семей.",16,48,330,31,16)
-		button(detail,"Начать заново",15,89,329,42,orders.confirm.bind("reset"),"load","active")
+		button(detail,"Итоги",15,89,127,44,orders.chronicle.result.bind(0),"book","flat")
+		button(detail,"Загрузить",150,89,194,44,session.open.bind(session.READ),"load","gold")
+		button(detail,"Начать заново",15,141,329,40,orders.confirm.bind("reset"),"","flat")
 		return
 	if march.selected==0:
 		orders.center_card.display(detail,9)

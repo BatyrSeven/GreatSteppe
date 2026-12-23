@@ -8,6 +8,7 @@ const GLYPHS:=["gold","people","herd","horse","authority"]
 const ARMY:=3
 var values: Array[Label]=[]
 var changes: Array[Label]=[]
+var commands: Array[Label]=[]
 var cells: Array[Control]=[]
 var game: Node
 var sim: March
@@ -76,6 +77,7 @@ func heading(cell: Control,i: int) -> void:
 	if shortcut:
 		var command: Label=game.label(cell,"",left+label_width+gap,3,cell_width-left-label_width-gap-5,21,size_px,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 		command.text=shortcut
+		commands.append(command)
 
 func numbers(i: int) -> void:
 	var amount:=values[i]
@@ -128,6 +130,20 @@ func by_site(stock: Dictionary,unit: String) -> String:
 func refresh() -> Dictionary:
 	var r:=sim.realm
 	var counts:=[r.gold,r.total(r.population),r.total(r.livestock),sim.total(),r.authority]
+	# Keep only final totals when there is no next season. The same row
+	# becomes interactive again after loading or starting another campaign.
+	if not overview:
+		for command: Label in commands: command.visible=not r.defeated
+		for cell: Button in cells:
+			cell.disabled=r.defeated
+			cell.mouse_default_cursor_shape=Control.CURSOR_ARROW if r.defeated else Control.CURSOR_POINTING_HAND
+	if r.defeated:
+		for i in counts.size():
+			values[i].text=game.num(counts[i])
+			changes[i].text=""
+			cells[i].tooltip_text="Поход окончен"
+			numbers(i)
+		return {}
 	var plan:=sim.forecast()
 	var deltas:=[plan.gold_delta,plan.people_delta,plan.herd_delta,plan.troops_delta,plan.authority_delta]
 	for i in counts.size():

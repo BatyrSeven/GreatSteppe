@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type watch checked 4 issues 0
+watch (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 330
+Type wagon checked 4 issues 0
+wagon (1280, 720) labels [9, 11, 10] draws 250
+Type record checked 47 issues 0
+record (1280, 720) labels [6, 9, 11, 7, 8, 10, 2] draws 546
+Type envoys checked 45 issues 0
+envoys (1280, 720) labels [6, 9, 11, 7, 8, 10, 2] draws 385
+Observed and skipped seasons agree Лето 1465
+Type intercept checked 4 issues 0
+intercept (1280, 720) labels [6, 9, 11, 7, 10, 0, 2] draws 330
+Type defend checked 64 issues 0
+defend (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 604
+Type repel checked 54 issues 0
+repel (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 578
+Type threat checked 30 issues 0
+threat (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1] draws 510
+Type warning checked 45 issues 0
+warning (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1] draws 371
+Type last-camp checked 63 issues 0
+last-camp (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 583
+Type loss checked 60 issues 0
+loss (1280, 720) labels [6, 11, 7, 8, 10, 0, 1, 2] draws 565
+Raid defeated last Horde, stopped at Весна 1466
+Rivals captures complete, failed false

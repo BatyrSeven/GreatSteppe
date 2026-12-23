@@ -1605,6 +1605,18 @@ func winter_trial() -> void:
 		if not account_cell("HerdNet"+str(home.id),game.budget_window.signed_amount(home.herd-h.livestock[home.id])): return
 	key(KEY_F3)
 
+func ended_controls(stopped: bool) -> bool:
+	var hud: Control=game.resources
+	var controls: Array=[game.month_button,game.orders.end_turn,game.orders.diplomacy_button,game.orders.lands_button]
+	controls.append_array(hud.cells)
+	for item: Button in controls:
+		if not verify(item.disabled==stopped,"Action availability after defeat"): return false
+		if not verify((item.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND)!=stopped,"Cursor for "+item.text): return false
+		if not verify((item.tooltip_text=="Поход окончен")==stopped,"No pending orders in final tooltips"): return false
+	for hint_label: Label in hud.commands:
+		if not verify(hint_label.visible!=stopped,"Shortcut hints match availability"): return false
+	return true
+
 func last_family() -> void:
 	# Start from the same seed as the unattended wait-192 simulation. Do not
 	# edit a single holding, crisis, election result, or stored record.
@@ -1658,7 +1670,20 @@ func last_family() -> void:
 		print("Defeat ",m.date()," season ",m.season," residents ",m.realm.total(m.realm.population))
 		key(KEY_ESCAPE)
 		await process_frame
-		if attempt==0: await shot("last-map")
+		if not ended_controls(true): return
+		if attempt==0:
+			await shot("last-map")
+			if not on_panel(game.detail,"Итоги"): return
+			await process_frame
+			if not verify(game.orders.open_book and game.orders.chronicle.page==3 and game.orders.chronicle.accolade==0,"Revisit the defeat report"): return
+			key(KEY_ESCAPE)
+			if not on_panel(game.detail,"Загрузить"): return
+			await shot("last-read")
+			if not verify(menu.visible and not menu.front and menu.mode==menu.READ,"Open the archive from the stopped map"): return
+			key(KEY_ESCAPE)
+			key(KEY_ESCAPE)
+			await process_frame
+			if not verify(not menu.visible and game.detail.is_visible_in_tree(),"Return to the stopped map"): return
 		if not verify(not game.orders.open_book and game.month_button.disabled and game.orders.end_turn.disabled,"Show the map with time stopped"): return
 		key(KEY_T)
 		key(KEY_F5)
@@ -1687,6 +1712,7 @@ func last_family() -> void:
 		key(KEY_F9)
 		btn("Загрузить")
 		await process_frame
+		if not ended_controls(false): return
 		if not verify(m.season==128 and not m.realm.defeated and m.forecast()==plan and not game.orders.end_turn.disabled,"Reload at the decision"): return
 	var request: Button=game.hud.find_child("FoodAid",false,false)
 	if not verify(request!=null and request.visible,"Stock alert available after recovery"): return

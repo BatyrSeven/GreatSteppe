@@ -18,6 +18,8 @@ var sim: March
 var figures: Columns
 var top: Panel
 var end_turn: Button
+var diplomacy_button: Button
+var lands_button: Button
 var alert: Button
 var food_aid: Button
 var supply_site:=-1
@@ -63,7 +65,7 @@ func setup(root: Node, state: March, models: Columns) -> void:
 
 func layout(w: float,h: float) -> void:
 	top=game.panel(game.hud,w-513,18,401,68,Color("102526f5"),game.LINE,6)
-	game.button(top,"Дипломатия",6,9,164,50,game.diplomacy.open,"dip","flat","Обзор отношений между фракциями · F2")
+	diplomacy_button=game.button(top,"Дипломатия",6,9,164,50,game.diplomacy.open,"dip","flat","Обзор отношений между фракциями · F2")
 	game.button(top,"",174,9,43,50,book,"book","flat","Летопись · B")
 	game.mode_button=game.button(top,"Авто",221,9,80,50,game.cycle_layer,"","flat","Авто → Рельеф → Атлас   ·   M")
 	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
@@ -113,8 +115,15 @@ func conclusion() -> void:
 
 func refresh_text() -> void:
 	refresh_alert(game.resources.refresh())
-	if is_instance_valid(end_turn): end_turn.disabled=sim.realm.defeated
-	game.month_button.disabled=sim.realm.defeated
+	for control: Button in [end_turn,game.month_button,diplomacy_button,lands_button]:
+		if not is_instance_valid(control) or control.disabled==sim.realm.defeated: continue
+		control.disabled=sim.realm.defeated
+		control.mouse_default_cursor_shape=Control.CURSOR_ARROW if control.disabled else Control.CURSOR_POINTING_HAND
+		if control.disabled:
+			control.set_meta("order_hint",control.tooltip_text)
+			control.tooltip_text="Поход окончен"
+		else:
+			control.tooltip_text=control.get_meta("order_hint","")
 	game.month_button.text=sim.date()
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
@@ -169,6 +178,12 @@ func food_alert(q: Dictionary) -> void:
 	food_aid.show()
 
 func refresh_alert(q: Dictionary) -> void:
+	if sim.realm.defeated:
+		for badge: Button in [visitor,goal,alert,food_aid]: badge.hide()
+		supply_site=-1
+		contract=-1
+		market_lines=[]
+		return
 	var v:=sim.petitions.current
 	visitor.visible=not v.is_empty() and not sim.realm.defeated and not sim.encounter and not sim.court.pending
 	if visitor.visible:
