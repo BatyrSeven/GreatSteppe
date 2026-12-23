@@ -178,7 +178,7 @@ func _process(dt: float) -> void:
 		mat.set_shader_parameter("frost",frost)
 	field.land.set_shader_parameter("borders",1. if diplomacy.visible else (atlas if edges==0 else float(edges==1)))
 	field.land.set_shader_parameter("commerce",0. if diplomacy.visible else (atlas if route_mode==0 else float(route_mode==1)))
-	if old_atlas!=(atlas>.5): sync()
+	if old_atlas!=(atlas>.5): sync_camera()
 
 const MapText=preload("res://valley/captions.gd")
 var map_text:=MapText.new()
@@ -297,6 +297,8 @@ func layout() -> void:
 	sync()
 
 func mark(control: Button, active: bool) -> void:
+	if control.has_meta("lit") and control.get_meta("lit")==active: return
+	control.set_meta("lit",active)
 	control.add_theme_stylebox_override("normal",box(Color("24615a") if active else DEEP,GOLD if active else Color.TRANSPARENT,4))
 	control.add_theme_color_override("font_color",MILK if active else MUTED)
 
@@ -307,12 +309,16 @@ func route_visible() -> bool:
 	return route_mode==1 or (route_mode==0 and atlas>.5)
 
 func sync() -> void:
+	sync_camera()
+	orders.refresh_text()
+
+# No campaign rules change when a camera crosses the atlas fade.
+func sync_camera() -> void:
 	var level:=0 if view.zoom_goal<48 else (1 if view.zoom_goal<126 else (2 if view.zoom_goal<305 else 3))
 	for i in 4: mark(buttons[i],level==i)
 	mark(options[0],borders_visible())
 	mark(options[1],route_visible())
 	mark(options[2],map_text.show_names)
-	orders.refresh_text()
 	mode_button.text=["Авто","Рельеф","Атлас"][layer]
 
 func overview_center() -> Vector2:
@@ -331,7 +337,7 @@ func go(level: int) -> void:
 	elif level==0: view.goal=Vector2.ZERO
 	elif level==1: view.goal=Vector2(0,-15)
 	else: view.goal=Vector2.ZERO
-	sync()
+	sync_camera()
 
 func pastures_visible() -> bool:
 	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or march.Homes.Grazing.index(map_text.selected)>=0)
@@ -483,7 +489,7 @@ func north() -> void:
 func zoom_view(k: float) -> void:
 	follow=false
 	view.zoom(k,get_viewport().get_visible_rect().size*.5)
-	sync()
+	sync_camera()
 
 func option(i: int) -> void:
 	match i:
@@ -492,11 +498,11 @@ func option(i: int) -> void:
 			route_mode=2 if route_visible() else 1
 			orders.contract=-1
 		2: map_text.show_names=not map_text.show_names
-	sync()
+	sync_camera()
 
 func cycle_layer() -> void:
 	layer=(layer+1)%3
-	sync()
+	sync_camera()
 
 func toggle_season() -> void:
 	orders.next_season()
@@ -662,7 +668,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if preferences.data.invert_zoom: inward=not inward
 				var factor:=pow(.82,preferences.data.zoom/100.)
 				view.zoom(factor if inward else 1./factor,event.position)
-				sync()
+				sync_camera()
 
 func _input(event: InputEvent) -> void:
 	# Space is a bindable campaign command and also part of Godot's ui_accept.

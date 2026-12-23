@@ -834,7 +834,7 @@ msgstr ""
 msgid "+15 % к силе при штурме"
 msgstr ""
 
-#: valley/valley.gd:420
+#: valley/valley.gd:426
 msgid "+2 золота за сезон"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Ёмкость   %s\nНужно корма   %s\nК следующему сезону   %s"
 msgstr ""
 
-#: valley/options_window.gd:231 valley/orders.gd:73 valley/valley.gd:316
+#: valley/options_window.gd:231 valley/orders.gd:73 valley/valley.gd:322
 msgid "Авто"
 msgstr ""
 
@@ -1268,7 +1268,7 @@ msgstr ""
 msgid "Атака"
 msgstr ""
 
-#: valley/valley.gd:316
+#: valley/valley.gd:322
 msgid "Атлас"
 msgstr ""
 
@@ -3029,7 +3029,7 @@ msgstr ""
 msgid "До +%d золота"
 msgstr ""
 
-#: valley/valley.gd:420
+#: valley/valley.gd:426
 msgid "До 80 ед. продовольствия за сезон"
 msgstr ""
 
@@ -3559,7 +3559,7 @@ msgstr ""
 msgid "Загон"
 msgstr ""
 
-#: valley/session_menu.gd:389 valley/valley.gd:386
+#: valley/session_menu.gd:389 valley/valley.gd:392
 msgid "Загрузить"
 msgstr ""
 
@@ -4011,7 +4011,7 @@ msgstr ""
 msgid "Итог этого сезона останется в летописи."
 msgstr ""
 
-#: valley/treasury_panel.gd:50 valley/valley.gd:385
+#: valley/treasury_panel.gd:50 valley/valley.gd:391
 msgid "Итоги"
 msgstr ""
 
@@ -4214,7 +4214,7 @@ msgstr ""
 msgid "Казахское ханство"
 msgstr ""
 
-#: valley/valley.gd:417
+#: valley/valley.gd:423
 msgid "Казахское ханство   ·   Аккала"
 msgstr ""
 
@@ -5185,7 +5185,7 @@ msgstr ""
 msgid "Начать выборы"
 msgstr ""
 
-#: valley/valley.gd:387
+#: valley/valley.gd:393
 msgid "Начать заново"
 msgstr ""
 
@@ -5219,7 +5219,7 @@ msgstr ""
 msgid "Наём войск"
 msgstr ""
 
-#: valley/valley.gd:384
+#: valley/valley.gd:390
 msgid "Не осталось ни городов, ни семей."
 msgstr ""
 
@@ -5975,7 +5975,7 @@ msgid "Окно"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:537 valley/valley.gd:426
+#: valley/budget_window.gd:537 valley/valley.gd:432
 msgid "Округ   ·   "
 msgstr ""
 
@@ -6436,7 +6436,7 @@ msgid "Охрана   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/valley.gd:433
+#: valley/valley.gd:439
 msgid "Охрана   ·   №%d"
 msgstr ""
 
@@ -6556,7 +6556,7 @@ msgstr ""
 msgid "ПКМ по земле   ·   вести обоз"
 msgstr ""
 
-#: valley/valley.gd:433
+#: valley/valley.gd:439
 msgid "ПКМ по каравану выбранным войском"
 msgstr ""
 
@@ -7090,7 +7090,7 @@ msgstr ""
 msgid "Показать весь путь"
 msgstr ""
 
-#: valley/valley.gd:429
+#: valley/valley.gd:435
 msgid "Показать заново"
 msgstr ""
 
@@ -7106,7 +7106,7 @@ msgstr ""
 msgid "Показать на карте без приказа"
 msgstr ""
 
-#: valley/valley.gd:429
+#: valley/valley.gd:435
 msgid "Показать путь"
 msgstr ""
 
@@ -7435,7 +7435,7 @@ msgstr ""
 msgid "Поход на владение хана. "
 msgstr ""
 
-#: valley/orders.gd:127 valley/resources.gd:144 valley/valley.gd:383
+#: valley/orders.gd:127 valley/resources.gd:144 valley/valley.gd:389
 msgid "Поход окончен"
 msgstr ""
 
@@ -7590,7 +7590,7 @@ msgid "Предложить мир"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/valley.gd:436
+#: valley/valley.gd:442
 msgid "Предпросмотр без смены сезона · Пробел"
 msgstr ""
 
@@ -7740,7 +7740,7 @@ msgstr ""
 msgid "Принять присягу"
 msgstr ""
 
-#: valley/valley.gd:429
+#: valley/valley.gd:435
 msgid "Приостановить"
 msgstr ""
 
@@ -7846,7 +7846,7 @@ msgstr ""
 msgid "Проводка   "
 msgstr ""
 
-#: valley/valley.gd:421
+#: valley/valley.gd:427
 msgid "Проводка от моста до ворот   ·   +5"
 msgstr ""
 
@@ -7917,7 +7917,7 @@ msgstr ""
 msgid "Продукты из деревни"
 msgstr ""
 
-#: valley/valley.gd:419
+#: valley/valley.gd:425
 msgid "Производство приостановлено"
 msgstr ""
 
@@ -8100,7 +8100,7 @@ msgid "Путь открыт"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/valley.gd:431
+#: valley/valley.gd:437
 msgid "Путь открыт   ·   Ханству +%d"
 msgstr ""
 
@@ -8251,7 +8251,7 @@ msgstr ""
 msgid "Река · выберите мост или брод"
 msgstr ""
 
-#: valley/valley.gd:316
+#: valley/valley.gd:322
 msgid "Рельеф"
 msgstr ""
 
@@ -8628,7 +8628,7 @@ msgid "Сводка"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/valley.gd:435
+#: valley/valley.gd:441
 msgid "Сводка по рейсу   ·   F3"
 msgstr ""
 

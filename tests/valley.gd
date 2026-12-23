@@ -1505,11 +1505,20 @@ func test() -> void:
 	expect(await economy_ui(),"Economy controls and warnings ran to completion")
 	expect(trade_ui(),"Shipment UI completed")
 	expect(management_ui(),"Management checks ran to completion")
+	# A camera transition must not reconstruct the treasury buttons or
+	# request a new projection during the middle of an animation.
+	var purse: Button=demo.resources.cells[0]
+	var tooltip:=purse.tooltip_text
+	purse.tooltip_text="zoom probe"
 	for i in 4:
 		click(demo.buttons[i].get_global_rect().get_center())
 		settle()
 		expect(absf(cam.size-cam.HEIGHTS[i])<.03,"Toolbar does not set height %d"%i)
 		expect(demo.atlas==(1.0 if i>=2 else 0.0),"Automatic atlas")
+		expect(purse.tooltip_text=="zoom probe","Camera preset triggered a budget calculation")
+		expect(demo.options[0].get_meta("lit")==demo.borders_visible(),"Border switch reflects atlas transition")
+		expect(demo.options[1].get_meta("lit")==demo.route_visible(),"Road switch reflects atlas transition")
+	purse.tooltip_text=tooltip
 	key(KEY_HOME)
 	settle()
 	# At a rotated bearing, the point under the mouse stays stationary while zooming.
@@ -1520,9 +1529,13 @@ func test() -> void:
 	expect(cam.bearing<-.4 and cam.tilt<44,"Orbit input")
 	var cursor:=center+Vector2(160,90)
 	var spot: Vector3=cam.at(cursor)
+	purse.tooltip_text="wheel probe"
 	mouse(cursor,MOUSE_BUTTON_WHEEL_UP,true)
 	mouse(cursor,MOUSE_BUTTON_WHEEL_UP,false)
 	settle()
+	expect(purse.tooltip_text=="wheel probe","A wheel event must leave the current projection alone")
+	demo.sync()
+	expect(purse.tooltip_text==tooltip,"Explicit refresh restores the original projection")
 	expect(cam.size<70 and cam.unproject_position(spot).distance_to(cursor)<1.,"Zoom lost target")
 	var initial: Vector2=cam.focus
 	mouse(center,MOUSE_BUTTON_LEFT,true)
