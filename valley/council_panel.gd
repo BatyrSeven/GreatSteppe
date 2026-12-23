@@ -2,6 +2,7 @@ extends RefCounted
 ## A live tax comparison. No previews are written to campaign history.
 const March=preload("res://valley/march.gd")
 const C=March.Councils
+const Faces=preload("res://valley/portraits.gd")
 const Crests=preload("res://valley/insignia.gd")
 const Scenes=preload("res://valley/paintings.gd")
 const END=HORIZONTAL_ALIGNMENT_RIGHT
@@ -11,6 +12,7 @@ var game: Node
 var sim: March
 var active:=-1
 var list: Array[int]=[]
+var officers:=false
 
 func setup(menu: Control) -> void:
 	host=menu
@@ -18,6 +20,7 @@ func setup(menu: Control) -> void:
 	sim=host.sim
 
 func start(id: int) -> void:
+	officers=false
 	list=C.owned(sim.realm)
 	var risk:=C.danger(sim)
 	if id not in list: id=risk if risk>=0 else list[0]
@@ -25,6 +28,7 @@ func start(id: int) -> void:
 
 func choose(id: int) -> void:
 	active=id
+	if active in sim.realm.lands.holds: officers=false
 	host.report=sim.forecast()
 	host.layout()
 
@@ -45,6 +49,61 @@ func select(law: int) -> void:
 	game.show_detail()
 	choose(active)
 
+func switch_page() -> void:
+	if active<0 or active in sim.realm.lands.holds: return
+	officers=not officers
+	host.layout()
+
+func appoint(hero: int) -> void:
+	if not officers or not C.commission(sim,active,hero): return
+	game.sounds.play("accord" if hero>=0 else "tap")
+	game.sync()
+	game.show_detail()
+	choose(active)
+
+func officers_panel(panel: Panel,info: Dictionary) -> void:
+	var box: Panel=game.panel(panel,347,104,717,519,game.DARK,game.DIM,6)
+	game.art(box,Crests.plates[Crests.landmark(active)],13,9,64,64)
+	game.label(box,March.Occupation.title(active),86,4,306,38,25,game.MILK,game.bold)
+	game.label(box,"Гарнизон   ·   "+game.num(info.guard),87,40,308,27,16,game.MUTED)
+	game.label(box,"Поддержка к концу сезона",410,5,285,29,16,game.TEXT,game.strong,END)
+	var score: Label=game.label(box,"%d   →   %d / 100"%[info.before,info.after],408,33,287,37,21,game.GOLD,game.bold,END)
+	score.name="Support"
+	game.stripe(box,15,79,687,1,game.DIM)
+	var incumbent: int=sim.leaders.posts.get(active,-1)
+	var choice: Button
+	for hero in range(-1,sim.leaders.people.size()):
+		var local:=hero==-1
+		var person: Dictionary=sim.local_chief(active) if local else sim.leaders.people[hero]
+		var current: bool=incumbent==hero
+		var why: String="" if current else C.commission_error(sim,active,hero)
+		var title: String="Местный совет" if local else person.name+"   ·   "+March.Commanders.RANK[person.level]
+		var detail: String="Командир совета   ·   "+person.name if local else March.Commanders.bonus(person,false)
+		var order: String="Вернуть совет" if local else "Назначить"
+		var gain: String="Без прибавки" if local else "+%d к поддержке"%C.support(person)
+		if current: order="Управляет"
+		elif why:
+			var town:=sim.leaders.post_of(hero)
+			order="Наместник · "+March.Occupation.title(town) if town>=0 else why
+		var hint: String=title+"   ·   "+order
+		if not current and not why:
+			hint+="\nРешение действует сразу. Казна не изменится."
+			if incumbent>=0: hint+="\n"+sim.chief_at(active).name+" вернётся в резерв."
+		var b: Button=game.button(box,"",10,92+(hero+1)*92,697,84,appoint.bind(hero),"","active" if current else "flat",hint,not why.is_empty())
+		b.name="LocalCouncil" if local else "Governor"+str(hero)
+		Faces.show(game,b,person,10,9,66)
+		var ink: Color=game.MUTED if why else game.MILK
+		game.label(b,title,90,8,290,36,21,ink,game.bold)
+		game.label(b,detail,90,43,322,30,16,game.MUTED if why else game.TEXT)
+		game.label(b,gain,424,8,251,33,17,game.MUTED if why or local else game.GREEN,game.strong,END)
+		var state: Label=game.label(b,order,391,42,284,31,16,game.MUTED if why else game.GOLD,game.strong,END)
+		state.name="Post"
+		if current:
+			game.icon(b,"flag",365,15,23)
+			choice=b
+	game.label(box,"Наместник возглавит гарнизон и получит ещё %d голоса на выборах хана."%C.VOTES,17,470,684,34,17,game.TEXT,game.strong,MID)
+	choice.grab_focus()
+
 func city_list(panel: Panel,risk: int) -> void:
 	var box: Panel=game.panel(panel,24,104,307,519,game.DARK,game.DIM,6)
 	game.art(box,Scenes.STORIES[Scenes.CITY],2,2,303,130)
@@ -59,11 +118,14 @@ func city_list(panel: Panel,risk: int) -> void:
 		var title:=str(trust)
 		if locked: title="Занят"
 		elif risk==id: title="!   "+title
-		var hint:=C.warning(id) if id==risk else "Посмотреть городские сборы"
+		var hint:=C.warning(id) if id==risk else ("Выбрать наместника" if officers else "Посмотреть городские сборы")
 		var b: Button=game.button(box,"",10,181+i*55,287,49,choose.bind(id),"","active" if id==active else "flat",name+"   ·   "+hint)
 		b.name="Town"+str(id)
 		game.art(b,Crests.plates[Crests.landmark(id)],8,5,39,39)
-		game.label(b,name,55,3,148,43,18,game.MILK,game.strong)
+		if id in sim.leaders.posts:
+			game.label(b,name,55,1,148,25,17,game.MILK,game.strong)
+			game.label(b,sim.chief_at(id).name,55,23,149,22,15,game.GOLD)
+		else: game.label(b,name,55,3,148,43,18,game.MILK,game.strong)
 		game.label(b,title,199,3,73,43,18,game.RED if locked or trust<C.BREAK else game.GOLD,game.strong,END)
 	if list.size()<=3:
 		var totals:=[0,0,0]
@@ -163,6 +225,9 @@ func advice(panel: Panel,risk: int,info: Dictionary,law: int) -> void:
 		title=March.Occupation.title(risk)+" может выйти из ханства этой зимой"
 		message="Дайте городу послабление или оставьте в гарнизоне хотя бы 100 бойцов до конца сезона."
 		shade=game.RED
+	elif officers:
+		title="Полководец может возглавить один город или одно войско"
+		message="Выбор и отзыв бесплатны. После боя новое назначение возможно со следующего сезона."
 	elif law==C.RELIEF:
 		title="Послабление защищает от отделения"
 		message="Послабление действует до отмены. Вы можете вернуть обычную подать до конца сезона."
@@ -186,14 +251,19 @@ func layout() -> void:
 	var law:=C.rate(sim.realm,active)
 	var item:=C.outlook(sim,host.report,active,law)
 	game.art(panel,game.BADGE,24,15,58,58)
-	game.label(panel,sim.date().to_upper()+"   /   ПРОГНОЗ НА КОНЕЦ СЕЗОНА",99,11,660,24,14,game.GOLD,game.strong)
-	game.label(panel,"Городские советы",97,32,659,43,29,game.MILK,game.bold)
+	game.label(panel,sim.date().to_upper()+"   /   ПРОГНОЗ НА КОНЕЦ СЕЗОНА",99,11,490,24,14,game.GOLD,game.strong)
+	game.label(panel,"Городские советы",97,32,494,43,29,game.MILK,game.bold)
+	var hint: String="Сначала освободите город" if item.held else ("Сравнить налоги и доходы" if officers else "Выбрать полководца для управления городом")
+	var toggle: Button=game.button(panel,"К налогам" if officers else "Наместник",609,22,207,44,switch_page,"book" if officers else "authority","active" if officers else "flat",hint,item.held)
+	toggle.name="Officers"
 	var back: Button=game.button(panel,"Хозяйство",829,22,177,44,host.select_tab.bind(false),"gold","flat","Вернуться к доходам и расходам")
 	back.name="BackToForecast"
 	game.button(panel,"",1020,22,44,44,host.close,"close","flat","К карте   ·   Esc или F3")
 	game.ornament(panel,24,88,1040)
 	city_list(panel,risk)
-	status(panel,item)
-	laws(panel,law,item)
+	if officers: officers_panel(panel,item)
+	else:
+		status(panel,item)
+		laws(panel,law,item)
 	game.ornament(panel,24,638,1040)
 	advice(panel,risk,item,law)

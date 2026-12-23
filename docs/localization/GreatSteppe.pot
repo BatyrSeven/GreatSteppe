@@ -38,7 +38,7 @@ msgid "\nБозтау   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:135
+#: valley/council_panel.gd:197
 msgid "\nВ казне к концу сезона   "
 msgstr ""
 
@@ -90,7 +90,7 @@ msgid "\nНе хватает золота   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:136
+#: valley/council_panel.gd:198
 msgid "\nНе хватает на жалованье   "
 msgstr ""
 
@@ -144,6 +144,11 @@ msgstr ""
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/diplomacy.gd:130
 msgid "\nРасчёт по действующим правам и нынешнему поголовью."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/council_panel.gd:90
+msgid "\nРешение действует сразу. Казна не изменится."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -230,7 +235,7 @@ msgid "   +%d опыта"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:189
+#: valley/council_panel.gd:254
 msgid "   /   ПРОГНОЗ НА КОНЕЦ СЕЗОНА"
 msgstr ""
 
@@ -518,6 +523,11 @@ msgid " вернётся в резерв с накопленным опытом.
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
+#: valley/council_panel.gd:91
+msgid " вернётся в резерв."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
 #: valley/captions.gd:227
 msgid " включ."
 msgstr ""
@@ -575,7 +585,7 @@ msgid " изменил решение совета. Новый выбор — "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:163
+#: valley/council_panel.gd:225
 msgid " может выйти из ханства этой зимой"
 msgstr ""
 
@@ -826,6 +836,11 @@ msgstr ""
 msgid "+%d из %d"
 msgstr ""
 
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/council_panel.gd:83
+msgid "+%d к поддержке"
+msgstr ""
+
 #: valley/commanders.gd:10
 msgid "+10 % к силе конницы"
 msgstr ""
@@ -1072,7 +1087,7 @@ msgstr ""
 msgid "Автоматический выход в конце сезона"
 msgstr ""
 
-#: valley/council_panel.gd:96 valley/petitions.gd:15 valley/resources.gd:6
+#: valley/council_panel.gd:158 valley/petitions.gd:15 valley/resources.gd:6
 msgid "Авторитет"
 msgstr ""
 
@@ -1101,7 +1116,7 @@ msgstr ""
 msgid "Авторитет %d (%+d)"
 msgstr ""
 
-#: valley/council_panel.gd:156
+#: valley/council_panel.gd:218
 msgid "Авторитет ниже 30, поддержка ниже 25 и гарнизон меньше 100. Последний свободный центр защищён."
 msgstr ""
 
@@ -1315,6 +1330,10 @@ msgstr ""
 
 #: valley/land_window.gd:378
 msgid "Без помощи совет города объявит независимость."
+msgstr ""
+
+#: valley/council_panel.gd:83
+msgid "Без прибавки"
 msgstr ""
 
 #: valley/treasury_panel.gd:101
@@ -1531,6 +1550,11 @@ msgid "В F2 предложите Аккале торговлю. Пока ста
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
+#: valley/handbook.gd:41
+msgid "В F3 откройте «Города» или нажмите «Совет» в городе. Нажмите «Наместник» и выберите командира гарнизона. Он даст от 3 до 5 поддержки за сезон и получит два голоса на выборах. Для отзыва выберите местный совет."
+msgstr ""
+
+#. Preserve key names. Current bindings are substituted at run time.
 #: valley/handbook.gd:19
 msgid "В F3 сопоставьте потери на выпасе с расходом на еду и содержание войска. На ярмарке можно купить 500 голов за 12 золота и задать резерв. Поставка идёт только в выбранное хозяйство."
 msgstr ""
@@ -1614,11 +1638,6 @@ msgstr ""
 
 #: valley/treaties.gd:68
 msgid "В казне Аккалы меньше 24 золота"
-msgstr ""
-
-#. Preserve key names. Current bindings are substituted at run time.
-#: valley/handbook.gd:41
-msgid "В карточке своего города нажмите «Совет». Число на кнопке показывает поддержку жителей. Все города можно сравнить в F3. Рядом с каждым решением видны налог, поддержка и остаток в общей казне к концу сезона."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -1753,7 +1772,7 @@ msgstr ""
 msgid "В этом сезоне   −%d золота"
 msgstr ""
 
-#: valley/council_panel.gd:115
+#: valley/council_panel.gd:177
 msgid "В этом сезоне поддержка не изменится."
 msgstr ""
 
@@ -1854,6 +1873,10 @@ msgstr ""
 msgid "Вернуть охрану"
 msgstr ""
 
+#: valley/council_panel.gd:82
+msgid "Вернуть совет"
+msgstr ""
+
 #: valley/union_panel.gd:9
 msgid "Вернуть управление"
 msgstr ""
@@ -1871,7 +1894,7 @@ msgstr ""
 msgid "Вернуться к выборам"
 msgstr ""
 
-#: valley/council_panel.gd:191
+#: valley/council_panel.gd:259
 msgid "Вернуться к доходам и расходам"
 msgstr ""
 
@@ -1947,7 +1970,7 @@ msgstr ""
 msgid "Владение"
 msgstr ""
 
-#: valley/council_panel.gd:52
+#: valley/council_panel.gd:111
 msgid "Владения"
 msgstr ""
 
@@ -1991,7 +2014,7 @@ msgstr ""
 msgid "Военный сбор"
 msgstr ""
 
-#: valley/council_panel.gd:171
+#: valley/council_panel.gd:236
 msgid "Военный сбор на один сезон"
 msgstr ""
 
@@ -2329,6 +2352,10 @@ msgstr ""
 msgid "Выберите ханскую ставку. Люди, стада, охрана и все постройки останутся с обозом. Полевые войска идут своим путём. Сверните ставку до найма и строительства, иначе придётся ждать следующего сезона."
 msgstr ""
 
+#: valley/council_panel.gd:230
+msgid "Выбор и отзыв бесплатны. После боя новое назначение возможно со следующего сезона."
+msgstr ""
+
 #: valley/court_window.gd:170
 msgid "Выбор хана"
 msgstr ""
@@ -2359,12 +2386,20 @@ msgstr ""
 msgid "Выбрать войско"
 msgstr ""
 
-#: valley/council_panel.gd:181
+#: valley/council_panel.gd:246
 msgid "Выбрать город на карте"
 msgstr ""
 
 #: valley/roster.gd:41
 msgid "Выбрать для отдельного приказа ПКМ"
+msgstr ""
+
+#: valley/council_panel.gd:121
+msgid "Выбрать наместника"
+msgstr ""
+
+#: valley/council_panel.gd:256
+msgid "Выбрать полководца для управления городом"
 msgstr ""
 
 #: valley/legacy_panel.gd:54
@@ -2523,7 +2558,7 @@ msgstr ""
 msgid "ГОРОДСКОЙ ОКРУГ"
 msgstr ""
 
-#: valley/center_card.gd:251 valley/city_councils.gd:101 valley/council_panel.gd:96 valley/land_window.gd:257
+#: valley/center_card.gd:251 valley/city_councils.gd:101 valley/council_panel.gd:158 valley/land_window.gd:257
 msgid "Гарнизон"
 msgstr ""
 
@@ -2533,7 +2568,7 @@ msgid "Гарнизон "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/resources.gd:179
+#: valley/council_panel.gd:68 valley/resources.gd:179
 msgid "Гарнизон   ·   "
 msgstr ""
 
@@ -2635,7 +2670,7 @@ msgstr ""
 msgid "Город занят   ·   "
 msgstr ""
 
-#: valley/council_panel.gd:159
+#: valley/council_panel.gd:221
 msgid "Город занят войском противника"
 msgstr ""
 
@@ -2676,7 +2711,7 @@ msgstr ""
 msgid "Город сохраняет местную власть."
 msgstr ""
 
-#: valley/council_panel.gd:177
+#: valley/council_panel.gd:242
 msgid "Город удерживает гарнизон"
 msgstr ""
 
@@ -2705,7 +2740,7 @@ msgstr ""
 msgid "Городские рынки"
 msgstr ""
 
-#: valley/council_panel.gd:190
+#: valley/council_panel.gd:255
 msgid "Городские советы"
 msgstr ""
 
@@ -2764,7 +2799,7 @@ msgstr ""
 msgid "Давление после войны повышает риск восстания."
 msgstr ""
 
-#: valley/council_panel.gd:164
+#: valley/council_panel.gd:226
 msgid "Дайте городу послабление или оставьте в гарнизоне хотя бы 100 бойцов до конца сезона."
 msgstr ""
 
@@ -3672,7 +3707,7 @@ msgstr ""
 msgid "Заново"
 msgstr ""
 
-#: valley/council_panel.gd:60
+#: valley/council_panel.gd:119
 msgid "Занят"
 msgstr ""
 
@@ -3911,7 +3946,7 @@ msgstr ""
 msgid "Зимовка уже принадлежит ханству"
 msgstr ""
 
-#: valley/council_panel.gd:178
+#: valley/council_panel.gd:243
 msgid "Зимой при низком авторитете оставьте в гарнизоне не менее 100 бойцов или снизьте налог."
 msgstr ""
 
@@ -4057,7 +4092,7 @@ msgstr ""
 msgid "К воротам"
 msgstr ""
 
-#: valley/council_panel.gd:181
+#: valley/council_panel.gd:246
 msgid "К городу"
 msgstr ""
 
@@ -4096,7 +4131,7 @@ msgid "К карте   ·   Esc"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/budget_window.gd:187 valley/council_panel.gd:193
+#: valley/budget_window.gd:187 valley/council_panel.gd:261
 msgid "К карте   ·   Esc или F3"
 msgstr ""
 
@@ -4121,6 +4156,10 @@ msgstr ""
 
 #: valley/orders.gd:629
 msgid "К кочевью"
+msgstr ""
+
+#: valley/council_panel.gd:257
+msgid "К налогам"
 msgstr ""
 
 #: valley/captions.gd:205
@@ -4235,7 +4274,7 @@ msgstr ""
 msgid "Казахское ханство   ·   Аккала"
 msgstr ""
 
-#: valley/council_panel.gd:122 valley/legacy_panel.gd:136 valley/petitions.gd:15 valley/resources.gd:6
+#: valley/council_panel.gd:184 valley/legacy_panel.gd:136 valley/petitions.gd:15 valley/resources.gd:6
 msgid "Казна"
 msgstr ""
 
@@ -4466,6 +4505,11 @@ msgstr ""
 
 #: valley/regions.json:districts.2.trait
 msgid "Колодцы"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/council_panel.gd:81
+msgid "Командир совета   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -4836,6 +4880,10 @@ msgstr ""
 msgid "Местный договор"
 msgstr ""
 
+#: valley/council_panel.gd:80
+msgid "Местный совет"
+msgstr ""
+
 #: valley/field_guide.gd:147
 msgid "Место для юрт"
 msgstr ""
@@ -5086,7 +5134,7 @@ msgstr ""
 msgid "Назначение уже действует"
 msgstr ""
 
-#: valley/command_window.gd:81
+#: valley/command_window.gd:81 valley/council_panel.gd:82
 msgid "Назначить"
 msgstr ""
 
@@ -5119,11 +5167,11 @@ msgstr ""
 msgid "Наклон средней кнопкой"
 msgstr ""
 
-#: valley/council_panel.gd:122
+#: valley/council_panel.gd:184
 msgid "Налог"
 msgstr ""
 
-#: valley/council_panel.gd:78
+#: valley/council_panel.gd:140
 msgid "Налоги"
 msgstr ""
 
@@ -5147,7 +5195,7 @@ msgstr ""
 msgid "Налоги с провинций"
 msgstr ""
 
-#: valley/city_councils.gd:100
+#: valley/city_councils.gd:100 valley/council_panel.gd:257
 msgid "Наместник"
 msgstr ""
 
@@ -5162,8 +5210,13 @@ msgid "Наместник   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/command_window.gd:97 valley/court.gd:69
+#: valley/command_window.gd:97 valley/council_panel.gd:87 valley/court.gd:69
 msgid "Наместник · "
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/council_panel.gd:104
+msgid "Наместник возглавит гарнизон и получит ещё %d голоса на выборах хана."
 msgstr ""
 
 #: valley/center_card.gd:132
@@ -6128,7 +6181,7 @@ msgstr ""
 msgid "Орда утрачена"
 msgstr ""
 
-#: valley/council_panel.gd:160
+#: valley/council_panel.gd:222
 msgid "Освободите ворота или заключите мир, чтобы совет возобновил работу."
 msgstr ""
 
@@ -7031,11 +7084,11 @@ msgstr ""
 msgid "Поддерживает   ·   "
 msgstr ""
 
-#: valley/council_panel.gd:122 valley/council_panel.gd:53
+#: valley/council_panel.gd:112 valley/council_panel.gd:184
 msgid "Поддержка"
 msgstr ""
 
-#: valley/council_panel.gd:102
+#: valley/council_panel.gd:164
 msgid "Поддержка жителей"
 msgstr ""
 
@@ -7044,11 +7097,15 @@ msgstr ""
 msgid "Поддержка жителей   %d / 100\n"
 msgstr ""
 
+#: valley/council_panel.gd:69
+msgid "Поддержка к концу сезона"
+msgstr ""
+
 #: valley/court_window.gd:140
 msgid "Поддержка меняется после боёв, назначений, свадеб и вступления родов."
 msgstr ""
 
-#: valley/council_panel.gd:172
+#: valley/council_panel.gd:237
 msgid "Поддержка снизится на 14 из-за сбора. В следующем сезоне вернётся обычная подать."
 msgstr ""
 
@@ -7165,6 +7222,10 @@ msgstr ""
 msgid "Полководец   "
 msgstr ""
 
+#: valley/council_panel.gd:229
+msgid "Полководец может возглавить один город или одно войско"
+msgstr ""
+
 #: valley/court.gd:120
 msgid "Полководец не может участвовать"
 msgstr ""
@@ -7190,11 +7251,11 @@ msgstr ""
 msgid "Полный экран"
 msgstr ""
 
-#: valley/council_panel.gd:129
+#: valley/council_panel.gd:191
 msgid "Половина налога, совет не уйдёт"
 msgstr ""
 
-#: valley/council_panel.gd:129
+#: valley/council_panel.gd:191
 msgid "Полуторный налог на один сезон"
 msgstr ""
 
@@ -7251,7 +7312,7 @@ msgid "Поражение. "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:100
+#: valley/council_panel.gd:162
 msgid "Порог   "
 msgstr ""
 
@@ -7267,11 +7328,11 @@ msgstr ""
 msgid "Послабление вдвое уменьшает налог до отмены и даёт +10 поддержки за сезон. При поддержке от 45 можно разово собрать в полтора раза больше золота. Поддержка снизится на 14. Решение можно менять до расчёта."
 msgstr ""
 
-#: valley/council_panel.gd:168
+#: valley/council_panel.gd:233
 msgid "Послабление действует до отмены. Вы можете вернуть обычную подать до конца сезона."
 msgstr ""
 
-#: valley/council_panel.gd:167
+#: valley/council_panel.gd:232
 msgid "Послабление защищает от отделения"
 msgstr ""
 
@@ -7316,7 +7377,7 @@ msgstr ""
 msgid "Последние события похода"
 msgstr ""
 
-#: valley/council_panel.gd:174
+#: valley/council_panel.gd:239
 msgid "Последний свободный город не отделится"
 msgstr ""
 
@@ -7359,7 +7420,7 @@ msgstr ""
 msgid "Послы уже в пути"
 msgstr ""
 
-#: valley/council_panel.gd:62
+#: valley/council_panel.gd:121
 msgid "Посмотреть городские сборы"
 msgstr ""
 
@@ -7677,7 +7738,7 @@ msgstr ""
 msgid "При желании сохранитесь (F5). Нажмите Q, выберите конницу и откройте «Полководцы». Айбар усиливает всадников. По умолчанию войско ведёт старший отряда. Через F2 можно объявить войну Аккале."
 msgstr ""
 
-#: valley/council_panel.gd:115
+#: valley/council_panel.gd:177
 msgid "При оккупации совет не заседает."
 msgstr ""
 
@@ -8301,7 +8362,7 @@ msgstr ""
 msgid "Ремесленная деревня"
 msgstr ""
 
-#: valley/budget_window.gd:432 valley/council_panel.gd:78 valley/treasury_panel.gd:154 valley/treasury_panel.gd:8
+#: valley/budget_window.gd:432 valley/council_panel.gd:140 valley/treasury_panel.gd:154 valley/treasury_panel.gd:8
 msgid "Ремесло"
 msgstr ""
 
@@ -8309,7 +8370,7 @@ msgstr ""
 msgid "Решение записано в летописи."
 msgstr ""
 
-#: valley/council_panel.gd:120
+#: valley/council_panel.gd:182
 msgid "Решение на сезон"
 msgstr ""
 
@@ -8449,7 +8510,7 @@ msgstr ""
 msgid "Ручная сделка проходит до выпаса и отменяет закупку в конце сезона."
 msgstr ""
 
-#: valley/council_panel.gd:78
+#: valley/council_panel.gd:140
 msgid "Рынки"
 msgstr ""
 
@@ -8596,7 +8657,7 @@ msgstr ""
 msgid "Сбор %d золота   ·   "
 msgstr ""
 
-#: valley/council_panel.gd:129
+#: valley/council_panel.gd:191
 msgid "Сбор по числу жителей и уровню"
 msgstr ""
 
@@ -9026,7 +9087,7 @@ msgstr ""
 msgid "Сначала нужна присяга"
 msgstr ""
 
-#: valley/city_councils.gd:43 valley/frontier.gd:141 valley/households.gd:110
+#: valley/city_councils.gd:43 valley/council_panel.gd:256 valley/frontier.gd:141 valley/households.gd:110
 msgid "Сначала освободите город"
 msgstr ""
 
@@ -9075,7 +9136,7 @@ msgstr ""
 msgid "Снять отметку"
 msgstr ""
 
-#: valley/council_panel.gd:76
+#: valley/council_panel.gd:138
 msgid "Со всех городов"
 msgstr ""
 
@@ -9132,7 +9193,7 @@ msgstr ""
 msgid "Совет земель   ·   F6"
 msgstr ""
 
-#: valley/council_panel.gd:175
+#: valley/council_panel.gd:240
 msgid "Совет не выйдет из ханства. При потере города в войне поход может завершиться."
 msgstr ""
 
@@ -9396,6 +9457,10 @@ msgstr ""
 
 #: valley/budget_window.gd:475
 msgid "Сравнить все стоянки прямо сейчас"
+msgstr ""
+
+#: valley/council_panel.gd:256
+msgid "Сравнить налоги и доходы"
 msgstr ""
 
 #: valley/budget_window.gd:261
@@ -10072,13 +10137,17 @@ msgstr ""
 msgid "Управление   ·   F1"
 msgstr ""
 
+#: valley/council_panel.gd:84
+msgid "Управляет"
+msgstr ""
+
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/command_window.gd:119
 msgid "Уровень  "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/council_panel.gd:90
+#: valley/council_panel.gd:152
 msgid "Уровень %d   ·   Жители   %s"
 msgstr ""
 
@@ -10125,7 +10194,7 @@ msgstr ""
 msgid "Условия мира   ·   F6"
 msgstr ""
 
-#: valley/council_panel.gd:155
+#: valley/council_panel.gd:217
 msgid "Условия отделения зимой"
 msgstr ""
 
@@ -10274,7 +10343,7 @@ msgstr ""
 msgid "Ходы соседей"
 msgstr ""
 
-#: valley/budget_window.gd:174 valley/council_panel.gd:191 valley/handbook.gd:135 valley/preferences.gd:42 valley/range_panel.gd:117
+#: valley/budget_window.gd:174 valley/council_panel.gd:259 valley/handbook.gd:135 valley/preferences.gd:42 valley/range_panel.gd:117
 msgid "Хозяйство"
 msgstr ""
 

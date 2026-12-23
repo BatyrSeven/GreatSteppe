@@ -1827,6 +1827,64 @@ func last_family() -> void:
 	file.close()
 	print("Recorded ",path.events.size()," reaching last family, ",path.recovery.size()," recovery steps")
 
+func appointments() -> bool:
+	var m: RefCounted=game.march
+	var fiscal: Control=game.budget_window
+	var councils: RefCounted=fiscal.towns
+	book_setup()
+	if not account_click("CityCouncils") or not account_click("Officers"): return false
+	var previous: Dictionary=menu.saves.State.capture(m)
+	if not verify(councils.officers and fiscal.panel.find_child("LocalCouncil",true,false).has_focus(),"Start with the local council"): return false
+	for i in 3:
+		var candidate: Button=fiscal.panel.find_child("Governor"+str(i),true,false)
+		if not verify(not candidate.disabled,"Free candidate "+str(i)): return false
+	if not account_click("Governor2"): return false
+	await shot("governor")
+	var leader: Button=fiscal.panel.find_child("Governor2",true,false)
+	if not verify(m.leaders.posts=={6:2} and leader.has_focus() and leader.get_node("Post").text=="Управляет","Ermek receives a single city"): return false
+	if not verify(fiscal.panel.find_child("Support",true,false).text=="65   →   72 / 100","Governor projection"): return false
+	if not verify(m.realm.gold==previous.centres.gold and m.logbook.size()==previous.chronicle.size()+1,"Instant appointment, no fee"): return false
+	if not account_click("Officers"): return false
+	if not verify(fiscal.panel.find_child("Law1",true,false).get_node("Loyalty").text=="72","Tax comparison includes appointment"): return false
+	await shot("town-command")
+	key(KEY_ESCAPE)
+	key(KEY_F5)
+	await process_frame
+	var state: Dictionary=menu.saves.find(0)
+	if not verify(state.has("state") and state.state.leaders.posts=={6:2} and state.version==16,"Save office to disk"): return false
+	key(KEY_F2)
+	game.diplomacy.choose(game.diplomacy.CITY)
+	await shot("town-embassy")
+	if not verify(has_copy(game.diplomacy.panel,"Наместник   ·   Ермек"),"Embassy shows current governor"): return false
+	key(KEY_ESCAPE)
+	await process_frame
+	game.orders.choose(1)
+	await RenderingServer.frame_post_draw
+	if not on_panel(game.detail,"Полководцы"): return false
+	var card: Button=game.command_window.panel.find_child("Leader2",true,false)
+	click(card.get_global_rect().get_center())
+	await shot("governor-duty")
+	if not verify(has_copy(game.command_window.panel,"Наместник · Аккала") and not m.appoint(2),"Governor unavailable in field"): return false
+	card=game.command_window.panel.find_child("Leader0",true,false)
+	click(card.get_global_rect().get_center())
+	if not on_panel(game.command_window.panel,"Назначить"): return false
+	if not verify(m.forces[1].leader==0,"Appoint Aibar in the field"): return false
+	key(KEY_F3)
+	if not account_click("CityCouncils") or not account_click("Officers"): return false
+	if not verify(fiscal.panel.find_child("Governor0",true,false).disabled,"In the field"): return false
+	if not account_click("Governor1") or not account_click("LocalCouncil"): return false
+	if not verify(m.leaders.posts.is_empty() and m.chief_at(6).name==m.accords.governor,"Council reinstated"): return false
+	key(KEY_ESCAPE)
+	key(KEY_F9)
+	btn("Загрузить")
+	await process_frame
+	if not verify(m.leaders.posts=={6:2} and m.forces[1].leader==-1 and m.post_force(6).leader==2,"Restore active office"): return false
+	key(KEY_F3)
+	if not account_click("CityCouncils") or not account_click("Officers"): return false
+	if not verify(fiscal.panel.find_child("Governor2",true,false).has_focus(),"Restored focus"): return false
+	key(KEY_ESCAPE)
+	return true
+
 func city_governance() -> void:
 	btn("Новый поход")
 	if not await hint(game.guide.CAMP): return
@@ -1876,7 +1934,14 @@ func city_governance() -> void:
 	key(KEY_V)
 	if not verify(councils.active<0 and fiscal.ranges,"Switch to pastures"): return
 	key(KEY_ESCAPE)
+	if not await appointments(): return
 	# Stress fixture with all cities, one weak incumbent and one empty market.
+	var veteran: Dictionary=m.leaders.people[0]
+	veteran.level=2
+	veteran.art+=2
+	veteran.xp=200
+	veteran.battles=4
+	veteran.wins=4
 	for id: int in m.World.CAPITALS:
 		var seat: Dictionary=m.realm.lands.seats[id]
 		seat.known=true
@@ -1895,6 +1960,19 @@ func city_governance() -> void:
 	key(KEY_PAGEDOWN)
 	if not verify(councils.active==15 and fiscal.panel.find_child("Law2",true,false).disabled,"Closed market"): return
 	if not account_click("Town24") or not account_click("Law2"): return
+	if not account_click("Officers"): return
+	if not verify(fiscal.panel.find_child("Governor2",true,false).disabled,"No second city for Ermek"): return
+	if not account_click("Governor1"): return
+	if not verify(m.leaders.posts=={6:2,24:1},"Two cities, two generals"): return
+	key(KEY_PAGEUP)
+	if not verify(councils.officers and councils.active==21 and fiscal.panel.find_child("LocalCouncil",true,false).has_focus(),"Keep appointment view when paging"): return
+	await shot("several-governors")
+	veteran.ready=m.season+2
+	key(KEY_PAGEUP)
+	if not verify(fiscal.panel.find_child("Governor0",true,false).disabled,"No appointments while recovering"): return
+	await shot("governor-injury")
+	veteran.erase("ready")
+	if not account_click("Town24") or not account_click("Officers"): return
 	if not verify(m.realm.tax_orders=={12:-1,24:1},"Independent tax policy"): return
 	if not on_panel(fiscal.panel,"К городу"): return
 	await shot("distant-card")
@@ -1903,6 +1981,11 @@ func city_governance() -> void:
 	if not verify(opener!=null and opener.text.contains("100"),"Three-digit city support"): return
 	click(opener.get_global_rect().get_center())
 	if not verify(councils.active==24 and fiscal.panel.find_child("Law2",true,false).has_focus(),"Keep prior choice on re-entry"): return
+	key(KEY_ESCAPE)
+	key(KEY_F6)
+	game.land_window.pick(24)
+	await shot("governor-seat")
+	if not verify(has_copy(game.land_window.panel,"Наместник   Сырым"),"Land council and city agree"): return
 	key(KEY_ESCAPE)
 	var enemy: Dictionary=m.realm.lands.seats[15]
 	enemy.attached=false
@@ -1916,6 +1999,7 @@ func city_governance() -> void:
 	book_setup()
 	if not account_click("CityCouncils"): return
 	await shot("suspended")
+	if not verify(fiscal.panel.find_child("Officers",true,false).disabled and m.leaders.posts=={24:1},"No office under occupation"): return
 	for i in 3:
 		if not verify(fiscal.panel.find_child("Law"+str(i),true,false).disabled,"No orders during occupation"): return
 	key(KEY_ESCAPE)

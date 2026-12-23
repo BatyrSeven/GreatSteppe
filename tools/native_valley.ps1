@@ -11,7 +11,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.5.exe
 .NOTES
 -ReviewDirectory verifies the eight optional manual saves and plays through
 both endings from isolated copies, including the election and continuation.
--Upgrade checks a V8 winter against its recorded spring and a V9.4 one-time levy.
+-Upgrade replays a V8 winter, a V9.4 levy and a V9.5 city with and without a governor.
 -ReplayFps sets the frame cap of a replay. Replays record input times and window responses. Battles include FPS.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
@@ -462,6 +462,66 @@ function Compare-CouncilUpgrade {
     $timeline.Add([ordered]@{event="council-$Name"; support=60; tax_orders=$orders; compared='all remaining campaign and view data'})
 }
 
+function Set-AkkalaOfficer {
+    param([switch] $Recall)
+    Send-CampaignKey 0x72 350
+    $row=if ($Recall) {250} else {481}
+    foreach ($point in @( @{x=486;y=84}, @{x=782;y=84}, @{x=991;y=$row} )) {
+        [SteppeFrame]::Click($window,$game.Id,$point.x,$point.y)
+        $script:lastResponse=[SteppeFrame]::ResponseTime($window,$game.Id)
+        Start-Sleep -Milliseconds 250
+    }
+    Send-CampaignKey 0x1b 250
+}
+
+function Invoke-OfficeUpgrade {
+    # Begin with V9.5's actual winter levy and issue only one additional order.
+    $old=Read-CampaignProof 'legacy-v15' $quick 15
+    Set-AkkalaOfficer
+    Send-CampaignKey 0x74 400
+    $saved=Read-CampaignProof 'governor-ordered' $quick 15 $old.time
+    if ($old.version -ne 15 -or $saved.version -ne 16 -or (Get-FileHash -LiteralPath "$quick.bak").Hash -cne $levyHash) {
+        throw "Original V9.5 checkpoint was not preserved in $dir"
+    }
+    $a=$old.body|ConvertFrom-Json -AsHashtable -Depth 100
+    $b=$saved.body|ConvertFrom-Json -AsHashtable -Depth 100
+    $posts=$b.leaders.posts
+    if ($posts -isnot [System.Collections.IDictionary] -or $posts.Count -ne 1 -or $posts['~6'] -ne 2 -or
+        $b.centres.tax_orders['~6'] -ne 1 -or $b.centres.city_loyalty -ne 60 -or $a.chronicle.Count -ne 80) {
+        throw "Expected Ermek and an unpaid levy in $dir"
+    }
+    [void]$b.leaders.Remove('posts')
+    $a.chronicle=@($a.chronicle | Select-Object -Skip 1)+'Зима 1468   ·   Аккала. Новый наместник — Ермек.'
+    Compare-CampaignProof 'governor' @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
+    $timeline.Add([ordered]@{event='installed'; posts=$posts; support=$b.centres.city_loyalty; compared='all data including view and the new journal entry'})
+    $time=$saved.time
+    foreach ($case in 'governor-spring','governor-replayed','council-restored') {
+        if ($case -ne 'governor-spring') {
+            Send-CampaignKey 0x78 400
+            Send-CampaignKey 0x09
+            Send-CampaignKey 0x0d 550
+        }
+        $recall=$case -eq 'council-restored'
+        if ($recall) {Set-AkkalaOfficer -Recall}
+        Advance-Campaign
+        $spring=Read-CampaignProof $case $summer 16 $time
+        $time=$spring.time
+        $state=$spring.body|ConvertFrom-Json -AsHashtable -Depth 100
+        $city=$state.centres
+        $support=if ($recall) {50} else {53}
+        if ($spring.version -ne 16 -or $city.gold -ne 352 -or $city.city_loyalty -ne $support -or
+            $city.tax_orders.Count -or $city.accounts.taxes -ne 123 -or $state.core.previous_budget.taxes -ne 15 -or
+            $state.leaders.posts.Count -ne [int](!$recall) -or (!$recall -and $state.leaders.posts['~6'] -ne 2)) {
+            throw "Unexpected governor result $case at $dir"
+        }
+        $timeline.Add([ordered]@{event="$case-receipts"; support=$city.city_loyalty; posts=$state.leaders.posts
+            gold=$city.gold; taxes=$state.core.previous_budget.taxes; lifetime=$city.accounts.taxes})
+        if ($case -eq 'governor-spring') { $baseline=$spring }
+        if ($case -eq 'governor-replayed') { Compare-CampaignProof 'identical governor spring' $baseline $spring }
+    }
+    if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $levyHash) { throw 'Original winter backup was changed' }
+}
+
 function Invoke-CouncilUpgrade {
     $old=Read-CampaignProof 'legacy-v14' $quick 15
     # On the 1280x720 client, open F3, the newly visible city tab and the
@@ -622,8 +682,14 @@ if ($WinterTrial) {
 }
 if ($Upgrade) {
     if ($TraceDirectory) { throw 'Use a separate run for campaign replay' }
-    $phases=@('upgrade','councils')
-    $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring','load-v14','levy','quickload-levy','ordinary-rate')
+    $phases=@('upgrade','councils','governors')
+    $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring','load-v14','levy','quickload-levy','ordinary-rate',
+        'load-v15','governor','governor-quickload','recall','preserve-v15-backup')
+    $levySave=Join-Path $project 'tests/fixtures/valley-v15.json'
+    $levyTrace=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v950-upgrade.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    $levyHash=($levyTrace.timeline | Where-Object { $_.event -eq 'levy-ordered' }).hash
+    if ($levyHash -cne (Get-FileHash -LiteralPath $levySave).Hash) {throw 'Changed V9.5 checkpoint'}
+    $timeline.Add([ordered]@{event='origin-v15'; build=$levyTrace.build; sha256=$levyTrace.sha256; quick=$levyHash})
     $priorSave=Join-Path $project 'tests/fixtures/valley-v14.json'
     $priorTrace=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v940-traces.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     $priorHash=($priorTrace.timeline | Where-Object { $_.event -eq 'trade-15' }).hash
@@ -700,7 +766,7 @@ foreach ($phase in $phases) {
     }
     if ($Upgrade) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
-        $source=if ($phase -eq 'councils') {$priorSave} else {$olderSave}
+        $source=if ($phase -eq 'governors') {$levySave} elseif ($phase -eq 'councils') {$priorSave} else {$olderSave}
         Copy-Item -LiteralPath $source -Destination $quick
     }
     if ($WinterTrial) {
@@ -747,7 +813,9 @@ foreach ($phase in $phases) {
         } elseif ($WinterTrial) {
             Invoke-WinterTrial
         } elseif ($Upgrade) {
-            if ($phase -eq 'councils') {Invoke-CouncilUpgrade} else {Invoke-CampaignUpgrade}
+            if ($phase -eq 'governors') {Invoke-OfficeUpgrade}
+            elseif ($phase -eq 'councils') {Invoke-CouncilUpgrade}
+            else {Invoke-CampaignUpgrade}
         } elseif ($AutumnTrial) {
             # Force a sharing violation on a private copy, never on a live game file.
             $probe=Join-Path $dir 'locked.json'
