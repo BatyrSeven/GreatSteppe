@@ -11,7 +11,7 @@ const C=March.Councils
 const P=March.Sovereignty
 const N=March.Negotiations
 const OFFICES:={"office100":100,"office12":12,"office29":29,"office101":101,"office24":24,"office27":27,"office28":28,"office102":102,"office15":15,"office31":31,"office32":32,
-	"sygnakroad":102,"sygnakaid":102,"sygnakclans":102}
+	"sygnakroad":102,"sygnakaid":102,"sygnakclans":102,"shuwar":100,"shupeace":100}
 const COUNCILS:=["levy","steward","rotation"]
 const Cases:=COUNCILS+["trade","oath","border","siege","wait","petitions","relief","lastchance"]
 var main:=March.new()
@@ -116,6 +116,12 @@ func run_case() -> void:
 	for id: int in main.ambitions.earned:
 		totals["victory_"+str(id)]=main.ambitions.earned[id].season
 	if not failure:
+		if strategy in ["shuwar","shupeace"] and key_id==477:
+			check(main.season==TURNS and not r.defeated and totals.battles>=6,"No sustained conflict on the Shu")
+			if strategy=="shupeace":
+				check(not main.war and totals.peace==12 and totals.cost>0 and totals.at_peace==totals.battles,"Peace must hold after reload")
+			else:
+				check(main.war and totals.battles>6 and totals.peace<0,"Long-war control did not fight again")
 		if strategy=="sygnakclans" and key_id==1465:
 			check(main.season==TURNS and not r.defeated and totals.aid>0 and not main.at_road(),"invalid relief control")
 		if strategy=="sygnakaid" and key_id==1465:
@@ -338,7 +344,35 @@ func after_council() -> bool:
 		totals.council.revised+=1
 	return true
 
+func war_diplomacy(m: March) -> bool:
+	if m.season==0:
+		var q:=N.review(m,N.draft(m,6,"war"))
+		if not check(not q.error and q.single,"Could not review declaration"): return false
+		var result:=N.send(m,q)
+		if not check(action(m,m.war) and result.status in ["war","action"],"Undeclared war "+str(result)): return false
+		if m==main: totals.peace=-1
+	if strategy=="shupeace" and m.war and m.season>=12:
+		var offer:=N.draft(m,6,"peace")
+		var reply:=N.counter(m,offer)
+		if reply: offer=reply
+		var q:=N.review(m,offer)
+		if not q.error:
+			var before:=m.realm.gold
+			var result:=N.send(m,q)
+			if result.status=="signed":
+				if not check(action(m,not m.war),"Peace did not end the fighting"): return false
+				var cost: int=offer.rows.back().amount if offer.rows.back().kind=="gold" else 0
+				if not check(m.realm.gold==before-cost,"Peace price charged incorrectly"): return false
+				if m==main:
+					totals.peace=m.season
+					totals.at_peace=m.ambitions.battles
+					totals.cost=cost
+	return true
+
 func govern(m: March) -> bool:
+	if strategy in ["shuwar","shupeace"]:
+		if m.season==0: action(m,March.Economy.Provisions.cycle(m))
+		return war_diplomacy(m)
 	var p:=m.politics
 	if p.local and p.mandate.choice>=0:
 		if not check(action(m,p.inheritance(m,true)),"succession"): return false

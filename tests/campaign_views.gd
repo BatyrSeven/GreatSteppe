@@ -59,6 +59,7 @@ func run() -> void:
 	if not await diplomacy(): return
 	if not await court_session(): return
 	if not await obligations(): return
+	if not "--talk" in args and not await peace_after_war(): return
 	if "--portraits" in args: await poses()
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
@@ -568,6 +569,52 @@ func diplomacy() -> bool:
 	if not tap("Filter4",meeting) or not verify(find(meeting,"Address100")==null,"A trade treaty is not tribute"): return false
 	key(KEY_F2)
 	return verify(sim.accords.trade and game.theme_layer==3,"Contract persists after closing")
+
+func peace_after_war() -> bool:
+	# The same decisions and seed as shupeace-477 in endurance.gd, here
+	# through the actual negotiation controls rather than draft helpers.
+	menu.begin(100)
+	game.guide.stop()
+	sim.campaign(477,100)
+	M.Economy.Provisions.cycle(sim)
+	game.foreign_affairs(6)
+	var hall: Control=game.diplomacy.gathering
+	if not tap("Talk",hall) or not tap("Unilateral",hall) or not tap("Group7",hall): return false
+	if not await scroll_tap("Term_war",hall) or not tap("AddTerm",hall) or not tap("Review",hall): return false
+	if not verify(not sim.war and hall.session.ticket.single,"Review war without committing"): return false
+	await shot("war-review")
+	if not tap("Sign",hall) or not verify(sim.war,"War began only after confirmation"): return false
+	key(KEY_F2)
+	for season in 12:
+		sim.end_season(false)
+		for guard in 128:
+			if sim.encounter:
+				if sim.encounter.duel:
+					var pick:=sim.encounter.duel.first_ready(sim.season)
+					if pick>=0: sim.challenge(pick)
+				if not verify(sim.resolve((sim.season+477)%3),"Battle before peace talks"): return false
+				sim.close_report()
+			elif sim.ending:
+				sim.finish_meetings()
+				sim.continue_season()
+			else: break
+		if not verify(not sim.ending and not sim.encounter and sim.season==season+1,"Next season during war"): return false
+	game.columns.refresh()
+	game.orders.updated()
+	if not verify(sim.war and sim.ambitions.battles==6 and sim.realm.gold==241,"Repeat the twelve-season war"): return false
+	game.foreign_affairs(6)
+	hall=game.diplomacy.gathering
+	if not tap("Talk",hall) or not tap("Add2",hall) or not tap("Group2",hall): return false
+	if not await scroll_tap("Term_peace",hall) or not tap("AddTerm",hall) or not tap("Counter",hall): return false
+	await shot("peace-price")
+	if not tap("AdoptCounter",hall) or not tap("Review",hall): return false
+	var offer: Dictionary=hall.session.ticket
+	if not verify(offer.draft.rows.back().amount==71 and offer.text.contains("71") and sim.realm.gold==241 and sim.war,"Peace terms are not binding yet"): return false
+	await shot("peace-review")
+	if not tap("Sign",hall) or not verify(not sim.war and sim.realm.gold==170 and hall.session.result.status=="signed","Pay the quoted price for peace"): return false
+	await shot("peace-receipt")
+	key(KEY_F2)
+	return true
 
 func court_session() -> bool:
 	game.foreign_affairs(101)

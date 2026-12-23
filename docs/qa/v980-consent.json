@@ -1,0 +1,57 @@
+{
+  "type": "request_access_and_grazing_at_akkala",
+  "check": "tests/embassy.gd#probability",
+  "sha256": "93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F",
+  "seeds": 4096,
+  "accepted": 1255,
+  "expected": 30.00048828125,
+  "observed": 30.6396484375,
+  "worst_difference": 2.8684210526315823,
+  "groups": [
+    {
+      "chance": 26,
+      "direct": 128,
+      "trials": 455
+    },
+    {
+      "chance": 27,
+      "direct": 128,
+      "trials": 455
+    },
+    {
+      "chance": 28,
+      "direct": 126,
+      "trials": 455
+    },
+    {
+      "chance": 29,
+      "direct": 122,
+      "trials": 455
+    },
+    {
+      "chance": 30,
+      "direct": 138,
+      "trials": 455
+    },
+    {
+      "chance": 31,
+      "direct": 138,
+      "trials": 455
+    },
+    {
+      "chance": 32,
+      "direct": 159,
+      "trials": 456
+    },
+    {
+      "chance": 33,
+      "direct": 158,
+      "trials": 455
+    },
+    {
+      "chance": 34,
+      "direct": 158,
+      "trials": 455
+    }
+  ]
+}
