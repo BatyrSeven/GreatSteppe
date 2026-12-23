@@ -17,6 +17,7 @@ param(
     [switch] $Motion,
     [switch] $Winter,
     [switch] $Flight,
+    [switch] $Courts,
     [switch] $FreshProfile,
     [ValidateRange(1,200)][double] $BudgetMs = 16.67
 )
@@ -37,6 +38,11 @@ if ($Flight) {
     $base += '-flight'
     $expected='river,eagle,talas,pass'
 }
+if ($Courts) {
+    if ($Winter -or $Motion -or $Flight) {throw 'Profile campaign screens separately'}
+    $base+='-courts'
+    $expected='army-layer,trade-layer,relations,review'
+}
 if ($FreshProfile) { $base += '-fresh' }
 $trials = @()
 foreach ($i in 1..$Repeats) {
@@ -46,6 +52,7 @@ foreach ($i in 1..$Repeats) {
     if ($Flight) { $arguments += '--flight' }
     if ($Motion) { $arguments += '--motion' }
     if ($Winter) { $arguments += '--winter' }
+    if ($Courts) { $arguments += '--courts' }
     $job = [Diagnostics.ProcessStartInfo]::new($exe.FullName)
     $job.UseShellExecute = $false
     $job.RedirectStandardError = $true
@@ -93,6 +100,9 @@ foreach ($i in 1..$Repeats) {
         }
         if ($null -ne $device.render_scale -and ($device.render_scale -ne 1 -or ($samples | Where-Object { "$($_.width)x$($_.height)" -ne $Resolution -or $_.render_scale -ne 1 }))) {
             throw "Unexpected scaling or resize during measurement. See $log"
+        }
+        if ($Courts -and (!$device.courts -or ($samples | Where-Object { $_.first_draw_ms -le 0 }))) {
+            throw "Missing UI activation timing. See $log"
         }
         if ($Winter -and (!$device.winter -or ($samples | Where-Object { $_.frost -ne 1 }))) {
             throw "Missing winter conditions. See $log"

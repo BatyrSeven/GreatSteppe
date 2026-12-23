@@ -1,6 +1,7 @@
 extends RefCounted
 ## Opt-in release measurement. This path never loads external scripts or a saved game.
 const FRAMES := 240
+const COURTS:=["army-layer","trade-layer","relations","review"]
 const VIEWS := {1:"valley", 0:"near", 2:"atlas", 3:"region"}
 
 const MOTION := ["orbit","ascend","survey","descend"]
@@ -50,6 +51,30 @@ static func camera_path(demo: Node,stage: int,t: float,fly: bool) -> void:
 	cam.focus=pos
 	cam.aim()
 
+# Keep the original terrain and camera paths comparable across releases.
+# The additional preset uses a real, deterministic campaign and UI.
+static func open_court(demo: Node,index: int) -> bool:
+	var m: RefCounted=demo.march
+	match index:
+		0:
+			demo.orders.choose(1,true)
+			demo.map_tools.choose(demo.map_tools.ARMIES)
+			demo.go(1)
+			return m.selected==1 and demo.theme_layer==demo.map_tools.ARMIES
+		1:
+			demo.map_tools.choose(demo.map_tools.TRADE)
+			demo.go(3)
+			return demo.theme_layer==demo.map_tools.TRADE
+		2:
+			demo.foreign_affairs(6)
+			return demo.diplomacy.visible and demo.diplomacy.gathering.actor==6
+		3:
+			var table: Control=demo.diplomacy.gathering
+			table.start(m.Negotiations.grazing(m,2))
+			table.session.review()
+			return table.page==table.TALK and table.session.stage==table.session.CONFIRM and table.session.d.rows.size()>=2
+	return false
+
 static func run(demo: Node) -> void:
 	var tree := demo.get_tree()
 	var root := tree.root
@@ -76,6 +101,11 @@ static func run(demo: Node) -> void:
 			await tree.process_frame
 			root.size=desired
 			await tree.process_frame
+	var courts:=OS.get_cmdline_user_args().has("--courts")
+	if courts:
+		demo.march.campaign(1465,demo.march.Sovereignty.KAZAKH)
+		demo.session.restore_scene({})
+		demo.orders.updated()
 	if OS.get_cmdline_user_args().has("--winter"):
 		demo.march.season=3
 		demo.winter=true
@@ -90,14 +120,23 @@ static func run(demo: Node) -> void:
 		"cpu":OS.get_processor_name(), "vsync":DisplayServer.window_get_vsync_mode(),
 		"fps_limit":Engine.max_fps, "width":viewport.x, "height":viewport.y,
 		"first_frame_ms":Time.get_ticks_msec(),"initial_width":initial.x,"initial_height":initial.y,
-		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"winter":demo.winter}))
+		"render_scale":root.scaling_3d_scale,"msaa":root.msaa_3d,"winter":demo.winter,"courts":courts}))
 	var fly:=OS.get_cmdline_user_args().has("--flight")
 	var motion:=OS.get_cmdline_user_args().has("--motion") or fly
 	var scenes:=FLIGHTS if fly else MOTION
 	var stage:=-1
 	for level: int in VIEWS:
 		stage+=1
-		if motion: camera_path(demo,stage,0.,fly)
+		var latency:=0
+		if courts:
+			var before:=Time.get_ticks_usec()
+			if not open_court(demo,stage):
+				push_error("Campaign view failed to open: "+COURTS[stage])
+				tree.quit(2)
+				return
+			await RenderingServer.frame_post_draw
+			latency=Time.get_ticks_usec()-before
+		elif motion: camera_path(demo,stage,0.,fly)
 		else: demo.go(level)
 		await tree.create_timer(1.5).timeout
 		await RenderingServer.frame_post_draw
@@ -135,6 +174,10 @@ static func run(demo: Node) -> void:
 			"draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			"primitives":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
 			"video_bytes":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)}
+		if courts:
+			result.view=COURTS[stage]
+			result.first_draw_ms=latency/1000.
+			result.nodes=int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		if fly: result.tracked=tracked
 		if motion:
 			result.peaks=peaks
