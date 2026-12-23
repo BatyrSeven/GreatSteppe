@@ -3,6 +3,166 @@
   "art_direction_brief": "docs/ART_DIRECTION.md",
   "assets": [
     {
+      "id": "sovereigns-png",
+      "path": "valley/art/sovereigns.png",
+      "role": "Opening rulers and Akkala envoy",
+      "status": "tested in Godot",
+      "sha256": "0B6EE6FCC3E3C74D5312F2A43A0544EB37F2ACB7D46FA0BD151DBD7C1BFA81D4",
+      "bytes": 3155441,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd",
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "Full-length figure with transparent edges and individually cropped medallion",
+        "Illustrative character design, not a reconstruction"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dignitaries",
+        "generation": "31f1f831-aa0c-4d3a-9605-b56ccfa96762"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-art.json"
+      }
+    },
+    {
+      "id": "governors-png",
+      "path": "valley/art/governors.png",
+      "role": "Taraz, Syganak, Sauran and Otrar governors",
+      "status": "tested in Godot",
+      "sha256": "37AA86F56317189AEA23291ED234D2283904D7663F8F95E08DED06EAF63E0065",
+      "bytes": 3273803,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd",
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "Full-length figure with transparent edges and individually cropped medallion",
+        "Illustrative character design, not a reconstruction"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dignitaries",
+        "generation": "4208683f-6fdb-41ae-8adf-0fdf408ccb4a"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-art.json"
+      }
+    },
+    {
+      "id": "families-png",
+      "path": "valley/art/families.png",
+      "role": "Koksu governor and Shynar, Karagai, Burkit family leaders",
+      "status": "tested in Godot",
+      "sha256": "FC54179ED1B44E817D09C2EB9D98F4553B99B0A76A64BE743D0B03A7B4EF1D65",
+      "bytes": 3101653,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd",
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "Full-length figure with transparent edges and individually cropped medallion",
+        "Illustrative character design, not a reconstruction"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dignitaries",
+        "generation": "e79cd624-3c74-48aa-9399-ae68ca836042"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-art.json"
+      }
+    },
+    {
+      "id": "elders-png",
+      "path": "valley/art/elders.png",
+      "role": "Tulpar, Akbura, Kulan and Boztau family leaders",
+      "status": "tested in Godot",
+      "sha256": "C49F82EBE6F7C4A0AF626BE0C63E6F03E3B3FA82CA546C29945695B6F26E9E8D",
+      "bytes": 3192302,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd",
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "Full-length figure with transparent edges and individually cropped medallion",
+        "Illustrative character design, not a reconstruction"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dignitaries",
+        "generation": "2c007417-298f-4558-9d1f-2b8ac2b68d70"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-art.json"
+      }
+    },
+    {
       "id": "pigment-png",
       "path": "valley/art/workshop/pigment.png",
       "role": "Base colour for clothing and construction",

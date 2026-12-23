@@ -517,6 +517,8 @@ func soundtrack() -> void:
 	expect(music.power>.49 and music.player.get_playback_position()>12.,"Open title")
 	start()
 	menu.new_campaign()
+	menu.choice.next()
+	menu.choice.next()
 	await create_timer(3.94).timeout
 	expect(not music.player.playing and not menu.front,"Leave space after title")
 	await create_timer(12.31).timeout

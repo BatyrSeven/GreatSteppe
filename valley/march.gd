@@ -114,6 +114,14 @@ func reset() -> void:
 	passage=false
 	forces.clear()
 	meetings.clear()
+	seed_armies()
+	footprint()
+	logbook.clear()
+	note("Две сотни в поле. Ещё шесть охраняют ставку.")
+	nav.access(false)
+	choose(-1)
+
+func seed_armies() -> void:
 	spawn(Vector2(-11,10),200,0)
 	reserve=rolls.muster(600,0)
 	spawn(Vector2(13,-7),0,200,true)
@@ -121,11 +129,18 @@ func reset() -> void:
 	realm.kin=rolls.muster(300,0)
 	for row: Dictionary in realm.kin: row.clan=Homes.TRIBE
 	realm.lands.seed_households(rolls,realm.population,realm.livestock)
-	footprint()
-	logbook.clear()
-	note("Две сотни в поле. Ещё шесть охраняют ставку.")
-	nav.access(false)
-	choose(-1)
+
+static func opening_stores(office: int) -> Array:
+	# A separate muster with the same rolls as reset(). No routing grids,
+	# campaign seed or live household is touched by the choice of a card.
+	var muster:=new()
+	muster.seed_armies()
+	var r: Homes=muster.realm
+	if office not in Sovereignty.STATES:
+		return [r.lands.seats[office].treasury,r.population[office],r.livestock[office],Squads.amount(r.lands.seats[office].rows)]
+	for id: int in Sovereignty.NATIONS[office].areas:
+		r.lands.seats[id].attached=true
+	return [r.gold,r.total(r.population),r.total(r.livestock),muster.total()]
 
 func spawn(p: Vector2, horse: int, foot: int, foreign:=false, share:=1.) -> int:
 	return deploy(p,rolls.muster(horse,foot),foreign,share)

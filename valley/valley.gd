@@ -68,7 +68,7 @@ func _ready() -> void:
 	setup()
 	add_child(soundscape)
 	soundscape.prepare(self)
-	print("Shu valley loaded V9.7 ",field.steps," intervals")
+	print("Shu valley loaded V9.8 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		soundscape.weather.active=true
 		soundscape.score.active=true
@@ -205,7 +205,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · 1465 · V9.7"
+		get_window().title="Великая степь · 1465 · V9.8"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED

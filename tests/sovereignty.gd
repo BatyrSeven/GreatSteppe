@@ -31,6 +31,7 @@ func run_start(nation: int,role: int) -> bool:
 	var p:=m.politics
 	var r:=m.realm
 	var tag:="%d / %d   "%[nation,role]
+	expect(March.opening_stores(role)==[r.gold,r.total(r.population),r.total(r.livestock),m.total()],tag+"stores match choice screen")
 	expect(p.office==role and p.state==nation and p.active,tag+"office")
 	expect(p.leader(m,nation)==P.first_leader(nation),tag+"leader")
 	expect(r.gold==March.Homes.Treasury.recorded(m),tag+"initial treasury")

@@ -15,7 +15,8 @@ void fragment() {
 	float aa = max(0.001, fwidth(dist)) * 0.55;
 	float line = 0.024 + aa * 1.1;
 	float inset = 0.99 - line;
-	vec3 face = texture(TEXTURE, square.xy + (0.5 + local * 0.49) * square.zw).rgb;
+	vec4 portrait = texture(TEXTURE, square.xy + (0.5 + local * 0.49) * square.zw);
+	vec3 face = mix(vec3(.09,.215,.219) * (1.2-.5*dist),portrait.rgb,portrait.a);
 	vec3 brass = mix(vec3(0.72, 0.47, 0.235), vec3(1.0, 0.92, 0.69),
 			clamp(0.55 - 0.37 * local.x - 0.48 * local.y, 0.0, 1.0));
 	float metal = smoothstep(inset - aa, inset + aa, dist) * (1.0 - smoothstep(0.99 - aa, 0.99 + aa, dist));

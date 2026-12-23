@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.8 3072 intervals
+Image courts (960, 560)
+Image clan (960, 560)
+Image city (960, 560)
+Image local (960, 560)
+Campaign views: 47 checks, ok

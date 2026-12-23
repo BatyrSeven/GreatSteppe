@@ -6,7 +6,8 @@ const March=Archives.March
 const CENTER=HORIZONTAL_ALIGNMENT_CENTER
 const RIGHT=HORIZONTAL_ALIGNMENT_RIGHT
 const Frontispiece=preload("res://valley/frontispiece.gd")
-enum { HOME, WRITE, READ, CONFIRM, SETTINGS, CREDITS }
+enum { HOME, WRITE, READ, CONFIRM, SETTINGS, CREDITS, REALMS, ROLES }
+var choice:=preload("res://valley/ascension.gd").new()
 var album:=preload("res://valley/credits.gd").new()
 var options:=preload("res://valley/options_window.gd").new()
 var game: Node
@@ -137,6 +138,9 @@ func page(destination: int) -> void:
 
 func back() -> void:
 	if mode==SETTINGS: options.back()
+	elif mode==ROLES:
+		choice.role=choice.nation
+		page(REALMS)
 	elif mode==CONFIRM: page(last_page)
 	elif mode!=HOME: page(HOME)
 	elif front: ask("quit")
@@ -152,7 +156,7 @@ func ask(key: String,slot: int=-1) -> void:
 
 func shortcut(key: Key) -> void:
 	if key==KEY_ESCAPE: back()
-	elif mode not in [CONFIRM,SETTINGS,CREDITS] and not front:
+	elif mode not in [CONFIRM,SETTINGS,CREDITS,REALMS,ROLES] and not front:
 		if key==KEY_F5 and not sim.realm.defeated: save_to(Archives.QUICK)
 		elif key==KEY_F9: quick_load()
 
@@ -195,18 +199,22 @@ func load_from(slot: int) -> void:
 		refresh_slots()
 		layout()
 		return
+	if not sim.politics.active:
+		sim.politics.begin(sim,March.Sovereignty.KAZAKH,March.Sovereignty.KAZAKH,sim.petitions.seed,true)
 	return_to_map(entry.view,entry.notice)
 
 func new_campaign() -> void:
-	if front: begin()
+	if front: choice.open(self)
 	else: ask("new")
 
-func begin() -> void:
+func begin(nation:=March.Sovereignty.KAZAKH,office: int=-1) -> void:
 	var first: bool=front and recent<0 and not game.guide.dismissed
-	sim.campaign(randi())
+	sim.campaign(randi(),nation,office)
 	saves.last_turn=-1
-	return_to_map({},"Весна 1465 года   ·   У берегов Шу")
-	if first: game.guide.start()
+	var p:=sim.politics
+	var v: Dictionary={} if p.office==p.KAZAKH else {"goal":p.point(sim,p.office),"zoom":90.}
+	return_to_map(v,"Весна 1465 года   ·   "+p.title(p.office)+"   ·   "+p.leader(sim,p.office))
+	if first and p.office==p.KAZAKH: game.guide.start()
 
 func leave_campaign() -> void:
 	# Do not build an intermediate playable map. Drop moving units and old
@@ -222,6 +230,7 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	front=false
 	restore_scene(v)
 	close()
+	game.layout()
 	game.orders.updated(notice)
 	game.sounds.play("accord")
 	game.orders.conclusion()
@@ -267,7 +276,7 @@ func confirm() -> void:
 	match question:
 		"quit": game.shutdown("menu")
 		"home": leave_campaign()
-		"new": begin()
+		"new": choice.open(self)
 		"load": load_from(selected)
 		"save": save_to(selected)
 
@@ -287,6 +296,7 @@ func layout() -> void:
 		CONFIRM: confirmation()
 		SETTINGS: options.draw()
 		CREDITS: album.open(self)
+		REALMS,ROLES: choice.draw()
 
 func frame(w: int,h: int,caption: String,heading: String) -> void:
 	panel=game.panel(self,roundf((size.x-w)/2.),roundf((size.y-h)/2.),w,h,game.DEEP,game.GOLD,8)
