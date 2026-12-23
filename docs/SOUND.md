@@ -9,6 +9,7 @@
 ```powershell
 $env:OPENBLAS_NUM_THREADS=1
 python tools/audio/sources.py --fetch
+python tools/audio/players.py --fetch
 python tools/audio/footfalls.py
 python tools/audio/weather.py
 python tools/audio/life.py
