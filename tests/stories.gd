@@ -41,6 +41,10 @@ func seat(id: int,loyalty:=62) -> void:
 	s.loyalty=loyalty
 
 func prepare(id: String) -> int:
+	if Stories.nodes[id].trigger in ["family","governor"]:
+		var site:=29 if Stories.nodes[id].trigger=="family" else 12
+		m.campaign(34,100,site)
+		return site
 	m.campaign(34)
 	m.season=2
 	var r:=m.realm
@@ -124,7 +128,7 @@ func graph() -> bool:
 				m.petitions.turn(m)
 				expect(m.petitions.current.id==c.next and m.petitions.current.site==site,"Follow-up "+tag)
 			count+=1
-	expect(count==56 and count==Stories.nodes.size()*2,"All 56 outcomes")
+	expect(count==72 and count==Stories.nodes.size()*2,"All 72 outcomes")
 	return true
 
 func reply(key: String) -> bool:

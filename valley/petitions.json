@@ -729,5 +729,215 @@
         "when": ""
       }
     ]
+  },
+  "wellrope": {
+    "trigger": "family",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "rope",
+        "effect": {
+          "gold": -6,
+          "loyalty": 8
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "hair",
+        "effect": {
+          "herd": -12,
+          "authority": 2
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "trace": {
+    "trigger": "family",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "bring",
+        "effect": {
+          "gold": -3,
+          "authority": 4
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "keep",
+        "effect": {
+          "herd": 24,
+          "loyalty": -2
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "felts": {
+    "trigger": "family",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "gift",
+        "effect": {
+          "gold": -5,
+          "loyalty": 6
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "sell",
+        "effect": {
+          "gold": 9,
+          "loyalty": -4
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "colt": {
+    "trigger": "family",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "buy",
+        "effect": {
+          "gold": -8,
+          "authority": 3,
+          "loyalty": 4
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "swap",
+        "effect": {
+          "herd": -50,
+          "loyalty": 6
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "ditch": {
+    "trigger": "governor",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "stone",
+        "effect": {
+          "gold": -9,
+          "loyalty": 10
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "field",
+        "effect": {
+          "herd": 95,
+          "loyalty": -3
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "scales": {
+    "trigger": "governor",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "open",
+        "effect": {
+          "gold": -4,
+          "authority": 4
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "close",
+        "effect": {
+          "loyalty": 6,
+          "authority": -2
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "kiln": {
+    "trigger": "governor",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "enter",
+        "effect": {
+          "gold": -7,
+          "people": 16
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "own",
+        "effect": {
+          "authority": 2,
+          "loyalty": 4
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
+  },
+  "haven": {
+    "trigger": "governor",
+    "priority": 3,
+    "choices": [
+      {
+        "id": "late",
+        "effect": {
+          "gold": 8,
+          "loyalty": -3
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      },
+      {
+        "id": "tent",
+        "effect": {
+          "gold": -3,
+          "herd": 62,
+          "loyalty": 3
+        },
+        "next": "",
+        "delay": 0,
+        "when": ""
+      }
+    ]
   }
 }

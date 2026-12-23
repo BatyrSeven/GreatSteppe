@@ -199,7 +199,7 @@ func progress_note() -> String:
 	if p.won>=0: return "Цель достигнута   ·   "+m.calendar(p.won)
 	if not p.local:
 		if p.state==P.MOGHUL: return "Три рода под одной властью   ·   %d из 4 сезонов"%p.progress
-		if p.state==P.STEPPE: return "Сыгнак  ·  %s     Торговые связи  ·  %d / 2"%["под контролем" if m.realm.controls(15) else "утрачен",p.progress]
+		if p.state==P.STEPPE: return "Сыгнак  ·  %s     Торговые связи  ·  %d / 2"%["под контролем" if m.realm.controls(15) and 15 not in m.realm.lands.holds else "утрачен",p.trade_count(m)]
 		return "Подробности обоих путей доступны в целях похода."
 	var s: Dictionary=m.realm.lands.seats[p.office]
 	if P.tribe(p.office):

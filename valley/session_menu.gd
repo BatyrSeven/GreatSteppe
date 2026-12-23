@@ -384,8 +384,12 @@ func slots() -> void:
 			var date:=Time.get_datetime_dict_from_unix_time(floori(line.time/1000.)+Time.get_time_zone_from_system().bias*60)
 			var stamp:="%02d.%02d.%04d   %02d:%02d"%[date.day,date.month,date.year,date.hour,date.minute]
 			game.label(item,stamp,59,36,188,24,14,game.MUTED)
-			game.label(item,March.calendar(line.season),248,8,270,29,19,game.GOLD,game.bold)
-			game.label(item,"Казна %s     Жители %s     Авторитет %d"%[game.num(line.gold),game.num(line.people),line.authority],248,35,471,26,15,game.TEXT)
+			var role:=March.Sovereignty.title(line.office)
+			if line.office!=line.state: role+="   ·   "+March.Sovereignty.NATIONS[line.state].short
+			item.tooltip_text=March.Sovereignty.rank_of(line.office)+"   ·   "+role+"\nАвторитет   "+str(line.authority)
+			game.label(item,March.calendar(line.season),248,8,254,29,19,game.GOLD,game.bold)
+			game.label(item,role,248,35,253,26,16,game.MILK,game.strong)
+			game.label(item,"Казна %s   ·   Жители %s"%[game.num(line.gold),game.num(line.people)],499,35,227,26,15,game.TEXT,game.sans,RIGHT)
 			if line.backup: game.label(item,"Резервная копия",506,8,220,29,15,game.RED,game.strong,RIGHT)
 			elif id==recent: game.label(item,"Последняя запись",521,8,205,29,15,game.GREEN,game.strong,RIGHT)
 		y+=79
@@ -403,7 +407,7 @@ func confirmation() -> void:
 	if question=="save": details="Предыдущая запись останется в резервной копии."
 	if selected>=0:
 		var line: Dictionary=list[selected]
-		var info: String=line.title+("   ·   "+March.calendar(line.season) if not line.error else "")
+		var info: String=line.title+("   ·   "+March.calendar(line.season)+"   ·   "+March.Sovereignty.title(line.office) if not line.error else "")
 		game.label(panel,info,26,113,510,31,18,game.GOLD,game.strong)
 	game.label(panel,error if error else details,26,152,517,46,17,game.RED if error else game.TEXT)
 	game.button(panel,"Отмена",26,221,222,49,back,"","flat").grab_focus()

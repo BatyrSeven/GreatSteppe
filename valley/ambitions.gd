@@ -8,7 +8,8 @@ const BOZTAU:=10
 const CLANS:=[BOZTAU,27,28,29,30,31,32]
 const OATH:=1
 const TRADE:=2
-const NAMES:=["Свободный поход","Союз кочевий","Дорога городов"]
+const ROLE:=3
+const NAMES:=["Свободный поход","Союз кочевий","Дорога городов","Цель правления"]
 const PLEDGES:=3
 const TRUST:=55
 const LEVEL:=6
@@ -39,9 +40,10 @@ func continue_reign() -> void:
 
 func track(m: RefCounted,id: int) -> bool:
 	if m.ending or m.encounter or m.meetings or m.realm.defeated or m.court.pending or pending: return false
-	if id<0 or id>TRADE or id in earned or chosen==id: return false
+	if id<0 or id>ROLE or id in earned or chosen==id: return false
+	if id and (id==ROLE)!=m.politics.personal: return false
 	chosen=id
-	m.note("Цель похода — "+NAMES[id]+".")
+	m.note("Цель похода — "+(m.politics.title_of_goal() if id==ROLE else NAMES[id])+".")
 	return true
 
 static func trusted(m: RefCounted,id: int) -> bool:
@@ -119,7 +121,8 @@ func award(m: RefCounted,id: int) -> void:
 	summary["city"]=city(m) if id==TRADE else -1
 	earned[id]=summary
 	if chosen==id: pending=id
-	m.note("Достигнута цель «"+NAMES[id]+"». Итоги в летописи.")
+	var name: String=m.politics.title_of_goal() if id==ROLE else NAMES[id]
+	m.note("Достигнута цель «"+name+"». Итоги в летописи.")
 
 func settle(m: RefCounted) -> void:
 	# A supply loss happens after a real settlement. Capture in battle
@@ -130,6 +133,9 @@ func settle(m: RefCounted) -> void:
 	if m.realm.defeated: return
 	winters+=int(m.season%4==0)
 	peak=maxi(peak,m.realm.total(m.realm.population))
+	if m.politics.personal:
+		if m.politics.won==m.season: award(m,ROLE)
+		return
 	for id: int in CLANS:
 		if trusted(m,id):
 			since[id]=maxi(since.get(id,m.season-1),affiliated(m,id))

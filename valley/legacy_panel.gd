@@ -5,6 +5,8 @@ const March=preload("res://valley/march.gd")
 const Crests=preload("res://valley/insignia.gd")
 const Art=preload("res://valley/paintings.gd")
 const Goals=March.Ambitions
+const P=March.Sovereignty
+const Faces=preload("res://valley/dignitaries.gd")
 const Markets=March.Frontier.Markets
 const RIGHT:=HORIZONTAL_ALIGNMENT_RIGHT
 const CENTER:=HORIZONTAL_ALIGNMENT_CENTER
@@ -32,6 +34,9 @@ static func family(id: int) -> String:
 
 func cards() -> void:
 	panel=host.journal
+	if sim.politics.personal:
+		personal_card()
+		return
 	var a:=sim.ambitions
 	var info: String="Обе цели учитываются. Можно играть без цели или сменить её в любой момент."
 	if a.chosen: info="Выбрано  ·  "+Goals.NAMES[a.chosen]+". После победы поход можно продолжить."
@@ -39,6 +44,67 @@ func cards() -> void:
 	show_goal(Goals.OATH,24)
 	show_goal(Goals.TRADE,528)
 	game.label(panel,info,24,635,757,44,17,game.MUTED)
+
+func personal_card() -> void:
+	var p:=sim.politics
+	var goal:=p.title_of_goal()
+	var a:=sim.ambitions
+	var clan:=P.tribe(p.office)
+	var won:=a.earned.has(Goals.ROLE)
+	var tracked:=a.chosen==Goals.ROLE
+	var portrait: Panel=game.panel(panel,25,103,280,493,game.DARK,game.LINE,6)
+	Faces.figure(game,portrait,p.office,10,12,260,393)
+	game.ornament(portrait,16,404,248)
+	game.label(portrait,p.leader(sim,p.office),10,412,260,39,22,game.MILK,game.bold,CENTER)
+	game.label(portrait,P.rank_of(p.office)+"   ·   "+P.title(p.office),9,451,262,32,16,game.GOLD,game.strong,CENTER)
+	var box: Panel=game.panel(panel,319,103,695,493,game.DARK,game.GOLD if won or tracked else game.LINE,6)
+	game.label(box,goal,23,15,643,52,31,game.MILK,game.bold)
+	host.chronicle.paragraph(box,P.objective(p.office)+".",24,72,645,72,20)
+	var now:=p.progress
+	var count:=4
+	var lines: Array
+	var help: String
+	if p.local:
+		var s: Dictionary=sim.realm.lands.seats[p.office]
+		if clan:
+			var feed:=p.winter_feed(sim)
+			lines=[["Семьи сменили стоянку","Да" if p.mandate.moved else "Ещё нет",p.mandate.moved],
+				["Зимовка с запасом корма","Летний луг" if s.summer else game.num(feed),not s.summer and feed>0],
+				["Преданность рода","%d / 55"%s.loyalty,s.loyalty>=55]]
+			count=3
+			now=0
+			for entry: Array in lines: now+=int(entry[2])
+			help="Через знамя выберите «Перекочёвка». До зимы вернитесь на зимнюю стоянку. Весной у семей не должно быть голода."
+		else:
+			var level: int=p.mandate.level+1
+			lines=[["Уровень города","%d / %d"%[s.level,level],s.level>=level],
+				["Поддержка совета","%d / 55"%s.loyalty,s.loyalty>=55],
+				["Сезонов без перебоев","%d / 4"%p.progress,p.progress>=4]]
+			help="Расширьте город. В течение четырёх сезонов удерживайте обе деревни и поддержку совета. Не допускайте голода или оккупации."
+	elif p.office==P.MOGHUL:
+		var n:=p.tribes(sim)
+		lines=[["Подвластные роды","%d / 3"%n,n>=3],["Сезонов вместе","%d / 4"%p.progress,p.progress>=4],
+			["Правитель",sim.court.title,true]]
+		help="Начните с переговоров с самостоятельным родом в F2. Защита и дары укрепляют доверие. Предложите присягу, затем удержите три рода вместе весь год."
+	else:
+		var n:=p.trade_count(sim)
+		var open:=sim.realm.controls(15) and 15 not in sim.realm.lands.holds
+		lines=[["Город Сыгнак","Свободен" if open else "Утрачен",open],["Торговые договоры","%d / 2"%n,n>=2],
+			["Смена хана",sim.calendar(sim.court.accession if sim.court.decisions else sim.court.next_spring),sim.court.decisions>0]]
+		count=4
+		now=int(open)+mini(2,n)+int(sim.court.decisions>0)
+		help="В F2 найдите двух внешних партнёров для торговли. Сохраните город и договоры после выборов. Первый итог подводится в новом сезоне."
+	for i in 3:
+		var entry: Array=lines[i]
+		game.label(box,entry[0],25,145+i*40,398,37,18,game.TEXT,game.strong)
+		game.label(box,entry[1],420,145+i*40,249,37,18,game.GREEN if entry[2] else game.GOLD,game.strong,RIGHT)
+		game.stripe(box,25,183+i*40,644,1,game.LINE)
+	game.stripe(box,25,277,644,5,game.DIM)
+	if now or won: game.stripe(box,25,277,644*(1. if won else minf(1.,float(now)/count)),5,game.GOLD)
+	host.chronicle.paragraph(box,help if not won else "Цель достигнута в сезоне «"+sim.calendar(p.won)+"». Итог сохранён, даже если условия изменятся.",24,299,647,103,18)
+	var label: String="Посмотреть итог" if won else ("Не отслеживать" if tracked else "Выбрать цель")
+	game.button(box,label,23,421,647,51,switch_to.bind(Goals.ROLE),"book" if won else "flag","active" if won or tracked else "flat","",not won and sim.realm.defeated).set_meta("pursue",Goals.ROLE)
+	game.label(panel,"Цель этой роли выполнена." if won else "Положение меняется каждый сезон. После победы поход можно продолжить.",24,635,760,44,17,game.MUTED)
 
 func show_goal(tag: int,x: int) -> void:
 	var a:=sim.ambitions
@@ -110,6 +176,8 @@ func finish(tag: int) -> void:
 	var lost:=tag==0
 	var t: Dictionary=a.totals(sim) if lost else a.earned[tag]
 	var heading: String="Ханство распалось" if lost else Goals.NAMES[tag]
+	if tag==Goals.ROLE: heading=sim.politics.title_of_goal()
+	if lost and sim.politics.local: heading="Владение утрачено"
 	var caption: String="КОНЕЦ ПОХОДА" if lost else "ЦЕЛЬ ДОСТИГНУТА"
 	game.art(panel,Art.HORIZONS[2 if lost else 1 if tag==Goals.TRADE else 0],2,2,1036,200)
 	var shade:=GradientTexture2D.new()
@@ -129,6 +197,13 @@ func finish(tag: int) -> void:
 		body="Смена хана и новая зима позади. Старшины вновь собрались у одной ставки. Верность сохранили "+", ".join(clans)+"."
 	elif tag==Goals.TRADE:
 		body="Два года по дорогам шли караваны. Город "+Markets.name_of(t.city)+" и ханская ставка снабжали свои семьи и войска во все восемь сезонов."
+	elif tag==Goals.ROLE:
+		var p:=sim.politics
+		if p.office==P.MOGHUL: body="Три рода провели год под одним знаменем. За властью Могулистана теперь стоят и их семьи, и их воины."
+		elif p.office==P.STEPPE: body="Хан сменился. Сыгнак остался у вашей державы, и договоры с двумя торговыми партнёрами продолжают действовать."
+		elif P.tribe(p.office): body="Род "+P.title(p.office)+" встретил весну на зимовке с запасом корма. Семьи сохранили верность своему главе."
+		else: body="Город "+P.title(p.office)+" вырос. Весь год из деревень шли припасы, а за решениями главы стоял совет горожан."
+	elif sim.politics.local: body="У вас больше нет свободного владения, в котором могли бы поселиться семьи. Новую судьбу можно выбрать в начале следующего похода."
 	elif sim.realm.captive: body="Ханская ставка попала в плен. Не осталось свободных кочевий или городов, способных принять войско."
 	elif sim.realm.lost_camp and sim.previous_budget.get("crisis",false): body="Ханство потеряло последнее свободное хозяйство после кризиса снабжения. Оставшиеся войска разошлись."
 	host.chronicle.paragraph(panel,body,37,229,960,82,21)

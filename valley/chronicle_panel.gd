@@ -63,7 +63,7 @@ func render() -> void:
 	game.label(panel,"Летопись",85,15,215,34,26,game.MILK,game.bold)
 	game.label(panel,sim.date(),86,45,206,25,16,game.GOLD,game.strong)
 	game.button(panel,"Записи",349,21,170,45,show.bind(0),"book","active" if page==0 else "flat")
-	game.button(panel,"Просители",528,21,177,45,show.bind(1),"people","active" if page==1 else "flat","Слово хана   ·   F8")
+	game.button(panel,"Просители",528,21,177,45,show.bind(1),"people","active" if page==1 else "flat","Решения   ·   F8")
 	game.button(panel,"Цели",714,21,158,45,show.bind(2),"flag","active" if page==2 else "flat","Цели похода   ·   J")
 	game.button(panel,"",970,21,46,45,host.book,"close","flat","К карте   ·   Esc").grab_focus()
 	game.ornament(panel,20,83,W-40)
@@ -127,7 +127,7 @@ func visitors() -> void:
 	elif p.follow: due="Ждём вестей   ·   "+sim.calendar(p.follow.due)
 	var jump: Button=game.button(panel,due,24,250,300,46,select.bind(-1),"","active" if selected==-1 else "flat",due,not p.current)
 	jump.add_theme_font_size_override("font_size",15)
-	heading(panel,"Решения хана",25,314,300)
+	heading(panel,"Ваши решения",25,314,300)
 	var choices: VBoxContainer=game.scroll_box(panel,24,351,300,249)
 	scroll=choices.get_parent()
 	for i in p.history.size():
@@ -142,7 +142,7 @@ func visitors() -> void:
 	if not p.history: paragraph(panel,"Здесь появятся ваши ответы и их последствия.",26,357,265,100,17)
 	game.stripe(panel,338,105,1,495,game.DIM)
 	if not v:
-		game.label(panel,"У входа в ставку тихо",LEFT,133,COL,51,31,game.MILK,game.bold)
+		game.label(panel,"Дела решены" if sim.politics.local else "У входа в ставку тихо",LEFT,133,COL,51,31,game.MILK,game.bold)
 		paragraph(panel,"Купцы, вожди и пастухи приходят сюда со своими заботами. Иногда весть о принятом решении возвращается через несколько сезонов.",LEFT,215,COL-32,140)
 		game.label(panel,"О новых просьбах сообщит знак у летописи.",24,635,742,44,17,game.MUTED)
 		return
@@ -155,7 +155,7 @@ func visitors() -> void:
 	game.label(panel,phrase(id,"voice",site),LEFT,196,COL,32,19,game.GOLD,game.strong)
 	paragraph(panel,phrase(id,"body",site),LEFT,243,COL-12,147,20)
 	if selected<0:
-		heading(panel,"Слово хана",LEFT,393,COL)
+		heading(panel,"Слово главы" if sim.politics.local else "Слово хана",LEFT,393,COL)
 		for i in Stories.nodes[id].choices.size(): option(v,Stories.nodes[id].choices[i],429+86*i)
 		var limit: String="До конца сезона «%s»"%sim.calendar(v.expires)
 		game.label(panel,limit+"   ·   Можно пропустить без штрафа",24,635,756,44,17,game.MUTED)

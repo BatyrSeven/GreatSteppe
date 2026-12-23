@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Victory Тараз S4 troops 200 people 1142 gold 66
+Victory Буркит S4 troops 300 people 1328 gold 48
+Victory Коксу S4 troops 400 people 1556 gold 78
+Victory Шынар S4 troops 300 people 1516 gold 48
+Victory Карагай S4 troops 200 people 1142 gold 52
+Victory Сыгнак S4 troops 600 people 2386 gold 106
+Victory Акбура S4 troops 300 people 1142 gold 48
+Victory Кулан S4 troops 200 people 1328 gold 52
+Victory Семиречье S6 troops 2000 people 9048 gold 166
+Victory Сыгнак S13 troops 1900 people 8654 gold 353
+Victory Союз кочевий S24 troops 1900 people 10207 gold 268
+Victory Дорога городов S15 troops 1300 people 6175 gold 291
+S87 army 1300 -> 1000 field 200 shortage false cash 2504 camp 273 desertions 0
+Long game S200 elections 5 troops 1000 cash 6401 population 9373 food crises 0
+Loss scenario S182 people 0 hunger 97 gold 0
+Mandates: 5046 checks, 0 failed

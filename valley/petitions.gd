@@ -11,7 +11,7 @@ const KEEP:=24
 const REST:=32
 const TRIGGERS:=["home","travel","trade","escorted","autumn","sheltered","worn","prosperous",
 	"poor","hungry","prisoners","missing","newhan","clan","unrest","union","contact","partner",
-	"blocked","city","occupied","follow"]
+	"blocked","city","occupied","follow","family","governor"]
 const NAMES:={"gold":"Казна","herd":"Скот","authority":"Авторитет","people":"Жители",
 	"missing":"Наши в плену","prisoners":"Пленные","grass":"Корм","shelter":"Защита от мороза",
 	"standing":"Отношения","loyalty":"Верность","tension":"Спор","camp":"Скот ставки",
@@ -70,7 +70,8 @@ static func choice(id: String,key: String) -> Dictionary:
 static func legal_site(id: String,site: int) -> bool:
 	if not id in nodes: return false
 	match nodes[id].trigger:
-		"clan","unrest","union": return site in World.KIN
+		"clan","unrest","union","family": return site in World.KIN
+		"governor": return site in World.CAPITALS
 		"city","occupied": return site==CITY or site in World.CAPITALS
 		"partner","contact","blocked": return site in World.CAPITALS or site in World.KIN
 		"follow":
@@ -91,6 +92,13 @@ func candidates(m: RefCounted,trigger: String,plot: int) -> Array:
 	var r: RefCounted=m.realm
 	var b: Dictionary=m.previous_budget
 	var pool: Array=[]
+	if m.politics.local:
+		var office: int=m.politics.office
+		if trigger in ["family","governor"]:
+			if r.controls(office) and not r.lands.holds.has(office) and (office in World.KIN)==(trigger=="family"): pool.append(office)
+			return pool
+		if trigger not in ["partner","blocked"]: return []
+	elif trigger in ["family","governor"]: return []
 	match trigger:
 		"clan","unrest","union":
 			for id: int in World.KIN:
@@ -175,6 +183,7 @@ func problem(m: RefCounted,c: Dictionary) -> String:
 	var r: RefCounted=m.realm
 	var trigger: String=nodes[id].trigger
 	if not legal_site(id,site): return "Место недоступно"
+	if trigger in ["family","governor"] and (not m.politics.local or m.politics.office!=site): return "Решает глава владения"
 	if trigger in ["contact","partner","blocked"] or id=="warehouse":
 		var seat: Dictionary=r.lands.seats[site]
 		if not seat.known or seat.war or seat.occupied or seat.attached: return "Послы покинули совет"
@@ -252,12 +261,13 @@ func answer(m: RefCounted,id: String,opened: int,key: String) -> bool:
 			"standing": r.lands.seats[site].standing+=n
 			"loyalty":
 				r.lands.seats[site].loyalty+=n
-				r.lands.vigil(m,site,line(id,"title",site))
+				if site in World.KIN: r.lands.vigil(m,site,line(id,"title",site))
 			"tension": Unions.adjust(m,World.info[site].zone,0,n)
 	if c.next: follow={"id":c.next,"site":site,"due":m.season+int(c.delay)}
 	history.push_front({"id":id,"choice":key,"site":site,"season":m.season,"applied":applied})
 	if history.size()>KEEP: history.pop_back()
 	current={}
+	m.politics.reconcile(m,line(id,"title",site))
 	m.measure()
 	m.note(line(id,"title",site)+". "+summary(applied)+".")
 	return true

@@ -12,7 +12,9 @@ const PICTURES:={
 	"exchange":CARAVAN, "blades":PASTURE, "chief":COUNCIL, "union":COUNCIL,
 	"salt":CARAVAN, "brokenroad":PASS, "warehouse":CITY, "city":CITY,
 	"mill":CITY, "occupied":CITY, "reign":COUNCIL, "envoys":COUNCIL,
-	"winterled":PASS, "escort":PASS, "road":PASS, "camel":CARAVAN}
+	"winterled":PASS, "escort":PASS, "road":PASS, "camel":CARAVAN,
+	"wellrope":PASTURE, "trace":PASTURE, "felts":HEARTH, "colt":CARAVAN,
+	"ditch":CITY, "scales":COUNCIL, "kiln":CITY, "haven":CARAVAN}
 static var HORIZONS: Array[AtlasTexture]=[]
 static var FRONTS: Array[AtlasTexture]=[]
 static var STORIES: Array[AtlasTexture]=[]

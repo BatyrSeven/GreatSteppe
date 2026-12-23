@@ -502,23 +502,28 @@ static func milestones(d: Dictionary,base: March) -> bool:
 	if not structure(d.get("ambitions"),take(base.ambitions,AMBITIONS)): return false
 	var a: Dictionary=d.ambitions
 	var turn: int=d.core.season
-	if a.began<0 or a.began>turn or a.chosen not in [0,1,2] or not sound_totals(a): return false
+	var personal: bool=d.politics.active and d.politics.office!=March.Sovereignty.KAZAKH
+	var choices: Array=[0,Goals.ROLE] if personal else [0,Goals.OATH,Goals.TRADE]
+	if a.began<0 or a.began>turn or a.chosen not in choices or not sound_totals(a): return false
+	if (d.politics.won>=0)!=a.earned.has(Goals.ROLE): return false
 	if a.pending and (a.pending!=a.chosen or not a.earned.has(a.pending)): return false
 	if a.streak<0 or a.streak>a.best or a.best>turn-a.began or a.issue.length()>180: return false
 	if a.trade_income<0 or a.hunger>turn-a.began or a.winters>turn: return false
 	for id: Variant in a.since:
 		if not id is int or not id in Goals.CLANS or not a.since[id] is int or a.since[id]<a.began or a.since[id]>turn: return false
 	for tag: Variant in a.earned:
-		if not tag is int or tag not in [Goals.OATH,Goals.TRADE]: return false
+		if not tag is int or tag==0 or tag not in choices: return false
 		var t: Variant=a.earned[tag]
 		if not structure(t,{"season":0,"ruler":0,"people":0,"herd":0,"gold":0,"troops":0,"battles":0,
 				"wins":0,"losses":0,"killed":0,"trade":0,"hunger":0,"winters":0,"peak":0,"elections":0,"clans":[],"city":-1}): return false
-		if not sound_totals(t) or t.season<a.began+Goals.TERM or t.season>turn: return false
+		if not sound_totals(t) or t.season<a.began+(1 if personal else Goals.TERM) or t.season>turn: return false
 		if t.ruler<0 or t.ruler>=d.court.princes.size() or t.elections<0 or t.elections>d.court.decisions: return false
 		if t.trade<0 or t.trade>a.trade_income or t.battles>a.battles or t.peak>a.peak: return false
 		for key in ["people","herd","gold","troops"]:
 			if t[key]<0: return false
-		if tag==Goals.TRADE:
+		if tag==Goals.ROLE:
+			if t.season!=d.politics.won or t.city!=-1 or t.clans: return false
+		elif tag==Goals.TRADE:
 			if a.best<Goals.TERM or (t.city!=CITY and not t.city in World.CAPITALS) or t.clans: return false
 		else:
 			if t.city!=-1 or t.elections==0 or t.clans.size()<Goals.PLEDGES or t.clans.size()>Goals.CLANS.size(): return false

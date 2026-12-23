@@ -52,6 +52,8 @@ var last_news:=""
 var mandate: Dictionary={}
 var local: bool:
 	get: return office in SEATS
+var personal: bool:
+	get: return active and office!=KAZAKH
 
 static func title(id: int) -> String:
 	if id in STATES: return NATIONS[id].name
@@ -113,6 +115,29 @@ static func objective(id: int) -> String:
 	if tribe(id): return "Перезимовать на угодьях с кормом и сохранить поддержку семей"
 	return "Развить город, вернуть подвоз и удержать поддержку горожан"
 
+func title_of_goal() -> String:
+	if office==MOGHUL: return "Союз Семиречья"
+	if office==STEPPE: return "Рынки Сыгнака"
+	return "Зимовка рода" if tribe(office) else "Достаток города"
+
+func tribes(m: RefCounted) -> int:
+	var total:=0
+	for id: int in domains(state):
+		if tribe(id) and m.realm.controls(id): total+=1
+	return total
+
+func trade_count(m: RefCounted) -> int:
+	var total:=0
+	for id: int in ACTORS:
+		if owner(id)!=state and m.Clauses.trading(m,office,id) and not m.Clauses.enemy(m,office,id): total+=1
+	return total
+
+func supplied(m: RefCounted) -> bool:
+	if not local or office in m.realm.lands.holds or not m.realm.controls(office): return false
+	for row: Dictionary in m.previous_budget.get("sites",[]):
+		if row.id==office: return not row.get("cut",0) and not row.get("shortage",0)
+	return false
+
 func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> void:
 	state=nation
 	office=role if role in offices(nation) else nation
@@ -159,6 +184,8 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 			m.forces[1].p=r.rally+Vector2(2,0)
 	m.footprint()
 	m.choose(-1)
+	if personal: m.ambitions.chosen=m.Ambitions.ROLE
+	m.ambitions.peak=r.total(r.population)
 	m.logbook.clear()
 	m.note("%s · %s %s. %s."%[title(state),rank_of(office),leader(m,office),objective(office)])
 	seed_contacts(m,false)
@@ -303,7 +330,7 @@ func season(m: RefCounted) -> void:
 	if local and m.court.pending:
 		m.court.elect(m,m.court.ranking(m)[0].id)
 		record(m,"Новый хан — "+m.court.title+". Вы сохраняете власть в своём владении.")
-	if local and m.season%20==0:
+	if local and m.season%20==0 and mandate.choice<0:
 		mandate.succession+=1
 		mandate.choice=office
 		record(m,"Совет выбирает преемника. Откройте свою печать, чтобы продолжить за наследника.")
@@ -312,27 +339,23 @@ func season(m: RefCounted) -> void:
 	if local:
 		var seat: Dictionary=m.realm.lands.seats[office]
 		if tribe(office):
-			success=m.season%4==0 and not seat.summer and seat.loyalty>=55 and seat.winter>0 and mandate.moved
+			success=m.season%4==0 and not seat.summer and seat.loyalty>=55 and winter_feed(m)>0 and mandate.moved and supplied(m)
 		else:
-			success=seat.level>mandate.level and seat.loyalty>=55 and not m.realm.lands.holds.has(office)
-			for site: Dictionary in m.previous_budget.sites:
-				if site.id==office and site.get("cut",0): success=false
+			success=seat.level>mandate.level and seat.loyalty>=55 and supplied(m)
 		progress=progress+1 if success else 0
 		success=progress>=(1 if tribe(office) else 4)
 	elif state==MOGHUL:
-		var count:=0
-		for id: int in domains(state):
-			if tribe(id) and m.realm.controls(id): count+=1
-		progress=progress+1 if count>=3 else 0
+		progress=progress+1 if tribes(m)>=3 else 0
 		success=progress>=4
 	elif state==STEPPE:
-		progress=int(m.accords.trade)
-		for id: int in Frontier.SEATS:
-			progress+=int(m.realm.lands.seats[id].trade)
-		success=m.realm.controls(15) and m.court.decisions>0 and progress>=2
+		progress=trade_count(m)
+		success=m.realm.controls(15) and not m.realm.lands.holds.has(15) and m.court.decisions>0 and progress>=2
 	if success:
 		won=m.season
-		record(m,"Цель достигнута! "+objective(office)+". Поход продолжается.")
+
+func winter_feed(m: RefCounted) -> int:
+	var s: Dictionary=m.realm.lands.seats[office]
+	return m.forage[s.pitch] if s.has("pitch") else s.winter
 
 static func valid(d: Dictionary,turn: Variant) -> bool:
 	if not turn is int or turn<0 or d.state not in STATES: return false

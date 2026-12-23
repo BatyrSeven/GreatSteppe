@@ -49,6 +49,7 @@ func run() -> void:
 	if not verify(menu.visible and menu.front,"Title not visible"): return
 	if not await compare_roles(): return
 	if not "--talk" in args and not await map_and_office(): return
+	if not "--talk" in args and not await goals(): return
 	if not await vocabulary(): return
 	if not await diplomacy(): return
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
@@ -209,6 +210,40 @@ func correspondence() -> bool:
 	if not tap("ReadRecord",meeting): return false
 	await shot("history")
 	key(KEY_F2)
+	return true
+
+func goals() -> bool:
+	for role: int in [101,102,15,29]:
+		menu.begin(101 if role==101 else (100 if role==29 else 102),role)
+		game.guide.stop()
+		key(KEY_J)
+		var card: Panel=game.orders.journal
+		if not verify(game.orders.open_book and game.orders.chronicle.page==2 and sim.ambitions.chosen==M.Ambitions.ROLE,"Role-specific objective"): return false
+		await shot("goal-"+str(role))
+		if not tap("Не отслеживать",card) or not verify(sim.ambitions.chosen==0,"Hide personal goal"): return false
+		if not tap("Выбрать цель",card) or not verify(sim.ambitions.chosen==M.Ambitions.ROLE,"Track this goal again"): return false
+		key(KEY_ESCAPE)
+		if role==15:
+			key(KEY_F5)
+			key(KEY_F9)
+			await process_frame
+			if menu.visible: key(KEY_ESCAPE)
+			menu.open(menu.READ)
+			await shot("saves")
+			key(KEY_ESCAPE)
+			if menu.visible: key(KEY_ESCAPE)
+		if role==29:
+			for season in 4:
+				if season in [0,2]:
+					var route:=sim.politics.journey(sim,-2 if season==0 else -1,true)
+					if not verify(not route.has("error"),"Journey before winter"): return false
+				sim.end_season()
+			game.columns.refresh()
+			game.orders.updated()
+			game.orders.conclusion()
+			if not verify(sim.politics.won==4 and game.orders.chronicle.page==3,"Victory as head of a household"): return false
+			await shot("winter-won")
+			if not tap("Продолжить",card) or not verify(not game.orders.open_book and not sim.ambitions.pending,"Continue after victory"): return false
 	return true
 
 func vocabulary() -> bool:

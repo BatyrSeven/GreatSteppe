@@ -20,6 +20,12 @@ func key(k: Key) -> void:
 		press.pressed=down
 		root.push_input(press,true)
 
+func end_with_keyboard() -> void:
+	var turn: int=demo.march.season
+	key(KEY_T)
+	expect(turn==demo.march.season and demo.orders.end_turn.has_focus(),"T selects the command without advancing")
+	key(KEY_ENTER)
+
 func mouse(pt: Vector2, b: MouseButton, down: bool) -> void:
 	var e:=InputEventMouseButton.new()
 	e.position=pt
@@ -51,6 +57,7 @@ func settlements() -> void:
 	await process_frame
 	for yaw in [0.,.84]:
 		for i in range(6,12):
+			demo.select(-1)
 			demo.home_view()
 			cam.yaw_goal=yaw
 			cam.preset(1,true)
@@ -299,7 +306,7 @@ func army_input() -> void:
 	var dip: Control=demo.diplomacy
 	var saved_focus: Vector2=cam.focus
 	var saved_selection:=m.selected
-	press_action(ui.top,"Дипломатия")
+	click(ui.diplomacy_button.get_global_rect().get_center())
 	settle()
 	dip.place_chips()
 	expect(dip.visible and cam.size>210 and demo.atlas>.9 and not demo.hud.visible,"Diplomatic overview")
@@ -751,7 +758,7 @@ func economy_ui() -> bool:
 	expect(not budget.previous,"No previous season at start")
 	key(KEY_ESCAPE)
 	expect(not budget.visible and demo.map_text.selected==camp,"Closing ledger preserves view")
-	key(KEY_T)
+	end_with_keyboard()
 	key(KEY_F3)
 	press_action(budget.panel,"Итоги сезона")
 	expect(budget.previous and budget.report==m.previous_budget and budget.report.herd==6276,"Historical totals from first spring")
@@ -833,7 +840,7 @@ func trade_ui() -> bool:
 	check_labels(ledger.panel)
 	expect(ledger.road and not ledger.previous and ledger.report.freight.fee==5,"Shipment forecast")
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	end_with_keyboard()
 	expect(orders.delivering and m.realm.gold==151 and m.realm.city_treasury==102,"Paid only on completing the season")
 	var nearest:=INF
 	for i in 250:
@@ -890,8 +897,9 @@ func management_ui() -> bool:
 	var r:=m.realm
 	expect(panel_matches([145,3000,6000,800,60]),"Initial resources")
 	expect(not demo.orders.over_map(demo.resources.get_global_rect().get_center()),"No movement through HUD")
-	click(demo.resources.cells[3].get_global_rect().get_center())
-	expect(m.selected==1,"Army cell cycles own troops")
+	expect(not demo.resources.cells[3].visible,"Army information lives on its own layer")
+	key(KEY_Q)
+	expect(m.selected==1,"Army command cycles own troops")
 	for site in [6,10]:
 		demo.select(site)
 		expect(purchase_buttons().is_empty() and panel_matches([145,3000,6000,800,60]),"View another polity")
@@ -1138,8 +1146,8 @@ func battle_input() -> void:
 	demo.columns.tick(2.)
 	expect(not window.visible and m.encounter==null and m.forces[1].share==0. and m.total()==800,"Retreat from UI")
 	ui.join(2)
-	key(KEY_T)
-	key(KEY_T)
+	end_with_keyboard()
+	end_with_keyboard()
 	demo.columns.tick(3.)
 	window._process(.1)
 	expect(window.visible and m.ending and m.season==1,"End turn opens decision")
@@ -1511,7 +1519,9 @@ func test() -> void:
 	var tooltip:=purse.tooltip_text
 	purse.tooltip_text="zoom probe"
 	for i in 4:
+		click(demo.map_tools.toggle_button.get_global_rect().get_center())
 		click(demo.buttons[i].get_global_rect().get_center())
+		key(KEY_ESCAPE)
 		settle()
 		expect(absf(cam.size-cam.HEIGHTS[i])<.03,"Toolbar does not set height %d"%i)
 		expect(demo.atlas==(1.0 if i>=2 else 0.0),"Automatic atlas")
@@ -1561,7 +1571,7 @@ func test() -> void:
 	expect(demo.route_visible(),"Atlas route")
 	key(KEY_P)
 	expect(not demo.route_visible(),"Hide route on atlas")
-	for i in 3: key(KEY_T)
+	for i in 3: end_with_keyboard()
 	key(KEY_P)
 	key(KEY_L)
 	key(KEY_M)

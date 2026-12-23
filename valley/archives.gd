@@ -147,6 +147,8 @@ func catalogue() -> Array:
 		if entry.has("state"):
 			var state: Dictionary=entry.state
 			line.season=state.core.season
+			line.state=state.politics.state
+			line.office=state.politics.office
 			line.gold=state.centres.gold
 			line.people=0
 			if not state.centres.captive: line.people+=state.centres.population[State.CAMP]

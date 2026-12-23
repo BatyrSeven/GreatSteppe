@@ -54,6 +54,7 @@ if ($Pack) { Write-Output "Pack $Pack" } else { Write-Output "Source $project" }
 
 $suites = [ordered]@{
     sovereignty = '(?m)^Sovereignty: [1-9]\d* checks, 0 failed\r?$'
+    mandates = '(?m)^Mandates: [1-9]\d* checks, 0 failed\r?$'
     embassy = '(?m)^Embassy: [1-9]\d* checks, 0 failed\r?$'
     clans   = '(?m)^Clans: [1-9]\d* checks, 0 failed\r?$'
     language= '(?m)^Language: [1-9]\d* checks, 0 failed\r?$'

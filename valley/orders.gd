@@ -81,7 +81,7 @@ func layout(w: float,h: float) -> void:
 	food_aid=game.button(game.hud,"Снабжение",w-268,h-169,248,40,open_food,"herd","active")
 	food_aid.name="FoodAid"
 	food_aid.hide()
-	visitor=game.button(game.hud,"Просьба к хану   ·   F8",w-268,96,248,42,book.bind(1),"people","active")
+	visitor=game.button(game.hud,"Просители   ·   F8",w-268,96,248,42,book.bind(1),"people","active")
 	goal=game.button(game.hud,"Цели похода   ·   J",w-268,96,248,42,book.bind(2),"flag","flat")
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
 	notice.visible=false
@@ -209,6 +209,9 @@ func refresh_alert(q: Dictionary) -> void:
 	elif a.chosen==March.Ambitions.TRADE:
 		goal.text="Торговля   ·   %d / 8"%a.streak
 	goal.tooltip_text=March.Ambitions.NAMES[a.chosen]+game.shortcut_hint("   ·   Цели похода   ·   J")
+	if a.chosen==March.Ambitions.ROLE:
+		goal.text=sim.politics.title_of_goal()
+		goal.tooltip_text=sim.politics.objective(sim.politics.office)+game.shortcut_hint("   ·   J")
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1
@@ -537,7 +540,7 @@ const OFFSETS:=[
 
 func reserve(shapes: Array[Rect2]) -> void:
 	badges.clear()
-	for holder: Control in [visitor,goal,alert,food_aid]:
+	for holder: Control in [visitor,goal,alert,food_aid,game.banner.news]:
 		if holder.visible: shapes.append(holder.get_rect())
 	var order:=sim.forces.keys()
 	if sim.selected in order:
@@ -565,6 +568,7 @@ func reserve(shapes: Array[Rect2]) -> void:
 	# Keep site titles clear of nearby figure groups at close zoom.
 	if game.view.size<48.:
 		for id: int in sim.forces:
+			if id not in figures.columns: continue
 			var center: Vector2=game.view.unproject_position(figures.columns[id].position)
 			var extent: Vector2=Vector2(2.2,2.0)*size.y/game.view.size
 			shapes.append(Rect2(center-extent,extent*2.))
@@ -579,6 +583,7 @@ func pick(pos: Vector2) -> int:
 	var nearest: float=maxf(12.,pixels*1.65)
 	var chosen:=-1
 	for id: int in sim.forces:
+		if id not in figures.columns: continue
 		var p: Vector3=figures.columns[id].position
 		var a: Vector2=game.view.unproject_position(p)
 		var b: Vector2=game.view.unproject_position(p+Vector3.UP*3.8)
@@ -915,6 +920,7 @@ func border_for(id: int) -> Color:
 
 func draw_stems(canvas: Control) -> void:
 	for id: int in badges:
+		if id not in sim.forces or id not in figures.columns: continue
 		var r: Rect2=badges[id]
 		var border:=border_for(id)
 		var end: Vector2=game.view.unproject_position(figures.columns[id].position+Vector3.UP*4.3)
