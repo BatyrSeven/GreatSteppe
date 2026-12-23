@@ -1,0 +1,109 @@
+Great Steppe V9.2 development | 2026-12-23 | source, label V9.1
+tools/art/woods.py -> tools/art/groves.py -> tools/art/roots.py --check
+woods 931228 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods e229f506831229be054c598b6ab3f9c61f1efcc82784f9c970549286e316cc6d
+Pine candidates 4 adjusted 4 moved 0 remaining 0 max -0.0101
+Poplar candidates 0 adjusted 0 moved 0 remaining 0 max -0.1023
+Willow candidates 0 adjusted 0 moved 0 remaining 0 max -0.0552
+Apple candidates 0 adjusted 0 moved 0 remaining 0 max -0.0751
+Rush candidates 0 adjusted 0 moved 0 remaining 0 max -0.1318
+Crag candidates 1409 adjusted 1409 moved 14 remaining 0 max -0.009
+Pebble candidates 597 adjusted 597 moved 0 remaining 0 max -0.009
+Excluded from steep banks 454
+Excluded from gardens 3 planned trees 70
+Instances 217457 cells 1364
+Pine 5393 batches 187
+Poplar 874 batches 129
+Willow 982 batches 125
+Apple 272 batches 95
+Shrub 8268 batches 137
+Rush 2102 batches 39
+Flowers 17255 batches 125
+Grass 166407 batches 280
+Crag 9098 batches 189
+Pebble 6806 batches 58
+wood-92c.bin 6689190 fb8571a9448ce283a9355ed7443d59b8e69297cb3e441d81a452eda69a0a3568
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods e229f506831229be054c598b6ab3f9c61f1efcc82784f9c970549286e316cc6d
+PineNear bases 32358 clear 0 whole 0 max -0.0101 @ [ 156.041 -159.386] part 4
+PineVillage bases 5393 clear 0 whole 0 max -0.198 @ [-348.697  128.638] part 0
+PoplarNear bases 5244 clear 0 whole 0 max -0.1023 @ [-45.457 231.656] part 3
+PoplarVillage bases 874 clear 0 whole 0 max -0.1283 @ [-125.147  -22.346] part 0
+WillowNear bases 5892 clear 0 whole 0 max -0.0552 @ [-242.238  119.933] part 1
+WillowVillage bases 982 clear 0 whole 0 max -0.1988 @ [-18.986  27.735] part 0
+AppleNear bases 1632 clear 0 whole 0 max -0.0751 @ [ 197.157 -168.736] part 1
+AppleVillage bases 272 clear 0 whole 0 max -0.1221 @ [-124.876  -23.013] part 0
+RushNear bases 12612 clear 0 whole 0 max -0.1318 @ [-235.389  125.64 ] part 5
+RushVillage bases 8408 clear 0 whole 0 max -0.1327 @ [-56.602 230.619] part 1
+CragNear bases 36392 clear 0 whole 0 max -0.009 @ [191.868 -62.055] part 3
+CragVillage bases 36392 clear 0 whole 0 max -0.009 @ [ 62.84  220.403] part 2
+CragFar bases 9098 clear 0 whole 0 max -0.0625 @ [267.197  87.241] part 0
+PebbleNear bases 13612 clear 0 whole 0 max -0.0092 @ [-114.059  205.111] part 1
+PebbleVillage bases 13612 clear 0 whole 0 max -0.009 @ [-10.753 -71.971] part 1
+Unsupported bases 0
+Godot tests/workshop.gd | selected metrics
+Apple petals Near marked indices 1620 outside 0
+Apple petals Village marked indices 300 outside 0
+Apple petals Far marked indices 0 outside 0
+Vegetation and stones 217457, occupied forest zones 36, max elevation error 0.00009059242061, in road 0
+Workshop: 3407 checks, 0 failed
+tests/art_views.gd | captured for visual review, concurrent soak, no timing claim
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Branch mask 3 winter to spring 0.11437395104374 roughness 0.75148966622849
+Branch mask 4 winter to spring 0.07349523376264 roughness 0.75064979699337
+Branch mask 5 winter to spring 0.04495801033618 roughness 0.74975001490985
+Branch mask 6 winter to spring 0.11308188054295 roughness 0.74808470997959
+Branch mask 7 winter to spring 0.10671415501106 roughness 0.75893928450843
+Branch mask 8 winter to spring 0.120432669459 roughness 0.74925518923129
+Apple orchard grade 0 bloom 1.0
+LOOK orchard (1360, 765) draws 114 primitives 4254690
+Apple summer-orchard grade 0 bloom 0.0
+LOOK summer-orchard (1360, 765) draws 104 primitives 4020260
+Apple autumn-orchard grade 0 bloom 0.0
+LOOK autumn-orchard (1360, 765) draws 121 primitives 4352054
+Apple winter-orchard grade 0 bloom 0.0
+LOOK winter-orchard (1360, 765) draws 126 primitives 4451434
+Apple orchard-mid grade 0 bloom 1.0
+LOOK orchard-mid (1360, 765) draws 204 primitives 5839128
+Apple orchard-high grade 1 bloom 1.0
+LOOK orchard-high (1360, 765) draws 291 primitives 4222508
+Apple orchard-village grade 1 bloom 1.0
+LOOK orchard-village (1360, 765) draws 343 primitives 5276686
+Apple orchard-atlas grade 2 bloom 1.0
+LOOK orchard-atlas (1360, 765) draws 176 primitives 4567272
+LOOK willow (1360, 765) draws 122 primitives 3900484
+LOOK autumn-willow (1360, 765) draws 127 primitives 4227566
+LOOK winter-willow (1360, 765) draws 131 primitives 4316734
+LOOK summer-valley (1360, 765) draws 315 primitives 4581850
+LOOK valley (1360, 765) draws 317 primitives 4599034
+LOOK winter-valley (1360, 765) draws 329 primitives 4802890
+LOOK grain (1360, 765) draws 114 primitives 4072566
+LOOK pebbles (1360, 765) draws 85 primitives 2876550
+LOOK bank (1360, 765) draws 143 primitives 5087950
+LOOK gorge (1360, 765) draws 123 primitives 3770042
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Apple orchard grade 0 bloom 1.0
+LOOK orchard (3840, 2160) draws 114 primitives 4254690
+Apple orchard-village grade 1 bloom 1.0
+LOOK orchard-village (3840, 2160) draws 355 primitives 5781220
+Apple summer-orchard grade 0 bloom 0.0
+LOOK summer-orchard (3840, 2160) draws 104 primitives 4020260
+Apple autumn-orchard grade 0 bloom 0.0
+LOOK autumn-orchard (3840, 2160) draws 121 primitives 4352054
+Apple winter-orchard grade 0 bloom 0.0
+LOOK winter-orchard (3840, 2160) draws 126 primitives 4451434
+LOOK willow (3840, 2160) draws 122 primitives 3900484
+LOOK grain (3840, 2160) draws 114 primitives 4072566
+LOOK riders (3840, 2160) draws 123 primitives 3878100
+STUDIO COMPLETE

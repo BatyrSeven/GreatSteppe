@@ -54,6 +54,7 @@ class Plant(Sculpt):
         self.level=level
         self.rand=Random(1465+seed).uniform
         self.sheets=[]
+        self.flowers=[]
 
     def spray(self,tile,base,axis,side,width,bow=ORIGIN,fold=0.,tone=1.,divs=None):
         # Fan the sides of a shoot away from its midrib. Fold and sag differ
@@ -75,6 +76,23 @@ class Plant(Sculpt):
             grid.append(line)
         self.sheets.append(grid)
 
+    def flower(self,centre,stem,radius,turn):
+        # A shallow five-petalled cup at a real shoot tip. The alpha channel
+        # distinguishes the blossom from its host leaves in the same draw.
+        y=stem.normalized()
+        side=y.cross(UP).normalized()
+        tip=y.cross(side)
+        origin=uv(BLOSSOM,.5,.5)
+        color=(1.,.793,.85,.625)
+        ring=[]
+        for i in range(10):
+            angle=turn+tau*i/10
+            size=.738 if i%2 else 1.
+            x,z=cos(angle)*size,sin(angle)*size
+            p=centre+radius*(side*x+tip*z+y*(.157+.306*size))
+            ring.append((p,uv(BLOSSOM,.5+.45*x,.5+.45*z)))
+        self.flowers.append((centre,origin,ring,color))
+
     def build(self,name,mat,budget):
         start=len(self.faces)
         for grid in self.sheets:
@@ -84,6 +102,11 @@ class Plant(Sculpt):
                     ids,coords,colors=zip(a[i],a[i+1],b[i+1],b[i])
                     self.face(ids,coords,1.,smooth=True)
                     self.palette[-4:]=colors
+        for centre,origin,ring,color in self.flowers:
+            heart=self.point(centre)
+            petals=[self.point(pos) for pos,_ in ring]
+            for i in range(len(petals)):
+                self.face((heart,petals[i-1],petals[i]),(origin,ring[i-1][1],ring[i][1]),color,True)
         self.finish(name,budget,mat,sheets_from=start)
 
     def far(self,tile,width,height,top,cap):
@@ -210,6 +233,7 @@ def orchard(m,willow):
     if m.level==2:
         return m.far(CURTAIN,2.731,2.718,WISP,.052) if willow else m.far(ORCHARD,2.22,2.31,BLOSSOM,.144)
     rnd=m.rand
+    buds=Random(16537).uniform
     k=1. if willow else .837
     trunk=[Vector(p)*k for p in [(.042,-.454,.064),(0,.114,0),(-.145,.566,.013),
                                   (-.068,.864,-.058),(.097,1.231,.039),(-.081,1.805,.066)]]
@@ -222,6 +246,11 @@ def orchard(m,willow):
         root=trunk[2+i//4]
         reach=(1.183-i*.054)*rnd(.904,1.115)*k
         high=(1.887+i*.082+rnd(-.21,.124))*k
+        if not willow:
+            # Leave light between scaffolds. A fruit tree carries individual
+            # heavy fans at different heights, with a more open centre.
+            reach*=.943+.206*sin(i*4.748)
+            high*=.931+.108*cos(i*1.724)
         elbow=root+arm*(reach*.47)+UP*rnd(.381,.754)*k+side*.145
         tip=arm*reach+UP*high
         joint=tip.lerp(elbow,.393)+side*rnd(-.213,.055)+UP*.156
@@ -250,12 +279,27 @@ def orchard(m,willow):
                     m.spray(WISP,limb,drift*.21-UP*length*.834,arm+side*j*.11,.784,
                             arm*.095-side*.073,.0,hue)
             else:
-                m.spray(tile,limb-axis*.88,axis+UP*.24,side,.924*k,UP*.154,.12,hue)
+                rake=sin(3.141*i+.836*j+angle)
+                start=limb-axis*.674
+                rise=axis+UP*(.163+.103*rake)
+                m.spray(tile,start,rise,side+arm*.39*j+UP*.576*rake,.726*k,UP*.104,.063,hue)
+                normal=(arm+side*j*.538+UP*buds(.348,1.294)).normalized()
+                # The middle level keeps the ten largest flowers. The distant
+                # silhouette carries its pink through the seasonal atlas.
+                end=start+rise*.883+UP*.041
+                size=buds(.047,.071) if j else .077
+                turn=buds(0.,tau)
+                if not m.level or not j: m.flower(end,normal,size,turn)
+                bud=end+side*buds(.095,.162)-UP*buds(.061,.147)
+                size,turn=buds(.031,.063),buds(0.,tau)
+                if not m.level and (i+j)%5: m.flower(bud,normal-side*.431,size,turn)
                 for s in (-1,1):
-                    m.spray(tile,limb-axis*.49,arm*.241+side*s*.316+UP*rnd(-.128,.326),
-                            side+arm*.64*(-s),.75,UP*.107,.092,hue,(1,1) if m.level else (2,1))
+                    drift=side*s*(.256+.069*rake)+arm*.34+UP*rnd(-.034,.492)
+                    blade=side-arm*.48*s+UP*(rake*.389+s*.212)
+                    m.spray(tile,limb-axis*.436,drift,blade,.532,UP*.053,.058,hue,
+                            (1,1) if m.level else (2,1))
         if i<7:
-            m.spray(WISP if willow else BLOSSOM,elbow,joint-elbow+UP*.471,side,.784,arm*.067,.078,.838)
+            m.spray(WISP if willow else BLOSSOM,elbow,joint-elbow+UP*.471,side,.784 if willow else .523,arm*.067,.078,.838)
     if willow:
         for i in range(12):
             arm=direction(i*2.4)

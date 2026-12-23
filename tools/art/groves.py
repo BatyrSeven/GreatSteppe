@@ -187,7 +187,9 @@ class Scatter:
 
     def write(self,output):
         self.trees()
+        wild=sum(len(group) for group in self.parts)
         self.gardens()
+        planted=sum(len(group) for group in self.parts)
         self.shore()
         self.undergrowth()
         self.boulders()
@@ -218,6 +220,14 @@ class Scatter:
         dz=altitude(self.height,u,v+.18)-altitude(self.height,u,v-.18)
         keep[lo]=np.hypot(dx,dz)<.36*np.where(kind[lo]==RUSH,.96,.779)
         print("Excluded from steep banks",n-int(keep.sum()))
+        # Preserve the planned shade trees. Random massing used to plant an
+        # extra willow and poplar in the same row as the four Sarybulak apples.
+        # Cull after assigning transforms to keep all other trees unchanged.
+        crown=np.asarray([1.12,.59,1.52,1.016])[kind[:planted]]*k[:planted]
+        for j in range(wild,planted):
+            space=np.square(x[:wild]-x[j])+np.square(z[:wild]-z[j])
+            keep[:wild]&=space>np.square(crown[:wild]+crown[j]+.068)
+        print("Excluded from gardens",int((~keep[:wild]).sum()),"planned trees",planted-wild)
         x,z,kind,k,data=(a[keep] for a in (x,z,kind,k,data))
         n=len(data)
         dimensions=np.asarray(WIDTH)[kind]

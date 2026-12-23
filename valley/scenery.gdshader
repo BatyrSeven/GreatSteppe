@@ -16,6 +16,8 @@ varying flat float screen;
 varying flat float dye;
 varying flat int tile;
 varying float top;
+varying flat float floret;
+varying vec3 crown_normal;
 
 void vertex() {
 	vec2 pivot=MODEL_MATRIX[3].xz;
@@ -23,7 +25,18 @@ void vertex() {
 	tile=cell.y*4+cell.x;
 	screen=(tile<8 || tile>11) ? company_cover(pivot,1.96) : 0.;
 	dye=fract(sin(dot(pivot,vec2(.433,1.768)))*398.23);
-	float tip=1.-fract(UV.y*4.);
+	// Keep the joint at the ground. Each stem has a prevailing lean and
+	// a slightly different crown, shared by the three mesh resolutions.
+	float spire=float(tile==3 || tile==13);
+	float crown_height=mix(1.35,2.21,spire);
+	vec2 habit=vec2(dye-.5,fract(dye*12.084)-.5);
+	float rise=smoothstep(.12,3.73,VERTEX.y);
+	vec3 crown=vec3(VERTEX.x,(VERTEX.y-crown_height)*mix(.61,.254,spire)+.211,VERTEX.z);
+	crown_normal=(MODELVIEW_MATRIX*vec4(crown,0.)).xyz;
+	VERTEX.xz+=habit*rise*(.426+.249*smoothstep(2.72,4.16,VERTEX.y));
+	VERTEX.xz*=1.+habit.yx*rise*.41;
+	floret=float(tile==7 && COLOR.a<.85);
+	float tip=mix(1.-fract(UV.y*4.),.883,floret);
 	float tuft=float(tile>=8 && tile<12);
 	float leaf=float(tile!=0);
 	float phase=dot(pivot,vec2(.471,.96));
@@ -70,6 +83,7 @@ void fragment() {
 	float winter=frost*deciduous;
 	float herb=float(tile>=8 && tile<=11);
 	float threshold=mix(.498,.419,small)+winter*(.11+.051*small)+herb*.078;
+	threshold+=.104*float(tile==6 || tile==7)*(1.-small);
 	float bare=frost*float(tile>=3 && tile<=8);
 	float wood=clamp((map.a-.03137)*1.03239,0.,1.);
 	float drop=smoothstep(dye*.36,.57+dye*.42,bare);
@@ -85,12 +99,28 @@ void fragment() {
 		threshold=mix(.422,.221,thin)*mix(1.,.672,smoothstep(3.,14.,span));
 	}
 	float stipple=fract(52.982*fract(dot(floor(FRAGCOORD.xy),vec2(.06711,.00584))));
-	if(cover<threshold || stipple<smoothstep(.11,.731,screen)) discard;
+	if (floret>.5) {
+		if (bloom<=stipple) discard;
+	} else if (cover<threshold) discard;
+	if (stipple<smoothstep(.11,.731,screen)) discard;
 	if (!FRONT_FACING && tile!=0) NORMAL=-NORMAL;
 	vec3 color=leaf.rgb*mix(COLOR.rgb,vec3(1.),.29+herb*.653);
 	float pink=smoothstep(.07,.193,leaf.r-leaf.g)*float(tile==7 || tile==15 || tile==10);
-	vec3 green=vec3(.364,.517,.176)*(.864+dye*.24);
+	vec3 green=vec3(.232,.397,.105)*(.847+dye*.231);
 	color=mix(color,green,pink*(1.-bloom));
+	// Grey-green willows, warm poplars and a cooler understorey.
+	// Avoid tinting the pale spring blossoms or the woody winter twigs.
+	float tree=float((tile>=3 && tile<=7) || tile>12);
+	float willow=float(tile==4 || tile==5 || tile==14);
+	float scrub=float(tile==8);
+	float flowers=pink*bloom*smoothstep(.347,.683,leaf.b);
+	float tone=dot(color,vec3(.317,.592,.091));
+	vec3 lime=mix(vec3(.836,.932,.94),vec3(1.027,.978,.827),dye);
+	vec3 sap=mix(color,tone*vec3(.962,1.067,.653),.191+.287*willow+.189*scrub)*lime;
+	sap=mix(sap,vec3(.897,.679,.764)*color+vec3(.077,.04,.049),flowers);
+	sap*=1.-smoothstep(.472,.954,tone)*(.132+.068*scrub)*(1.-flowers);
+	sap*=1.-(.164*scrub+.063*tree)*smoothstep(.161,.689,tone)*(1.-flowers);
+	color=mix(color,sap,(tree+scrub)*(1.-bare));
 	float brightness=dot(color,vec3(.338,.552,.11));
 	color*=mix(vec3(.753,.813,.821),vec3(1.098,1.071,.984),dye);
 	color*=mix(vec3(1.),vec3(.894,.982,.776),summer*deciduous);
@@ -106,7 +136,7 @@ void fragment() {
 	vec3 dry=mix(grass,vec3(.767,.68,.342),smoothstep(.38,.795,leaf.r));
 	float seed=step(.71,leaf.r)*step(.55,leaf.g);
 	if (tile==11) {
-		ALBEDO=mix(mix(ALBEDO,dry,.763),vec3(.979,.87,.59),seed*.496);
+		ALBEDO=mix(mix(ALBEDO,dry,.612),vec3(.923,.826,.639),seed*.417);
 	} else if (tile==10) {
 		ALBEDO=mix(mix(ALBEDO,grass,.681),leaf.rgb,pink*bloom);
 	}
@@ -122,7 +152,7 @@ void fragment() {
 		reed=mix(reed,vec3(.813,.834,.87),frost*ice*(.19+.283*top));
 		ALBEDO=reed*mix(.434,1.079,smoothstep(.19,.756,height))*(.819+.172*dye);
 		EMISSION=ALBEDO*.041;
-	} else if (tile==10 || tile==11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
+	} else if (tile==10 || tile==11) ALBEDO=mix(ALBEDO*mix(.671,.834,dye),vec3(.411,.375,.341),frost*.831);
 	// Dark boundaries around the crown survive the mip level change.
 	float cartography=smoothstep(.09,.98,atlas);
 	float edge=1.-smoothstep(threshold-.012,threshold+.319,cover);
@@ -140,7 +170,22 @@ void fragment() {
 	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),print_color*.56,cartography);
 	ALBEDO=mix(ALBEDO,print_color*.474,cartography);
 	NORMAL_MAP=vec3(map.rg,1.);
-	NORMAL_MAP_DEPTH=.39*(1.-.63*small);
+	NORMAL_MAP_DEPTH=mix(.39,.253,tree)*(1.-.63*small);
+	// The branches still catch light individually. A shared outward
+	// component softens the abrupt flips of a two-sided spray of leaves.
+	float diffuse=(.48+.147*willow+.261*float(tile==6 || tile==7))*tree*(1.-drop)*(1.-cartography);
+	vec3 outward=crown_normal*inversesqrt(max(.0001,dot(crown_normal,crown_normal)));
+	NORMAL=normalize(mix(NORMAL,outward,diffuse));
 	ROUGHNESS=mix(map.b,.902,snow);
-	SPECULAR=.242;
+	SPECULAR=.242-.096*(tree+scrub);
+	if (floret>.5) {
+		// A single material also draws the small folded spring corollas.
+		float radius=length(fract(UV*4.)-.5)/.421875;
+		float pollen=1.-smoothstep(.09,.21,radius);
+		vec3 petal=mix(vec3(.713,.366,.397),vec3(.865,.647,.651),smoothstep(.036,.692,radius));
+		ALBEDO=mix(petal,vec3(.958,.619,.227),pollen);
+		EMISSION=ALBEDO*vec3(.136,.083,.087);
+		ROUGHNESS=.81;
+		NORMAL_MAP_DEPTH=.0;
+	}
 }

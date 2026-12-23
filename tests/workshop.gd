@@ -1124,6 +1124,19 @@ func groves() -> void:
 			previous=n
 			var bounds:=mesh.get_aabb()
 			expect(bounds.position.y<0. and bounds.end.y>.17,species+grade+" anchored")
+			if species=="Apple":
+				var channels:=mesh.surface_get_arrays(0)
+				var colors: PackedColorArray=channels[Mesh.ARRAY_COLOR]
+				var coords: PackedVector2Array=channels[Mesh.ARRAY_TEX_UV]
+				var points:=0
+				var outside:=0
+				for idx: int in channels[Mesh.ARRAY_INDEX]:
+					if colors[idx].a>.85: continue
+					points+=1
+					var tile:=(coords[idx]*4.).floor()
+					if tile!=Vector2(3,1): outside+=1
+				print("Apple petals ",grade," marked indices ",points," outside ",outside)
+				expect(points=={"Near":1620,"Village":300,"Far":0}[grade] and outside==0,"Cups marked in the blossom tile")
 	for entry in [[22.,48.,0],[37.,27.,0],[45.,22.,1],[145.,8.,1],[157.,6.,2],[144.,9.,2],[120.,10.,1],
 			[476.,4.,2],[36.,22.5,1],[34.,33.,1],[34.,34.,0],[39.,26.,0],[40.,28.,1],
 			[500.,8.,2],[38.,54.,0],[145.,9.,1],[137.,7.,1],[140.,6.4,2],

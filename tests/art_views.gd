@@ -100,6 +100,13 @@ var shots: Dictionary={
 	"forest-ride":[Vector2(-7.12,-3.7),2.24,13.,34.,-.66],
 	"forest-turn":[Vector2(-7.12,-3.7),2.24,13.,34.,2.472],
 	"bracken":[Vector2(27.,-22.),4.,17.,34.,-.61],
+	"orchard-atlas":[Vector2(26.6,18.5),2.9,162.,65.,.87],
+	"orchard-village":[Vector2(26.6,18.5),2.9,64.,42.,.87],
+	"orchard-mid":[Vector2(26.6,18.5),2.9,27.,34.,.87],
+	"orchard-high":[Vector2(26.6,18.5),2.9,44.,34.,.87],
+	"summer-orchard":[Vector2(26.6,18.5),2.9,13.,34.,.87],
+	"winter-orchard":[Vector2(26.6,18.5),2.9,13.,34.,.87],
+	"autumn-orchard":[Vector2(26.6,18.5),2.9,13.,34.,.87],
 	"orchard":[Vector2(26.6,18.5),2.9,13.,34.,.87],
 	"ford":[Vector2(0,2),.9,22.,37.,-.28],
 	"winter":[Vector2(-23,5),2.5,23.,39.,.21],
@@ -383,6 +390,14 @@ func shoot() -> void:
 				"lane": resident.pose(resident.period-3.718,false)
 		footfalls(label,s)
 		await RenderingServer.frame_post_draw
+		if label.contains("orchard"):
+			var tree: RefCounted=game.scenery
+			var sprouting: float=tree.shader.get_shader_parameter("bloom")
+			print("Apple ",label," grade ",tree.level," bloom ",sprouting)
+			if not is_equal_approx(sprouting,float(game.march.season==0)) or (label=="orchard-atlas" and tree.level!=2) or (label=="orchard-village" and tree.level!=1):
+				push_error("Blossom state "+label)
+				quit(1)
+				return
 		if coverage and not check_reach(label):
 			push_error("Travel mask "+label)
 			quit(1)

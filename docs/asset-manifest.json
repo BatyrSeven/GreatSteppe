@@ -623,15 +623,15 @@
       "path": "valley/art/workshop/woods.glb",
       "role": "Schrenk-like spruce, poplar, willow, apple, bulrush and steppe herbs",
       "status": "tested in Godot",
-      "sha256": "CA7A4D245CA5BA01EE64D8575B7A0290E4D4439958974FA563A74B187C3E823E",
-      "bytes": 888356,
+      "sha256": "E229F506831229BE054C598B6AB3F9C61F1EFCC82784F9C970549286E316CC6D",
+      "bytes": 931228,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
         "triangles": {
           "AppleFar": 14,
-          "AppleNear": 2672,
-          "AppleVillage": 506,
+          "AppleNear": 3212,
+          "AppleVillage": 606,
           "FlowersFar": 4,
           "FlowersNear": 8,
           "FlowersVillage": 6,
@@ -654,7 +654,7 @@
           "WillowNear": 3248,
           "WillowVillage": 550
         },
-        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and five roots. Tapered bulrush roots."
+        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and five roots. Tapered bulrush roots. Apple blossoms marked by vertex alpha, 54 close, ten midrange, baked into foliage at distance."
       },
       "visual_locks": [
         "scale",
@@ -676,7 +676,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-support.txt"
+        "evidence": "docs/qa/v920-orchard.txt"
       }
     },
     {
@@ -806,12 +806,12 @@
       "path": "valley/groves.bin",
       "role": "World planting, loose rock and ambient contact map",
       "status": "tested in Godot",
-      "sha256": "0B51849ABDBB7DF71C65769926E87DAACAECCB614F55BB80E1A0EDD603BB846A",
-      "bytes": 6689302,
+      "sha256": "FB8571A9448CE283A9355ED7443D59B8E69297CB3E441D81A452EDA69A0A3568",
+      "bytes": 6689190,
       "technical": {
         "format": "GSF1",
         "seed": 701465,
-        "instances": 217460,
+        "instances": 217457,
         "groups": 1364
       },
       "visual_locks": [
@@ -834,7 +834,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-taraz.txt"
+        "evidence": "docs/qa/v920-orchard.txt"
       }
     },
     {
