@@ -1,0 +1,29 @@
+Mix continuous 45 fps limit | 81E67F48B980BF49A7000E450F27143A8DFECD8AC93C1EE15252DA66BAD606BC
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Track grassland frame 11776
+AUDIO field_grassland frames 489472 peak 0.17122 RMS (0.026136, 0.026663) contacts 0 played { &"sandal": 4 }
+AUDIO Full grassland real 121.21 seconds expected 121.09 at 126189 ms, frames 5479 RAM 418836640 nodes 4480 orphan 0
+AUDIO Track high_summer frame 5632
+AUDIO field_high_summer frames 491008 peak 0.20089 RMS (0.033789, 0.041666) contacts 30 played { &"sandal": 8, &"banner": 1, &"rider_grass": 4, &"bridle": 1, &"rider_road": 3 }
+AUDIO Full high_summer real 140.1 seconds expected 140.07 at 313218 ms, frames 13890 RAM 418901453 nodes 4480 orphan 0
+AUDIO Track willows frame 6656
+AUDIO field_willows frames 489472 peak 0.20098 RMS (0.039088, 0.037431) contacts 0 played {  }
+AUDIO Full willows real 161.57 seconds expected 161.59 at 506318 ms, frames 22574 RAM 418916193 nodes 4480 orphan 0
+AUDIO Track winter_star frame 10752
+AUDIO field_winter_star frames 489472 peak 0.12681 RMS (0.021273, 0.020545) contacts 0 played {  }
+AUDIO Full winter_star real 137.58 seconds expected 137.5 at 673722 ms, frames 30102 RAM 418927165 nodes 4480 orphan 0
+AUDIO Track spice frame 2048
+AUDIO field_spice frames 489472 peak 0.18501 RMS (0.029618, 0.034373) contacts 448 played { &"camel_road": 23, &"merchant": 3, &"camel_timber": 13, &"bleat": 1, &"sandal": 4, &"song": 1 }
+AUDIO Full spice real 143.72 seconds expected 143.79 at 844576 ms, frames 37785 RAM 420365685 nodes 4519 orphan 0
+AUDIO Track watch frame 4608
+AUDIO field_watch frames 489984 peak 0.22226 RMS (0.038804, 0.035806) contacts 0 played { "tap": 1, "accord": 1, &"song": 1 }
+AUDIO Full watch real 149.83 seconds expected 149.88 at 1030350 ms, frames 46138 RAM 421913945 nodes 4577 orphan 0
+AUDIO Playlist 6 selections
+Mixer 3299 checks, 0 failed, 6 clips
+AD3CA1684631E5928ED050AB3DE7668092F852A4AE61AE71E7E2F8EE8F6A9F74 field_grassland.wav
+42BA82C561BB59FCE247FC8571970596D05C78B3B52223C3639CE2A6B78C166F field_high_summer.wav
+9BBCC66792DF14527C4F546D9421B98994C7BF8F2B11EA72E163E87B75715605 field_spice.wav
+7A7A590F626A1540E2646530BC30CAEDE692D1D4FB64F00F5177C09E3AF84237 field_watch.wav
+AA24183EA88C3579F3A545C602693E611C326177DA7CB545D59CF9D918A976FE field_willows.wav
+A3C680F35196D60F8CF0B95C1B6BCD5BC47AE347666B4E2C63A027C3EFF478E1 field_winter_star.wav

@@ -1,0 +1,63 @@
+Godot --main-pack builds/GreatSteppe-album.exe SHA256
+81E67F48B980BF49A7000E450F27143A8DFECD8AC93C1EE15252DA66BAD606BC
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+VISIT WASAPI NVIDIA GeForce RTX 3060
+VISIT 0 spring nodes 4480 orphan 0 RAM 401082496 resources 623 objects 10252
+VISIT 0 trade nodes 4480 orphan 0 RAM 401086324 resources 623 objects 10252
+VISIT 0 command nodes 4577 orphan 0 RAM 404069204 resources 623 objects 10537
+VISIT 1 spring nodes 4539 orphan 0 RAM 403592304 resources 623 objects 10435
+VISIT 1 trade nodes 4539 orphan 0 RAM 403599948 resources 623 objects 10437
+VISIT 1 command nodes 4577 orphan 0 RAM 404081136 resources 623 objects 10543
+VISIT 3 spring nodes 4539 orphan 0 RAM 403601652 resources 623 objects 10439
+VISIT 3 trade nodes 4539 orphan 0 RAM 403600836 resources 623 objects 10437
+VISIT 3 command nodes 4577 orphan 0 RAM 404082036 resources 623 objects 10543
+VISIT 10 spring nodes 4539 orphan 0 RAM 403602000 resources 623 objects 10439
+VISIT 10 trade nodes 4539 orphan 0 RAM 403600628 resources 623 objects 10437
+VISIT 10 command nodes 4577 orphan 0 RAM 404082316 resources 623 objects 10543
+VISIT 20 spring nodes 4539 orphan 0 RAM 403602264 resources 623 objects 10439
+VISIT 20 trade nodes 4539 orphan 0 RAM 403600892 resources 623 objects 10437
+VISIT 20 command nodes 4577 orphan 0 RAM 404082324 resources 623 objects 10543
+VISIT 40 spring nodes 4539 orphan 0 RAM 403602520 resources 623 objects 10439
+VISIT 40 trade nodes 4539 orphan 0 RAM 403601148 resources 623 objects 10437
+VISIT 40 command nodes 4577 orphan 0 RAM 404082324 resources 623 objects 10543
+VISIT 60 spring nodes 4539 orphan 0 RAM 403602740 resources 623 objects 10439
+VISIT 60 trade nodes 4539 orphan 0 RAM 403601368 resources 623 objects 10437
+VISIT 60 command nodes 4577 orphan 0 RAM 404082676 resources 623 objects 10543
+VISIT 80 spring nodes 4539 orphan 0 RAM 403603764 resources 623 objects 10439
+VISIT 80 trade nodes 4539 orphan 0 RAM 403602136 resources 623 objects 10437
+VISIT 80 command nodes 4577 orphan 0 RAM 404082676 resources 623 objects 10543
+Visits 1479 checks, 0 failed
+Godot --path .
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+VISIT WASAPI NVIDIA GeForce RTX 3060
+VISIT 0 spring nodes 4480 orphan 0 RAM 403309257 resources 623 objects 10252
+VISIT 0 trade nodes 4480 orphan 0 RAM 403313105 resources 623 objects 10252
+VISIT 0 command nodes 4577 orphan 0 RAM 406297517 resources 623 objects 10539
+VISIT 1 spring nodes 4539 orphan 0 RAM 405825185 resources 623 objects 10437
+VISIT 1 trade nodes 4539 orphan 0 RAM 405826265 resources 623 objects 10437
+VISIT 1 command nodes 4577 orphan 0 RAM 406304649 resources 623 objects 10541
+VISIT 3 spring nodes 4539 orphan 0 RAM 405825261 resources 623 objects 10437
+VISIT 3 trade nodes 4539 orphan 0 RAM 405826897 resources 623 objects 10437
+VISIT 3 command nodes 4577 orphan 0 RAM 406305485 resources 623 objects 10541
+VISIT 10 spring nodes 4539 orphan 0 RAM 405826377 resources 623 objects 10437
+VISIT 10 trade nodes 4539 orphan 0 RAM 405827457 resources 623 objects 10437
+VISIT 10 command nodes 4577 orphan 0 RAM 406308197 resources 623 objects 10543
+VISIT 20 spring nodes 4539 orphan 0 RAM 405827993 resources 623 objects 10439
+VISIT 20 trade nodes 4539 orphan 0 RAM 405826697 resources 623 objects 10437
+VISIT 20 command nodes 4577 orphan 0 RAM 406308205 resources 623 objects 10543
+VISIT 40 spring nodes 4539 orphan 0 RAM 405828817 resources 623 objects 10439
+VISIT 40 trade nodes 4539 orphan 0 RAM 405827465 resources 623 objects 10437
+VISIT 40 command nodes 4577 orphan 0 RAM 406308205 resources 623 objects 10543
+VISIT 60 spring nodes 4539 orphan 0 RAM 405828981 resources 623 objects 10439
+VISIT 60 trade nodes 4539 orphan 0 RAM 405827685 resources 623 objects 10437
+VISIT 60 command nodes 4577 orphan 0 RAM 406308557 resources 623 objects 10543
+VISIT 80 spring nodes 4539 orphan 0 RAM 405828781 resources 623 objects 10439
+VISIT 80 trade nodes 4539 orphan 0 RAM 405827429 resources 623 objects 10437
+VISIT 80 command nodes 4577 orphan 0 RAM 406308557 resources 623 objects 10543
+Visits 1479 checks, 0 failed
