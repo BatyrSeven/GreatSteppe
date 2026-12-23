@@ -212,6 +212,30 @@ func political() -> bool:
 	play(N.draft(m,101,"vote_war"))
 	m.end_season()
 	expect(m.politics.war(100,102) and m.politics.war(101,102),"common war")
+	reset()
+	play(N.draft(m,101,"military"))
+	var march:=N.draft(m,101,"vote_war")
+	march.rows[0].site=102
+	play(march)
+	var p:=m.politics
+	var consent: Dictionary=p.votes.front()
+	expect(consent.yes.size()==2 and N.check(m,march).contains("уже голосует"),"one question to all members")
+	C.apply(m,T.make(m,"pact",101,102),p.serial+1)
+	var copy:=State.capture(m)
+	expect(State.restore(m,copy),"restore the ballot and subsequent pact")
+	m.end_season()
+	p=m.politics
+	expect(p.votes.is_empty() and not p.war(100,102) and not p.war(101,102),"majority cannot break a subsequent truce")
+	expect(T.has(m,101,102,["pact"]) and p.journal.any(func(x: Dictionary)->bool: return x.text.contains("Голосование отменено")),"explain why no common war")
+	var notes:=p.journal.size()
+	C.decide(m,consent)
+	expect(p.journal.size()==notes and not p.war(100,102),"closed ballot cannot run twice")
+	reset()
+	play(N.draft(m,101,"military"))
+	play(N.draft(m,6,"invite"))
+	C.change_war(m,101,6,true)
+	m.end_season()
+	expect(6 not in T.league(m,100).members,"an enemy of a member may not join during the vote")
 	return true
 
 func war() -> bool:

@@ -71,6 +71,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if T.solo(k) and (d.rows.size()!=1 or a!=d.a or d.threat): return "Одностороннее решение подтверждается отдельно"
 		if k in T.JOINT:
 			if vote or d.threat: return "Для голосования требуется отдельный вопрос"
+			if T.pending_issue(m,row): return "Союз уже голосует по этому вопросу"
 			vote=true
 		if k in kinds and k not in ["land","prisoner"]: return "Одинаковые условия объедините в одну строку"
 		for family: Array in EXCLUSIVE:
@@ -503,7 +504,7 @@ static func incoming(m: RefCounted) -> void:
 	for group: Dictionary in p.coalitions:
 		if me not in group.members or group.members.size()>4 or m.season%6!=0 or p.votes: continue
 		for id: int in P.STATES+[6,21]:
-			if id in group.members or T.league(m,id) or not T.contacts(m,id): continue
+			if not T.eligible_member(m,group,id) or not T.contacts(m,id): continue
 			var head: int=group.members[1] if group.members[0]==me else group.members[0]
 			if T.enemy(m,head,id) or T.enemy(m,me,id) or p.attitude(id,head)<0: continue
 			C.vote(m,T.make(m,"invite",head,id))

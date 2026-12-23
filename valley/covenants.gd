@@ -287,7 +287,7 @@ static func league_change(m: RefCounted,group: Dictionary) -> void:
 static func vote(m: RefCounted,row: Dictionary) -> void:
 	var p: P=m.politics
 	var group:=T.league(m,row.taker if row.kind=="join_league" else row.giver)
-	if not group: return
+	if not group or T.pending_issue(m,row): return
 	p.next_vote+=1
 	var ballot:={"id":p.next_vote,"league":group.id,"row":row.duplicate(true),"yes":[],"no":[],"deadline":m.season+1,"members":group.members.duplicate()}
 	for n: int in group.members:
@@ -302,13 +302,24 @@ static func vote(m: RefCounted,row: Dictionary) -> void:
 
 static func decide(m: RefCounted,v: Dictionary) -> void:
 	var p: P=m.politics
+	if v not in p.votes: return
 	p.votes.erase(v)
 	var row: Dictionary=v.row
 	var group:=T.league(m,row.taker if row.kind=="join_league" else row.giver)
 	var passed: bool=v.yes.size()*2>v.members.size()
-	if not group or group.id!=v.league or group.members!=v.members: passed=false
+	if not group or group.id!=v.league or group.members!=v.members:
+		p.record(m,"Голосование отменено · изменился состав объединения. "+T.label(row.kind)+".")
+		return
 	if not passed:
 		p.record(m,"Решение отклонено · "+T.label(row.kind)+". Голосов за — %d из %d."%[v.yes.size(),v.members.size()])
+		return
+	# A majority authorizes this exact proposal. The interval before the
+	# deadline may have changed ownership or introduced a conflicting pact.
+	var reason:=T.availability(m,row.kind,row.giver,row.taker)
+	if row.kind=="vote_war" and not T.joint_target(m,group,row.site):
+		reason="У участника есть договор с целью похода или изменилось подданство"
+	if reason:
+		p.record(m,"Голосование отменено · "+T.label(row.kind)+". "+reason+".")
 		return
 	match row.kind:
 		"invite","join_league":
@@ -323,7 +334,8 @@ static func decide(m: RefCounted,v: Dictionary) -> void:
 		"all_peace","vote_war":
 			var target: int=row.taker if row.kind=="all_peace" else row.site
 			for member: int in group.members:
-				change_war(m,member,target,row.kind=="vote_war")
+				if T.enemy(m,member,target)!=(row.kind=="vote_war"):
+					change_war(m,member,target,row.kind=="vote_war")
 	league_change(m,group)
 	p.record(m,"Принято · "+T.label(row.kind)+". Голосов за — %d из %d."%[v.yes.size(),v.members.size()])
 

@@ -439,8 +439,10 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 			if allied or (6 in [a,b] and p.office in [a,b] and m.accords.allied(m.season)): return "Есть обязательство защиты"
 		"invite":
 			if not group or other: return "Нужен свободный кандидат"
+			if not eligible_member(m,group,b): return "Кандидат враждует с союзником или стал зависимым"
 		"join_league":
 			if not other or group: return "Нет открытого объединения"
+			if not eligible_member(m,other,a): return "Сначала нужен мир со всеми участниками"
 		"expel","upgrade","dissolve","vote_war","leave":
 			if not group or b not in group.members: return "Нужен участник объединения"
 			if k=="upgrade" and group.military: return "Военный союз уже действует"
@@ -563,11 +565,30 @@ static func akqala_tribute(m: RefCounted) -> int:
 			if old.giver==6: return old.amount
 	return m.accords.PAYMENTS[m.accords.status]
 
-static func joint_target(m: RefCounted,group: Dictionary,foe: int) -> bool:
-	if not group or foe in group.members: return false
+static func eligible_member(m: RefCounted,group: Dictionary,candidate: int) -> bool:
+	if not group or m.politics.owner(candidate)!=candidate or league(m,candidate): return false
 	for member: int in group.members:
-		if has(m,member,foe,TRUCE): return false
+		if enemy(m,member,candidate): return false
 	return true
+
+static func joint_target(m: RefCounted,group: Dictionary,foe: int) -> bool:
+	if not group or foe in group.members or m.politics.owner(foe)!=foe: return false
+	for member: int in group.members:
+		if m.politics.owner(member)!=member or has(m,member,foe,TRUCE): return false
+	return true
+
+static func pending_issue(m: RefCounted,row: Dictionary) -> bool:
+	var group:=league(m,row.taker if row.kind=="join_league" else row.giver)
+	if not group: return false
+	for ballot: Dictionary in m.politics.votes:
+		if ballot.league!=group.id: continue
+		var other: Dictionary=ballot.row
+		if row.kind in ["invite","join_league"] and other.kind in ["invite","join_league"]:
+			var candidate: int=row.taker if row.kind=="invite" else row.giver
+			if candidate==(other.taker if other.kind=="invite" else other.giver): return true
+		elif row.kind==other.kind and row.site==other.site and (row.kind!="all_peace" or row.taker==other.taker):
+			return true
+	return false
 
 static func invaded(m: RefCounted,victim: int,attacker: int) -> bool:
 	if not enemy(m,victim,attacker): return false
