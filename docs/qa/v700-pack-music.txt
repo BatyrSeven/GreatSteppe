@@ -1,0 +1,27 @@
+Mix music 60 fps limit | F71146BA2BA2881400B114DE0A27A4BFA17F620522C3A1B3935B184840682AB7
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Track shu frame 8704
+AUDIO curtain frames 695808 peak 0.23331 RMS (0.030709, 0.030348) contacts 707 played { &"shu": 1 }
+AUDIO Track grassland frame 313344
+AUDIO start frames 773120 peak 0.1238 RMS (0.016445, 0.017732) contacts 0 played { "accord": 1, &"grassland": 1 }
+AUDIO camp_music frames 395776 peak 0.15502 RMS (0.028491, 0.024239) contacts 0 played { &"sandal": 6, &"banner": 1, "page": 1, "save": 1, &"bleat": 1 }
+AUDIO rally frames 159232 peak 0.1684 RMS (0.028293, 0.028825) contacts 30 played { "tap": 1, "accord": 1, &"sandal": 1, "horse": 1, &"rider_grass": 3, &"bridle": 1, &"rider_road": 3, &"rider_timber": 1, "danger": 1 }
+AUDIO Joust rush 0.0 Master frame 2048
+AUDIO Joust swing 1.275 Master frame 61440
+AUDIO Joust clash 1.5417 Master frame 74240
+AUDIO River under duel 0.19624362885952
+AUDIO Joust drop 2.7083 Master frame 130048
+AUDIO steel frames 267264 peak 0.35216 RMS (0.033293, 0.032972) contacts 0 played { "rush": 1, &"rider_road": 23, "swing": 1, "clash": 1, "drop": 1, "accord": 1 }
+AUDIO won frames 123904 peak 0.17084 RMS (0.022072, 0.021845) contacts 0 played { "victory": 1 }
+AUDIO Return grassland power 0.28157796231779
+AUDIO quiet frames 216576 peak 0.08375 RMS (0.016, 0.015661) contacts 0 played { &"sandal": 4 }
+AUDIO Rest 24.783515294393
+Mixer 43 checks, 0 failed, 7 clips
+DEC3DC8F63172348E9FFA84A07CB94387B22F2A46AECE2EFD051655733C3FB8A camp_music.wav
+86C2A6ACA9013C59F62B062D9447E9D3CB18404DE2D1DC6746C10C69D80CC707 curtain.wav
+BB9313529B300091304C775487CA936F84D64229E559950C275E15E976A331FC quiet.wav
+B67FC82055644399C2328F824BE511B7397DC23187BB84F670EF3DDB508EA35D rally.wav
+D100C0D513C2AC68603FC5E4685504CAA5990280BDC4C7E9B4B9C465AB641349 start.wav
+D43669A89F857590C0FF4168D3BF03D77DED6F6E7F65A6E5F1247BFBEC8C37B6 steel.wav
+31D7C1E1422A53878904326938874BF2D02227FBF8AA92C683485232706E80AA won.wav
