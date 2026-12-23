@@ -47,6 +47,8 @@ func inspect(game: Node,screen: String) -> bool:
 			else:
 				fit-=item.get_theme_stylebox("disabled" if item.disabled else "normal").get_minimum_size().x
 				if item.icon:
+					if item.icon_alignment==HORIZONTAL_ALIGNMENT_CENTER and item.vertical_icon_alignment==VERTICAL_ALIGNMENT_CENTER:
+						issue("icon-over-text",item,"centered glyph hides text")
 					var limit:=item.get_theme_constant("icon_max_width")
 					fit-=(minf(limit,item.icon.get_width()) if limit else item.icon.get_width())+item.get_theme_constant("h_separation")
 				width=unwrapped(item)

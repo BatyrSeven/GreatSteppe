@@ -19,6 +19,8 @@ var figures: Columns
 var top: Panel
 var end_turn: Button
 var alert: Button
+var food_aid: Button
+var supply_site:=-1
 var notice: Panel
 var prompt: Label
 var shade: Panel
@@ -69,6 +71,9 @@ func layout(w: float,h: float) -> void:
 	end_turn=game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
 	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
+	food_aid=game.button(game.hud,"Снабжение",w-268,h-169,248,40,open_food,"herd","active")
+	food_aid.name="FoodAid"
+	food_aid.hide()
 	visitor=game.button(game.hud,"Просьба к хану   ·   F8",w-268,96,248,42,book.bind(1),"people","active")
 	goal=game.button(game.hud,"Цели похода   ·   J",w-268,96,248,42,book.bind(2),"flag","flat")
 	notice=game.panel(game.hud,(w-626)*.5,96,626,40,Color("102526f5"),game.LINE,6)
@@ -131,6 +136,38 @@ func open_alert() -> void:
 	elif blocked_partner>=0: game.budget_window.open_markets(blocked_partner)
 	else: game.budget_window.open()
 
+func open_food() -> void:
+	if supply_site>=0: game.budget_window.open_food(supply_site)
+
+func food_alert(q: Dictionary) -> void:
+	supply_site=-1
+	food_aid.hide()
+	if sim.realm.defeated or sim.encounter: return
+	var needs: Array[Dictionary]=[]
+	for s: Dictionary in q.sites:
+		if s.get("held",false): continue
+		if s.shortage or (sim.realm.provision<0 and March.Economy.Provisions.near_shortage(s)):
+			needs.append(s)
+	if needs.is_empty(): return
+	# Address the most urgent settlement first. Keep the forecast read-only.
+	needs.sort_custom(func(a: Dictionary,b: Dictionary)->bool: return a.shortage>b.shortage if a.shortage!=b.shortage else a.id<b.id)
+	var first:=needs[0]
+	supply_site=first.id
+	var caption: String=game.budget_window.short_name(first)
+	food_aid.text=("Голод · " if first.shortage else "Мало еды · ")+caption+(" +%d"%(needs.size()-1) if needs.size()>1 else "")
+	food_aid.add_theme_color_override("font_color",game.RED if first.shortage else game.GOLD)
+	var lines:=PackedStringArray()
+	for site in needs:
+		if site.shortage:
+			lines.append("%s · Нехватка скота %s"%[site.title,game.num(site.shortage)])
+			lines.append(game.budget_window.losses(q,site))
+		else:
+			lines.append("%s · Остаток скота %s, расход за сезон %s"%[site.title,game.num(site.herd),game.num(March.Economy.Provisions.demand(site))])
+	lines.append("Помощь роду · F6" if supply_site in March.World.KIN else "Помощь Бозтау · F2" if supply_site==March.Homes.TRIBE else "Открыть ярмарку")
+	food_aid.tooltip_text=game.shortcut_hint("\n".join(lines))
+	food_aid.position.y=alert.position.y-(47 if alert.visible else 0)
+	food_aid.show()
+
 func refresh_alert(q: Dictionary) -> void:
 	var v:=sim.petitions.current
 	visitor.visible=not v.is_empty() and not sim.realm.defeated and not sim.encounter and not sim.court.pending
@@ -168,8 +205,6 @@ func refresh_alert(q: Dictionary) -> void:
 	if q.crisis: blocked_partner=-1
 	if q.gold_gap: risks.append("Не хватает золота")
 	for s: Dictionary in q.sites:
-		if s.shortage: risks.append("Нет еды · "+s.title)
-		elif r.provision<0 and March.Economy.Provisions.near_shortage(s) and not risks.has("Мало еды · F3"): risks.append("Мало еды · F3")
 		if s.pasture>=0 and s.pasture<q.pastures.size() and q.pastures[s.pasture].coverage<1. and not risks.has("Мало корма на выпасе"): risks.append("Мало корма на выпасе")
 	if not r.lost_camp:
 		if r.grazing_until==sim.season+1: risks.append("Истекает право выпаса")
@@ -193,6 +228,7 @@ func refresh_alert(q: Dictionary) -> void:
 	occupation_alert=March.Occupation.first(r.lands)
 	if occupation_alert>=0: risks.insert(0,"Занят город · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
+	food_alert(q)
 	if alert.visible:
 		alert.text=game.shortcut_hint(risks[0])+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
 		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
@@ -461,7 +497,7 @@ const OFFSETS:=[
 
 func reserve(shapes: Array[Rect2]) -> void:
 	badges.clear()
-	for holder: Control in [notice,visitor,goal,alert]:
+	for holder: Control in [notice,visitor,goal,alert,food_aid]:
 		if holder.visible: shapes.append(holder.get_rect())
 	var order:=sim.forces.keys()
 	if sim.selected in order:

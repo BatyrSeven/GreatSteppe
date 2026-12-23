@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--relief" in args: await relief()
 	elif "--language" in args: await language()
 	elif "--keys" in args: await shortcuts_in_play()
 	elif "--paintings" in args: await paintings()
@@ -510,7 +511,7 @@ func book() -> void:
 func inspect_marks(dense: bool) -> void:
 	var text: Control=game.map_text
 	var occupied: Array[Rect2]=[]
-	for block: Control in [game.detail,game.guide.box,game.orders.notice,game.orders.goal,game.orders.visitor,game.orders.alert]:
+	for block: Control in [game.detail,game.guide.box,game.orders.notice,game.orders.goal,game.orders.visitor,game.orders.alert,game.orders.food_aid]:
 		if block.visible: occupied.append(block.get_rect())
 	var posts: Array[Rect2]=[]
 	for group: Dictionary in [text.badges,text.targets,game.orders.badges]:
@@ -1135,3 +1136,137 @@ func language() -> void:
 	if not verify(has_copy(book.panel,"Бий рода Карагай") and has_copy(book.panel,"Поручить суд бию"),"Russian replay"): return
 	verify(after==menu.Archives.State.capture(m),"Different save for Russian replay")
 	key(KEY_ESCAPE)
+
+func relief() -> void:
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	var rations: Control=game.budget_window
+	var orders: Control=game.orders
+	m.campaign(192)
+	for turn in 23:
+		if m.court.pending:
+			if not verify(m.court.elect(m,m.court.ranking(m)[0].id),"Election under pressure"): return
+		m.end_season()
+		if not verify(m.season==turn+1 and not m.encounter,"Peaceful winter"): return
+	game.session.restore_scene({})
+	game.select(-1)
+	orders.updated()
+	game.sync()
+	await shot("food-low")
+	var stock: int=m.realm.livestock[9]
+	var gold: int=m.realm.gold
+	if not verify(stock==315 and m.forecast().herd==62 and not m.forecast().crisis,"One more season"): return
+	var request: Button=game.hud.find_child("FoodAid",false,false)
+	if not verify(request!=null and request.icon_alignment==HORIZONTAL_ALIGNMENT_LEFT,"Icon must leave the warning legible"): return
+	if not verify(request.is_visible_in_tree(),"Missing warning before the last season"): return
+	click(request.get_global_rect().get_center())
+	await shot("winter-fair")
+	if not verify(rations.visible and rations.fair and rations.shown[0].id==9,"Food warning should offer trade"): return
+	key(KEY_ESCAPE)
+	if not verify(m.realm.gold==gold and m.realm.livestock[9]==stock,"No automatic order from reading the alert"): return
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	if not verify(m.season==24 and m.realm.gold==103 and m.realm.livestock[9]==62 and m.forecast().crisis,"Short of food before 25"): return
+	await shot("shortage")
+	inspect_marks(false)
+	request=game.hud.find_child("FoodAid",false,false)
+	if not verify(request!=null and request.visible and request.tooltip_text.contains("−203") and request.tooltip_text.contains("−160"),"Missing civilian or military cost"): return
+	click(request.get_global_rect().get_center())
+	await shot("relief")
+	if not verify(has_copy(rations.panel,"Жители −203   ·   Войска −160"),"Cost of waiting at the fair"): return
+	var deal: Button=rations.panel.find_child("Buy9",true,false)
+	if not verify(deal!=null and not deal.disabled,"No direct purchase"): return
+	click(deal.get_global_rect().get_center())
+	await shot("fed")
+	if not verify(m.realm.gold==91 and m.realm.livestock[9]==562 and not m.forecast().crisis,"One manual lot prevents losses"): return
+	if not verify(not request.visible and not rations.panel.find_child("Buy9",true,false),"Warning or duplicate deal left on screen"): return
+	var projection: Dictionary=m.forecast()
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	if not verify(m.season==25 and not m.previous_budget.crisis and m.total()==800 and m.realm.population[9]==projection.people,"Forecast against settlement"): return
+	await shot("rescued")
+
+	# Four settlements span two pages. A failed harvest can coexist with a
+	# starving clan and the helper must open each distinct decision, in turn.
+	m.campaign(423)
+	var h: RefCounted=m.realm
+	for id in [12,15,18,28]:
+		var seat: Dictionary=h.lands.seats[id]
+		seat.known=true
+		seat.attached=true
+		seat.pledged=0
+		seat.loyalty=65
+	h.population[18]=4900
+	h.lands.seats[18].level=6
+	h.livestock[18]=0
+	h.livestock[28]=0
+	game.session.restore_scene({})
+	game.select(-1)
+	orders.updated()
+	game.sync()
+	await shot("two-supplies")
+	inspect_marks(false)
+	request=game.hud.find_child("FoodAid",false,false)
+	if not verify(request.visible and request.text.ends_with("+1") and orders.supply_site==18,"Urgency before presentation order"): return
+	click(request.get_global_rect().get_center())
+	await shot("second-sheet")
+	if not verify(rations.visible and rations.fair and rations.sheet==1 and rations.shown[0].id==18,"Show the correct fair page"): return
+	deal=rations.panel.find_child("Buy18",true,false)
+	if not verify(deal!=null and not deal.disabled,"District purchase"): return
+	click(deal.get_global_rect().get_center())
+	if not verify(request.visible and orders.supply_site==28 and h.livestock[18]==500 and h.livestock[28]==0,"Second warning after buying in Sauran"): return
+	var link: Button=rations.panel.find_child("Clan28",true,false)
+	if not verify(link!=null,"No council from the fair"): return
+	click(link.get_global_rect().get_center())
+	var council: Control=game.land_window
+	await shot("aid-kin")
+	if not verify(council.visible and council.active==28 and not rations.visible,"Help a clan in its own council"): return
+	key(KEY_ESCAPE)
+	click(request.get_global_rect().get_center())
+	if not verify(council.visible and council.active==28 and not rations.visible,"Reopen from the map"): return
+	var granted:=false
+	for action: Node in council.panel.get_children():
+		if action is Button and action.get_meta("treaty","")=="relief" and not action.disabled:
+			click(action.get_global_rect().get_center())
+			granted=true
+			break
+	key(KEY_ESCAPE)
+	if not verify(granted and h.livestock[28]==500 and not request.visible,"Help affected clan only"): return
+	h.clan.joined=true
+	h.clan.contact=true
+	h.clan.loyalty=65
+	h.livestock[10]=0
+	orders.updated()
+	if not verify(request.visible and orders.supply_site==10,"Boztau claim"): return
+	click(request.get_global_rect().get_center())
+	await shot("aid-boztau")
+	if not verify(game.diplomacy.visible and game.diplomacy.selection==2,"Boztau aid in F2"): return
+	var gift: Button
+	for action: Node in game.diplomacy.panel.get_children():
+		if action is Button and action.text=="Дать 500 голов": gift=action
+	if not verify(gift!=null and not gift.disabled,"No linked aid action"): return
+	var original: int=h.livestock[9]
+	click(gift.get_global_rect().get_center())
+	key(KEY_ESCAPE)
+	if not verify(h.livestock[9]==original-500 and h.livestock[10]==500 and not request.visible,"Gift transfers actual livestock"): return
+	m.campaign(192)
+	m.accords.act(m,"war")
+	m.realm.livestock[9]=0
+	game.session.restore_scene({})
+	game.select(-1)
+	orders.updated()
+	game.sync()
+	if not verify(request.visible and m.war,"Blocked market warning"): return
+	click(request.get_global_rect().get_center())
+	await shot("aid-closed")
+	deal=rations.panel.find_child("Buy9",true,false)
+	if not verify(deal!=null and deal.disabled and deal.tooltip_text.contains("мир с Аккалой"),"Do not bypass a closed fair"): return
+	var before: int=m.realm.gold
+	click(deal.get_global_rect().get_center())
+	verify(before==m.realm.gold and m.realm.livestock[9]==0,"Blocked purchase changed stock")

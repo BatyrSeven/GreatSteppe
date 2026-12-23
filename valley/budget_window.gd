@@ -37,7 +37,7 @@ func setup(root: Node,state: March) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hide()
 
-func open() -> void:
+func open(site: int=-1) -> void:
 	if visible or sim.encounter or sim.realm.defeated or game.hidden_ui: return
 	if game.help.visible or game.orders.open_book or game.diplomacy.visible or game.command_window.visible: return
 	game.orders.cancel_aim()
@@ -48,7 +48,19 @@ func open() -> void:
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
 	show()
 	sheet=0
-	select_tab(false)
+	select_tab(false,site>=0,false,site)
+
+func open_food(site: int) -> void:
+	if not sim.realm.controls(site): return
+	if site in March.World.KIN or site==March.Homes.TRIBE:
+		if visible: close()
+		if site==March.Homes.TRIBE:
+			game.diplomacy.open()
+			if game.diplomacy.visible: game.diplomacy.choose(game.diplomacy.TRIBE)
+		else:
+			game.land_window.open(site)
+	else:
+		open(site)
 
 func open_markets(id: int=-1) -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
@@ -82,7 +94,7 @@ func close() -> void:
 		# The HUD is rebuilt on resize, so the original button may no longer exist.
 		game.resources.cells[0].grab_focus()
 
-func select_tab(history: bool,market:=false,freight:=false) -> void:
+func select_tab(history: bool,market:=false,freight:=false,site: int=-1) -> void:
 	if history and sim.previous_budget.is_empty(): return
 	contracts=false
 	ranges=false
@@ -91,6 +103,11 @@ func select_tab(history: bool,market:=false,freight:=false) -> void:
 	road=freight
 	previous=history
 	report=sim.previous_budget if previous else sim.forecast()
+	if site>=0:
+		for i in report.sites.size():
+			if report.sites[i].id==site:
+				sheet=floori(i/3.)
+				break
 	layout()
 
 func _input(event: InputEvent) -> void:
@@ -229,6 +246,12 @@ func cycle_stock() -> void:
 	select_tab(false,true)
 	panel.get_node("Stock").grab_focus()
 
+func losses(q: Dictionary,site: Dictionary) -> String:
+	var soldiers:=0
+	for army: Dictionary in q.armies:
+		if army.source==site.id: soldiers+=int(army.losses)
+	return "Жители %s   ·   Войска %s"%[game.num(mini(0,site.people_delta)),game.num(-soldiers)]
+
 func show_fair(height: int) -> void:
 	var mode:=sim.realm.provision
 	var target:=sim.realm.stockpile
@@ -255,18 +278,22 @@ func show_fair(height: int) -> void:
 		var stock_text: String="Сейчас   "+Count.say(herd,Count.HERD,game.num(herd))
 		if target and mode>=0 and not site.get("held",false):
 			stock_text="Стадо %s   ·   цель %s"%[game.num(herd),game.num(Provisions.demand(site)*target)]
-		game.label(box,stock_text,21,59,302,32,17,game.TEXT,game.strong)
+		game.label(box,stock_text,21,54 if site.shortage else 59,302,26 if site.shortage else 32,17,game.TEXT,game.strong)
 		var end_text: String="К концу сезона   "+game.num(site.herd)
 		if site.has("purchase"): end_text+="   ·   закупка +500"
 		if site.has("no_purchase"): end_text=site.no_purchase
-		game.label(box,end_text,21,96,312,31,16,game.RED if site.shortage else game.GREEN if site.has("purchase") else game.MUTED)
+		game.label(box,end_text,21,81 if site.shortage else 96,312,26 if site.shortage else 31,16,game.RED if site.shortage else game.GREEN if site.has("purchase") else game.MUTED)
+		if site.shortage: game.label(box,losses(report,site),21,108,312,28,16,game.RED,game.strong)
 		game.stripe(box,337,16,1,119,game.DIM)
 		var last: Dictionary=sim.realm.last_fair.get(site.id,{})
 		if site.get("held",false):
 			game.label(box,"До освобождения города рынок закрыт.",370,46,636,50,19,game.RED,game.strong)
 		elif site.id==March.Homes.TRIBE or site.id in March.World.KIN:
-			game.label(box,"Стадом распоряжается предводитель рода.",370,28,640,41,19,game.MILK,game.strong)
-			game.label(box,"Купить для рода 500 голов можно в окне «Земли» (F6)." if site.id in March.World.KIN else "В F2 можно передать ему 500 голов из ханской ставки.",370,74,645,36,17,game.MUTED)
+			var boztau: bool=site.id==March.Homes.TRIBE
+			game.label(box,"Стадом распоряжается предводитель рода.",366,16,645,35,19,game.MILK,game.strong)
+			var action: Button=game.button(box,"Совет Бозтау   ·   F2" if boztau else "Совет земель   ·   F6",365,72,252,49,open_food.bind(site.id),"dip","active" if site.shortage else "flat")
+			action.name="Clan"+str(site.id)
+			game.label(box,"Передать 500 голов из ставки" if boztau else "Купить 500 голов за %d золота"%sim.realm.lands.cost(site.id,"relief"),639,72,385,49,17,game.TEXT)
 		elif last.get("season",-1)==sim.season:
 			var deal: String=("Куплено %d голов за %d золота"%[March.Homes.LOT,March.Homes.BUY_PRICE] if last.buy else "Продано %d голов за %d золота"%[March.Homes.LOT,March.Homes.SELL_PRICE])
 			game.label(box,deal,370,31,639,43,20,game.GREEN,game.strong)
@@ -281,7 +308,8 @@ func offer(box: Panel,site: int,buy: bool,x: int) -> void:
 	var why:=sim.exchange_error(site,buy)
 	var price: int=March.Homes.BUY_PRICE if buy else March.Homes.SELL_PRICE
 	var title: String=("Купить" if buy else "Продать")+" %d   ·   %s"%[March.Homes.LOT,game.signed_num(-price if buy else price)]
-	game.button(box,title,x,15,322,46,deal.bind(site,buy),"gold","active" if buy else "flat",why,not why.is_empty())
+	var order: Button=game.button(box,title,x,15,322,46,deal.bind(site,buy),"gold","active" if buy else "flat",why,not why.is_empty())
+	order.name=("Buy" if buy else "Sell")+str(site)
 	if why:
 		game.label(box,why,x,72,322,44,15,game.MUTED,game.sans,HORIZONTAL_ALIGNMENT_CENTER)
 		return

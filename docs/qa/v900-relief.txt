@@ -1,0 +1,121 @@
+44 captures, 484 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type food-low checked 31 issues 0
+food-low (1280, 720) labels 0 time 6855
+Type winter-fair checked 76 issues 0
+winter-fair (1280, 720) labels 0 time 7377
+Type shortage checked 33 issues 0
+shortage (1280, 720) labels 0 time 8045
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type relief checked 79 issues 0
+relief (1280, 720) labels 0 time 8538
+Type fed checked 72 issues 0
+fed (1280, 720) labels 0 time 9071
+Type rescued checked 30 issues 0
+rescued (1280, 720) labels 0 time 9741
+Type two-supplies checked 32 issues 0
+two-supplies (1280, 720) labels 0 time 10363
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type second-sheet checked 87 issues 0
+second-sheet (1280, 720) labels 0 time 10838
+Type aid-kin checked 91 issues 0
+aid-kin (1280, 720) labels 0 time 11319
+Type aid-boztau checked 46 issues 0
+aid-boztau (1280, 720) labels 0 time 11938
+Type aid-closed checked 77 issues 0
+aid-closed (1280, 720) labels 0 time 12452
+Options 121 checks, process 17988
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type food-low checked 31 issues 0
+food-low (1920, 1080) labels 0 time 7133
+Type winter-fair checked 76 issues 0
+winter-fair (1920, 1080) labels 0 time 7877
+Type shortage checked 33 issues 0
+shortage (1920, 1080) labels 0 time 8962
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type relief checked 79 issues 0
+relief (1920, 1080) labels 0 time 9755
+Type fed checked 72 issues 0
+fed (1920, 1080) labels 0 time 10564
+Type rescued checked 30 issues 0
+rescued (1920, 1080) labels 0 time 11680
+Type two-supplies checked 32 issues 0
+two-supplies (1920, 1080) labels 0 time 12710
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type second-sheet checked 87 issues 0
+second-sheet (1920, 1080) labels 0 time 13482
+Type aid-kin checked 91 issues 0
+aid-kin (1920, 1080) labels 0 time 14187
+Type aid-boztau checked 46 issues 0
+aid-boztau (1920, 1080) labels 0 time 15316
+Type aid-closed checked 77 issues 0
+aid-closed (1920, 1080) labels 0 time 16053
+Options 121 checks, process 5372
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type food-low checked 31 issues 0
+food-low (2560, 1080) labels 0 time 6820
+Type winter-fair checked 76 issues 0
+winter-fair (2560, 1080) labels 0 time 7884
+Type shortage checked 33 issues 0
+shortage (2560, 1080) labels 0 time 9122
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type relief checked 79 issues 0
+relief (2560, 1080) labels 0 time 10312
+Type fed checked 72 issues 0
+fed (2560, 1080) labels 0 time 11333
+Type rescued checked 30 issues 0
+rescued (2560, 1080) labels 0 time 12703
+Type two-supplies checked 32 issues 0
+two-supplies (2560, 1080) labels 0 time 14092
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type second-sheet checked 87 issues 0
+second-sheet (2560, 1080) labels 0 time 15050
+Type aid-kin checked 91 issues 0
+aid-kin (2560, 1080) labels 0 time 15988
+Type aid-boztau checked 46 issues 0
+aid-boztau (2560, 1080) labels 0 time 17270
+Type aid-closed checked 77 issues 0
+aid-closed (2560, 1080) labels 0 time 18356
+Options 121 checks, process 8080
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type food-low checked 31 issues 0
+food-low (3840, 2160) labels 0 time 9084
+Type winter-fair checked 76 issues 0
+winter-fair (3840, 2160) labels 0 time 11406
+Type shortage checked 33 issues 0
+shortage (3840, 2160) labels 0 time 14740
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type relief checked 79 issues 0
+relief (3840, 2160) labels 0 time 16812
+Type fed checked 72 issues 0
+fed (3840, 2160) labels 0 time 18976
+Type rescued checked 30 issues 0
+rescued (3840, 2160) labels 0 time 22502
+Type two-supplies checked 32 issues 0
+two-supplies (3840, 2160) labels 0 time 25777
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type second-sheet checked 87 issues 0
+second-sheet (3840, 2160) labels 0 time 27312
+Type aid-kin checked 91 issues 0
+aid-kin (3840, 2160) labels 0 time 28844
+Type aid-boztau checked 46 issues 0
+aid-boztau (3840, 2160) labels 0 time 31733
+Type aid-closed checked 77 issues 0
+aid-closed (3840, 2160) labels 0 time 33898
+Options 121 checks, process 15048
+Options captures complete, failed false
