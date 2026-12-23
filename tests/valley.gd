@@ -766,7 +766,7 @@ func economy_ui() -> bool:
 	expect(not budget.visible,"Keyboard closes ledger")
 	demo.select(5)
 	check_panel_layout()
-	press_action(demo.detail,"Право выпаса   ·   F2")
+	press_action(demo.detail,"Право выпаса")
 	var dip: Control=demo.diplomacy
 	expect(dip.visible and dip.selection==1,"Negotiate at winter pasture")
 	press_action(dip.panel,"Право прохода")
