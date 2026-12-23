@@ -201,44 +201,65 @@ func leader(id: int,right: bool) -> void:
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	text.name="Speech"
 
+func muster_reply(right: bool) -> String:
+	var offer: Dictionary=incoming if stage==DECLINE or result.get("status")=="declined" else d
+	for term: Dictionary in offer.rows:
+		if term.kind not in ["call","levy"]: continue
+		var lender: bool=term.giver==(d.b if right else d.a)
+		if stage==RECEIPT:
+			if result.status=="signed":
+				return "Позову старших. Пусть знают, под чьим знаменем им служить." if lender else "Встречу отряд у места сбора. Когда придёт срок, отпущу людей домой."
+			if result.status in ["refused","declined"]:
+				return "Мне нужны эти люди дома." if lender else "Тогда придётся искать помощь в другом месте."
+		if stage==DECLINE: return "Нельзя оставить своих без охраны." if lender else "Скажите прямо, ждать ли нам подмоги?"
+		if stage in [DESK,GROUPS,EDIT]:
+			if incoming and not quote.get("firm",false):
+				return "Посмотрите на мои условия. Столько стоит служба моих людей." if lender else "Что изменилось со дня моего письма?"
+			if lender: return "Кого оставить в охране, если отряд уйдёт с вами?"
+			return "На нас напали. Пришлите людей, пока враг не подошёл к ставке." if term.kind=="call" else "Собираю войско. Сколько бойцов вы можете выставить?"
+	return ""
+
 func reply(right: bool) -> String:
+	var service:=muster_reply(right)
+	if service: return service
 	if stage==RECEIPT:
 		for row: Dictionary in d.rows:
 			var k: String=row.kind
 			if result.status=="signed":
-				if k=="pasture": return "Веди обоз. Я пошлю к лугу проводника." if right else "Условились. До холодов семьи доберутся до стоянки."
-				if k=="trade": return "Я велю открыть ворота для ваших купцов." if right else "Пусть первый караван отправляется в путь."
+				if k=="pasture": return "Ведите обоз. Я пошлю к лугу проводника." if row.giver==(d.b if right else d.a) else "Условились. Семьям будет где поставить юрты."
+				if k=="trade": return "Наши купцы уже собирают тюки." if right else "Пусть первый караван отправляется в путь."
 				if k in T.BONDS: return "Пусть соседи знают о нашем союзе." if right else "Я пошлю гонцов. О наших обязательствах узнают все."
 				if k=="marriage": return "Я позову старейшин на свадьбу." if right else "Пусть новый дом крепнет с каждым годом."
 				if k in T.PEACE: return "Моя стража пропустит ваших послов." if right else "Пусть люди возвращаются к семьям."
 				if k=="border": return "Мои люди знают свою очередь." if right else "Передайте пастухам, когда вести стада."
-			if result.status=="refused" and k=="pasture": return "До холодов я не успею найти смену вашей сотне." if right else "Тогда поведу семьи к южному броду."
+			if result.status=="refused" and k=="pasture": return "На этих условиях я не пущу чужие стада на луг." if row.giver==(d.b if right else d.a) else "Тогда придётся искать другую стоянку."
 		match result.status:
 			"signed": return "Моя печать рядом с вашей. Пусть свидетели запомнят наш уговор." if right else "Пошлём гонцов. Пусть в стане знают, что мы обещали."
 			"declined","refused": return "Вернёмся к разговору в другой сезон." if right else "Сегодня мы не договорились. Дорога к нашему порогу открыта."
 			"war": return "Мои всадники уже в седле." if right else "Теперь спор решит войско."
 			"vote": return "У всех участников есть голос." if right else "Пусть каждый скажет своё слово."
-			_: return "Я услышал ваше решение." if right else "Пусть гонцы передадут мой приказ."
+			_: return "Ваше решение мне ясно." if right else "Пусть гонцы передадут мой приказ."
 	if stage==COMPARE:
 		if alternative.get("rows",[]).any(func(row: Dictionary) -> bool: return row.kind=="protect" and row.term==2):
-			return "Оставь всадников ещё на сезон. Тогда договоримся." if right else "Прикинем, сколько людей останется при семьях."
-		return "Я изменил условия. На такую сделку согласен." if right else "Дайте взглянуть, чего вы просите сверх нашего предложения."
+			return "Оставьте стражу ещё на сезон. Тогда договоримся." if right else "Прикинем, сколько людей останется при семьях."
+		return "Вот мои условия. Здесь я поставлю печать." if right else "Посмотрим, что вы просите взамен."
 	if stage==CONFIRM:
 		if ticket.single: return "Говорите. Я передам ваше решение." if right else "Пусть всё будет сказано при свидетелях."
 		return "Перечтём договор при свидетелях." if right else "Сверим имена, плату и сроки."
-	if stage==DECLINE: return "Скажите прямо, могу ли я ждать помощи?" if right else "Не стану обещать того, что не смогу исполнить."
-	if incoming and quote.get("firm",false): return "Мои условия перед вами. Ответ нужен до конца сезона." if right else "Я прочёл ваше письмо. Обсудим детали."
+	if stage==DECLINE: return "Что передать моим людям?" if right else "Не стану обещать того, что не смогу исполнить."
+	if incoming and quote.get("firm",false): return "Мои условия перед вами. Ответ нужен до конца сезона." if right else "Ваше письмо у меня. Обсудим детали."
 	if T.enemy(m,d.a,d.b): return "Мои люди помнят потери. Чем вы готовы заплатить за тишину?" if right else "Пока мы говорим, пусть копья останутся у входа."
 	if d.threat: return "Угроза дорого обойдётся нам обоим." if right else "Примите условия, иначе я двину войско."
 	for row: Dictionary in d.rows:
 		if row.kind=="pasture":
+			if row.giver==d.a: return "Наши семьи ищут луг. Какое стадо выдержит ваша земля?" if right else "Сколько голов вы приведёте и надолго ли?"
 			if right and d.rows.any(func(term: Dictionary)->bool: return term.kind=="protect" and term.giver==d.a):
 				return "С вашими всадниками у моста будет спокойнее. Обсудим срок их службы."
 			return "За траву вы заплатите. А кто сбережёт наши обозы у переправы?" if right else "До морозов нужно перевести семьи. Договоримся о зимовке."
-		if row.kind in T.BONDS: return "Я должен знать, когда ваши люди придут на помощь." if right else "Если придёт чужое войско, встретим его вместе."
+		if row.kind in T.BONDS: return "Как скоро ваши люди придут на помощь?" if right else "Если придёт чужое войско, встретим его вместе."
 		if row.kind=="trade": return "Нам нужны безопасный путь и надёжная охрана караванов." if right else "Пустим купцов на наши рынки. Торг принесёт прибыль обоим."
 	if right:
-		if d.b==p.state: return "Ты пришёл от своих людей. О чём они просят хана?"
+		if d.b==p.state: return "Вы говорите от имени своих людей. О чём они просят хана?"
 		if p.attitude(d.b,d.a)<0: return "Я помню наши разногласия. Говорите, я выслушаю."
 		if P.tribe(d.b): return "Чем будет жить мой род, если я приму эти условия?"
 		if d.b==6: return "Я отвечаю за ворота и рынок Аккалы. Что вы предлагаете?"
@@ -259,7 +280,7 @@ func rate_label(q: Dictionary) -> String:
 	if q.error: return "Нужны условия" if d.rows.is_empty() else "Проверьте обмен"
 	if q.vote: return "Голосование"
 	if q.single: return "Ваше решение"
-	if q.firm: return "Готов подписать"
+	if q.firm: return "Ждут вашей подписи"
 	return "Согласие   %d %%"%q.chance
 
 func factors(q: Dictionary) -> String:

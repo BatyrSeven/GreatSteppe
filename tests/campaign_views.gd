@@ -211,13 +211,16 @@ func correspondence() -> bool:
 	if not await scroll_tap("Letter101",meeting): return false
 	var table: RefCounted=meeting.session
 	if not verify(table.quote.firm and table.d.rows[0].kind=="levy","Existing offer from our ruler"): return false
+	if not verify(table.reply(false).contains("охране") and table.reply(true).contains("Собираю войско"),"The ruler calls for aid and the clan must keep a guard"): return false
 	await shot("letter")
 	if not await scroll_tap("DraftRow1",meeting) or not tap("PlusOne",meeting) or not tap("AddTerm",meeting): return false
 	if not verify(not table.quote.firm and table.d.rows[1].amount==9,"An edit revokes an earlier guarantee"): return false
+	if not verify(table.reply(true).contains("письма"),"The sender recognizes our counteroffer"): return false
 	await shot("reply")
 	if not tap("RestoreLetter",meeting) or not verify(table.quote.firm and table.d.rows[1].amount==8 and p.inbox.size()>0,"Read the original without closing negotiations or accepting"): return false
 	if not tap("DeclineLetter",meeting) or not verify(p.attitude(p.state,p.office)==score,"Decline needs confirmation"): return false
 	if not tap("ConfirmDecline",meeting) or not verify(p.attitude(p.state,p.office)==score-5 and table.result.status=="declined","Refusal has a price"): return false
+	if not verify(table.reply(false).contains("дома") and table.reply(true).contains("искать помощь"),"Reaction belongs to the correct party"): return false
 	if not tap("ReadRecord",meeting): return false
 	await shot("history")
 	key(KEY_F2)
