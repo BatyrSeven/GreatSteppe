@@ -606,7 +606,7 @@ msgid "%.1f ОД"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:688
+#: valley/orders.gd:707
 msgid "%.1f ОД   /   останется %.1f   /   %s"
 msgstr ""
 
@@ -712,12 +712,12 @@ msgid "%s рода   ·   Казна %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:692
+#: valley/orders.gd:711
 msgid "%s%s    /    %.1f ОД    /    останется %.1f"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:690
+#: valley/orders.gd:709
 msgid "%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"
 msgstr ""
 
@@ -1688,7 +1688,7 @@ msgstr ""
 msgid "Великий шёлковый путь"
 msgstr ""
 
-#: valley/orders.gd:660
+#: valley/orders.gd:679
 msgid "Верните курсор на карту или отпустите ПКМ для отмены"
 msgstr ""
 
@@ -2090,10 +2090,6 @@ msgstr ""
 msgid "Выберите войско и нажмите ПКМ"
 msgstr ""
 
-#: valley/field_guide.gd:155
-msgid "Выберите войско и удерживайте правую кнопку на свободном месте. Отпустите для перехода. За краем подсветки сохранится приказ на будущий сезон."
-msgstr ""
-
 #: valley/land_window.gd:337
 msgid "Выберите войско и укажите цель правой кнопкой"
 msgstr ""
@@ -2133,7 +2129,7 @@ msgstr ""
 msgid "Выберите мелодию"
 msgstr ""
 
-#: valley/orders.gd:652
+#: valley/orders.gd:671
 msgid "Выберите место назначения"
 msgstr ""
 
@@ -2992,7 +2988,7 @@ msgstr ""
 msgid "Дозор нейтрален. Нужна отдельная декларация войны."
 msgstr ""
 
-#: valley/orders.gd:653
+#: valley/orders.gd:672
 msgid "Дозор нейтрален. Объявление войны требует подтверждения."
 msgstr ""
 
@@ -3319,6 +3315,10 @@ msgstr ""
 
 #: valley/options_window.gd:310
 msgid "Задать клавишу"
+msgstr ""
+
+#: valley/field_guide.gd:155
+msgid "Зажмите правую кнопку на свободной земле. Светлая область — ход этого сезона, пунктир — путь на будущее. Отпустите для перехода."
 msgstr ""
 
 #: valley/land_window.gd:14
@@ -3747,11 +3747,11 @@ msgstr ""
 msgid "К Жайлау"
 msgstr ""
 
-#: valley/march.gd:735 valley/orders.gd:582
+#: valley/march.gd:735 valley/orders.gd:601
 msgid "К воротам"
 msgstr ""
 
-#: valley/orders.gd:582
+#: valley/orders.gd:601
 msgid "К деревне"
 msgstr ""
 
@@ -3809,7 +3809,7 @@ msgstr ""
 msgid "К концу сезона поголовье "
 msgstr ""
 
-#: valley/orders.gd:582
+#: valley/orders.gd:601
 msgid "К кочевью"
 msgstr ""
 
@@ -4043,7 +4043,7 @@ msgstr ""
 msgid "Караван"
 msgstr ""
 
-#: valley/orders.gd:651
+#: valley/orders.gd:670
 msgid "Караван можно осмотреть левой кнопкой"
 msgstr ""
 
@@ -4237,6 +4237,11 @@ msgstr ""
 
 #: valley/frontier.gd:571
 msgid "Кочёвка"
+msgstr ""
+
+#. Preserve key names. Current bindings are substituted at run time.
+#: valley/field_guide.gd:157
+msgid "Красно-золотые штрихи у моста означают закрытую границу. В F2 узнайте условия торговли и прохода через Аккалу. Для зимовки нужен ещё и выпас."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -4543,7 +4548,7 @@ msgstr ""
 msgid "Можно примирять советников раз в год"
 msgstr ""
 
-#: valley/orders.gd:687
+#: valley/orders.gd:706
 msgid "Можно разбить лагерь"
 msgstr ""
 
@@ -5654,7 +5659,7 @@ msgstr ""
 msgid "Ораз"
 msgstr ""
 
-#: valley/orders.gd:846
+#: valley/orders.gd:865
 msgid "Орда"
 msgstr ""
 
@@ -6333,7 +6338,7 @@ msgstr ""
 msgid "Пережито зим"
 msgstr ""
 
-#: valley/march.gd:724 valley/orders.gd:684
+#: valley/march.gd:724 valley/orders.gd:703
 msgid "Перейти"
 msgstr ""
 
@@ -6853,11 +6858,6 @@ msgstr ""
 
 #: valley/diplomacy.gd:304
 msgid "Посмотреть условия договора"
-msgstr ""
-
-#. Preserve key names. Current bindings are substituted at run time.
-#: valley/field_guide.gd:157
-msgid "Посмотрите условия торговли с Аккалой в F2. Перейти границу мирно поможет право прохода. Для зимовки стада отдельно нужен выпас."
 msgstr ""
 
 #: valley/diplomacy.gd:266 valley/frontier.gd:571
@@ -8647,12 +8647,12 @@ msgstr ""
 msgid "Соперники примирились."
 msgstr ""
 
-#: valley/orders.gd:560
+#: valley/orders.gd:579
 msgid "Сопровождать"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:678
+#: valley/orders.gd:697
 msgid "Сопровождать   ·   %.1f ОД до ворот   /   при доставке +5 золота"
 msgstr ""
 
@@ -9711,7 +9711,7 @@ msgstr ""
 msgid "Чем проживём зиму"
 msgstr ""
 
-#: valley/orders.gd:578
+#: valley/orders.gd:597
 msgid "Через брод"
 msgstr ""
 
@@ -9720,7 +9720,7 @@ msgstr ""
 msgid "Через год хан передаст власть. Подготовьте совет в F4."
 msgstr ""
 
-#: valley/orders.gd:578
+#: valley/orders.gd:597
 msgid "Через мост"
 msgstr ""
 

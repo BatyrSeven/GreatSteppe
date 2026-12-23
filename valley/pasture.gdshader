@@ -17,6 +17,7 @@ uniform float footprint_fade=1.;
 uniform vec4 herd[5];
 uniform sampler2D biome : filter_linear_mipmap, repeat_disable;
 uniform sampler2D paths : filter_linear_mipmap, repeat_disable;
+uniform sampler2D accessible : filter_linear, repeat_disable;
 uniform sampler2D reachable : filter_linear, repeat_disable;
 uniform bool show_march = false;
 uniform bool closed = false;
@@ -151,6 +152,37 @@ vec3 gold_path(vec3 page,vec2 p,float gap,float scale_px) {
 	track=mix(track,vec3(.357,.146,.047),.657*soft);
 	track=mix(track,vec3(.493,.207,.053),rim);
 	return mix(track,gold,bead);
+}
+
+vec3 highlight(vec3 ground,vec2 p,float edge,float scale_px) {
+	// Only accent an edge between two stretches of traversable ground.
+	// Rocks, settlement footprints and the waterline already have silhouettes.
+	vec2 unit=vec2(1.0/float(textureSize(reachable,0).x),0.);
+	vec2 reach_uv=p*unit.x+.5;
+	float raw=texture(reachable,reach_uv).r;
+	vec2 terrain=texture(accessible,reach_uv).rg;
+	float around=texture(reachable,reach_uv+unit.xy*.56).r+texture(reachable,reach_uv-unit.xy*.56).r
+		+texture(reachable,reach_uv+unit.yx*.56).r+texture(reachable,reach_uv-unit.yx*.56).r;
+	float mask=raw*.55+around*.1125;
+	float d=abs(mask-.5);
+	float width=clamp(fwidth(mask),.006,.32);
+	float band=.016+.542*width;
+	float ink=1.-smoothstep(band,band+width*1.15,d);
+	float line=1.-smoothstep(.531*band,band+width*.457,d);
+	float season_limit=smoothstep(.009,.225,terrain.x-raw);
+	float tint=smoothstep(.152,.837,mask);
+	vec3 shade_out=ground*vec3(.784,.776,.811);
+	vec3 lit=ground*vec3(.913,1.022,1.033)+vec3(.002,.045,.078);
+	ground=mix(shade_out,lit,tint);
+	if (closed && edge>0.) ground=mix(ground,vec3(.72,.28,.205),.116);
+	float reach_strength=season_limit*(1.-smoothstep(.38,1.18,scale_px)*.28);
+	float lock=closed ? smoothstep(.03,.236,terrain.y) : 0.;
+	float marks=quill((p.y+p.x*.609)*.445,.244);
+	vec3 stroke=mix(vec3(.045,.143,.149),vec3(.263,.075,.032),lock);
+	vec3 thread=mix(vec3(.57,.951,.843),mix(vec3(.759,.254,.091),vec3(1.,.832,.444),marks),lock);
+	ground=mix(ground,stroke,ink*reach_strength*.956);
+	ground=mix(ground,thread,line*reach_strength*.956);
+	return ground;
 }
 
 void fragment(){
@@ -349,16 +381,7 @@ void fragment(){
 		}
 	}
 	ground *= 1.-shade*mix(.34,.19,atlas);
-	if (show_march) {
-		vec2 reach_uv=p/float(textureSize(reachable,0).x)+.5;
-		float mask=texture(reachable,reach_uv).r;
-		float line_width=.032+.49*fwidth(mask);
-		float rim=1.-smoothstep(line_width,line_width+.068,abs(mask-.5));
-		float tint=smoothstep(.36,.7,mask);
-		ground=mix(ground*vec3(.78,.765,.82),ground*vec3(.87,1.05,1.03)+vec3(.006,.053,.083),tint);
-		if (closed && edge>0.) ground=mix(ground,vec3(.72,.28,.205),.135);
-		ground=mix(ground,vec3(.53,.98,.83),rim*.79);
-	}
+	if (show_march) ground=highlight(ground,p,edge,scale_px);
 	if (moving_camp) {
 		// Match the simulation's first matching meadow in the overlap.
 		float available=1.;

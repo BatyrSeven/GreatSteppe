@@ -126,6 +126,13 @@ var shots: Dictionary={
 	"patrol":[Vector2(1.,0.),2.26,13.,34.,-.48],
 	"knights":[Vector2(-11,10),1.85,13.,34.,-.78],
 	"guards":[Vector2(13,-7),1.3,13.,34.,.67],
+	"right-of-way":[Vector2(0,-6),1.5,64.,44.,0.],
+	"convoy-range":[Vector2(-24.,7.),1.5,39.,46.,-.444],
+	"reach":[Vector2(0,-6),1.5,64.,44.,0.],
+	"edge":[Vector2(-22.6,-6.7),1.64,13.,38.,.426],
+	"summer-edge":[Vector2(-11,10),1.7,39.,48.,0.],
+	"winter-edge":[Vector2(-11,10),1.7,54.,46.,0.],
+	"reach-ink":[Vector2(-11,10),1.7,136.,63.,.05],
 	"valley":[Vector2(0,-6),1.5,64.,44.,0.],
 	"range":[Vector2(2,-21),2.7,124.,58.,.13],
 	"vellum":[Vector2(0,-6),1.5,64.,44.,0.],
@@ -188,6 +195,37 @@ func branch_masks() -> bool:
 		print("Branch mask ",i," winter to spring ",ratio," roughness ",rough/n)
 		if ratio<.028 or ratio>.195 or rough/n<.663 or rough/n>.814: return false
 	return true
+
+func check_reach(label: String) -> bool:
+	var m: RefCounted=game.march
+	var land: ShaderMaterial=game.field.land
+	var surface: Image=land.get_shader_parameter("accessible").get_image()
+	var seen: Image=land.get_shader_parameter("reachable").get_image()
+	if not land.get_shader_parameter("show_march") or land.get_shader_parameter("closed")==m.nav.allowed: return false
+	if not surface or not seen or seen.get_data()!=m.nav.reachable: return false
+	if surface.get_format()!=Image.FORMAT_RG8 or surface.get_size()!=Vector2i(m.nav.N,m.nav.N): return false
+	var mask:=surface.get_data()
+	var costs: PackedByteArray=m.nav.terrain
+	var lit:=0
+	var closed:=0
+	var impassable:=0
+	var errors:=0
+	for i in costs.size():
+		var open: bool=(costs[i]&15)>=3
+		var treaty: bool=open and (costs[i]&m.Routes.FOREIGN)!=0
+		if mask[2*i]!=(255 if open else 0) or mask[2*i+1]!=(255 if treaty else 0): errors+=1
+		if not open: impassable+=1
+		if treaty and not m.nav.allowed: closed+=1
+		if m.nav.reachable[i]:
+			lit+=1
+			if not open or (treaty and not m.nav.allowed): errors+=1
+	var camp: int=m.Routes.cell(m.realm.camp)
+	var gate: int=m.Routes.cell(m.Homes.GATE)
+	var can_enter: bool=m.nav.reachable[gate]>0
+	print("Footpaths ",label," cells ",costs.size()," errors ",errors," blocked ",impassable," frontier ",closed," reachable ",lit," camp ",mask[2*camp]," gate ",can_enter)
+	if can_enter!=(label=="right-of-way"): return false
+	if (mask[2*camp]>0)!=(label=="convoy-range"): return false
+	return lit>12 and impassable>60 and errors==0 and (closed==0)==m.nav.allowed
 
 func shoot() -> void:
 	var args:=OS.get_cmdline_user_args()
@@ -291,6 +329,22 @@ func shoot() -> void:
 		game.winter=label.begins_with("winter")
 		game.frost=float(game.winter)
 		game.march.season={"summer":1,"autumn":2,"winter":3}.get(label.get_slice("-",0),0)
+		var coverage:=label in ["right-of-way","convoy-range","reach","edge","summer-edge","winter-edge","reach-ink"]
+		if coverage:
+			if label=="right-of-way" and not game.march.treaty(false):
+				push_error("Passage "+game.march.message)
+				quit(1)
+				return
+			if label=="convoy-range":
+				if not game.march.pack():
+					push_error("Cannot pack")
+					quit(1)
+					return
+				game.places.update_camp(game.march.realm,game.field,game.scenery)
+			else: game.march.choose(1)
+			if label.ends_with("edge"):
+				game.march.nav.spread(game.march.forces[1].p,22.,game.winter)
+			army.refresh()
 		game.scenery.weather(-1.,game.march.season)
 		game.places.art.weather(-1.,game.march.season,game.frost,0.,s[2])
 		game.layer=2 if label in ["vellum","ink"] or label.begins_with("ink-") else 0
@@ -329,6 +383,10 @@ func shoot() -> void:
 				"lane": resident.pose(resident.period-3.718,false)
 		footfalls(label,s)
 		await RenderingServer.frame_post_draw
+		if coverage and not check_reach(label):
+			push_error("Travel mask "+label)
+			quit(1)
+			return
 		var img:=root.get_texture().get_image()
 		if img.get_size()!=viewport or img.save_png(output+"/"+label+".png")!=OK:
 			push_error("Image capture "+label)
@@ -339,7 +397,7 @@ func shoot() -> void:
 			game.march.realm.livestock[9]=6000
 			game.places.update_camp(game.march.realm,game.field,game.scenery)
 			game.places.flocks[9].set_process(game.places.art.level<2)
-		if moved or label=="mixed" or label=="leader":
+		if moved or coverage or label=="mixed" or label=="leader":
 			game.march.campaign(950)
 			army.refresh()
 			game.places.update_camp(game.march.realm,game.field,game.scenery)

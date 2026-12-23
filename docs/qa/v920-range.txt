@@ -1,0 +1,68 @@
+Great Steppe / source V9.2, development. Godot art_views.gd -- <directory> <width> <height> reach right-of-way convoy-range edge summer-edge winter-edge reach-ink
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Footpaths reach cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach (1280, 720) draws 317 primitives 4595166
+Footpaths right-of-way cells 452929 errors 0 blocked 219138 frontier 0 reachable 14397 camp 0 gate true
+LOOK right-of-way (1280, 720) draws 317 primitives 4595166
+Footpaths convoy-range cells 452929 errors 0 blocked 218968 frontier 5518 reachable 3472 camp 255 gate false
+LOOK convoy-range (1280, 720) draws 220 primitives 2920962
+Footpaths edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK edge (1280, 720) draws 100 primitives 3369652
+Footpaths summer-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK summer-edge (1280, 720) draws 246 primitives 5636010
+Footpaths winter-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 606 camp 0 gate false
+LOOK winter-edge (1280, 720) draws 294 primitives 4207750
+Footpaths reach-ink cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach-ink (1280, 720) draws 186 primitives 4381794
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Footpaths reach cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach (3840, 2160) draws 331 primitives 5192922
+Footpaths right-of-way cells 452929 errors 0 blocked 219138 frontier 0 reachable 14397 camp 0 gate true
+LOOK right-of-way (3840, 2160) draws 331 primitives 5192922
+Footpaths convoy-range cells 452929 errors 0 blocked 218968 frontier 5518 reachable 3472 camp 255 gate false
+LOOK convoy-range (3840, 2160) draws 235 primitives 6306402
+Footpaths edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK edge (3840, 2160) draws 99 primitives 3362934
+Footpaths summer-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK summer-edge (3840, 2160) draws 246 primitives 6150232
+Footpaths winter-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 606 camp 0 gate false
+LOOK winter-edge (3840, 2160) draws 319 primitives 8776460
+Footpaths reach-ink cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach-ink (3840, 2160) draws 436 primitives 6074134
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Footpaths reach cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach (1920, 1080) draws 317 primitives 4595166
+Footpaths right-of-way cells 452929 errors 0 blocked 219138 frontier 0 reachable 14397 camp 0 gate true
+LOOK right-of-way (1920, 1080) draws 317 primitives 4595166
+Footpaths convoy-range cells 452929 errors 0 blocked 218968 frontier 5518 reachable 3472 camp 255 gate false
+LOOK convoy-range (1920, 1080) draws 220 primitives 2920962
+Footpaths edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK edge (1920, 1080) draws 100 primitives 3369652
+Footpaths summer-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 841 camp 0 gate false
+LOOK summer-edge (1920, 1080) draws 246 primitives 6128582
+Footpaths winter-edge cells 452929 errors 0 blocked 219138 frontier 5518 reachable 606 camp 0 gate false
+LOOK winter-edge (1920, 1080) draws 302 primitives 4234194
+Footpaths reach-ink cells 452929 errors 0 blocked 219138 frontier 5518 reachable 8648 camp 0 gate false
+LOOK reach-ink (1920, 1080) draws 436 primitives 6074134
+STUDIO COMPLETE
+Headless, march_surface_perf. Timings from isolation probes for columns.show_surface(), via Time.get_ticks_usec(). No rendering.
+First us [34221, 37453, 34416, 22704, 21729, 20379, 20744, 22280]
+Repeat us [1.03, 1.16, 1.065, 0.49, 0.485, 0.485, 0.49, 0.485]
+After relocation us [326, 107, 135, 86, 86, 80, 79, 78]
+Headless, coverage_before. Timings from isolation probes for columns.show_surface(), via Time.get_ticks_usec(). No rendering.
+Camera selection with movement computation us [77811, 32293, 22288, 21325, 21643, 21662, 21511]
+Column refresh us [38047, 571, 333, 323, 342, 304, 318]
+Headless, coverage_after. Timings from isolation probes for columns.show_surface(), via Time.get_ticks_usec(). No rendering.
+Camera selection with movement computation us [21300, 21278, 21313, 21215, 21162, 22271, 21297]
+Column refresh us [368, 321, 336, 329, 308, 332, 426]

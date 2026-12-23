@@ -23,11 +23,16 @@ var parked: Dictionary={}
 var decks:=PackedVector2Array()
 var elapsed:=0.
 var reach: ImageTexture
+var footpaths:=PackedByteArray()
+var footprints:=PackedInt32Array()
+var landings: ImageTexture
 
 func setup(map: Surface, march: March,workshop: RefCounted) -> void:
 	art=workshop
 	ground=map
 	sim=march
+	# Build the invariant terrain channels before the first interactive frame.
+	show_surface()
 	refresh()
 
 func colors(portrait: int,horse: int) -> ShaderMaterial:
@@ -348,6 +353,29 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 			figure.walk(along+figure.step*figure.offset)
 		else: figure.rest()
 
+# A natural obstruction is already visible on the map. A travel limit
+# between two open stretches of ground needs its own contrasting stroke.
+func show_surface() -> void:
+	if footpaths.is_empty():
+		# Red is potential land, green is the part that needs passage.
+		footpaths.resize(sim.nav.COUNT*2)
+		var terrain:=sim.nav.fixed
+		for i in terrain.size():
+			if (terrain[i]&15)<3: continue
+			footpaths[2*i]=255
+			if terrain[i]&sim.Routes.FOREIGN: footpaths[2*i+1]=255
+	if landings and footprints==sim.nav.occupied: return
+	footprints=sim.nav.occupied.duplicate()
+	var passable:=footpaths.duplicate()
+	for i in footprints:
+		passable[2*i]=0
+		passable[2*i+1]=0
+	var data:=Image.create_from_data(sim.nav.N,sim.nav.N,false,Image.FORMAT_RG8,passable)
+	if landings: landings.update(data)
+	else:
+		landings=ImageTexture.create_from_image(data)
+		ground.land.set_shader_parameter("accessible",landings)
+
 func refresh() -> void:
 	for id: int in columns.keys():
 		if id not in sim.forces and id!=active and not waiting.has(id):
@@ -368,6 +396,7 @@ func refresh() -> void:
 		ground.land.set_shader_parameter("convoy_frame",Vector4(pos.x,pos.y,cos(facing[0]),-sin(facing[0])))
 	ground.land.set_shader_parameter("closed",enabled and not sim.nav.allowed)
 	if enabled:
+		show_surface()
 		var n:=sim.nav.N
 		var img:=Image.create_from_data(n,n,false,Image.FORMAT_R8,sim.nav.reachable)
 		if not reach: reach=ImageTexture.create_from_image(img)

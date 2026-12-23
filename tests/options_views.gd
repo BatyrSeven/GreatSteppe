@@ -459,7 +459,7 @@ func lesson() -> void:
 	var point: Vector2=game.view.unproject_position(game.field.point(-13.,18.))
 	print("Order ",point," over map ",orders.over_map(point))
 	click(point,MOUSE_BUTTON_RIGHT)
-	if not await hint(advice.NEIGHBOURS): return
+	if not await hint(advice.NEIGHBOURS,"bridge"): return
 	verify(m.forces[1].p.distance_to(before)>3.,"Committed movement")
 	guide_button()
 	await process_frame

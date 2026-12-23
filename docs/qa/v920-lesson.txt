@@ -1,0 +1,157 @@
+60 captures, 2224 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type guide-first checked 35 issues 0
+guide-first (1280, 720) labels 0 time 5836
+Type handbook checked 109 issues 0
+handbook (1280, 720) labels 0 time 6400
+Type handbook-2 checked 54 issues 0
+handbook-2 (1280, 720) labels 0 time 6964
+Type handbook-4 checked 54 issues 0
+handbook-4 (1280, 720) labels 0 time 7719
+Type handbook-8 checked 54 issues 0
+handbook-8 (1280, 720) labels 0 time 8306
+Type guide-camp checked 62 issues 0
+guide-camp (1280, 720) labels 0 time 9088
+Type guide-survey checked 109 issues 0
+guide-survey (1280, 720) labels 0 time 9634
+Type guide-fold checked 62 issues 0
+guide-fold (1280, 720) labels 0 time 10277
+Type guide-packed checked 63 issues 0
+guide-packed (1280, 720) labels 0 time 12279
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+Type guide-price checked 64 issues 0
+guide-price (1280, 720) labels 0 time 12863
+Type guide-arrived checked 64 issues 0
+guide-arrived (1280, 720) labels 0 time 13521
+Type guide-pitched checked 63 issues 0
+guide-pitched (1280, 720) labels 0 time 14180
+Type guide-army checked 49 issues 0
+guide-army (1280, 720) labels 3 time 15030
+Order (734.2504, 478.4015) over map true
+Type guide-bridge checked 50 issues 0
+guide-bridge (1280, 720) labels 3 time 16351
+Type guide-summer checked 51 issues 0
+guide-summer (1280, 720) labels 3 time 17189
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 556 checks, process 15768
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type guide-first checked 35 issues 0
+guide-first (1920, 1080) labels 0 time 6286
+Type handbook checked 109 issues 0
+handbook (1920, 1080) labels 0 time 6995
+Type handbook-2 checked 54 issues 0
+handbook-2 (1920, 1080) labels 0 time 7677
+Type handbook-4 checked 54 issues 0
+handbook-4 (1920, 1080) labels 0 time 8372
+Type handbook-8 checked 54 issues 0
+handbook-8 (1920, 1080) labels 0 time 9061
+Type guide-camp checked 62 issues 0
+guide-camp (1920, 1080) labels 0 time 10129
+Type guide-survey checked 109 issues 0
+guide-survey (1920, 1080) labels 0 time 10813
+Type guide-fold checked 62 issues 0
+guide-fold (1920, 1080) labels 0 time 11788
+Type guide-packed checked 63 issues 0
+guide-packed (1920, 1080) labels 0 time 13703
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+Type guide-price checked 64 issues 0
+guide-price (1920, 1080) labels 0 time 14536
+Type guide-arrived checked 64 issues 0
+guide-arrived (1920, 1080) labels 0 time 15508
+Type guide-pitched checked 63 issues 0
+guide-pitched (1920, 1080) labels 0 time 16461
+Type guide-army checked 49 issues 0
+guide-army (1920, 1080) labels 3 time 17629
+Order (734.2504, 478.4015) over map true
+Type guide-bridge checked 50 issues 0
+guide-bridge (1920, 1080) labels 3 time 19315
+Type guide-summer checked 51 issues 0
+guide-summer (1920, 1080) labels 3 time 20494
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 556 checks, process 16080
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type guide-first checked 35 issues 0
+guide-first (2560, 1080) labels 0 time 6477
+Type handbook checked 109 issues 0
+handbook (2560, 1080) labels 0 time 7457
+Type handbook-2 checked 54 issues 0
+handbook-2 (2560, 1080) labels 0 time 8429
+Type handbook-4 checked 54 issues 0
+handbook-4 (2560, 1080) labels 0 time 9376
+Type handbook-8 checked 54 issues 0
+handbook-8 (2560, 1080) labels 0 time 10365
+Type guide-camp checked 62 issues 0
+guide-camp (2560, 1080) labels 0 time 11681
+Type guide-survey checked 109 issues 0
+guide-survey (2560, 1080) labels 0 time 12575
+Type guide-fold checked 62 issues 0
+guide-fold (2560, 1080) labels 0 time 13803
+Type guide-packed checked 63 issues 0
+guide-packed (2560, 1080) labels 0 time 15993
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+Type guide-price checked 64 issues 0
+guide-price (2560, 1080) labels 0 time 17109
+Type guide-arrived checked 64 issues 0
+guide-arrived (2560, 1080) labels 0 time 18337
+Type guide-pitched checked 63 issues 0
+guide-pitched (2560, 1080) labels 0 time 19550
+Type guide-army checked 49 issues 0
+guide-army (2560, 1080) labels 3 time 20962
+Order (985.7504, 478.4017) over map true
+Type guide-bridge checked 50 issues 0
+guide-bridge (2560, 1080) labels 3 time 22832
+Type guide-summer checked 51 issues 0
+guide-summer (2560, 1080) labels 3 time 24255
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 556 checks, process 8968
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type guide-first checked 35 issues 0
+guide-first (3840, 2160) labels 0 time 8266
+Type handbook checked 109 issues 0
+handbook (3840, 2160) labels 0 time 9765
+Type handbook-2 checked 54 issues 0
+handbook-2 (3840, 2160) labels 0 time 11292
+Type handbook-4 checked 54 issues 0
+handbook-4 (3840, 2160) labels 0 time 12813
+Type handbook-8 checked 54 issues 0
+handbook-8 (3840, 2160) labels 0 time 14373
+Type guide-camp checked 62 issues 0
+guide-camp (3840, 2160) labels 0 time 17296
+Type guide-survey checked 109 issues 0
+guide-survey (3840, 2160) labels 0 time 18745
+Type guide-fold checked 62 issues 0
+guide-fold (3840, 2160) labels 0 time 21633
+Type guide-packed checked 63 issues 0
+guide-packed (3840, 2160) labels 0 time 25278
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+Type guide-price checked 64 issues 0
+guide-price (3840, 2160) labels 0 time 27736
+Type guide-arrived checked 64 issues 0
+guide-arrived (3840, 2160) labels 0 time 30351
+Type guide-pitched checked 63 issues 0
+guide-pitched (3840, 2160) labels 0 time 32961
+Type guide-army checked 49 issues 0
+guide-army (3840, 2160) labels 3 time 36010
+Order (734.2502, 478.4014) over map true
+Type guide-bridge checked 50 issues 0
+guide-bridge (3840, 2160) labels 3 time 39372
+Type guide-summer checked 51 issues 0
+guide-summer (3840, 2160) labels 3 time 42367
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 556 checks, process 2112
+Options captures complete, failed false
