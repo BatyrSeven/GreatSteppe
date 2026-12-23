@@ -22,9 +22,16 @@ func build(lens: Camera3D,detail: Texture2D,art: RefCounted,winter: float) -> vo
 	rng.seed=1465
 	var env:=Environment.new()
 	env.background_mode=Environment.BG_SKY
-	env.sky=Sky.new()
-	env.sky.radiance_size=Sky.RADIANCE_SIZE_128
-	env.sky.sky_material=material(preload("res://valley/duel_sky.gdshader"))
+	# A challenge can be skipped before its first render. On GLES3 freeing
+	# a dirty Sky that early leaks both pending radiance textures. The game
+	# only runs one duel at a time, so retain its sky with the other artwork.
+	if not art.duel_sky:
+		var sky:=Sky.new()
+		sky.radiance_size=Sky.RADIANCE_SIZE_128
+		sky.sky_material=material(preload("res://valley/duel_sky.gdshader"))
+		art.duel_sky=sky
+	env.sky=art.duel_sky
+	env.sky.sky_material.set_shader_parameter("frost",frost)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("bdc6da").lerp(Color("dee6f1"),winter)
 	env.ambient_light_energy=.716

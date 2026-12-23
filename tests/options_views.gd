@@ -46,7 +46,8 @@ func capture() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
-	if "--signs" in args: await signs()
+	if "--skip" in args: await fast_duels()
+	elif "--signs" in args: await signs()
 	elif "--guide" in args: await lesson()
 	elif "--welcome" in args: await portrait()
 	elif "--return-options" in args: await returning()
@@ -627,3 +628,50 @@ func signs() -> void:
 	verify(text.sign_at(city)==12 and game.orders.pick(city)==-1,"Army under a city seal must not steal clicks")
 	click(city)
 	verify(text.selected==12,"Click through a deployed army")
+
+func rendering_load() -> Array:
+	return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)]
+
+func fast_duels() -> void:
+	var m: RefCounted=game.march
+	var fight: Control=game.battle_window
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var baseline: Array=[]
+	var summary: Dictionary={}
+	for i in 50:
+		m.reset()
+		m.treaty(true)
+		m.choose(1)
+		m.appoint(0)
+		m.duel_rng.seed=3
+		m.commit(Vector2.ZERO,2)
+		if not verify(m.encounter!=null,"Start duel "+str(i)): return
+		game.columns.refresh()
+		fight.begin()
+		if not verify(fight.panel!=null,"Show battle "+str(i)): return
+		if not on_panel(fight.panel,"Жекпе-жек"): return
+		if not on_panel(fight.panel,"Бросить вызов"): return
+		if not verify(fight.duels.stage!=null,"Created riders "+str(i)): return
+		var check: Dictionary=m.encounter.duel.result.duplicate(true)
+		if i==0: summary=check
+		if i==0 or i==49:
+			await shot("regular-"+str(i))
+		elif i%2: await process_frame
+		key(KEY_SPACE if i%3 else KEY_ESCAPE)
+		if not verify(fight.duels.stage==null and m.encounter.duel.result==summary,"Skip must preserve outcome"): return
+		if not on_panel(fight.panel,"Вступить в бой"): return
+		if not on_panel(fight.panel,"К карте"): return
+		if not verify(not fight.visible and not m.encounter,"Closed duel "+str(i)): return
+		game.select(-1)
+		for tick in 4: await RenderingServer.frame_post_draw
+		var used:=rendering_load()
+		print("Exit ",i," texture bytes ",used[0]," buffers ",used[1]," nodes ",used[2]," orphans ",used[3])
+		if i==4: baseline=used
+		if i>4:
+			verify(used[0]<=baseline[0]+128*1024,"Steady texture count "+str(i))
+			verify(used[3]<=baseline[3],"Orphan count "+str(i))

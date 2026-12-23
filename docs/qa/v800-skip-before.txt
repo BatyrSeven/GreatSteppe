@@ -1,0 +1,81 @@
+Unfixed tree during V8 portrait testing. Windows, GL Compatibility, 720p.
+Challenge trial with no 3D stage, with 370 ms before skip, then with a single process frame before skip.
+--- before ---
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+Recovery example 3
+riders (1280, 720) labels 0 time 9082
+Options captures complete, failed false
+--- drawn ---
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+Recovery example 3
+riders (1280, 720) labels 0 time 9227
+relief (1280, 720) labels 0 time 9860
+Acting commander Арман
+Officer returned at Осень 1465
+Options captures complete, failed false
+--- standard ---
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+Recovery example 3
+riders (1280, 720) labels 0 time 9210
+relief (1280, 720) labels 0 time 9490
+Acting commander Арман
+Officer returned at Осень 1465
+Options captures complete, failed false
+ERROR: Texture with GL ID of 166: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 200: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+--- series ---
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+regular-0 (1280, 720) labels 0 time 5538
+Exit 0 texture bytes 286969204 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 1 texture bytes 286993453 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 2 texture bytes 287168213 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 3 texture bytes 287342973 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 4 texture bytes 287517733 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 5 texture bytes 287692493 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 6 texture bytes 287867253 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 7 texture bytes 288042013 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 8 texture bytes 288216773 buffers 137876452 nodes 4493.0 orphans 0.0
+Exit 9 texture bytes 288391533 buffers 137876452 nodes 4493.0 orphans 0.0
+Options captures complete, failed false
+ERROR: Texture with GL ID of 106: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 107: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 108: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 164: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 165: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 176: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 177: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 178: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 179: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 180: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 181: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 182: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 183: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 184: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 185: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 186: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 187: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 188: leaked 87380 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
