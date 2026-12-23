@@ -170,6 +170,16 @@ func leave() -> void:
 	host.book()
 	game.session.open(game.session.READ)
 
+func credit(t: Dictionary,lost: bool) -> String:
+	var p:=sim.politics
+	var name: String=t.get("holder","")
+	if lost and p.active: name=p.leader(sim,p.office)
+	if p.local:
+		if not name: name=P.rank_of(p.office)
+		return name+"  ·  "+P.title(p.office)
+	if not name: name=sim.court.princes[t.ruler].name
+	return "Хан "+name
+
 func finish(tag: int) -> void:
 	panel=host.journal
 	var a:=sim.ambitions
@@ -188,7 +198,7 @@ func finish(tag: int) -> void:
 	game.stripe(panel,2,202,1036,2,game.LINE)
 	game.label(panel,caption,37,31,500,36,18,game.GOLD,game.strong)
 	game.label(panel,heading,35,66,616,66,39,game.MILK,game.bold)
-	game.label(panel,sim.calendar(t.season)+"    /    "+sim.court.princes[t.ruler].name,37,138,580,36,21,game.MILK,game.strong)
+	game.label(panel,sim.calendar(t.season)+"    /    "+credit(t,lost),37,138,580,36,21,game.MILK,game.strong).name="ResultHolder"
 	game.button(panel,"",973,19,44,43,host.book,"close","flat","К карте   ·   Esc").grab_focus()
 	var body: String="Все свободные кочевья и города утрачены. Даже если в поле остались воины, им больше некуда вернуться."
 	if tag==Goals.OATH:
@@ -203,7 +213,12 @@ func finish(tag: int) -> void:
 		elif p.origin()==P.STEPPE: body="Хан сменился. Сыгнак остался у вашей державы, и договоры с двумя торговыми партнёрами продолжают действовать."
 		elif P.tribe(p.office): body="Род "+P.title(p.office)+" встретил весну на зимовке с запасом корма. Семьи сохранили верность своему главе."
 		else: body="Город "+P.title(p.office)+" вырос. Весь год из деревень шли припасы, а за решениями главы стоял совет горожан."
-	elif sim.politics.local: body="У вас больше нет свободного владения, в котором могли бы поселиться семьи. Новую судьбу можно выбрать в начале следующего похода."
+	elif sim.politics.local:
+		var office:=sim.politics.office
+		if not P.tribe(office) and sim.politics.owner(office)!=sim.politics.state:
+			body="Город %s перешёл под власть державы «%s». "%[P.title(office),P.title(sim.politics.owner(office))]+sim.politics.loss_reason()
+		elif not P.tribe(office): body=sim.politics.loss_reason()+" Ваше правление окончено."
+		else: body="У рода "+P.title(office)+" не осталось свободного владения, в котором могли бы поселиться семьи."
 	elif sim.realm.captive: body="Ханская ставка попала в плен. Не осталось свободных кочевий или городов, способных принять войско."
 	elif sim.realm.lost_camp and sim.previous_budget.get("crisis",false): body="Ханство потеряло последнее свободное хозяйство после кризиса снабжения. Оставшиеся войска разошлись."
 	host.chronicle.paragraph(panel,body,37,229,960,82,21)

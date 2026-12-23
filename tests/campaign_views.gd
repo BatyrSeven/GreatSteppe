@@ -274,18 +274,67 @@ func goals() -> bool:
 			await shot("saves")
 			key(KEY_ESCAPE)
 			if menu.visible: key(KEY_ESCAPE)
-		if role==29:
-			for season in 4:
-				if season in [0,2]:
-					var route:=sim.politics.journey(sim,-2 if season==0 else -1,true)
-					if not verify(not route.has("error"),"Journey before winter"): return false
-				sim.end_season()
-			game.columns.refresh()
-			game.orders.updated()
-			game.orders.conclusion()
-			if not verify(sim.politics.won==4 and game.orders.chronicle.page==3,"Victory as head of a household"): return false
-			await shot("winter-won")
-			if not tap("Продолжить",card) or not verify(not game.orders.open_book and not sim.ambitions.pending,"Continue after victory"): return false
+		if role in [29,15,102] and not await finish_goal(role,card): return false
+	return await resign_city()
+
+func resign_city() -> bool:
+	menu.begin(100,12)
+	game.guide.stop()
+	sim.campaign(2018,100,12)
+	var land:=sim.realm.lands
+	M.Covenants.change_war(sim,102,100,true)
+	land.seats[15].motive=sim.Patrols.CONQUEROR
+	var patrol: Dictionary=sim.forces[sim.spawn(land.gate(12),400,0,true)]
+	patrol.source=15
+	M.Occupation.capture(sim,12,patrol)
+	for i in 3:
+		sim.end_season()
+		if sim.encounter:
+			sim.resolve(0)
+			sim.close_report()
+	if not verify(sim.politics.inheritance(sim,false) and sim.realm.defeated,"Resign the governorship after the siege"): return false
+	game.columns.refresh()
+	game.orders.updated()
+	game.orders.conclusion()
+	var card: Panel=game.orders.journal
+	var name:=card.get_node_or_null("ResultHolder") as Label
+	if not verify(name and "Баймырза" in name.text and "Тараз" in name.text,"City loss belongs to the outgoing governor"): return false
+	await shot("resignation")
+	if not tap("К карте",card): return false
+	var reason:=game.detail.get_node_or_null("LossReason") as Label
+	return verify(reason and reason.is_visible_in_tree() and "полномочия" in reason.text,"Map explains the loss of office")
+
+func finish_goal(role: int,card: Panel) -> bool:
+	if role==102:
+		sim.campaign(1223,102)
+		for site: int in [6,12]:
+			var q:=N.review(sim,N.draft(sim,site,"trade"))
+			if not verify(not q.error and N.send(sim,q).status=="signed","Trading agreement for Sygnak"): return false
+	elif role==15:
+		sim.campaign(145763,102,role)
+		if not verify(sim.realm.lands.act(sim,role,"build"),"Invest before reporting city victory"): return false
+	for season in (13 if role==102 else 4):
+		if role==29 and season in [0,2]:
+			var route:=sim.politics.journey(sim,-2 if season==0 else -1,true)
+			if not verify(not route.has("error"),"Journey before winter"): return false
+		if sim.court.pending and not verify(sim.court.elect(sim,sim.court.ranking(sim)[0].id),"Elect the next khan"): return false
+		sim.end_season()
+	if not verify(sim.politics.won==sim.season and sim.ambitions.pending,"Earn the selected goal"): return false
+	var holder:=sim.politics.leader(sim,role)
+	game.columns.refresh()
+	game.orders.updated()
+	game.orders.conclusion()
+	var label:=card.get_node_or_null("ResultHolder") as Label
+	if not verify(game.orders.chronicle.page==3 and label and holder in label.text and ("Хан " if role==102 else P.title(role)) in label.text,"Original office holder in chronicle"): return false
+	await shot({29:"winter-won",15:"city-won",102:"markets-won"}[role])
+	if not tap("Продолжить",card) or not verify(not game.orders.open_book and not sim.ambitions.pending,"Continue after victory"): return false
+	# Reopening this page under a successor must not transfer credit.
+	if sim.politics.local:
+		sim.politics.rulers[role]="Мирас"
+		game.orders.chronicle.result(M.Ambitions.ROLE)
+		label=card.get_node_or_null("ResultHolder") as Label
+		if not verify(label and holder in label.text and not "Мирас" in label.text,"Successor cannot replace the historical holder"): return false
+		key(KEY_ESCAPE)
 	return true
 
 func roadside() -> bool:

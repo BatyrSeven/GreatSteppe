@@ -530,6 +530,7 @@ static func milestones(d: Dictionary,base: March) -> bool:
 		if not structure(t,{"season":0,"ruler":0,"people":0,"herd":0,"gold":0,"troops":0,"battles":0,
 				"wins":0,"losses":0,"killed":0,"trade":0,"hunger":0,"winters":0,"peak":0,"elections":0,"clans":[],"city":-1}): return false
 		if not sound_totals(t) or t.season<a.began+(1 if personal else Goals.TERM) or t.season>turn: return false
+		if t.has("holder") and (not t.holder is String or t.holder.strip_edges().is_empty() or t.holder.length()>64 or "\n" in t.holder or "\r" in t.holder): return false
 		if t.ruler<0 or t.ruler>=d.court.princes.size() or t.elections<0 or t.elections>d.court.decisions: return false
 		if t.trade<0 or t.trade>a.trade_income or t.battles>a.battles or t.peak>a.peak: return false
 		for key in ["people","herd","gold","troops"]:

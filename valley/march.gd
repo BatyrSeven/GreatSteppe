@@ -518,7 +518,9 @@ func continue_season() -> Array:
 	realm.clan.share=1.
 	note("Новый сезон. Движение стоит на 25 % дороже." if season%4==3 else "Новый сезон. Очки движения восстановлены.")
 	if season%4==0 and not realm.defeated:
-		note("Зима позади. В ханстве %s и %s скота."%[Count.say(realm.total(realm.population),Count.PEOPLE),Count.say(realm.total(realm.livestock),Count.HERD)])
+		var winter: String="Зима позади. В ханстве %s и %s скота."
+		if politics.local: winter="Зима позади. "+politics.title(politics.office)+"  ·  %s и %s скота."
+		note(winter%[Count.say(realm.total(realm.population),Count.PEOPLE),Count.say(realm.total(realm.livestock),Count.HERD)])
 	if realm.grazing_until==season: end_lease()
 	Homes.Grazing.expire(self)
 	if realm.clan.winter_until==season: Migration.fold_winter(self)
@@ -535,7 +537,7 @@ func continue_season() -> Array:
 	if warning: message=warning
 	var held:=Occupation.first(realm.lands)
 	if held>=0: message=Occupation.title(held)+". До конца сезона «"+calendar(realm.lands.holds[held].due)+"» освободите город или заключите мир в F6."
-	if realm.defeated: message="Поход окончен. В Орде не осталось семей."
+	if realm.defeated: message="Поход окончен. "+politics.loss_reason()
 	if rivals.active:
 		court.season(self)
 		Covenants.turn(self)

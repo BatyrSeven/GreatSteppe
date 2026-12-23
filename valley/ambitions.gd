@@ -117,6 +117,9 @@ func totals(m: RefCounted) -> Dictionary:
 func award(m: RefCounted,id: int) -> void:
 	if earned.has(id): return
 	var summary:=totals(m)
+	# The local head can change independently of the court. The chronicle
+	# must credit the player character who reached this goal.
+	if m.politics.active: summary.holder=m.politics.leader(m,m.politics.office)
 	summary["clans"]=cohort(m) if id==OATH else []
 	summary["city"]=city(m) if id==TRADE else -1
 	earned[id]=summary

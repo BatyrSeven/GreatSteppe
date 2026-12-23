@@ -87,6 +87,12 @@ func owner(id: int) -> int:
 	if id==Homes.CAMP: return state
 	return owners.get(id,id)
 
+func loss_reason() -> String:
+	if not local: return "Не осталось ни городов, ни семей."
+	if tribe(office): return "Кочевье рода "+title(office)+" утрачено."
+	if owner(office)!=state: return "Вы сложили полномочия главы города."
+	return "Вы утратили власть в городе "+title(office)+"."
+
 func domains(id: int) -> Array:
 	var result: Array=[]
 	for s: int in SEATS:

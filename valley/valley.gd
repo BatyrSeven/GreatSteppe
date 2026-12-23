@@ -379,7 +379,7 @@ func show_detail() -> void:
 		detail.visible=true
 		detail.size.y=195
 		label(detail,"Поход окончен",16,9,330,37,22,GOLD,bold)
-		label(detail,"Не осталось ни городов, ни семей.",16,48,330,31,16)
+		label(detail,march.politics.loss_reason(),16,48,330,31,16).name="LossReason"
 		button(detail,"Итоги",15,89,127,44,orders.chronicle.result.bind(0),"book","flat")
 		button(detail,"Загрузить",150,89,194,44,session.open.bind(session.READ),"load","gold")
 		button(detail,"Начать заново",15,141,329,40,orders.confirm.bind("reset"),"","flat")

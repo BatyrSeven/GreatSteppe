@@ -86,6 +86,12 @@ func goal(tag: int) -> bool:
 	if not expect(m.ambitions.pending==tag and tag in m.ambitions.earned,"earned goal "+str([m.ambitions.pending,m.politics.progress,m.ambitions.issue])): return false
 	if not reload(): return false
 	var saved: Dictionary=m.ambitions.earned[tag].duplicate(true)
+	if not expect(saved.get("holder")==m.politics.leader(m,m.politics.office),"credit the acting head, even after reload"): return false
+	var older:=State.capture(m)
+	older.ambitions.earned[tag].holder=42
+	expect(not State.valid(older),"reject broken chronicle entry")
+	older.ambitions.earned[tag].erase("holder")
+	expect(State.valid(older),"read chronicle without personal credit")
 	var label:=""
 	if endings:
 		if not expect(last_playable and last_playable.core.season+1==m.season and not m.court.pending and not last_playable.court.pending,"final season"): return false
