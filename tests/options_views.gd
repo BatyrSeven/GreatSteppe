@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--wintertrial" in args: await winter_trial()
 	elif "--recovery" in args: await recovery()
 	elif "--treasury" in args: await books()
 	elif "--relief" in args: await relief()
@@ -1390,6 +1391,7 @@ func books() -> void:
 	m.campaign(192)
 	m.realm.gold=0
 	book_setup()
+	if not account_cell("GoldNet","—"): return
 	if not account_click("OpenBooks"): return
 	await shot("unpaid")
 	if not account_cell("Seasonunpaid","2") or not account_cell("SeasonNet","—") or not account_cell("Available","0"): return
@@ -1474,3 +1476,92 @@ func recovery() -> void:
 	key(KEY_F3)
 	await shot("district-help")
 	verify(has_copy(fiscal.panel,"Тараз   ·   Возвращение жителей   ·   28 / 100"),"Recovery in a district independent of the main market")
+
+func winter_trial() -> void:
+	# Recreate a legal winter state for a newcomer who avoided hunger.
+	# Set only the campaign seed. All holdings, losses and income come from play.
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	m.campaign(192)
+	game.session.restore_scene({})
+	game.select(9)
+	game.orders.updated()
+	game.sync()
+	await process_frame
+	if not on_panel(game.detail,"Найм") or not on_panel(game.detail,"18"): return
+	await shot("trial-muster")
+	if not verify(m.total()==900 and m.realm.gold==127,"Actual cavalry recruitment"): return
+	game.select(-1)
+	for i in 23:
+		if m.court.pending:
+			if not on_panel(game.court_window.panel,"Провозгласить ханом"): return
+		key(KEY_T)
+		if game.turn_show.visible: key(KEY_SPACE)
+		await process_frame
+		if not verify(m.season==i+1 and not m.encounter and not m.previous_budget.crisis,"No earlier crisis at "+str(i)): return
+	await shot("trial-start")
+	var q: Dictionary=m.forecast()
+	if not verify(m.realm.livestock[9]==139 and m.realm.gold==56 and q.sites[0].shortage==109 and q.gold_gap==0,"Isolated winter food shortage"): return
+	if not verify(q.people_delta==-196 and q.troops_delta==-180 and q.authority_delta==-8,"Penalties before moving"): return
+	key(KEY_F5)
+	await process_frame
+	var checkpoint: Dictionary=menu.saves.find(0)
+	if not verify(checkpoint.has("state") and checkpoint.state.core.season==23,"Quicksave at the decision"): return
+	var before:=FileAccess.get_file_as_bytes(menu.saves.path(0))
+	print("Winter trial ",m.date()," authority ",m.realm.authority," people ",m.realm.population[9])
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await shot("trial-loss")
+	if not verify(m.season==24 and m.realm.population[9]==q.people and m.total()==720 and m.realm.authority==q.authority,"Apply forecast once"): return
+	key(KEY_F3)
+	if not on_panel(game.budget_window.panel,"Итоги сезона"): return
+	await shot("trial-verdict")
+	var page: Panel=game.budget_window.panel
+	if not verify(has_copy(page,"Нехватка скота") and has_copy(page,"−109"),"Show deficit independently"): return
+	var actual: Label=page.find_child("HerdNet9",true,false)
+	if not verify(actual!=null and actual.text=="−139","Do not lose livestock below zero"): return
+	key(KEY_ESCAPE)
+	key(KEY_F9)
+	btn("Загрузить")
+	await shot("trial-resume")
+	if not verify(m.season==23 and m.forecast()==q,"Exact winter reload"): return
+	var request: Button=game.hud.find_child("FoodAid",false,false)
+	if not verify(request!=null and request.visible,"Red stock alert"): return
+	click(request.get_global_rect().get_center())
+	await shot("trial-options")
+	var deal: Button=game.budget_window.panel.find_child("Buy9",true,false)
+	if not verify(deal!=null and not deal.disabled,"Open fair"): return
+	click(deal.get_global_rect().get_center())
+	if not verify(m.realm.gold==44 and not m.forecast().crisis,"Fair instead of losses"): return
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await shot("trial-spring")
+	if not verify(m.season==24 and not m.previous_budget.crisis and m.total()==900,"Safe winter"): return
+	if not verify(FileAccess.get_file_as_bytes(menu.saves.path(0))==before,"Checkpoint must not change"): return
+	print("Trial spring ",m.realm.gold," gold, ",m.realm.population[9]," people, ",m.realm.livestock[9]," cattle, ",m.total()," troops, ",m.realm.authority," authority")
+	# Emergency purchase in one home with a separate shortfall elsewhere.
+	m.campaign(423)
+	var h: RefCounted=m.realm
+	h.owned=true
+	m.forces.erase(2)
+	h.population[6]=5200
+	h.livestock[6]=0
+	h.livestock[9]=0
+	h.gold=12
+	h.provision=0
+	h.clan.joined=true
+	h.clan.contact=true
+	h.clan.loyalty=65
+	h.livestock[10]=0
+	h.last_fair[6]={"season":0,"buy":false}
+	book_setup()
+	await shot("trial-mixed")
+	var mixed: Dictionary=game.budget_window.report
+	if not verify(mixed.has("purchase_cost") and mixed.crisis and mixed.sites.size()==3,"Seven lines across three homes"): return
+	for home: Dictionary in mixed.sites:
+		if not account_cell("HerdNet"+str(home.id),game.budget_window.signed_amount(home.herd-h.livestock[home.id])): return
+	key(KEY_F3)

@@ -1,0 +1,218 @@
+{
+  "reference": "v900-build.json",
+  "repeat": "v900-rebuilt.json",
+  "count": 356,
+  "second": 356,
+  "unequal": 19,
+  "changes": [
+    {
+      "file": ".godot/exported/133200997/export-cff02e9daaa3f6cdf104733094be2734-valley.scn",
+      "original": {
+        "bytes": 4716,
+        "sha256": "8b0ef41e34b097bf9996701f482696b6a8b464f4c887d3dea534a8a29b19f76f"
+      },
+      "worktree": {
+        "bytes": 4716,
+        "sha256": "b3ae1f3b3d5bd1204751f0b2eaf6ee132c7e4ca3ec1b3d0cf2d07e3928d7a075"
+      }
+    },
+    {
+      "file": ".godot/imported/arms.glb-65cbbbbf6f4b73f7d336b1312af561b7.scn",
+      "original": {
+        "bytes": 153061,
+        "sha256": "821d5f0a91f0988ef9616f329a472373a0607e8bd2fe61106f6527a9a4f070ff"
+      },
+      "worktree": {
+        "bytes": 153065,
+        "sha256": "5e7313fc488a1253297a923c75cfd84db761e140815683ee1ecb6170c69b1b16"
+      }
+    },
+    {
+      "file": ".godot/imported/bazaar.glb-513903b97df81ca207a80913ea19b4e5.scn",
+      "original": {
+        "bytes": 494065,
+        "sha256": "5d084bc4260e00a78975da33cbd2a3dc4f733a5b5a730143fa73f2cec1b59bda"
+      },
+      "worktree": {
+        "bytes": 494069,
+        "sha256": "cb996c872ac47993625998c78a0e00b585da002b1131a692bafb08f581866bd0"
+      }
+    },
+    {
+      "file": ".godot/imported/caravan.glb-54d265682fbddf69b0dec499b10ddb64.scn",
+      "original": {
+        "bytes": 404959,
+        "sha256": "3f25d1362b6f5dc65b6711dc475d2d687fefe17f84360159717c4eedd04d5b96"
+      },
+      "worktree": {
+        "bytes": 404960,
+        "sha256": "ed221bcfcd81e4c4aa75ca575870d1e77c2ee6d58f4f802a417f600c32b1955a"
+      }
+    },
+    {
+      "file": ".godot/imported/champion.glb-a5af09fbd9022f3c87fc3df30bd34b23.scn",
+      "original": {
+        "bytes": 815238,
+        "sha256": "a25e5d3545e1aefd922bf55fa9abf8e05f36aa6a4f5a5c731d5c25b509122038"
+      },
+      "worktree": {
+        "bytes": 815239,
+        "sha256": "35491f0231b40bc6c916e244d8d374bec95d40e9108a33e8bf0bf4b79445fbd0"
+      }
+    },
+    {
+      "file": ".godot/imported/draught.glb-9b5aa57646d77079aa4149e44746f9bb.scn",
+      "original": {
+        "bytes": 360955,
+        "sha256": "7b9a50f29584044b48798e0948876c97796ed260da37498d1cc3e32dc91a55d5"
+      },
+      "worktree": {
+        "bytes": 360953,
+        "sha256": "8cba20653317ab6dafcd9ace0cbb58bddab68336155f955a8d36ea191d8b59c3"
+      }
+    },
+    {
+      "file": ".godot/imported/flight.glb-0830b40057cfcd03debabd3a26a02a52.scn",
+      "original": {
+        "bytes": 310045,
+        "sha256": "cd2a22e378341e4bdb6d0a6d25f9adb0048d6b12f6ebcf359fbc3f47f1b078fe"
+      },
+      "worktree": {
+        "bytes": 310047,
+        "sha256": "cd88c4c33c55a8dd50ff639fd85912713b2bdf0fa7a585532c67b0112865e87b"
+      }
+    },
+    {
+      "file": ".godot/imported/grazing.glb-f9a04c397f64aefa3bb39e9d4969d195.scn",
+      "original": {
+        "bytes": 637597,
+        "sha256": "af4ae3f3888f9c65098d1e99f9021569a62caa5560cc5c62b4220fe1f2078219"
+      },
+      "worktree": {
+        "bytes": 637596,
+        "sha256": "2446a76926b2de14f0c1b0b2566073b9d2d9d7763db951967af5d506a36d8752"
+      }
+    },
+    {
+      "file": ".godot/imported/infantry.glb-212e72236c3dfc4310ffc11f21e0b0ea.scn",
+      "original": {
+        "bytes": 224071,
+        "sha256": "3f55aabec8215fd6e005a0c0be268338daa23cde1ae85c007877af7980dbe9fb"
+      },
+      "worktree": {
+        "bytes": 224074,
+        "sha256": "22c4d0fa97ca0b9c020a5b3dea8931031d8a30360e5344fa499d29e7aa48c8b1"
+      }
+    },
+    {
+      "file": ".godot/imported/ordas.glb-8099ff7be800afc44da347f059e6c52b.scn",
+      "original": {
+        "bytes": 2146026,
+        "sha256": "26681480270a9eda99dff7fd0a622bfcd4f325fcadf0294d34ba0977f8696292"
+      },
+      "worktree": {
+        "bytes": 2146025,
+        "sha256": "133b4e4f7c0f5eccea12d1c6ccd8f67e6269e6b75aae209db74689f1839a456e"
+      }
+    },
+    {
+      "file": ".godot/imported/outcrops.glb-9088b0c3c2d26f5b47474469857334f7.scn",
+      "original": {
+        "bytes": 54294,
+        "sha256": "6d41761a2b22a2d6c6714e5badc15c12a66fd072e14a6e32fe2ac2db71f283b9"
+      },
+      "worktree": {
+        "bytes": 54296,
+        "sha256": "80d24c870272953d9e3ce19911b527c123a6745540497e3adc4ed735c250c181"
+      }
+    },
+    {
+      "file": ".godot/imported/riders.glb-9f40f9851bd13de5621e498fb4663ad8.scn",
+      "original": {
+        "bytes": 580623,
+        "sha256": "4c337c14a4a3db4433f222f85d96855b8330af80f831f2f2b59c786b606e3aab"
+      },
+      "worktree": {
+        "bytes": 580623,
+        "sha256": "33b510b44af9c46d630951d510d68e08319998c5f2266903c55654875bf39143"
+      }
+    },
+    {
+      "file": ".godot/imported/towns.glb-1ab2d71085c0c65512b836ded20499c9.scn",
+      "original": {
+        "bytes": 6891109,
+        "sha256": "d00df89217c91b05b6e0d528a2b0184cc4751907867119180ba95ee2aae0f8c7"
+      },
+      "worktree": {
+        "bytes": 6891110,
+        "sha256": "f45a88873636e3797dc6437474f33bca48ba3587d7b1dd47d19c657c747ce63d"
+      }
+    },
+    {
+      "file": ".godot/imported/villages.glb-d73b5198e5beba31261753fe86afa19f.scn",
+      "original": {
+        "bytes": 3606964,
+        "sha256": "95c0b78e1fb536f8aaf5243d6dc4cacc05eb91d9d982d0757dcc6bbd1d896cf7"
+      },
+      "worktree": {
+        "bytes": 3606962,
+        "sha256": "b58eaf9e88f76897d1b0fd09d45f78c336c96523a6747808c034426b4d62b8d2"
+      }
+    },
+    {
+      "file": ".godot/imported/wagons.glb-08b7b84b94d4e789d4bd9cf2f900d19a.scn",
+      "original": {
+        "bytes": 1086456,
+        "sha256": "d87a26e313912935c2896308c7236db59cb0abe6668a235d0ea2b589e1c23773"
+      },
+      "worktree": {
+        "bytes": 1086454,
+        "sha256": "2db04eae1119c1d4097bff1317cb068ae0bf0df6e5599cb7c1774d7a3015452e"
+      }
+    },
+    {
+      "file": ".godot/imported/woods.glb-ca8c1c2ea2879e7a4921f71401383eb0.scn",
+      "original": {
+        "bytes": 461477,
+        "sha256": "15a300c6953b8d6d4c06c1bfa76f6a71928a4d1bfebe4ccd1d9d3e03dac2b8db"
+      },
+      "worktree": {
+        "bytes": 461468,
+        "sha256": "f80593890c948faf7ac50451d939e4cc1df06e0a6f083e303cb2b1b4f858a82d"
+      }
+    },
+    {
+      "file": ".godot/uid_cache.bin",
+      "original": {
+        "bytes": 7181,
+        "sha256": "3ed7c44229a165781f9d19f7ebcc32c1c73b9dfb0a3efa253a1c9ab86bcee960"
+      },
+      "worktree": {
+        "bytes": 7222,
+        "sha256": "98f86123a5258e1949d091646cc5dcc0f9aedade21333f17a0ab96eb5b0c94ff"
+      }
+    },
+    {
+      "file": "valley/art/glint.gdshader",
+      "original": {
+        "bytes": 683,
+        "sha256": "e616c48a35d94b01f1356e52376d6bd99aa92c4746d2b5614b12e4afe8b51c23"
+      },
+      "worktree": {
+        "bytes": 704,
+        "sha256": "87e4af14eb3ed29dc6a09f1f6a3359a909d8a9202bd62a79a863ddb4f068ced6"
+      }
+    },
+    {
+      "file": "valley/art/loom.gdshader",
+      "original": {
+        "bytes": 1465,
+        "sha256": "2e953bce1ba01f9685f60665974e0c471dd2250c956609c601d93b9998a2db1c"
+      },
+      "worktree": {
+        "bytes": 1507,
+        "sha256": "56deeab8e1f8270914a0a7301d0452b393cd6edcbe887170a39d0aa3b922433f"
+      }
+    }
+  ]
+}

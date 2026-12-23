@@ -361,6 +361,9 @@ func summary() -> void:
 func cell_width() -> int:
 	return 78 if shown.size()>2 else 114
 
+func account_pitch(rows: int) -> int:
+	return mini(28,floori(145./rows))
+
 func account(x: int,w: int,title: String,lines: Array) -> Panel:
 	var box: Panel=game.panel(panel,x,195,w,237,game.DARK,game.DIM,5)
 	if w==LEFT:
@@ -372,7 +375,7 @@ func account(x: int,w: int,title: String,lines: Array) -> Panel:
 		var name_text: String=short_name(shown[i])
 		game.label(box,name_text,w-16-cell_width()*(shown.size()-i),6,cell_width(),33,15,game.TEXT,game.strong,END)
 	game.stripe(box,16,43,w-32,1,game.DIM)
-	var pitch:=24 if lines.size()==6 else 28
+	var pitch:=account_pitch(lines.size())
 	for i in lines.size(): game.label(box,lines[i],16,46+pitch*i,w-32-cell_width()*shown.size(),pitch,16,game.TEXT)
 	game.stripe(box,16,193,w-32,1,game.LINE)
 	return box
@@ -381,12 +384,13 @@ func short_name(site: Dictionary) -> String:
 	if site.get("held",false): return March.Occupation.title(site.id)+" ×"
 	return "Ставка" if site.title=="Ханская ставка" else site.title
 
-func column(box: Panel,index: int,entries: Array) -> void:
+func column(box: Panel,index: int,entries: Array,tag: String="") -> void:
 	var x: int=int(box.size.x)-16-cell_width()*(shown.size()-index)
-	var pitch:=24 if entries.size()==6 else 28
+	var pitch:=account_pitch(entries.size())
 	for i in entries.size():
 		var item: int=entries[i]
-		game.label(box,signed_amount(item),x,46+pitch*i,cell_width(),pitch,17,ink(item),game.strong,END)
+		var value: Label=game.label(box,signed_amount(item),x,46+pitch*i,cell_width(),pitch,16 if pitch<22 else 17,ink(item),game.strong,END)
+		if tag and i==entries.size()-1: value.name=tag
 
 func gold_account() -> void:
 	var total: int=report.upkeep+report.get("purchase_cost",0)
@@ -403,21 +407,25 @@ func gold_account() -> void:
 		var entries:=[site.taxes,site.crafts,site.market,receipts[site.id],-cost]
 		if report.has("purchase_cost"): entries.append(-March.Homes.BUY_PRICE if site.has("purchase") else 0)
 		column(box,i,entries)
-	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total),16,196,278,37,16,game.MILK,game.strong)
-	var balance: int=report.income-total
-	game.label(box,signed_amount(balance),316,196,112,37,19,ink(balance),game.strong,END)
+	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total-report.gold_gap),16,196,278,37,16,game.MILK,game.strong)
+	var balance: int=report.income-total+report.gold_gap
+	var net: Label=game.label(box,signed_amount(balance),316,196,112,37,19,ink(balance),game.strong,END)
+	net.name="GoldNet"
 
 func herd_account() -> void:
-	var lines:=["Прирост стада","Питание жителей","Продукты из деревни","Снабжение войск"]
+	var hungry:=shown.any(func(row: Dictionary)->bool: return row.shortage>0)
+	var lines:=["Прирост стада","На питание нужно" if hungry else "Питание жителей","Продукты из деревни","Войскам нужно" if hungry else "Снабжение войск"]
 	if report.has("purchase_cost"): lines.append("Закупка на ярмарке")
+	if hungry: lines.append("Нехватка скота")
 	lines.append("Изменение за сезон")
 	var box:=account(484,RIGHT,"Скот, голов",lines)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var entries:=[site.growth,-site.food,site.village,-site.upkeep]
 		if report.has("purchase_cost"): entries.append(site.get("purchase",0))
-		entries.append(site.herd_delta-site.shortage)
-		column(box,i,entries)
+		if hungry: entries.append(-site.shortage)
+		entries.append(site.herd_delta)
+		column(box,i,entries,"HerdNet"+str(site.id))
 		var x: int=RIGHT-16-cell_width()*(shown.size()-i)
 		game.label(box,game.num(site.herd),x,196,cell_width(),37,19,game.MILK,game.strong,END)
 	game.label(box,"К концу сезона",16,196,230,37,16,game.MILK,game.strong)

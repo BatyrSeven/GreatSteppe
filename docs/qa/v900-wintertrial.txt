@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.0 3072 intervals
+Type trial-muster checked 53 issues 0
+trial-muster (1280, 720) labels 0 time 5749
+Type trial-start checked 34 issues 0
+trial-start (1280, 720) labels 0 time 7697
+Winter trial Зима 1470 authority 50 people 3563
+Type trial-loss checked 33 issues 0
+trial-loss (1280, 720) labels 0 time 8276
+Type trial-verdict checked 135 issues 0
+trial-verdict (1280, 720) labels 0 time 8704
+Type trial-resume checked 34 issues 0
+trial-resume (1280, 720) labels 3 time 9338
+Type trial-options checked 80 issues 0
+trial-options (1280, 720) labels 3 time 9775
+Type trial-spring checked 31 issues 0
+trial-spring (1280, 720) labels 3 time 10385
+Trial spring 42 gold, 3590 people, 351 cattle, 900 troops, 50 authority
+Options 61 checks, process 15188
+Options captures complete, failed false
