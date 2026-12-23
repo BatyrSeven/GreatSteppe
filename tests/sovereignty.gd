@@ -23,9 +23,24 @@ func _initialize() -> void:
 		for role: int in P.offices(nation):
 			expect(run_start(nation,role),"start %d/%d failed"%[nation,role])
 	expect(migration(),"migration did not finish")
+	recruitment()
 	surrender()
 	print("Sovereignty: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
+
+func recruitment() -> void:
+	m.campaign(192,100)
+	var p:=m.politics
+	var balance:=m.realm.gold
+	expect(p.gear_refund()==6 and m.purchase(9,March.Homes.HORSE),"use the new game's one kit")
+	expect(m.realm.gold==balance-12 and p.cash_delta==6 and m.realm.recruitment_cost==18,"recruitment balance and refund")
+	expect(m.message.contains("итог −12") and p.gear_refund()==0,"show net price and use kit only once")
+	expect(m.purchase(9,March.Homes.HORSE) and m.realm.gold==balance-30 and p.cash_delta==6,"second company pays list price")
+	m.campaign(192,100,12)
+	balance=m.realm.gold
+	var price:=m.realm.lands.cost(12,"hire")
+	expect(m.realm.lands.act(m,12,"hire") and m.realm.gold==balance-price+6,"local treasury gets the same refund")
+	expect(m.message.contains("Итог −"+str(price-6)) and p!=m.politics and m.politics.gear_refund()==0,"receipt for domain recruitment")
 
 func surrender() -> void:
 	m.campaign(2018,100,12)
@@ -123,6 +138,7 @@ func migration() -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	expect(loaded.has("state") and State.restore(m,loaded.state),"read V9.7")
 	m.politics.begin(m,P.KAZAKH,P.KAZAKH,1,true)
+	expect(m.politics.goods[100].grain==0 and m.politics.gear_refund()==0,"migrating grants no new-game bonus")
 	expect(m.accords.trade and m.passage and m.politics.attitude(6,P.KAZAKH)==35,"existing agreements")
 	expect(m.politics.history(m,6,P.KAZAKH).contains("На момент загрузки"),"no invented events")
 	expect(State.valid(State.capture(m)),"upgraded save valid")

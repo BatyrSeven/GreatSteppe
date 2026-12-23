@@ -128,8 +128,11 @@ func display(host: Panel,site: int) -> void:
 			game.label(host,action,16,y,280,36,20,game.MILK,game.bold)
 			var text:=("100 жителей   ·   100 ОД" if kin else "200 жителей   ·   60 ОД") if hiring else "Базовый налог +1   ·   Рынок +2"
 			game.label(host,text,16,y+44,326,27,16,game.TEXT)
-			game.label(host,why if why else ("В строю со следующего сезона" if hiring else "Повысить уровень округа"),16,y+75,326,29,15,game.RED if why else game.MUTED)
-			game.button(host,("Нанять" if hiring else "Улучшить")+"   ·   %d"%r.lands.cost(site,task),15,y+114,329,43,local_purchase.bind(site,task),"gold","active",why,why!="")
+			var price:=r.lands.cost(site,task)
+			var hint:="В строю со следующего сезона" if hiring else "Повысить уровень округа"
+			if hiring and sim.politics.gear_refund(): hint=refund_line(price)
+			game.label(host,why if why else hint,16,y+75,326,29,15,game.RED if why else game.MUTED)
+			game.button(host,("Нанять" if hiring else "Улучшить")+"   ·   %d"%price,15,y+114,329,43,local_purchase.bind(site,task),"gold","active",why if why else hint,why!="")
 			y+=169
 		else: y=armies(host,site,y)
 		var location: String=World.info[site].land if site in World.CAPITALS else World.REGIONS[World.info[site].zone]
@@ -175,6 +178,10 @@ func display(host: Panel,site: int) -> void:
 		y+=51
 	host.size.y=y+9
 
+func refund_line(price: int) -> String:
+	var refund:=sim.politics.gear_refund()
+	return "Снаряжение +%d   ·   итог −%d золота"%[refund,price-refund]
+
 func option(host: Panel,site: int,action: int,y: int,emblem: int,title: String,details: String,hint: String) -> void:
 	var r:=sim.realm
 	var why:=r.unavailable(site,action,sim.season)
@@ -199,6 +206,9 @@ func option(host: Panel,site: int,action: int,y: int,emblem: int,title: String,d
 		if not sim.meetings.is_empty(): why="Дождитесь соединения войск"
 		var price:=r.cost(action)
 		var tip: String=why if why else "%s   ·   %d золота из казны"%[title,price]
+		if not why and action in [Homes.HORSE,Homes.FOOT] and sim.politics.gear_refund():
+			tip+="\n"+hint+"\n"+refund_line(price)
+			hint=refund_line(price)
 		var button: Button=game.button(host,str(price),236,y+9,96,36,buy.bind(site,action),"gold","active",tip,not why.is_empty())
 		button.set_meta("purchase",action)
 	game.label(card,why if why else hint,13,71,306,25,15,game.RED if why else game.MUTED)

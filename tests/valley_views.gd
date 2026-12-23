@@ -86,6 +86,18 @@ func button_in(panel: Control,title: String) -> void:
 	failed=true
 	push_error("Missing control "+title)
 
+func select_control(panel: Control,id: String) -> bool:
+	await process_frame
+	var button: Button=panel.find_child(id,true,false)
+	if not verify(button!=null and button.is_visible_in_tree() and not button.disabled,"Campaign control · "+id): return false
+	var root_box:=button.get_parent()
+	while root_box and not root_box is ScrollContainer: root_box=root_box.get_parent()
+	if root_box:
+		root_box.ensure_control_visible(button)
+		await process_frame
+	click(button.get_global_rect().get_center())
+	return true
+
 func combine() -> void:
 	demo.select(9)
 	await RenderingServer.frame_post_draw
@@ -550,6 +562,10 @@ func clan_council() -> void:
 
 const Archives=preload("res://valley/archives.gd")
 
+func advance_season() -> void:
+	key(KEY_T)
+	if demo.orders.end_turn.has_focus(): key(KEY_ENTER)
+
 func key(k: Key) -> void:
 	if trace_out: pointer_log.append({"key":OS.get_keycode_string(k)})
 	for down in [true,false]:
@@ -607,7 +623,7 @@ func court_check() -> void:
 	key(KEY_ESCAPE)
 	demo.select(-1)
 	for i in 20:
-		key(KEY_T)
+		advance_season()
 		if demo.turn_show.visible: key(KEY_SPACE)
 		if not verify(m.season==i+1,"Advance spring "+str(i)): return
 		await process_frame
@@ -615,7 +631,7 @@ func court_check() -> void:
 	await shot("election")
 	button_in(council.panel,"Провозгласить ханом")
 	if not verify(not council.visible and m.court.ruler==2,"Chosen ruler takes office"): return
-	key(KEY_T)
+	advance_season()
 	if demo.turn_show.visible: key(KEY_SPACE)
 	if not verify(m.season==21 and m.forces[1].leader==0,"Army and campaign continue"): return
 	click(demo.resources.cells[4].get_global_rect().get_center())
@@ -655,9 +671,9 @@ func rival_turns() -> void:
 	demo.sync()
 	demo.show_detail()
 	var before:=Archives.State.capture(m,demo.session.view_state())
-	key(KEY_T)
+	advance_season()
 	if not verify(m.ending and m.season==0 and show.visible and show.card.site==6,"First ruler"): return
-	key(KEY_T)
+	advance_season()
 	key(KEY_F2)
 	key(KEY_F3)
 	if not verify(not demo.diplomacy.visible and not demo.budget_window.visible and show.card.site==6,"Orders locked"): return
@@ -677,7 +693,7 @@ func rival_turns() -> void:
 	demo.columns.refresh()
 	demo.show_detail()
 	demo.sync()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	verify(not show.visible and m.season==1 and Archives.State.capture(m,demo.session.view_state())==after,"Compare full turn with skip")
 	print("Observed and skipped seasons agree ",m.date())
@@ -687,7 +703,7 @@ func rival_turns() -> void:
 	demo.columns.refresh()
 	demo.show_detail()
 	demo.sync()
-	key(KEY_T)
+	advance_season()
 	if not verify(m.encounter and m.encounter.incoming and show.visible and not demo.battle_window.visible,"Incoming patrol on map"): return
 	await shot("intercept")
 	button_in(show.panel,"Пропустить  ·  Пробел")
@@ -707,20 +723,20 @@ func rival_turns() -> void:
 	demo.show_detail()
 	demo.sync()
 	for i in 4:
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 	if not verify(m.rivals.warning==3 and not m.war,"Advance warning on map"): return
 	await shot("threat")
 	key(KEY_F2)
 	await shot("warning")
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not await until(func(): return m.encounter!=null and demo.battle_window.panel!=null,"Raid on home"): return
 	await shot("last-camp")
 	button_in(demo.battle_window.panel,"Вступить в бой")
 	button_in(demo.battle_window.panel,"К карте")
-	key(KEY_T)
+	advance_season()
 	if not verify(m.realm.defeated and m.season==4 and not m.ending and not show.visible,"No further season after loss"): return
 	await shot("loss")
 	if not verify(demo.orders.open_book and demo.orders.chronicle.page==3,"Loss summary"): return
@@ -741,18 +757,21 @@ func run_archive(resume: bool) -> void:
 	if not resume:
 		if not verify(menu.recent==-1,"First run saw a previous slot"): return
 		button_in(menu,"Новый поход")
+		if not await select_control(menu,"ConfirmRealm") or not await select_control(menu,"ConfirmOffice"): return
 		if not verify(not menu.visible and demo.hud.visible,"New campaign button"): return
 		await process_frame
+		demo.foreign_affairs(6)
+		for id: String in ["Talk","Add2","Group1","Term_trade","AddTerm","Review","Sign"]:
+			if not await select_control(demo.diplomacy.gathering,id): return
+		if not verify(m.accords.trade,"Trade confirmed before saving"): return
 		key(KEY_F2)
-		button_in(demo.diplomacy.panel,"Торговля  +3")
-		key(KEY_ESCAPE)
 		key(KEY_Q)
 		if not verify(m.selected==1,"Cycle after title"): return
 		key(KEY_ESCAPE)
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 		if not verify(m.season==1 and menu.saves.find(5).has("state"),"Summer automatic slot"): return
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 		if not verify(m.season==2 and menu.saves.find(6).has("state"),"Autumn automatic slot"): return
 		key(KEY_Q)
@@ -790,7 +809,7 @@ func run_archive(resume: bool) -> void:
 	if not verify(not menu.visible and not menu.front and reference.has("autumn"),"Save failed to load"): return
 	if not verify(Archives.State.capture(m,menu.view_state())==reference.autumn,"State differs after restarting process"): return
 	verify(m.forecast()==reference.forecast,"Economic prediction after restart")
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	verify(Archives.State.capture(m)==reference.winter,"Winter after restart")
 	key(KEY_F9)
@@ -810,13 +829,13 @@ func run_archive(resume: bool) -> void:
 	await shot("recovered")
 	verify(menu.saves.last_notice.contains("копии") and m.season==2,"Backup used with visible notice")
 	print("Restored in process ",OS.get_process_id()," from ",m.date())
-	m.campaign(771)
+	m.campaign(771,100)
 	m.rivals.start(0,1)
 	m.court.act(m,"marry",2,0)
 	for turn in 19: m.end_season()
 	demo.orders.deselect()
 	demo.sync()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not verify(demo.court_window.visible and m.court.pending and menu.saves.find(6).state.court.pending,"Pending council automatically saved"): return
 	key(KEY_ESCAPE)
@@ -830,7 +849,11 @@ func run_archive(resume: bool) -> void:
 	button_in(menu.panel,"Загрузить")
 	if not verify(demo.court_window.visible and m.court.pending and m.court.marriages[0].bride=="Айганым","Loading reopens mandatory decision"): return
 	button_in(demo.court_window.panel,"Провозгласить ханом")
-	if not verify(Archives.State.capture(m)==elected,"Repeated election reproduces result"): return
+	var replayed:=Archives.State.capture(m)
+	if replayed!=elected:
+		for section: String in elected:
+			if replayed.get(section)!=elected[section]: print("Council replay differs · ",section)
+	if not verify(replayed==elected,"Repeated election reproduces result"): return
 	print("Council save, pause, load and election agree, ",m.court.title)
 
 const World=preload("res://valley/geography.gd")
@@ -898,7 +921,7 @@ func frontier_check() -> void:
 	var lands:=m.realm.lands
 	key(KEY_F6)
 	if not verify(win.visible and win.active==12,"Open Taraz"): return
-	key(KEY_T)
+	advance_season()
 	key(KEY_F3)
 	key(KEY_4)
 	if not verify(m.season==0 and not demo.budget_window.visible and demo.view.zoom_goal<100.,"No simulation below council"): return
@@ -971,7 +994,7 @@ func frontier_check() -> void:
 	button_in(book.panel,"›")
 	if not verify(book.sheet==1 and book.fair,"All markets"): return
 	key(KEY_F3)
-	key(KEY_T)
+	advance_season()
 	var show: Control=demo.turn_show
 	if not await until(func(): return show.visible and show.card.site==27,"Observe regional migration"): return
 	await shot("journey")
@@ -1018,7 +1041,7 @@ func unions_check() -> void:
 	if not tagged(win.panel,"treaty","envoy") or not tagged(win.panel,"land",28) or not tagged(win.panel,"treaty","envoy"): return
 	key(KEY_ESCAPE)
 	for i in 8:
-		key(KEY_T)
+		advance_season()
 		if demo.turn_show.visible: key(KEY_SPACE)
 		if not await until(func(): return not m.ending,"Skip other turns"): return
 		if not land.seats[27].known: continue
@@ -1054,10 +1077,10 @@ func unions_check() -> void:
 		if not verify(demo.orders.badges.has(column),"Both levies have badges"): return
 		var badge: Rect2=demo.orders.badges[column]
 		verify(root.get_visible_rect().encloses(badge) and not badge.intersects(demo.detail.get_rect()),"Levy is in view and outside the roster")
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	verify(m.forces[id].p==start and m.forces.has(target),"Muster can be redirected")
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not await until(func(): return not m.ending and not m.forces.has(target),"Join after second turn"): return
 	verify(m.forces[id].rows.size()==2 and m.forces[id].source==27 and m.total()==n,"Single troop ledger after assembly")
@@ -1066,7 +1089,7 @@ func unions_check() -> void:
 	# Inject pressure only after the ordinary diplomacy and reassembly have completed.
 	g.influence=98
 	g.tension=69
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not verify(g.warning>=0 and demo.orders.land_alert==27,"Split warning"): return
 	click(demo.orders.alert.get_global_rect().get_center())
@@ -1098,9 +1121,9 @@ func winter_lease_check() -> void:
 	button_in(dip.panel,"Вести обоз")
 	key(KEY_F2)
 	if not verify(c.goal==2 and m.realm.rent_paid==0 and not demo.orders.winter_due,"No charge on departure"): return
-	key(KEY_T)
+	advance_season()
 	if not verify(m.season==1 and not demo.orders.winter_due,"No charge on the middle leg"): return
-	key(KEY_T)
+	advance_season()
 	if not verify(m.season==2 and demo.orders.winter_due and c.goal==2,"Visible payment warning before the last leg"): return
 	var budget: Control=demo.budget_window
 	if not verify(demo.resources.changes[0].text=="−11" and m.forecast().gold==124,"Project resumed dues and pending lease on the HUD"): return
@@ -1216,9 +1239,9 @@ func grazing_check() -> void:
 	if not await until(func():return demo.columns.active<0,"First leg completes"): return
 	if not verify(m.forces[0].plan and m.forces[0].plan.site==40,"Future leg to the winter shelter"): return
 	var point:=m.realm.camp
-	key(KEY_T)
+	advance_season()
 	if not verify(m.season==1 and m.realm.camp==point,"First turn offers redirection"): return
-	key(KEY_T)
+	advance_season()
 	if not await until(func():return demo.columns.active<0 and not m.ending,"Arrive at the pasture"): return
 	if not verify(m.realm.pasture(m.realm.camp)==4 and not m.pitch_reason(),"Vacant wintering ground"): return
 	demo.orders.choose(0,true)
@@ -1229,7 +1252,7 @@ func grazing_check() -> void:
 	if not verify(demo.view.goal==m.realm.camp,"Home goes to moving capital"): return
 	await shot("wintering")
 	if not verify(demo.region_label.text=="Талас","Camera follows the Talas region"): return
-	key(KEY_T)
+	advance_season()
 	key(KEY_F3)
 	if not verify(budget.visible and budget.report.pastures[4].rate==0,"Frost shelter reflected in ledger"): return
 	await shot("regional-herd")
@@ -1261,7 +1284,7 @@ func patrol_check() -> void:
 	demo.columns.refresh()
 	demo.home_view()
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not verify(demo.orders.raid_alert==12 and m.season==4 and m.realm.lands.seats[12].pressure==4,"Player gets a full turn to act"): return
 	var snapshot:=Archives.State.capture(m)
@@ -1276,14 +1299,14 @@ func patrol_check() -> void:
 	if not tagged(win.panel,"treaty","gift"): return
 	key(KEY_ESCAPE)
 	if not verify(demo.orders.raid_alert<0 and not m.realm.lands.seats[12].war,"Gift avoids escalation"): return
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not verify(not m.encounter and m.season==5 and m.selected==-1,"Peaceful demobilization clears selection"): return
 	if not verify(Archives.State.restore(m,snapshot),"Recreate threat with the same seed"): return
 	demo.columns.refresh()
 	demo.home_view()
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	if not await until(func(): return m.encounter and show.visible and show.card.site==12,"Wait for a regional attack"): return
 	await shot("pursuit")
 	key(KEY_SPACE)
@@ -1377,7 +1400,7 @@ func markets_check() -> void:
 	await shot("escort")
 	if not verify(win.contracts and win.markets.entries[12].guard==200 and win.report.regional_trade==12,"Compare irregular guard strength"): return
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	key(KEY_F7)
 	button_in(win.panel,"Итоги сезона")
 	await shot("contracts")
@@ -1399,7 +1422,7 @@ func markets_check() -> void:
 	demo.home_view()
 	demo.orders.updated()
 	for t in 4:
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 		if not verify(m.season==t+1,"Let the district muster"): return
 	if not verify(demo.orders.blocked_partner==18 and m.previous_budget.regional_trade==2,"Enemy chose the crossroads on its own"): return
@@ -1421,7 +1444,7 @@ func provisions_check() -> void:
 	m.reset()
 	m.realm.livestock[9]=0
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	if not verify(m.total()==640 and m.previous_budget.crisis,"One hunger season"): return
 	key(KEY_F3)
 	await shot("famine")
@@ -1433,7 +1456,7 @@ func provisions_check() -> void:
 	await shot("planned")
 	var expected_gold: int=win.report.gold
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if not verify(m.realm.gold==expected_gold and m.total()==640 and m.realm.population[9]>2835,"Recovery and retained losses"): return
 	key(KEY_F3)
 	button_in(win.panel,"Итоги сезона")
@@ -1470,7 +1493,7 @@ func provisions_check() -> void:
 	await shot("reserve")
 	var next: Dictionary=win.report
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if not verify(m.previous_budget==next,"Real reserve purchased for the shown price"): return
 	print("Starvation, standing order, recovery, settlement across three households and advance reserve")
 
@@ -1496,7 +1519,7 @@ func occupation_check() -> void:
 	demo.columns.refresh()
 	demo.home_view()
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not await until(func():return fight.visible and fight.panel!=null,"Defence of Taraz"): return
 	await shot("fortress")
@@ -1515,7 +1538,7 @@ func occupation_check() -> void:
 	if not verify(Archives.State.restore(m,held),"Load occupation"): return
 	demo.columns.refresh()
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not verify(m.season==10 and m.realm.lands.holds.has(12),"Last season for a relief party"): return
 	demo.select(12)
@@ -1558,7 +1581,7 @@ func grievance_check() -> void:
 	family.loyalty=29
 	m.realm.livestock[28]=0
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	if not await until(func(): return m.season==1 and not m.ending and demo.columns.active<0,"Settle a hungry season"): return
 	var before:=Archives.State.capture(m)
 	if not verify(demo.orders.land_alert==28 and family.loyalty==12,"Warning when hunger and coercion coincide"): return
@@ -1572,7 +1595,7 @@ func grievance_check() -> void:
 	if not verify(Archives.State.restore(m,before),"Restore earlier grievance"): return
 	demo.columns.refresh()
 	demo.orders.updated()
-	key(KEY_T)
+	advance_season()
 	if not await until(func(): return m.season==2 and not m.ending and demo.columns.active<0,"Unanswered protest"): return
 	key(KEY_F6)
 	if not tagged(win.panel,"land",28): return
@@ -1597,14 +1620,14 @@ func stories_check() -> void:
 	m.campaign(0)
 	if not verify(m.accords.act(m,"trade"),"Enable road to Akkala"): return
 	orders.updated()
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not await until(func(): return m.season==1 and not m.ending and orders.visitor.visible,"A new visitor"): return
 	if not verify(m.petitions.current.id=="axle","Caravan on an open route"): return
 	await shot("visitor")
 	click(orders.visitor.get_global_rect().get_center())
 	if not verify(orders.open_book and orders.chronicle.page==1,"Visit via map"): return
-	key(KEY_T)
+	advance_season()
 	if not verify(m.season==1,"No season change behind panel"): return
 	await shot("petition")
 	story_bounds(orders.journal)
@@ -1613,7 +1636,7 @@ func stories_check() -> void:
 	await shot("promise")
 	key(KEY_ESCAPE)
 	for t in 3:
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 		await process_frame
 	if not verify(m.season==4 and m.petitions.current.get("id")=="return","Merchant returns after three seasons"): return
@@ -1690,7 +1713,7 @@ func trace_save() -> bool:
 	return true
 
 func step_campaign(turn: int) -> bool:
-	key(KEY_T)
+	advance_season()
 	if demo.turn_show.visible: key(KEY_SPACE)
 	await process_frame
 	if trace_out:

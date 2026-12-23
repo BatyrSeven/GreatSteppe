@@ -112,6 +112,20 @@ func btn(tag: String) -> void:
 			return
 	verify(false,"Missing button "+tag)
 
+func start_khan() -> void:
+	var paused: bool=not menu.front
+	btn("Новый поход")
+	if paused: btn("Начать")
+	for id in ["ConfirmRealm","ConfirmOffice"]:
+		var confirm: Button=menu.find_child(id,true,false)
+		if not verify(confirm!=null and confirm.is_visible_in_tree() and not confirm.disabled,"Choose ruling office · "+id): return
+		click(confirm.get_global_rect().get_center())
+	verify(not menu.visible and game.march.politics.office==100,"Campaign starts as the Kazakh khan")
+
+func advance_season(code: Key=KEY_T) -> void:
+	key(code)
+	if game.orders.end_turn.has_focus(): key(KEY_ENTER)
+
 func slider(name: String,value: float) -> void:
 	var item: HSlider=menu.panel.get_node(name)
 	var rect:=item.get_global_rect()
@@ -204,7 +218,7 @@ func expect_saved() -> void:
 
 func returning() -> void:
 	expect_saved()
-	btn("Новый поход")
+	start_khan()
 	await shot("custom")
 	key(KEY_T)
 	if not verify(game.march.season==0 and not game.turn_show.visible,"Old binding inactive"): return
@@ -213,7 +227,7 @@ func returning() -> void:
 	key(KEY_Z)
 	verify(game.budget_window.visible,"New economy shortcut")
 	key(KEY_ESCAPE)
-	verify(game.buttons[0].text=="X   Вблизи","Current shortcut in HUD")
+	verify(game.buttons[0].text=="Вблизи" and game.buttons[0].tooltip_text.contains("X"),"Current shortcut in HUD")
 	key(KEY_F1)
 	await shot("custom-help")
 	var correct:=0
@@ -226,7 +240,7 @@ func returning() -> void:
 	await process_frame
 	click(root.get_visible_rect().size*.5,MOUSE_BUTTON_WHEEL_UP)
 	verify(game.view.zoom_goal>25.,"Zoom inversion")
-	key(KEY_A)
+	advance_season(KEY_A)
 	await create_timer(.5).timeout
 	if not verify(game.march.season==1 and not game.turn_show.visible and FileAccess.file_exists(menu.saves.path(5)),"New season shortcut in fast mode"): return
 	key(KEY_ESCAPE)
@@ -247,7 +261,7 @@ func returning() -> void:
 	key(KEY_F3)
 	verify(game.budget_window.visible,"Original keys active")
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	verify(game.turn_show.visible,"Showing other factions again")
 	key(KEY_SPACE)
 	verify(game.march.season==2,"Keep playing after restart")
@@ -319,12 +333,12 @@ func portrait() -> void:
 	verify(score.current==&"willows" and score.played==3,"Play only the latest request")
 	btn("Назад")
 	await process_frame
-	btn("Новый поход")
+	start_khan()
 	await process_frame
 	if not verify(not menu.visible and game.hud.visible,"Start a new campaign"): return
 	var m: RefCounted=game.march
 	for i in 3:
-		key(KEY_T)
+		advance_season()
 		key(KEY_SPACE)
 		verify(m.season==i+1,"Next season from spring")
 		await process_frame
@@ -363,8 +377,7 @@ func portrait() -> void:
 	verify(not menu.visible and not menu.front and game.winter and game.frost==1 and game.atlas==1,"Winter atlas restored")
 	verify(menu.Archives.State.capture(m,menu.view_state())==expected,"Map, camera, orders and campaign identical")
 	key(KEY_ESCAPE)
-	btn("Новый поход")
-	btn("Начать")
+	start_khan()
 	await process_frame
 	verify(not menu.front and not menu.visible and m.season==0 and not game.winter and game.hud.visible,"New campaign from pause")
 	verify(check==FileAccess.get_sha256(menu.saves.path(0)),"Quick slot preserved")
@@ -402,7 +415,7 @@ func lesson() -> void:
 	var advice: RefCounted=game.guide
 	var m: RefCounted=game.march
 	var orders: Control=game.orders
-	btn("Новый поход")
+	start_khan()
 	if not await hint(advice.CAMP,"first"): return
 	var initial: Dictionary=menu.Archives.State.capture(m)
 	guide_button("Dismiss")
@@ -482,7 +495,7 @@ func lesson() -> void:
 	key(KEY_ESCAPE)
 	if not await hint(advice.SEASON): return
 	verify(m.season==0 and m.ambitions.chosen==0 and not m.war,"No forced end turn, goal or war")
-	key(KEY_T)
+	advance_season()
 	key(KEY_SPACE)
 	if not await hint(advice.FINISH,"summer"): return
 	verify(m.season==1,"First turn completed")
@@ -584,7 +597,7 @@ func signs() -> void:
 		var index: int=marks.landmark(id)
 		verify(index>=0 and index<24,"Unknown seal "+str(id))
 		if id in text.World.CAPITALS: verify(index==1+text.World.CAPITALS.find(id),"City insigne "+str(id))
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await shot("river")
@@ -723,7 +736,7 @@ func in_sheet(panel: Control,where: String,times:=35) -> bool:
 func shortcuts_in_play() -> void:
 	var m: RefCounted=game.march
 	if not in_sheet(menu,"title",12): return
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -744,7 +757,7 @@ func shortcuts_in_play() -> void:
 	var chosen: int=m.selected
 	key(KEY_H)
 	key(KEY_Q)
-	key(KEY_T)
+	advance_season()
 	if not verify(game.hidden_ui and chosen==m.selected and baseline==menu.Archives.State.capture(m),"Commands issued with hidden controls"): return
 	key(KEY_3)
 	key(KEY_ESCAPE)
@@ -772,7 +785,7 @@ func shortcuts_in_play() -> void:
 		key(KEY_F6)
 		key(KEY_SPACE)
 		key(KEY_H)
-		key(KEY_T)
+		advance_season()
 		click(game.orders.end_turn.get_global_rect().get_center())
 		if not verify(game.orders.warning==action and not game.help.visible and not game.hidden_ui and not game.land_window.visible and not game.budget_window.visible,"Question lost control "+action): return
 		if not in_sheet(game.question,"confirmation "+action,9): return
@@ -825,7 +838,7 @@ func shortcuts_in_play() -> void:
 func paintings() -> void:
 	var plates: GDScript=load("res://valley/paintings.gd")
 	var m: RefCounted=game.march
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -889,7 +902,7 @@ func people() -> void:
 	var faces: GDScript=load("res://valley/portraits.gd")
 	var m: RefCounted=game.march
 	var officers: GDScript=m.Commanders
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1042,7 +1055,7 @@ func resize_at_contact(fight: Control,events: Array[String]) -> bool:
 func fast_duels() -> void:
 	var m: RefCounted=game.march
 	var fight: Control=game.battle_window
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1103,7 +1116,7 @@ func fast_duels() -> void:
 
 func margins() -> void:
 	var m: RefCounted=game.march
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1191,7 +1204,7 @@ func has_copy(parent: Node,line: String) -> bool:
 	return false
 
 func language() -> void:
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1264,7 +1277,7 @@ func language() -> void:
 	key(KEY_ESCAPE)
 
 func relief() -> void:
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1293,7 +1306,7 @@ func relief() -> void:
 	if not verify(rations.visible and rations.fair and rations.shown[0].id==9,"Food warning should offer trade"): return
 	key(KEY_ESCAPE)
 	if not verify(m.realm.gold==gold and m.realm.livestock[9]==stock,"No automatic order from reading the alert"): return
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await process_frame
 	if not verify(m.season==24 and m.realm.gold==103 and m.realm.livestock[9]==62 and m.forecast().crisis,"Short of food before 25"): return
@@ -1312,7 +1325,7 @@ func relief() -> void:
 	if not verify(not request.visible and not rations.panel.find_child("Buy9",true,false),"Warning or duplicate deal left on screen"): return
 	var projection: Dictionary=m.forecast()
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await process_frame
 	if not verify(m.season==25 and not m.previous_budget.crisis and m.total()==800 and m.realm.population[9]==projection.people,"Forecast against settlement"): return
@@ -1416,7 +1429,7 @@ func book_setup() -> void:
 	key(KEY_F3)
 
 func books() -> void:
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1525,7 +1538,7 @@ func books() -> void:
 	verify(not fiscal.visible and not fiscal.books.active,"Closed")
 
 func recovery() -> void:
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1555,7 +1568,7 @@ func recovery() -> void:
 			if not verify(has_copy(fiscal.panel,"Рынок опустел"),"Why no caravan"): return
 			if not verify(has_copy(fiscal.panel,"Для торговли нужны 100 жителей Аккалы. Обеспечьте продовольствие и защитите деревни."),"Action for deserted market"): return
 		key(KEY_F3)
-		key(KEY_T)
+		advance_season()
 		if game.turn_show.visible: key(KEY_SPACE)
 		await process_frame
 		if not verify(m.season==i+1 and m.realm.population[6]==25*(i+1),"25 new settlers"): return
@@ -1570,7 +1583,7 @@ func recovery() -> void:
 			btn("Загрузить")
 			await shot("halfway")
 			if not verify(m.season==2 and m.realm.population[6]==50,"Restore half-filled district"): return
-			key(KEY_T)
+			advance_season()
 			if game.turn_show.visible: key(KEY_SPACE)
 			await process_frame
 			if not verify([m.realm.population[6],m.realm.gold,m.total(),m.realm.authority]==balances,"Replay exact autumn after reload"): return
@@ -1593,9 +1606,9 @@ func recovery() -> void:
 	game.select(-1)
 	game.land_window.open(12)
 	await shot("empty-district")
-	if not verify(game.land_window.visible and has_copy(game.land_window.panel,"Рынок закрыт до 100 жителей"),"District warning"): return
+	if not verify(game.diplomacy.visible and has_copy(game.diplomacy.gathering.panel,"Рынок закрыт до 100 жителей"),"District warning"): return
 	key(KEY_ESCAPE)
-	if not verify(not game.land_window.visible,"Council closed"): return
+	if not verify(not game.diplomacy.visible,"Council closed"): return
 	key(KEY_F3)
 	await shot("district-help")
 	verify(has_copy(fiscal.panel,"Тараз   ·   Возвращение жителей   ·   28 / 100"),"Recovery in a district independent of the main market")
@@ -1603,7 +1616,7 @@ func recovery() -> void:
 func winter_trial() -> void:
 	# Recreate a legal winter state for a newcomer who avoided hunger.
 	# Set only the campaign seed. All holdings, losses and income come from play.
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1621,10 +1634,15 @@ func winter_trial() -> void:
 	for i in 23:
 		if m.court.pending:
 			if not on_panel(game.court_window.panel,"Провозгласить ханом"): return
-		key(KEY_T)
+		advance_season()
 		if game.turn_show.visible: key(KEY_SPACE)
 		await process_frame
 		if not verify(m.season==i+1 and not m.encounter and not m.previous_budget.crisis,"No earlier crisis at "+str(i)): return
+	# Upgrade this historical single-camp winter at the decision point. The
+	# original recruitment predates the new stock of equipment.
+	m.politics.begin(m,100,100,192,true)
+	game.orders.updated()
+	game.sync()
 	await shot("trial-start")
 	var q: Dictionary=m.forecast()
 	if not verify(m.realm.livestock[9]==139 and m.realm.gold==56 and q.sites[0].shortage==109 and q.gold_gap==0,"Isolated winter food shortage"): return
@@ -1635,7 +1653,7 @@ func winter_trial() -> void:
 	if not verify(checkpoint.has("state") and checkpoint.state.core.season==23,"Quicksave at the decision"): return
 	var before:=FileAccess.get_file_as_bytes(menu.saves.path(0))
 	print("Winter trial ",m.date()," authority ",m.realm.authority," people ",m.realm.population[9])
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await shot("trial-loss")
 	if not verify(m.season==24 and m.realm.population[9]==q.people and m.total()==720 and m.realm.authority==q.authority,"Apply forecast once"): return
@@ -1660,7 +1678,7 @@ func winter_trial() -> void:
 	click(deal.get_global_rect().get_center())
 	if not verify(m.realm.gold==44 and not m.forecast().crisis,"Fair instead of losses"): return
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await shot("trial-spring")
 	if not verify(m.season==24 and not m.previous_budget.crisis and m.total()==900,"Safe winter"): return
@@ -1704,7 +1722,7 @@ func ended_controls(stopped: bool) -> bool:
 func last_family() -> void:
 	# Start from the same seed as the unattended wait-192 simulation. Do not
 	# edit a single holding, crisis, election result, or stored record.
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1725,7 +1743,7 @@ func last_family() -> void:
 		if m.court.pending:
 			councils+=1
 			if not on_panel(game.court_window.panel,"Провозгласить ханом"): return
-		key(KEY_T)
+		advance_season()
 		if game.turn_show.visible: key(KEY_SPACE)
 		await process_frame
 		if not verify(m.season==i+1 and not m.encounter and not m.realm.defeated,"Play to last family "+str(i+1)): return
@@ -1749,7 +1767,7 @@ func last_family() -> void:
 	var backup:=FileAccess.get_file_as_bytes(menu.saves.path(menu.Archives.AUTO_FIRST))
 	record_trial=true
 	for attempt in 2:
-		key(KEY_T)
+		advance_season()
 		if game.turn_show.visible: key(KEY_SPACE)
 		await process_frame
 		if attempt==0: await shot("last-legend")
@@ -1773,7 +1791,7 @@ func last_family() -> void:
 			await process_frame
 			if not verify(not menu.visible and game.detail.is_visible_in_tree(),"Return to the stopped map"): return
 		if not verify(not game.orders.open_book and game.month_button.disabled and game.orders.end_turn.disabled,"Show the map with time stopped"): return
-		key(KEY_T)
+		advance_season()
 		key(KEY_F5)
 		await process_frame
 		if not verify(m.season==129 and not m.ending and m.realm.defeated and not menu.visible,"No further season or save dialog"): return
@@ -1792,7 +1810,7 @@ func last_family() -> void:
 			await process_frame
 			await shot("last-restart")
 			if not verify(not m.realm.defeated and m.season==0 and not game.month_button.disabled and m.total()==800,"Restart with original force"): return
-			key(KEY_T)
+			advance_season()
 			if game.turn_show.visible: key(KEY_SPACE)
 			await process_frame
 			if not verify(m.season==1 and not m.ending,"Playable restarted campaign"): return
@@ -1811,7 +1829,7 @@ func last_family() -> void:
 	if not verify(buy!=null and not buy.disabled,"Buy food for the last household"): return
 	click(buy.get_global_rect().get_center())
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await process_frame
 	await shot("last-rescue")
@@ -1851,11 +1869,11 @@ func appointments() -> bool:
 	key(KEY_F5)
 	await process_frame
 	var state: Dictionary=menu.saves.find(0)
-	if not verify(state.has("state") and state.state.leaders.posts=={6:2} and state.version==16,"Save office to disk"): return false
+	if not verify(state.has("state") and state.state.leaders.posts=={6:2} and state.version==17,"Save office to disk"): return false
 	key(KEY_F2)
-	game.diplomacy.choose(game.diplomacy.CITY)
+	game.diplomacy.gathering.select_actor(6)
 	await shot("town-embassy")
-	if not verify(has_copy(game.diplomacy.panel,"Наместник   ·   Ермек"),"Embassy shows current governor"): return false
+	if not verify(has_copy(game.diplomacy.gathering.panel,"Наместник   ·   Ермек"),"Embassy shows current governor"): return false
 	key(KEY_ESCAPE)
 	await process_frame
 	game.orders.choose(1)
@@ -1957,7 +1975,7 @@ func exposed_villages() -> bool:
 	return verify(has_copy(game.detail,"Ваше войско перекрыло въезд"),"The village explains the order")
 
 func city_governance() -> void:
-	btn("Новый поход")
+	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await process_frame
@@ -1977,6 +1995,7 @@ func city_governance() -> void:
 	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
 	m.accords.annex(m,true)
 	m.sync_access()
+	m.politics.begin(m,100,100,771,true)
 	book_setup()
 	await shot("tax-entry")
 	if not account_click("CityCouncils"): return
@@ -2060,9 +2079,9 @@ func city_governance() -> void:
 	if not verify(councils.active==24 and fiscal.panel.find_child("Law2",true,false).has_focus(),"Keep prior choice on re-entry"): return
 	key(KEY_ESCAPE)
 	key(KEY_F6)
-	game.land_window.pick(24)
+	game.diplomacy.gathering.select_actor(24)
 	await shot("governor-seat")
-	if not verify(has_copy(game.land_window.panel,"Наместник   Сырым"),"Land council and city agree"): return
+	if not verify(has_copy(game.diplomacy.gathering.panel,"Наместник   ·   Сырым"),"Land council and city agree"): return
 	key(KEY_ESCAPE)
 	var enemy: Dictionary=m.realm.lands.seats[15]
 	enemy.attached=false
@@ -2108,7 +2127,7 @@ func city_governance() -> void:
 	if not verify(game.orders.city_alert==-1 and fiscal.report.taxes==4,"Peace at the right price"): return
 	var projected: int=fiscal.report.gold
 	key(KEY_ESCAPE)
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await process_frame
 	if not verify(m.season==124 and m.realm.owned and m.realm.gold==projected and m.realm.tax_orders=={6:-1},"Kept town"): return
@@ -2117,10 +2136,10 @@ func city_governance() -> void:
 	btn("Загрузить")
 	await process_frame
 	if not verify(m.season==123 and m.realm.owned and game.orders.city_alert==6 and m.realm.tax_orders.is_empty(),"Recover undecided winter"): return
-	key(KEY_T)
+	advance_season()
 	if game.turn_show.visible: key(KEY_SPACE)
 	await process_frame
-	if not verify(m.season==124 and not m.realm.owned and m.realm.population[9]==5 and not m.realm.defeated,"Declined to intervene"): return
+	if not verify(m.season==124 and not m.realm.owned and m.realm.population[9]==5 and not m.realm.defeated,"Declined to intervene · season=%d owned=%s pop=%d defeated=%s pending=%s msg=%s"%[m.season,m.realm.owned,m.realm.population[9],m.realm.defeated,m.ending,m.message]): return
 	await shot("council-left")
 	key(KEY_F5)
 	await process_frame

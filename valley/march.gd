@@ -634,10 +634,11 @@ func purchase(site: int,action: int) -> bool:
 	realm.gold-=price
 	if site==Homes.CAMP: realm.lock_turn=season
 	var hiring:=action in [Homes.HORSE,Homes.FOOT]
+	var refund:=0
 	if hiring:
 		var count: int=Homes.RECRUITS[action]
 		realm.recruitment_cost+=price
-		politics.equip(self)
+		refund=politics.equip(self)
 		if site==Homes.CAMP and action==Homes.FOOT: realm.infantry_season=season
 		realm.population[site]-=count
 		var rows:=rolls.muster(count,0) if action==Homes.HORSE else rolls.muster(0,count)
@@ -647,7 +648,8 @@ func purchase(site: int,action: int) -> bool:
 		realm.construction_cost+=price
 		if action==Homes.UPGRADE: realm.level+=1
 		else: realm.buildings[action]=season+1
-	note("%s   ·   −%d золота%s"%[Homes.ACTIONS[action],price,"   ·   в строю со следующего сезона" if hiring else ""])
+	if refund: note("%s   ·   −%d, снаряжение +%d   ·   итог −%d золота"%[Homes.ACTIONS[action],price,refund,price-refund])
+	else: note("%s   ·   −%d золота%s"%[Homes.ACTIONS[action],price,"   ·   в строю со следующего сезона" if hiring else ""])
 	measure()
 	return true
 

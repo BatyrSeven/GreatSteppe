@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+V9.7 checkpoint · season 1 treasury 130 troops 800 standing 37
+Checkpoint source: 8 checks, ok
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V9.8 3072 intervals
+V9.8 checkpoint · season 1 treasury 130 troops 800 standing 37
+Checkpoint upgrade: 17 checks, ok

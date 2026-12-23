@@ -459,6 +459,11 @@ func sidebar() -> void:
 		game.label(right,"?   ·   Нет посольства",14,153,316,43,17,game.MUTED,game.strong)
 	game.ornament(right,15,211,315)
 	var slots:=game.scroll_box(right,11,225,323,302) as VBoxContainer
+	if actor in P.SEATS and not P.tribe(actor) and m.realm.controls(actor):
+		if actor in m.leaders.posts:
+			wrapped(slots,"Наместник   ·   "+m.chief_at(actor).name,286,36,16,game.GOLD)
+		if m.realm.deserted(actor):
+			wrapped(slots,"Рынок закрыт до 100 жителей",286,44,16,game.RED)
 	var support:=S.defenders(m,actor)
 	if support:
 		row_heading(slots,"КТО ПРИДЁТ НА ПОМОЩЬ")

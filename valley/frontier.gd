@@ -313,13 +313,13 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 		"hire":
 			s.muster=now
 			r.recruitment_cost+=price
-			m.politics.equip(m)
+			var refund: int=m.politics.equip(m)
 			var rows: Array=m.rolls.muster(100,0) if kin else m.rolls.muster(0,200)
 			if kin: tag(rows,id)
 			for row: Dictionary in rows: row.ready=now+1
 			s.rows.append_array(rows)
 			r.population[id]-=100 if kin else 200
-			announce(m,id,"Отряд будет готов в следующем сезоне.")
+			announce(m,id,"Найм −%d, снаряжение +%d. Итог −%d золота."%[price,refund,price-refund] if refund else "Отряд будет готов в следующем сезоне.")
 		"rest":
 			s.escort=now+4
 			s.loyalty=mini(100,s.loyalty+8)

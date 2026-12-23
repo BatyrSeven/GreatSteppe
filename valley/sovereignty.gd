@@ -158,6 +158,9 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 	for id: int in ACTORS:
 		goods[id]={"grain":2 if not tribe(id) else 1,"gear":1,"prisoner":0}
 	if old:
+		# The opening endowment is for new games only. A saved V9.7 winter
+		# must keep its food shortfall and the cost of the next recruit.
+		goods[office]={"grain":0,"gear":0,"prisoner":0}
 		seed_contacts(m,true)
 		return
 	for i in 4: m.court.princes[i].name=NATIONS[state].court[i]
@@ -315,11 +318,15 @@ func record(m: RefCounted,info: String) -> void:
 	if journal.size()>40: journal.pop_back()
 	m.note(info)
 
-func equip(m: RefCounted) -> void:
-	if not active or goods[office].gear<1: return
+func gear_refund() -> int:
+	return 6 if active and goods[office].gear>0 else 0
+
+func equip(m: RefCounted) -> int:
+	var refund:=gear_refund()
+	if not refund: return 0
 	goods[office].gear-=1
-	pay(m,office,6)
-	m.note("Использован комплект снаряжения. В казну вернулось 6 золота.")
+	pay(m,office,refund)
+	return refund
 
 func season(m: RefCounted) -> void:
 	if not active: return
