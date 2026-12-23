@@ -1,0 +1,410 @@
+{
+  "game": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+  "version": "9.3",
+  "takes": {
+    "parade": {
+      "name": "parade",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 575,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "start-1465/quick.json",
+      "record_sha256": "5CA5860BCB28048EE3C4507FB87A9813D32F25BE81175CFE0EBA392067D09770",
+      "markers_sha256": "5CED6F8C45984345C481CD88EFE34D82203C57DAA965ED01D562B66A3D666102",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "171F95D9B5AB928F59DB2DF3441FDC11088DAFD9711DF8ECE4F6287228CDDA6F"
+    },
+    "crossing": {
+      "name": "crossing",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 530,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "start-1465/quick.json",
+      "record_sha256": "5CA5860BCB28048EE3C4507FB87A9813D32F25BE81175CFE0EBA392067D09770",
+      "markers_sha256": "6A9EA219AC1267995A0A711F58F68B69A0DF5F3706E089F3755173838CF777C4",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "68EC9D0CC0CEDA090F414941809C66835E92399C8BEB84B34A977CF7FBBC632B"
+    },
+    "merchants": {
+      "name": "merchants",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 513,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "trade-9",
+      "record_sha256": "A47B854087052FE1DB82FF71815D714E56BE93E18CC42EB9C3D1C10E401CC491",
+      "markers_sha256": "CBCE329ACCFB438CC43A1167A7AFF3B149DC5CB81840F2CB1C90CF5214E37A11",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "BC08A9D77265FDB0DD0A1ACC329AA1E017CBEE76ED432D7B049436F64DD1D5AE"
+    },
+    "fight": {
+      "name": "fight",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 790,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "start-1465/quick.json",
+      "record_sha256": "5CA5860BCB28048EE3C4507FB87A9813D32F25BE81175CFE0EBA392067D09770",
+      "markers_sha256": "81ED2E7E49427333BA80151490C28DB3B809489A0BD5E72D9D88A6E1CF98863A",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "2A2EC15A868E6798F21D5638F3F70CFC6BC27CFA8C90ED77BB659D2CD2105BB1"
+    },
+    "frost": {
+      "name": "frost",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 558,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "oath-2",
+      "record_sha256": "764F344EBA7AF6CB3526CD7440E07774119B9F4C046DE0CBBF35D9A080F8E3A2",
+      "markers_sha256": "701A12CA05BF17539D1E2BF31A0AF0851525435ACFF009F41D2673A506066F49",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "8B97A96C03D17C0140D3B24757C709374BA8DDADE37CC9CA02B2F6AAFF96463C"
+    },
+    "pact": {
+      "name": "pact",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 435,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "oath-4",
+      "record_sha256": "A290446B710B7DE112B8678361BDF45999FE295F33587B8EA18999F87907CC1A",
+      "markers_sha256": "6B80DD068DD5F1AD992B6714DCC388508DD57A2789B3C504090502B45BC02470",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "0EEF83C984FEFE29F7207F3697A3F3FBA8D3C59DA0D4152BF46789EDBDBC52EF"
+    },
+    "inheritance": {
+      "name": "inheritance",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 448,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "oath-20",
+      "record_sha256": "921F88A42DF454F76352D359D203F284FF0D16BF0341BE4FC8FA61E5C45B57EF",
+      "markers_sha256": "9A3B39CE9D3F7CE0A90B76B5247BE1A5A6BCD354F30EEF9A4115132CC6DC9BA5",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "16B02FAC2B1FDEC44CD3E1A191E19491DFE7B7B3C074DE70817D0AEC9B526071"
+    },
+    "title": {
+      "name": "title",
+      "format": "png",
+      "fps": 30,
+      "width": 1920,
+      "height": 1080,
+      "frames": 172,
+      "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+      "version": "9.3",
+      "package": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+      "director": "283347F763FF727D937EC0EB60FB12F3A4773AB9260153B72802CC8D561064A7",
+      "record": "",
+      "record_sha256": "",
+      "markers_sha256": "C1E99A3E816A27877AB2B906B50FD4D2B88D629791906DB7571BD2F045966426",
+      "engine": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org",
+      "log_sha256": "52919AE036696996632CF7656FF6C5F3C46AE9FDC328A3429C0BA386657B7916"
+    }
+  },
+  "shots": [
+    {
+      "take": "parade",
+      "anchor": "yurts-in",
+      "start": 266,
+      "frames": 116,
+      "out": 0
+    },
+    {
+      "take": "crossing",
+      "anchor": "steppe-outlook",
+      "start": 116,
+      "frames": 263,
+      "out": 116
+    },
+    {
+      "take": "crossing",
+      "anchor": "summer-in",
+      "start": 420,
+      "frames": 85,
+      "out": 379
+    },
+    {
+      "take": "parade",
+      "anchor": "walls-in",
+      "start": 444,
+      "frames": 84,
+      "out": 464
+    },
+    {
+      "take": "merchants",
+      "anchor": "town",
+      "start": 155,
+      "frames": 255,
+      "out": 548
+    },
+    {
+      "take": "parade",
+      "anchor": "riders-in",
+      "start": 124,
+      "frames": 81,
+      "out": 803
+    },
+    {
+      "take": "fight",
+      "anchor": "officers",
+      "start": 195,
+      "frames": 522,
+      "out": 884
+    },
+    {
+      "take": "frost",
+      "anchor": "autumn",
+      "start": 77,
+      "frames": 42,
+      "out": 1406
+    },
+    {
+      "take": "frost",
+      "anchor": "winter",
+      "start": 174,
+      "frames": 39,
+      "out": 1448
+    },
+    {
+      "take": "frost",
+      "anchor": "frost-in",
+      "start": 266,
+      "frames": 85,
+      "out": 1487
+    },
+    {
+      "take": "pact",
+      "anchor": "parley",
+      "start": 94,
+      "frames": 186,
+      "out": 1572
+    },
+    {
+      "take": "inheritance",
+      "anchor": "election",
+      "start": 78,
+      "frames": 82,
+      "out": 1758
+    },
+    {
+      "take": "inheritance",
+      "anchor": "steppe-united",
+      "start": 278,
+      "frames": 104,
+      "out": 1840
+    },
+    {
+      "take": "title",
+      "anchor": "title-in",
+      "start": 23,
+      "frames": 124,
+      "out": 1944
+    }
+  ],
+  "music": {
+    "music_sha256": "606CFF32F33109B1B2D4468167209078674EAF7EF48C3E50754AE778D513C3EB",
+    "start_seconds": 42.34,
+    "before": {
+      "i": -18.81,
+      "tp": -4.48,
+      "lra": 7.7
+    },
+    "gain_db": 2.46
+  },
+  "movie": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 2068,
+    "seconds": 68.9333,
+    "kbps": 22434,
+    "video": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1920x1080, 22434 kb/s, 30 fps, 30 tbr, 15360 tbn (default)",
+    "audio": "Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 294 kb/s (default)",
+    "loudness": {
+      "i": -16.37,
+      "tp": -2.03,
+      "lra": 7.6
+    },
+    "sha256": "FC3BF5AB37C6B5EDC403FCCDEF8ECB5DCDDA3B9434D269467B229AF9A70CD24D",
+    "bytes": 195925311
+  },
+  "poster": {
+    "frame_index": 88,
+    "sha256": "440BBA2ACA6F58F871D049DC50DDABFAA76AC2263AAE6ED17C610062B3EF3375"
+  },
+  "screens": [
+    {
+      "take": "parade",
+      "date": "Весна 1465",
+      "file": "yurts.png",
+      "frame": 357,
+      "label": "yurts",
+      "season": 0,
+      "seed": 1465,
+      "sha256": "32F69B511E18E55A86DA4E7D14C84ACA5A082238D4516B8FC0F4F58472393736",
+      "path": "screens/01-yurts.png"
+    },
+    {
+      "take": "crossing",
+      "date": "Весна 1465",
+      "file": "summer-road.png",
+      "frame": 281,
+      "label": "summer-road",
+      "season": 0,
+      "seed": 1465,
+      "sha256": "2091089882F71F792A97E3FA98D28AFD211947895403853A8323C66B063E84F4",
+      "path": "screens/02-summer-road.png"
+    },
+    {
+      "take": "fight",
+      "date": "Весна 1465",
+      "file": "lances.png",
+      "frame": 484,
+      "label": "lances",
+      "season": 0,
+      "seed": 1465,
+      "sha256": "24BA9C378C21BA4B16C069854DF04BCD711309ED52B2A6CE0BCB9FFFC349BAA6",
+      "path": "screens/03-lances.png"
+    },
+    {
+      "take": "merchants",
+      "date": "Лето 1467",
+      "file": "town.png",
+      "frame": 214,
+      "label": "town",
+      "season": 9,
+      "seed": 0,
+      "sha256": "4A8557C827B35A3743BE6FF27A1B650A6CE0D79EF088C9B000CB207BD6A351BB",
+      "path": "screens/04-town.png"
+    },
+    {
+      "take": "frost",
+      "date": "Зима 1465",
+      "file": "winter-hills.png",
+      "frame": 450,
+      "label": "winter-hills",
+      "season": 3,
+      "seed": 1223,
+      "sha256": "C9140A8897A25A25043B9077DE25366C71ED59AA77C495E8DCAAEC212B149455",
+      "path": "screens/05-winter-hills.png"
+    },
+    {
+      "take": "pact",
+      "date": "Весна 1466",
+      "file": "joined.png",
+      "frame": 270,
+      "label": "joined",
+      "season": 4,
+      "seed": 1223,
+      "sha256": "9E8B04AB33886C2849525EE388852A303EFD1E5D8E7C2F97A60344EDE48C0CB4",
+      "path": "screens/06-joined.png"
+    },
+    {
+      "take": "parade",
+      "date": "Весна 1465",
+      "file": "great-city.png",
+      "frame": 498,
+      "label": "great-city",
+      "season": 0,
+      "seed": 1465,
+      "sha256": "5A90D616B1F8B9CE1BD3230E4F52F35A61809C8066236F44A6B85E7D4D4F34D5",
+      "path": "screens/07-great-city.png"
+    },
+    {
+      "take": "merchants",
+      "date": "Лето 1467",
+      "file": "market.png",
+      "frame": 310,
+      "label": "market",
+      "season": 9,
+      "seed": 0,
+      "sha256": "CB917C76DA84A3871B238BB277F836968635C2EACC2BF9CB12C1DCDF5CBD59B1",
+      "path": "screens/08-market.png"
+    },
+    {
+      "take": "fight",
+      "date": "Весна 1465",
+      "file": "battle.png",
+      "frame": 380,
+      "label": "battle",
+      "season": 0,
+      "seed": 1465,
+      "sha256": "5267F791548ED2DC3D91B3D290F7AF4662288BDC5BC46EA4C62462AABBD9B5E3",
+      "path": "screens/09-battle.png"
+    },
+    {
+      "take": "pact",
+      "date": "Весна 1466",
+      "file": "paths.png",
+      "frame": 435,
+      "label": "paths",
+      "season": 4,
+      "seed": 1223,
+      "sha256": "78B64B726DEA899CFA4F3636B417871E73A8AD94697FEB0DC2A30CE24C03BE12",
+      "path": "screens/10-paths.png"
+    },
+    {
+      "take": "inheritance",
+      "date": "Весна 1470",
+      "file": "election.png",
+      "frame": 107,
+      "label": "election",
+      "season": 20,
+      "seed": 1223,
+      "sha256": "9610639E644259714C98A55CC8D3CBF994D06D9EA5B4E6E434C3FAF4C634E90F",
+      "path": "screens/11-election.png"
+    },
+    {
+      "take": "frost",
+      "date": "Зима 1465",
+      "file": "winter.png",
+      "frame": 214,
+      "label": "winter",
+      "season": 3,
+      "seed": 1223,
+      "sha256": "33A254C20E53D43A6018CB8B09CA540DF48015C1B59F88B2DCE053FB2BD49D98",
+      "path": "screens/12-winter.png"
+    }
+  ],
+  "encoder": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+  "assembly": "54746F914065070D96F493E13C4E76E56F7FF14DBF85DED9E54EBEE31B3C7618"
+}

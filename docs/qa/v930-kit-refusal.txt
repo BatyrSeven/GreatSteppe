@@ -1,0 +1,9 @@
+Rejected wrong second EXE - Unconfirmed build exe_sha256
+Rejected lost reply - 05-election
+Rejected wrong decision - 06-union
+Rejected missed ending - Unexpected ending in 07-trade
+Rejected changed save - 08-family
+Rejected draft AVI - Bad master parade
+Rejected mixed campaigns - inheritance save
+Rejected mixed game - Media from a different build
+Rejected mixed gallery - screens/01-yurts.png

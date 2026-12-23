@@ -37,3 +37,5 @@ docs/qa/*-review-slots.json text eol=crlf
 docs/qa/*-store.json text eol=lf
 docs/qa/*-media.json text eol=lf
 docs/qa/*-kit.json text eol=lf
+docs/qa/*-repro.json text eol=lf
+docs/qa/*-checkout.json text eol=lf
