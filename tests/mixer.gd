@@ -577,6 +577,93 @@ func repertoire(complete:=false) -> void:
 	print("AUDIO Playlist ",music.played," selections")
 	scene.silence()
 
+func volume(page: Node,name: String,n: int) -> void:
+	var slider: HSlider=page.panel.get_node(name)
+	slider.value=n
+	expect(page.options.draft[name]==n,"Slider "+name+" "+str(n))
+
+func sliders() -> void:
+	var menu: Control=game.session
+	current_scene=game
+	menu.saves.folder=out+"/settings"
+	menu.start()
+	game.sounds.sounded.connect(order_sound)
+	var screen: RefCounted=game.presentation
+	screen.focus(true)
+	await create_timer(1.27).timeout
+	start()
+	await create_timer(2.61).timeout
+	menu.options.begin(menu)
+	menu.options.switch_to(1)
+	await create_timer(.9).timeout
+	volume(menu,"Music",42)
+	await create_timer(2.25).timeout
+	volume(menu,"Music",0)
+	await create_timer(1.31).timeout
+	save("quieter")
+	start()
+	await create_timer(1.66).timeout
+	save("weather_only")
+	volume(menu,"Ambience",0)
+	await create_timer(.44).timeout
+	start()
+	game.sounds.play("tap")
+	await create_timer(.41).timeout
+	game.sounds.play("page")
+	await create_timer(.89).timeout
+	save("ui_only")
+	volume(menu,"UI",0)
+	await create_timer(.3).timeout
+	start()
+	game.sounds.play("tap")
+	await create_timer(.4).timeout
+	save("ui_off",true)
+	start()
+	game.sounds.play("horse")
+	await create_timer(.9).timeout
+	game.sounds.play("accord")
+	await create_timer(2.15).timeout
+	save("effects_only")
+	volume(menu,"SFX",0)
+	await create_timer(.33).timeout
+	start()
+	game.sounds.play("horse")
+	await create_timer(.54).timeout
+	save("effects_off",true)
+	menu.options.back()
+	await create_timer(.4).timeout
+	start()
+	expect(not AudioServer.is_bus_mute(2) and not AudioServer.is_bus_mute(4),"Esc discards levels")
+	await create_timer(2.48).timeout
+	menu.options.begin(menu)
+	menu.options.switch_to(1)
+	await create_timer(.54).timeout
+	volume(menu,"Mix",0)
+	await create_timer(.19).timeout
+	save("discard")
+	start()
+	game.sounds.play("trade")
+	await create_timer(.85).timeout
+	save("master_off",true)
+	start()
+	volume(menu,"Mix",96)
+	menu.options.choose("background",false)
+	menu.options.save()
+	await create_timer(1.93).timeout
+	game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await create_timer(.34).timeout
+	save("background")
+	start()
+	await create_timer(.66).timeout
+	save("out_of_focus",true)
+	start()
+	game.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await create_timer(3.12).timeout
+	save("restored")
+	expect(not AudioServer.is_bus_mute(1) and game.preferences.data.Mix==96,"Recovered game bus")
+	expect(scene.score.current==&"shu" and scene.score.played==1,"Continuous title score during options")
+	print("AUDIO Slider resume ",scene.score.player.get_playback_position())
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -615,6 +702,7 @@ func run() -> void:
 		"life": await inhabited()
 		"commands": await commands()
 		"music": await soundtrack()
+		"settings": await sliders()
 		"repertoire": await repertoire()
 		"continuous": await repertoire(true)
 		_: expect(false,"Unknown sequence")
