@@ -325,7 +325,7 @@ func mark_agreements() -> void:
 				var first: int=T.Arbitration.user(m,row) if row.has("second") else row.first
 				description+=" · очередь рода "+P.title(first)
 		elif row.kind in T.SOLDIERS+["objective"]:
-			target=N.C.goal(m,row) if row.kind!="levy" else p.point(m,row.taker)
+			target=N.C.goal(m,row)
 			participants=[row.giver]
 			description=T.label(row.kind)+" · "+T.destination(m,row)
 		elif row.kind=="land":

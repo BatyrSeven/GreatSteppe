@@ -1074,6 +1074,9 @@ func resolve(tactic: int) -> bool:
 	var u: Dictionary=post_force(fight.ward) if fight.ward>=0 else (home_force() if fight.at_home else forces[fight.actor])
 	var r:=fight.forecast(tactic)
 	fight.result=r
+	if politics.active and (u.has("loan") or u.has("duty")):
+		var foe: int=fight.region if fight.region>=0 else (Homes.TRIBE if fight.kin else forces.get(fight.enemy,{}).get("source",Homes.CITY))
+		Clauses.Service.combat(self,u,foe,r)
 	ambitions.battle(r)
 	apply_survivors(u,r.ours,fight.withdrawal)
 	r.effect="Дозор отступил." if r.won else ("Войско отступило." if r.ours.retreated else "Войско разбито.")

@@ -3,6 +3,7 @@ extends RefCounted
 const P=preload("res://valley/sovereignty.gd")
 const World=P.World
 const Arbitration=preload("res://valley/arbitration.gd")
+const Service=preload("res://valley/field_service.gd")
 const Groups:=["Союзы","Обмен","Проход и мир","Степь","Война и поход","Земли и дань","Родство и власть","Решения"]
 # Group, short label, explanation, seasons, base value, direction.
 const KINDS:={
@@ -44,7 +45,7 @@ const KINDS:={
 	"campaign":[4,"Совместный поход","Согласовать сбор войска у выбранного владения. Срок и отряд видны обеим сторонам.",2,19,"either"],
 	"protect":[4,"Защищать переправу","Выделить отряд на срок договора. Он двигается к переправе и не получает других приказов.",1,14,"either"],
 	"levy":[4,"Выделить ополчение","Передать отряд под временное командование партнёра. По окончании службы люди вернутся.",2,12,"either"],
-	"mercenary":[4,"Военная служба за плату","Оговорить противника и срок. Указать аванс золотом, награда по окончании службы — 8.",2,16,"either"],
+	"mercenary":[4,"Военная служба за плату","Аванс добавляет наниматель отдельной строкой золота. Награда в конце службы зависит от победы над указанным противником.",2,16,"either"],
 	"objective":[4,"Изменить цель похода","Перенаправить уже участвующее войско на новую цель.",0,4,"either"],
 	"proxy":[4,"Склонить к войне","Убедить другую сторону самой выступить против выбранной державы.",0,32,"either"],
 	"mediate":[4,"Посредничество","Предложить примирение третьей стороне. Мир требует её согласия.",0,8,"either"],
@@ -175,6 +176,7 @@ static func detachments(m: RefCounted,unit: int) -> Array:
 	return choices
 
 static func contingent(m: RefCounted,term: Dictionary) -> Array:
+	if term.has("serving"): return m.forces.get(term.serving,{}).get("rows",[])
 	var id: int=term.unit
 	if id==0: return []
 	var rows: Array=m.forces.get(id,{}).get("rows",[]) if id>0 else m.stationed(-id)
@@ -232,8 +234,7 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	elif kind=="expel":
 		for id: int in league(m,a).get("members",[]):
 			if id!=a: ids.append(id)
-	elif kind=="levy":
-		ids=[p.domains(b).front() if b in P.STATES and p.domains(b) else b]
+	elif kind=="levy": ids=Service.POINTS.duplicate()
 	elif kind=="protect": ids=[0]
 	elif kind in ["campaign","objective","convoy"]:
 		ids=[0,9,6]+World.CAPITALS+World.KIN
@@ -265,6 +266,10 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	var units:=army(m,a) if kind in SOLDIERS else []
 	var row:={"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
 	if kind in SOLDIERS: enlist(m,row)
+	if kind in Service.TERMS: Service.prepare(row)
+	if kind=="objective":
+		var assigned:=contracts(m,a,b,Service.TERMS)
+		row.contract=assigned.front().id if assigned else -1
 	if kind=="marriage": row.merge({"bride":0,"groom":0,"residence":b})
 	if kind=="border":
 		var kin:=Arbitration.parties(m,a,b)
@@ -309,6 +314,8 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if k=="marriage":
 		parts.append("%s и %s · двор %s"%[spouse(row,true),spouse(row,false),P.title(row.residence)])
 	if k=="pasture": parts.append("до %d голов"%row.amount)
+	if k=="objective": parts.append("договор №%d"%row.contract)
+	if k in Service.TERMS and row.has("objective"): parts.append("новая цель · "+Service.name_at(row.objective))
 	var site:=destination(m,row)
 	if site: parts.append(site)
 	if k in SOLDIERS and row.has("squad"):
@@ -572,6 +579,8 @@ static func legal_row(row: Variant) -> bool:
 	if row.kind in SOLDIERS:
 		if not row.get("squad",0) is int or row.get("squad",0)<0 or row.get("squad",0)>100000000: return false
 		if row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS): return false
+	if row.kind in Service.TERMS and not Service.valid(row): return false
+	if row.kind=="objective" and (not row.get("contract") is int or row.contract<1): return false
 	if row.kind not in SOLDIERS and row.unit!=0 and not (row.kind=="pasture" and row.site==2 and row.giver==6 and row.unit==-10): return false
 	if row.kind=="border":
 		if row.get("first") not in World.KIN or row.term<2: return false

@@ -431,11 +431,24 @@ func court_session() -> bool:
 func obligations() -> bool:
 	menu.begin(100,100)
 	game.guide.stop()
+	game.foreign_affairs(101)
+	var meeting: Control=game.diplomacy.gathering
+	if not tap("Talk",meeting) or not tap("Add0",meeting) or not tap("Group4",meeting): return false
+	if not await scroll_tap("Term_campaign",meeting) or not tap("ServiceDetails",meeting): return false
+	for control: String in ["Next_muster","Next_supplier","Next_spoils","Next_reward"]:
+		if not tap(control,meeting): return false
+	await shot("payroll")
+	if not tap("ServiceDetails",meeting) or not tap("AddTerm",meeting) or not tap("Review",meeting): return false
+	var terms: String=meeting.session.ticket.text
+	if not verify(terms.contains("75 %") and terms.contains("Жалованье · Могулистан") and terms.contains("платит 2"),"Agreed campaign terms"): return false
+	await shot("payroll-review")
+	if not tap("CancelReview",meeting): return false
+	key(KEY_F2)
 	N.C.apply(sim,T.make(sim,"defence",100,101),1)
 	N.C.change_war(sim,102,101,true)
 	N.incoming(sim)
 	game.foreign_affairs(101)
-	var meeting: Control=game.diplomacy.gathering
+	meeting=game.diplomacy.gathering
 	if not verify(find(meeting,"Defender100")!=null,"Who will respond"): return false
 	await shot("defenders")
 	if not tap("EmbassyTab2",meeting) or not await scroll_tap("Letter101",meeting): return false

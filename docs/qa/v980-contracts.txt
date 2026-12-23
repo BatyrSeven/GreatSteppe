@@ -1,0 +1,13 @@
+Godot 4.7.2 · --headless --path . -s res://tests/<name>.gd
+embassy.gd
+Contract · loot 2 company 1 employer 1
+Embassy: 338 checks, 0 failed
+clauses.gd
+Signed, saved and restored 68/68 · defence, coalition, military, invite, join_league, call, gold, dues, trade, cattle, grain, horses, gear, tariff, pass, mutual, pact, guarantee, peace, truce, all_peace, withdraw, reparations, prisoner, migration, pasture, famine, calves, respite, restitution, safe, oath, convoy, border, join_war, campaign, protect, levy, mercenary, objective, proxy, mediate, embargo, sever, land, vassal, autonomy, liberty, patron, support_exit, annex, unify, marriage, claim, renounce, abdicate, petition, powers, war, revoke, stop, end, leave, expel, dissolve, upgrade, vote_war, envoy
+Clauses: 915 checks, 0 failed
+sovereignty.gd
+Sovereignty: 445 checks, 0 failed
+Type payroll checked 36 issues 0
+Type payroll-review checked 25 issues 0
+Typography: 1251 labels, 0 issues
+Campaign views: 222 checks, ok

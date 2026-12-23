@@ -55,6 +55,9 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
 		if k=="border" and row.first not in T.Arbitration.parties(m,a,b): return "Сменились участники спора"
+		if k=="objective":
+			var assignments:=T.contracts(m,a,b,T.Service.TERMS)
+			if not assignments.any(func(r: Dictionary)->bool: return r.id==row.contract): return "Указанная служба завершена"
 		if k in T.SOLDIERS:
 			if row.unit not in T.army(m,a): return "Нужен доступный отряд"
 			if row.get("squad",0) not in T.detachments(m,row.unit): return "Состав войска изменился. Выберите отряд заново"
@@ -83,7 +86,13 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		return "Добавьте проход для семей на весь срок зимовки"
 	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
 	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
-	if "mercenary" in kinds and "gold" not in kinds: return "Укажите аванс золотом"
+	if "mercenary" in kinds:
+		var employer: int=-1
+		var payer: int=-1
+		for entry: Dictionary in d.rows:
+			if entry.kind=="mercenary": employer=entry.taker
+			if entry.kind=="gold": payer=entry.giver
+		if payer!=employer: return "Аванс золотом выплачивает наниматель"
 	if "reparations" in kinds and not kinds.any(func(k: String)->bool: return k in T.PEACE): return "Уточните условия мира"
 	if "land" in kinds and ("unify" in kinds or "annex" in kinds): return "Сначала согласуйте передачу земель"
 	if lands:
@@ -116,6 +125,8 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 		if r.kind=="border": part+="/"+str([r.first,T.Arbitration.judge(m,T.Arbitration.parties(m,r.giver,r.taker))])
 		if r.kind=="marriage": part+="/"+str([r.bride,r.groom,r.residence,T.heir(m,r)])
 		if r.kind in ["land","annex","unify","oath"]: part+="/"+T.succession_summary(m,r)
+		if r.kind=="objective": part+="/"+str(r.contract)
+		if r.kind in T.Service.TERMS: part+="/"+str([r.muster,r.supplier,r.spoils,r.reward])
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
 			if r.unit>0 and m.forces.has(r.unit):
@@ -135,6 +146,8 @@ static func value(row: Dictionary) -> int:
 	if k=="tariff": return row.amount*row.term
 	var v: int=T.KINDS[k][4]
 	if k in T.GOODS: return v*row.amount if k!="prisoner" else ceili(row.amount*.2)
+	if k in T.Service.TERMS:
+		return v+5*(row.term-1)+(row.term if row.supplier==row.giver else -row.term)+roundi((row.spoils-50)*.1)-row.reward*(row.term if k=="convoy" else 1)
 	if k in T.SOLDIERS: return v+5*(row.term-1)
 	return v
 
@@ -255,6 +268,14 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k=="call":
 			lines.append("В войну против %s вступает %s. Это ответ на нападение."%[P.title(row.site),P.title(row.giver)])
 			lines.append("Обязательная защита. Отказ или пропуск срока · доверие −%d."%T.REFUSAL if T.support(m,row.taker,row.giver,row.site)==2 else "Помощь коалиции добровольная. Отказ без штрафа.")
+		if k in T.Service.TERMS:
+			var cost: int=m.Economy.formation("",0,[],T.contingent(m,row)).gold
+			lines.append("Сбор · %s. Жалованье · %s, сейчас %d за сезон."%[T.Service.name_at(row.muster),P.title(row.supplier),cost])
+			lines.append("Добыча · %s %d %%, %s %d %%."%[P.title(row.taker),row.spoils,P.title(row.giver),100-row.spoils])
+			if row.reward:
+				var condition: String={"mercenary":"за победу над противником","campaign":"за достижение цели","convoy":"за каждый сезон доставки"}[k]
+				lines.append("%s платит %d %s."%[P.title(row.taker),row.reward,condition])
+			lines.append("Возврат под командование · %s, %s."%[P.title(row.giver),m.calendar(T.ends(m,row))])
 		if k in ["annex","land","unify","oath"]:
 			lines.append(T.succession_summary(m,row))
 		if k=="war":
@@ -314,7 +335,7 @@ static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
 			if not p.changes.has(mark):
 				p.changes[mark]=m.season
 				C.refuse_aid(m,d)
-		return {"status":"refused","text":name+" · предложение отклонено. "+objection(m,d,quote)}
+		return {"status":"refused","text":name+" · предложение отклонено. "+objection(m,d,quote,true)}
 	if d.threat: p.change(m,d.b,d.a,-10,"Ультиматум")
 	var reference:=p.serial+1
 	C.sign(m,d)
@@ -333,11 +354,12 @@ static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
 	m.message=caption+" · "+name+"."
 	return {"status":status,"text":ticket.text,"deal":reference}
 
-static func objection(m: RefCounted,d: Dictionary,q: Dictionary) -> String:
+static func objection(m: RefCounted,d: Dictionary,q: Dictionary,refused:=false) -> String:
 	if q.error: return q.error
 	if q.firm: return "Согласие получено. Осталась ваша подпись."
 	if q.single: return "Решение вступит в силу после подтверждения."
 	if q.chance==100: return "Условия устраивают собеседника."
+	if not refused and q.chance>=80: return "Собеседник склоняется к согласию. Решение ещё не принято."
 	if m.politics.attitude(d.b,d.a)<0: return "Мешают прежние обиды. Нужны уступки."
 	for row: Dictionary in d.rows:
 		if row.kind=="pasture" and row.giver==d.b:
@@ -346,6 +368,8 @@ static func objection(m: RefCounted,d: Dictionary,q: Dictionary) -> String:
 				return "Охрану учли. Продлите службу или предложите больше золота."
 			return "Предложите охрану переправы или прибавьте золота."
 		if row.kind in T.BONDS: return "Правителя беспокоит цена будущей войны."
+		if row.kind in T.Service.TERMS:
+			return "Наниматель сомневается в цене службы." if row.giver==d.a else "Предложите жалованье или прибавьте награду."
 	return "Запрошено больше, чем готовы уступить. Измените обмен."
 
 static func offer(m: RefCounted,other: int,rows: Array) -> bool:

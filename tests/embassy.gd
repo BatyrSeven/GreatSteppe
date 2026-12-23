@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,service,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -246,6 +246,64 @@ func aid() -> bool:
 	var returning:=m.realm.garrison.filter(func(row: Dictionary)->bool: return row.id==unit_id)
 	expect(not m.forces.has(u.id) and m.total()==guards and returning.size()==1 and returning[0].size_now==150,"only survivors return")
 	expect(State.valid(State.capture(m)),"restored garrison")
+	return true
+
+func service() -> bool:
+	var d:=N.draft(m,101,"campaign")
+	d.rows[0].supplier=101
+	d.rows[0].reward=4
+	d.rows[0].muster=0
+	d.rows[0].site=6
+	var offer:=N.review(m,d)
+	if not offer.error:
+		offer.draft.rows[0].reward=8
+		expect(N.send(m,offer).status=="stale","a new award requires review")
+	play(d)
+	var task: Dictionary=T.contracts(m,100,101,["campaign"]).front()
+	var id: int=task.serving
+	var soldiers:=m.total()
+	expect(id!=1 and task.target==Vector2(-5,0) and T.contingent(m,task).size()==1,"only a detachment, first leg to bridge")
+	m.forces[id].p=task.target
+	T.Service.advance(m,task)
+	expect(task.assembled and task.target==m.realm.place(6),"second leg starts at agreed rendezvous")
+	var redirect:=N.draft(m,101,"objective")
+	redirect.rows[0].site=12
+	play(redirect)
+	expect(m.total()==soldiers and task.serving==id and not m.forces[1].plan and m.forces[id].plan.p==m.realm.place(12),"retarget a detached company in place")
+	var fee: int=m.Economy.formation("",0,[],m.forces[id].rows).gold
+	expect(C.scheduled(m,task,1,{})==-fee,"employer covers the actual wage")
+	m.forces[id].p=m.realm.place(12)
+	expect(C.scheduled(m,task,task.until,{})==-fee-4,"prize only after arrival")
+	expect(State.restore(m,State.capture(m)),"save after retargeting")
+	reset()
+	d=N.draft(m,101,"mercenary")
+	d.rows[0].site=102
+	d.rows[0].term=1
+	d.rows[0].reward=12
+	d.rows[0].spoils=50
+	d.rows.append(T.make(m,"gold",100,101))
+	expect(N.check(m,d)!="","the employer must fund the advance")
+	d.rows[1]=T.make(m,"gold",101,100)
+	var start:=m.realm.gold
+	play(d)
+	task=T.contracts(m,100,101,["mercenary"]).front()
+	id=task.serving
+	expect(m.realm.gold==start+8 and C.scheduled(m,task,1,{})==0,"advance, no unearned fee")
+	var employer:=m.politics.gold(m,101)
+	var challenger: Dictionary=m.forces[m.spawn(m.forces[id].p,0,80,true)]
+	challenger.source=15
+	m.defend(id,challenger)
+	var forecast:=m.encounter.forecast(0)
+	var cut:=floori(forecast.gold*.5)
+	if not forecast.won or not m.resolve(0): return false
+	print("Contract · loot ",forecast.gold," company ",m.realm.gold-start-8," employer ",m.politics.gold(m,101)-employer)
+	expect(cut>0 and m.politics.gold(m,101)==employer+cut and m.realm.gold==start+8+forecast.gold-cut,"agreed shares of actual loot")
+	expect(task.get("victory",false) and C.scheduled(m,task,1,{})==-12,"victory against named opponent")
+	m.close_report()
+	expect(State.restore(m,State.capture(m)),"save after service victory")
+	m.end_season()
+	expect(m.previous_budget.get("contracts",0)==12 and not m.forces[id].has("duty"),"reward paid once before release")
+	expect(State.valid(State.capture(m)),"release ledger valid")
 	return true
 
 func commerce() -> bool:

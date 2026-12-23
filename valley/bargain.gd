@@ -37,6 +37,7 @@ var stage:=DESK
 var column:=0
 var group:=-1
 var item:=-1
+var service_details:=false
 var edited: Dictionary={}
 var note:=""
 var quiet:=false
@@ -455,6 +456,7 @@ func catalogue() -> void:
 	if column==SOLO: text(center,"Эти решения требуют отдельного подтверждения.",3,500,203,127,17,game.GOLD)
 
 func add(kind: String) -> void:
+	service_details=false
 	var giver: int=d.b if column==WANT else d.a
 	edited=T.make(m,kind,giver,d.a if column==WANT else d.b)
 	if kind in N.CASH: edited.amount=mini(edited.amount,p.gold(m,giver))
@@ -464,6 +466,7 @@ func add(kind: String) -> void:
 	goto(EDIT)
 
 func edit(index: int) -> void:
+	service_details=false
 	item=index
 	edited=d.rows[index].duplicate(true)
 	column=slot(edited)
@@ -471,13 +474,33 @@ func edit(index: int) -> void:
 
 func editor() -> void:
 	var k: String=edited.kind
-	game.label(center,T.label(k),0,1,771,47,25,game.MILK,game.bold)
+	var service:=k in T.Service.TERMS
+	game.label(center,T.label(k),0,1,495 if service else 771,47,25,game.MILK,game.bold)
+	if service:
+		game.button(center,"Отряд и цель" if service_details else "Снабжение и добыча",511,0,275,46,toggle_service,"","active").name="ServiceDetails"
 	var who:=P.title(edited.giver)+" → "+P.title(edited.taker) if not T.shared(k) else "Обе стороны"
 	game.label(center,who,0,54,790,33,18,game.GOLD,game.strong)
 	text(center,T.KINDS[k][2],0,97,780,65,18,game.TEXT)
 	var y:=176
 	var ids:=T.next_id(m,edited.giver,edited.taker,k)
 	values.clear()
+	if service and service_details:
+		choice_line("muster","Место сбора",T.Service.name_at(edited.muster),y,[-1]+T.Service.POINTS)
+		var fee: int=M.Economy.formation("",0,[],T.contingent(m,edited)).gold
+		choice_line("supplier","Жалованье",P.title(edited.supplier)+"  ·  %d за сезон"%fee,y+63,[edited.giver,edited.taker])
+		choice_line("spoils","Доля нанимателя",P.title(edited.taker)+"  ·  %d %%"%edited.spoils,y+126,T.Service.SHARES)
+		var reason: String={"campaign":"За прибытие","mercenary":"За победу","convoy":"За сезон пути"}[k]
+		choice_line("reward",reason,"Без награды" if not edited.reward else str(edited.reward)+" золота",y+189,T.Service.AWARDS)
+		editor_footer()
+		return
+	if k=="objective":
+		var options: Array=[]
+		var title: String="Поход завершён"
+		for old: Dictionary in T.contracts(m,edited.giver,edited.taker,T.Service.TERMS):
+			options.append(old.id)
+			if old.id==edited.contract: title=T.label(old.kind)+" · №%d"%old.id
+		choice_line("contract","Обязательство",title,y,options)
+		y+=63
 	if k=="marriage":
 		choice_line("bride","Невеста",T.spouse(edited,true)+" · "+P.title(edited.giver),y,[0,1,2])
 		y+=63
@@ -541,6 +564,13 @@ func editor() -> void:
 		game.button(center,"",623,y,54,49,adjust.bind(step),"plus","flat").name="PlusOne"
 		game.button(center,"+"+str(step*10),685,y,98,49,adjust.bind(step*10),"","flat").name="PlusTen"
 		y+=63
+	editor_footer()
+
+func toggle_service() -> void:
+	service_details=not service_details
+	goto(EDIT)
+
+func editor_footer() -> void:
 	var preview:=tentative()
 	var q:=N.rate(m,preview)
 	game.ornament(center,4,453,786)
