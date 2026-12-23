@@ -1,0 +1,222 @@
+{
+  "run": "Mix commands 60 fps limit | 6F6BE3F9AD49928929047C2A08FB91E2A44116CFE6DC95EAC3A4EAF3D0B5C6C9",
+  "clips": {
+    "paper": {
+      "frames": 157696,
+      "seconds": 3.2853,
+      "lufs": -32.74,
+      "peak_dbfs": -15.573,
+      "oversampled_db": -15.572,
+      "rms_dbfs": [
+        -35.853,
+        -35.895
+      ]
+    },
+    "camp": {
+      "frames": 221184,
+      "seconds": 4.608,
+      "lufs": -36.14,
+      "peak_dbfs": -14.716,
+      "oversampled_db": -14.697,
+      "rms_dbfs": [
+        -39.034,
+        -38.792
+      ]
+    },
+    "recruit": {
+      "frames": 216064,
+      "seconds": 4.5013,
+      "lufs": -34.76,
+      "peak_dbfs": -16.293,
+      "oversampled_db": -16.258,
+      "rms_dbfs": [
+        -37.266,
+        -37.126
+      ]
+    },
+    "deal": {
+      "frames": 196608,
+      "seconds": 4.096,
+      "lufs": -34.56,
+      "peak_dbfs": -18.686,
+      "oversampled_db": -18.683,
+      "rms_dbfs": [
+        -40.912,
+        -40.908
+      ]
+    },
+    "escort": {
+      "frames": 106496,
+      "seconds": 2.2187,
+      "lufs": -30.85,
+      "peak_dbfs": -16.717,
+      "oversampled_db": -16.71,
+      "rms_dbfs": [
+        -32.981,
+        -33.959
+      ]
+    },
+    "turn": {
+      "frames": 272384,
+      "seconds": 5.6747,
+      "lufs": -30.64,
+      "peak_dbfs": -15.827,
+      "oversampled_db": -15.778,
+      "rms_dbfs": [
+        -33.256,
+        -33.55
+      ]
+    },
+    "rally": {
+      "frames": 159232,
+      "seconds": 3.3173,
+      "lufs": -30.37,
+      "peak_dbfs": -16.786,
+      "oversampled_db": -16.772,
+      "rms_dbfs": [
+        -32.732,
+        -33.04
+      ]
+    },
+    "steel": {
+      "frames": 267264,
+      "seconds": 5.568,
+      "lufs": -26.84,
+      "peak_dbfs": -11.776,
+      "oversampled_db": -11.768,
+      "rms_dbfs": [
+        -30.275,
+        -30.391
+      ],
+      "clash": {
+        "event_seconds": 1.5417,
+        "event_master_frame": 74752,
+        "waveform": {
+          "cosine": 0.99,
+          "shift_ms": 3.417,
+          "shift_frames": 164,
+          "take": 1,
+          "pitch": 0.9755
+        },
+        "transient_frame": 74968,
+        "mix_delay_ms": 4.5,
+        "peak_100ms_dbfs": -11.776,
+        "previous_47ms_rms_dbfs": -24.024
+      }
+    },
+    "won": {
+      "frames": 124928,
+      "seconds": 2.6027,
+      "lufs": -31.36,
+      "peak_dbfs": -14.215,
+      "oversampled_db": -14.213,
+      "rms_dbfs": [
+        -32.866,
+        -32.937
+      ]
+    },
+    "snow_rally": {
+      "frames": 157696,
+      "seconds": 3.2853,
+      "lufs": -30.16,
+      "peak_dbfs": -15.198,
+      "oversampled_db": -15.198,
+      "rms_dbfs": [
+        -32.443,
+        -32.504
+      ]
+    },
+    "snow_duel": {
+      "frames": 266752,
+      "seconds": 5.5573,
+      "lufs": -25.25,
+      "peak_dbfs": -10.858,
+      "oversampled_db": -10.847,
+      "rms_dbfs": [
+        -29.717,
+        -29.626
+      ],
+      "clash": {
+        "event_seconds": 1.5333,
+        "event_master_frame": 73216,
+        "waveform": {
+          "cosine": 0.9608,
+          "shift_ms": 3.417,
+          "shift_frames": 164,
+          "take": 0,
+          "pitch": 0.972
+        },
+        "transient_frame": 73477,
+        "mix_delay_ms": 5.44,
+        "peak_100ms_dbfs": -12.028,
+        "previous_47ms_rms_dbfs": -22.177
+      }
+    },
+    "lost": {
+      "frames": 125952,
+      "seconds": 2.624,
+      "lufs": -32.39,
+      "peak_dbfs": -17.274,
+      "oversampled_db": -17.266,
+      "rms_dbfs": [
+        -33.895,
+        -33.758
+      ]
+    },
+    "last_rally": {
+      "frames": 158720,
+      "seconds": 3.3067,
+      "lufs": -29.9,
+      "peak_dbfs": -16.031,
+      "oversampled_db": -16.022,
+      "rms_dbfs": [
+        -32.095,
+        -32.545
+      ]
+    },
+    "skip": {
+      "frames": 164864,
+      "seconds": 3.4347,
+      "lufs": -31.59,
+      "peak_dbfs": -11.465,
+      "oversampled_db": -11.369,
+      "rms_dbfs": [
+        -33.98,
+        -34.269
+      ]
+    },
+    "skipped_result": {
+      "frames": 125440,
+      "seconds": 2.6133,
+      "lufs": -32.82,
+      "peak_dbfs": -15.143,
+      "oversampled_db": -15.135,
+      "rms_dbfs": [
+        -34.152,
+        -34.247
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "paper",
+      "camp",
+      "recruit",
+      "deal",
+      "escort",
+      "turn",
+      "rally",
+      "steel",
+      "won",
+      "snow_rally",
+      "snow_duel",
+      "lost",
+      "last_rally",
+      "skip",
+      "skipped_result"
+    ],
+    "sha256": "ed8193b30dadc6dca679162a851d53f1c3a649a0bad3ff251ed93b935aa7bd1a"
+  }
+}

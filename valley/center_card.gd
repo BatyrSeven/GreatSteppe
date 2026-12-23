@@ -25,14 +25,14 @@ func tab(index: int) -> void:
 func buy(site: int,action: int) -> void:
 	var ok:=sim.purchase(site,action)
 	if ok:
-		game.sounds.play("coin")
+		game.sounds.play("muster" if action in [Homes.HORSE,Homes.FOOT] else "build")
 		if action in [Homes.HORSE,Homes.FOOT]: show_new=site
 	game.orders.updated(sim.message,not ok)
 
 func local_purchase(site: int,action: String) -> void:
 	var ok:=sim.realm.lands.act(sim,site,action)
 	if ok:
-		game.sounds.play("coin")
+		game.sounds.play("muster" if action=="hire" else "build" if action=="build" else "coin")
 		if action=="hire": show_new=site
 	game.orders.updated(sim.message,not ok)
 
@@ -45,7 +45,7 @@ func relocate() -> void:
 		game.map_text.selected=Homes.CAMP if moving else -1
 		page=TROOPS
 		game.columns.refresh()
-		game.sounds.play("horse" if not moving else "accord")
+		game.sounds.play("pack" if not moving else "pitch")
 		if not moving:
 			game.view.home()
 			game.view.goal=Vector2(sim.realm.camp.x+12,sim.realm.camp.y-9)

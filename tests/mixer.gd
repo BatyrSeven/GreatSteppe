@@ -8,6 +8,7 @@ var out: String
 var checks:=0
 var errors:=0
 var events: Dictionary={}
+var contact_level:=0.
 var called:=0
 var wet_steps:=0
 var rate:=0
@@ -279,6 +280,142 @@ func inhabited() -> void:
 	expect(events.has("bridle") and called>=3,"Tack with hooves")
 	scene.silence()
 
+func order_sound(key: String) -> void:
+	events[key]=events.get(key,0)+1
+	if key in ["rush","swing","clash","drop"]:
+		var t: float=game.battle_window.duels.elapsed
+		print("AUDIO Joust ",key," ",snappedf(t,.0001)," Master frame ",tap.get_frames_available())
+		if key=="clash":
+			expect(t>=1.53 and t<1.66,"Impact crosses contact")
+			contact_level=scene.weather.gains[scene.weather.RIVER]
+			print("AUDIO River under duel ",contact_level)
+			expect(contact_level<.245,"Pull the river back during a duel")
+		if key=="drop": expect(t>=2.699 and t<2.83,"Lance hits the ground")
+
+func confirm_orders() -> void:
+	var hub: RefCounted=game.orders.center_card
+	var menu: Node=game.session
+	var sim: RefCounted=game.march
+	menu.saves.folder=out+"/archives"
+	var caravan: Node3D=game.places.caravan
+	caravan.playing=false
+	aim(Vector2(-24.,4.),18.)
+	await create_timer(.61).timeout
+	start()
+	var control: Button=game.orders.end_turn
+	for i in 6:
+		control.button_down.emit()
+		await create_timer(.137+.022*i).timeout
+	game.orders.book()
+	await create_timer(.74).timeout
+	game.orders.book()
+	menu.quick_save()
+	await create_timer(1.33).timeout
+	save("paper")
+	expect(events.get("tap",0)==6 and events.has("save") and events.has("page"),"Button, chronicle and save")
+	expect(FileAccess.file_exists(menu.saves.path(0)),"Quick save to private capture area")
+	start()
+	game.select(9)
+	hub.relocate()
+	await create_timer(2.28).timeout
+	expect(sim.realm.packed,"Pack camp")
+	hub.relocate()
+	await create_timer(2.35).timeout
+	expect(not sim.realm.packed,"Settle camp")
+	save("camp")
+	expect(events.has("pack") and events.has("pitch"),"Canvas and stakes")
+	start()
+	hub.buy(9,sim.Homes.TENT)
+	await create_timer(2.37).timeout
+	hub.buy(9,sim.Homes.FOOT)
+	await create_timer(2.19).timeout
+	save("recruit")
+	expect(events.has("build") and events.has("muster"),"Workshop and muster")
+	start()
+	game.diplomacy.open()
+	await create_timer(.53).timeout
+	game.diplomacy.negotiate("gift")
+	await create_timer(1.41).timeout
+	game.diplomacy.negotiate("trade")
+	await create_timer(2.23).timeout
+	save("deal")
+	expect(sim.accords.trade and events.has("coin") and events.has("accord"),"Gift and trade")
+	game.diplomacy.close()
+	aim(Vector2(1.,.0),24.)
+	await create_timer(.74).timeout
+	start()
+	game.orders.choose(1)
+	game.orders.hire()
+	await create_timer(2.2).timeout
+	save("escort")
+	expect(sim.freight.guard==1 and events.has("accord"),"Guard signed on")
+	start()
+	game.orders.next_season()
+	await create_timer(5.68).timeout
+	save("turn")
+	expect(sim.season==1 and events.has("season"),"Continue to summer")
+	expect(sim.previous_budget.freight.fee>0 and events.get("trade",0)==1,"Delivery pays and sounds once")
+
+func engagement(index: int) -> void:
+	var fight: Control=game.battle_window
+	var orders: Node=game.orders
+	var leave_early:=index==2
+	orders.confirm("reset")
+	orders.accept()
+	game.places.caravan.playing=false
+	game.winter=index==1
+	game.frost=float(game.winter)
+	game.march.season=3 if game.winter else 0
+	aim(Vector2(1.,-1.),27.)
+	await create_timer(.63).timeout
+	start()
+	orders.choose(1)
+	game.command_window.open()
+	game.command_window.appoint(0)
+	game.march.treaty(true)
+	game.march.duel_rng.seed=[3,1,8][index]
+	await create_timer(.82).timeout
+	orders.join(2)
+	await create_timer(2.48).timeout
+	save(["rally","snow_rally","last_rally"][index])
+	expect(events.has("horse") and events.has("danger") and fight.panel!=null,"Ride to encounter")
+	if not fight.panel: return
+	var duel: RefCounted=fight.duels
+	duel.open()
+	await create_timer(.45).timeout
+	start()
+	duel.confirm()
+	expect(duel.stage!=null,"Riders on stage")
+	if leave_early:
+		await create_timer(.53).timeout
+		fight.shortcut(KEY_SPACE)
+		expect(not game.sounds.players.rush.playing,"Skip stops gallop")
+		for voice: AudioStreamPlayer3D in scene.voices:
+			if voice.theatre: expect(not voice.playing,"Skip stops both horses")
+	await create_timer(2.89 if leave_early else 5.55).timeout
+	save(["steel","snow_duel","skip"][index])
+	expect(duel.mode==0 and events.has("rush"),"Duel returned to tactics")
+	if leave_early:
+		expect(not events.has("clash") and not events.has("swing") and not events.has("drop"),"No late jab on skip")
+	else:
+		expect(events.get("clash",0)==1 and events.get("swing",0)==1,"One thrust")
+		expect(events.get("rider_snow" if index==1 else "rider_road",0)>=10,"Hooves in time with dust")
+		expect(events.has("drop")==(index==0),"Drop only on injury")
+	start()
+	fight.engage()
+	await create_timer(2.69).timeout
+	save(["won","lost","skipped_result"][index])
+	expect(events.has("victory" if index==0 else "defeat"),"Outcome theme")
+	fight.finish()
+
+func commands() -> void:
+	game.sounds.sounded.connect(order_sound)
+	scene.weather.active=true
+	scene.life.enabled=false
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	await confirm_orders()
+	for n in 3: await engagement(n)
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -315,6 +452,7 @@ func run() -> void:
 			await march()
 		"ambience": await ambient()
 		"life": await inhabited()
+		"commands": await commands()
 		_: expect(false,"Unknown sequence")
 	expect(tap.get_discarded_frames()==0,"No discarded samples")
 	AudioServer.remove_bus_effect(0,index)

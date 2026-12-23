@@ -127,13 +127,15 @@ func puffs() -> MultiMesh:
 	add_child(body)
 	return batch
 
+static func contact_phase(k: int) -> float:
+	return (.311 if k%4<2 else 0.)+(.137 if k%2==1 else 0.)+.208
+
 func hooves(index: int,rider: Node3D,d: float) -> void:
 	var cycle: float=d/rider.STRIDE+rider.offset
 	for k in 12:
 		var front: bool=k%4<2
 		var left: bool=k%2==1
-		var footfall: float=(.311 if front else 0.)+(.137 if left else 0.)
-		var time:=fposmod(cycle-footfall-.208,1.)+floorf(k*.25)
+		var time:=fposmod(cycle-contact_phase(k),1.)+floorf(k*.25)
 		var age:=time/3.
 		var x: float=(.531 if front else -.661)-rider.STRIDE*(.086+time)
 		var z:=(-.181 if left else .181)+age*sin(11.*k+cycle)

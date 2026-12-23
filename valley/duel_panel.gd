@@ -53,7 +53,9 @@ func back() -> void:
 	var playing:=mode==RIDING
 	mode=CLOSED
 	stage=null
-	if playing: game.sounds.play("accord" if duel.result.won else "low")
+	if playing:
+		game.soundscape.leave_duel()
+		game.sounds.play("accord" if duel.result.won else "low")
 	window.draw_window()
 
 func decline() -> void:
@@ -68,8 +70,8 @@ func confirm() -> void:
 		return
 	mode=RIDING
 	elapsed=0.
-	game.sounds.play("horse")
 	window.draw_window()
+	game.sounds.play("rush")
 
 func pick_list(panel: Panel) -> void:
 	var side: Color=window.TEAL
@@ -141,8 +143,12 @@ func tick(dt: float) -> void:
 		back()
 		return
 	stage.pose(elapsed)
+	game.soundscape.gallop(stage,old,elapsed)
+	var sweep:=Stage.HIT-.259
+	var ground:=Stage.HIT+Stage.Rider.RELEASE+.783
+	if old<sweep and sweep<=elapsed and elapsed<Stage.HIT: game.sounds.play("swing")
 	if old<Stage.HIT and elapsed>=Stage.HIT: game.sounds.play("clash")
-	if old<.68 and elapsed>=.68: game.sounds.play("horse")
+	if duel.result.unfit and old<ground and elapsed>=ground: game.sounds.play("drop")
 	if elapsed>=Stage.HIT+.43:
 		headline.text=duel.result.winner+" победил"
 		headline.add_theme_color_override("font_color",game.GREEN if duel.result.won else game.RED)

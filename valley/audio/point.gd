@@ -4,6 +4,7 @@ extends AudioStreamPlayer3D
 var location:=Vector3.ZERO
 var level:=.0
 var impact:=false
+var theatre:=false
 var follow: Node3D
 
 func _ready() -> void:

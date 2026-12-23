@@ -22,6 +22,9 @@ var rng:=RandomNumberGenerator.new()
 func _ready() -> void:
 	var config:=ConfigFile.new()
 	if config.load("user://sound.cfg")==OK: enabled=config.get_value("audio","enabled",true)
+	build_players()
+
+func build_players() -> void:
 	rng.seed=9887
 	for key: String in EVENTS:
 		var player:=AudioStreamPlayer.new()

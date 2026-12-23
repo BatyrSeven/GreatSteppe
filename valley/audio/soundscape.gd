@@ -1,5 +1,6 @@
 extends Node
 ## Decorate visible locomotion. No input into the rules, saves or turn cursor.
+const DuelStage=preload("res://valley/duel_stage.gd")
 const Point=preload("res://valley/audio/point.gd")
 const Bank=preload("res://valley/audio/bank.gd")
 const Surface=preload("res://valley/surface.gd")
@@ -76,6 +77,7 @@ func nearby(key: StringName,p: Vector3,db: float,pitch: float,step:=false,follow
 	for v in voices:
 		if v.playing: continue
 		v.stream=bank.sample(key)
+		v.theatre=false
 		v.impact=step
 		v.bus=&"SFX" if step else &"Ambience"
 		v.pitch_scale=pitch
@@ -87,6 +89,44 @@ func nearby(key: StringName,p: Vector3,db: float,pitch: float,step:=false,follow
 		emitted.emit(key,v)
 		return true
 	return false
+
+func gallop(stage: DuelStage,old: float,time: float) -> void:
+	if not audible() or absf(time-DuelStage.HIT)<.102: return
+	# The two riders share the same stride and phase with their dust trails.
+	# Never replay contacts from earlier frames after a stall.
+	var first:=maxf(old,time-.09)-DuelStage.HIT
+	var last:=time-DuelStage.HIT
+	var key:=&"rider_snow" if game.frost>.58 else &"rider_road"
+	for i in 2:
+		var actor:=stage.riders[i]
+		var a:=DuelStage.travel(first,actor.victor)/actor.STRIDE+actor.offset
+		var b:=DuelStage.travel(last,actor.victor)/actor.STRIDE+actor.offset
+		for k in 4:
+			var beat:=DuelStage.Field.contact_phase(k)
+			if floori(a-beat)==floori(b-beat): continue
+			var x:=stage.lens.unproject_position(actor.global_position).x/stage.size.x*2.-1.
+			var distance:=smoothstep(.36,1.3,absf(x))
+			var level:=-3.5-rng.randf_range(.0,1.6)-distance*5.4-absf(last)*2.1
+			if k%2: level-=2.6
+			for voice in voices:
+				if voice.playing: continue
+				voice.stream=bank.sample(key)
+				voice.impact=true
+				voice.theatre=true
+				voice.follow=null
+				voice.bus=&"SFX"
+				voice.pitch_scale=rng.randf_range(.82,1.057)
+				voice.level=level
+				voice.target(Vector2(.71*clampf(x,-1.,1.),.0),1.)
+				voice.play()
+				emitted.emit(key,voice)
+				break
+			break
+
+func leave_duel() -> void:
+	game.sounds.end_duel()
+	for voice in voices:
+		if voice.theatre: voice.stop()
 
 func footfall(p: Vector3,_forward: Vector3,walker: StringName,kind: int) -> void:
 	if not audible() or game.view.size>87. or game.atlas>.97 or game.session.visible: return
@@ -113,4 +153,4 @@ func advance(dt: float) -> void:
 	aspect=get_viewport().get_visible_rect().size.aspect()
 	if life.enabled and weather.active: life.tick(dt,self)
 	for voice in voices:
-		if voice.playing: voice.track(game.view,aspect,1.-game.atlas)
+		if voice.playing and not voice.theatre: voice.track(game.view,aspect,1.-game.atlas)

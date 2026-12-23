@@ -116,6 +116,7 @@ func close() -> void:
 	if sim.court.pending: game.court_window.open()
 
 func page(destination: int) -> void:
+	game.sounds.play("page")
 	mode=destination
 	selected=-1
 	question=""
@@ -164,7 +165,7 @@ func save_to(slot: int) -> void:
 		else: game.orders.updated(saves.last_notice,true)
 		return
 	if visible: close()
-	game.sounds.play("accord")
+	game.sounds.play("save")
 	game.orders.updated(saves.last_notice)
 
 func choose_slot(slot: int) -> void:

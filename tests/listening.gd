@@ -176,6 +176,40 @@ func villagers(stage: Node) -> void:
 	stage.weather.active=false
 	expect(not life.after and not life.due,"Drain returns to quiet")
 
+func commands() -> void:
+	var sound: Node=demo.sounds
+	var total:=0
+	var hashes: Dictionary={}
+	expect(sound.players.size()==21,"A player for every command")
+	for key: String in sound.players:
+		var node: AudioStreamPlayer=sound.players[key]
+		var variations:=node.stream as AudioStreamRandomizer
+		expect(variations!=null and variations.playback_mode==AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS,"No repeats "+key)
+		expect(node.bus==(&"UI" if key in ["tap","page","save"] else &"SFX"),"Routes "+key)
+		expect(variations.streams_count>=3,"Three takes "+key)
+		if key in sound.TUNED: expect(variations.random_pitch==1.,"Fixed musical pitch "+key)
+		for i in variations.streams_count:
+			var sample:=variations.get_stream(i) as AudioStreamWAV
+			var data:=sample.data
+			expect(not sample.stereo and sample.mix_rate==48000 and data.decode_s16(0)==0 and data.decode_s16(data.size()-2)==0,"Signal format "+key)
+			var h:=HashingContext.new()
+			h.start(HashingContext.HASH_SHA256)
+			h.update(data)
+			hashes[h.finish().hex_encode()]=true
+			total+=data.size()
+	print("Signals PCM ",hashes.size()," takes ",total," bytes")
+	expect(hashes.size()==69 and total==preload("res://valley/audio/signals.wav").data.size(),"No gap or duplicate commands")
+	var commands_heard: Array=[]
+	var hear:=func(key: String) -> void: commands_heard.append(key)
+	sound.sounded.connect(hear)
+	for n in 6: sound.play("coin")
+	expect(commands_heard==["coin"],"Throttle double receives")
+	sound.enabled=false
+	sound.play("page")
+	sound.enabled=true
+	expect(not sound.players.page.playing,"Muted page turn")
+	sound.sounded.disconnect(hear)
+
 func cut(stage: Node) -> void:
 	var cam: Camera3D=demo.view
 	demo.places.caravan.playing=false
@@ -223,6 +257,7 @@ func test() -> void:
 	bank_checks(demo.soundscape)
 	valley_air(demo.soundscape)
 	villagers(demo.soundscape)
+	commands()
 	await cut(demo.soundscape)
 	print("Listening: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

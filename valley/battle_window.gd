@@ -48,7 +48,7 @@ func _process(dt: float) -> void:
 	if visible and not panel and game.columns.active<0: present()
 
 func present() -> void:
-	game.sounds.play("low")
+	game.sounds.play("danger")
 	draw_window()
 
 func clear_window() -> void:
@@ -255,7 +255,7 @@ func engage() -> void:
 	game.sync()
 	game.show_detail()
 	game.detail.hide()
-	game.sounds.play("accord" if fight.result.won else "low")
+	game.sounds.play("victory" if fight.result.won else "defeat")
 	draw_window()
 
 func retreat() -> void:

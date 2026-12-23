@@ -9,7 +9,7 @@ sys.dont_write_bytecode=True
 
 import numpy as np
 import pyloudnorm as pyln
-from scipy.signal import resample_poly
+from scipy.signal import resample_poly, correlate
 import soundfile as sf
 
 from sources import ROOT
@@ -36,6 +36,66 @@ def measured(data,rate):
             "rms_dbfs":[db(q) for q in np.sqrt(np.mean(data*data,axis=0))]}
 
 
+def match_attack(audio,rate):
+    # Search the actual exported source reel across the permitted pitch band.
+    # Compare waveform, not only peak time or energy. Stop before late echoes.
+    folder=ROOT/"valley"/"audio"
+    index=json.loads((folder/"signals.json").read_text(encoding="utf8"))
+    offset=0
+    for key,lengths in index["groups"].items():
+        if key=="clash":
+            break
+        offset+=sum(lengths)
+    n=round(rate*.041)
+    x=audio[:round(rate*.12)].mean(1)
+    energy=np.cumsum(np.r_[0.,x.astype(float)**2])
+    weight=np.sqrt(np.maximum(energy[n:]-energy[:-n],1.e-12))
+    best=(0.,)
+    with sf.SoundFile(folder/"signals.wav") as reel:
+        if reel.samplerate!=rate:
+            raise ValueError("Need capture at native mixing rate")
+        for i,frames in enumerate(index["groups"]["clash"]):
+            reel.seek(offset)
+            wave=reel.read(2*n)
+            offset+=frames
+            for speed in np.arange(.967,1.033,.0005):
+                cue=np.interp(np.arange(n)*speed,np.arange(n*2),wave)
+                score=correlate(x,cue,"valid")/np.linalg.norm(cue)/weight
+                at=int(np.argmax(score))
+                best=max(best,(float(score[at]),at,i,round(float(speed),4)))
+    if best[0]<.73 or best[1]>rate*.056:
+        raise ValueError(f"Impact not aligned with source audio {best}")
+    return {"cosine":round(best[0],4),"shift_ms":round(best[1]*1000./rate,3),"shift_frames":best[1],
+            "take":best[2],"pitch":best[3]}
+
+
+def impact_at(event,data,rate):
+    # On the recorded master, find the first sharp attack after the reported
+    # play() frame. Compare the 100 ms neighbourhood with its preceding bed.
+    # This does not include the output hardware, display or room response.
+    when,cursor=event
+    frame=int(cursor)
+    a=np.max(np.abs(data),axis=1)
+    pre=a[frame-round(rate*.047):frame]
+    part=a[frame:frame+round(rate*.1)]
+    if not len(pre) or not len(part):
+        raise ValueError("Contact outside recorded passage")
+    peak=float(part.max())
+    background=float(np.sqrt(np.mean(pre*pre)))
+    matched=match_attack(data[frame:],rate)
+    start=matched["shift_frames"]
+    candidates=start+np.flatnonzero(part[start:]>max(.034,peak*.31,background*2.37))
+    if not len(candidates):
+        raise ValueError("No distinct transient after contact")
+    delay=round(float(candidates[0])*1000./rate,2)
+    if delay>56.:
+        raise ValueError(f"Slow response from audio engine {delay} ms")
+    return {"event_seconds":float(when),"event_master_frame":frame,
+            "waveform":matched,
+            "transient_frame":frame+int(candidates[0]),"mix_delay_ms":delay,
+            "peak_100ms_dbfs":db(peak),"previous_47ms_rms_dbfs":db(background)}
+
+
 def run(directory,playlist=None):
     evidence=(directory/"mix.txt").read_text(encoding="utf-8-sig")
     labels=re.findall(r"^AUDIO (\w+) frames ",evidence,flags=re.MULTILINE)
@@ -45,6 +105,16 @@ def run(directory,playlist=None):
     excerpts=[]
     rates=set()
     peak=-180.
+    contacts={}
+    last=None
+    for line in evidence.splitlines():
+        sound=re.match(r"AUDIO Joust clash ([.0-9]+) Master frame (\d+)",line)
+        if sound:
+            last=sound.groups()
+        clip=re.match(r"AUDIO (\w+) frames ",line)
+        if clip and last:
+            contacts[clip[1]]=last
+            last=None
     for label in labels:
         path=directory/(label+".wav")
         digest=sha256(path.read_bytes()).hexdigest().upper()
@@ -53,6 +123,9 @@ def run(directory,playlist=None):
         data,sr=sf.read(path,always_2d=True,dtype="float32")
         rates.add(sr)
         result=measured(data,sr)
+        if label in contacts:
+            result["clash"]=impact_at(contacts[label],data,sr)
+            print("Clash",result["clash"])
         print(label,result["seconds"],"s",result["lufs"],"LUFS",result["oversampled_db"],"dB peak (4x)")
         if result["oversampled_db"] is not None:
             peak=max(peak,result["oversampled_db"])

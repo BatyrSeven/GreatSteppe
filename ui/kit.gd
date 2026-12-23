@@ -18,9 +18,11 @@ var bold := SystemFont.new()
 var sans := SystemFont.new()
 var strong := SystemFont.new()
 var skin := Theme.new()
-var sounds := preload("res://ui/sounds.gd").new()
+const Sounds=preload("res://ui/sounds.gd")
+var sounds: Sounds
 
-func init_style() -> void:
+func init_style(audio: Sounds=null) -> void:
+	sounds=audio if audio else Sounds.new()
 	add_child(sounds)
 	serif.font_names = ["Georgia","Cambria","Times New Roman"]
 	bold.font_names = serif.font_names

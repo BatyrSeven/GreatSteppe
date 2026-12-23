@@ -91,6 +91,7 @@ func book(tab:=0) -> void:
 		shade.hide()
 		return
 	if sim.encounter or sim.ending or warning: return
+	game.sounds.play("page")
 	chronicle.show(tab)
 
 func conclusion() -> void:
@@ -98,7 +99,7 @@ func conclusion() -> void:
 	if not sim.realm.defeated and not sim.ambitions.pending: return
 	game.hidden_ui=false
 	game.get_node("HUD").show()
-	game.sounds.play("low" if sim.realm.defeated else "accord")
+	game.sounds.play("defeat" if sim.realm.defeated else "victory")
 	chronicle.result(0 if sim.realm.defeated else sim.ambitions.pending)
 
 func refresh_text() -> void:
@@ -368,7 +369,7 @@ func hire() -> void:
 	game.follow=false
 	delivering=false
 	game.places.caravan.restart()
-	game.sounds.play("horse" if order.mounted else "foot")
+	game.sounds.play("accord")
 	play_motions([order])
 
 func recall() -> void:
@@ -637,7 +638,7 @@ func _process(dt: float) -> void:
 			if figures.delivery<0:
 				if game.places.caravan.arrive(dt,sim.previous_budget.freight.open):
 					delivering=false
-					if sim.previous_budget.freight.fee: game.sounds.play("coin")
+					if sim.previous_budget.freight.fee: game.sounds.play("trade")
 					if not game.detail.visible and sim.selected==sim.previous_budget.freight.guard:
 						updated(sim.message)
 			elif figures.active==figures.delivery and figures.distance>0:

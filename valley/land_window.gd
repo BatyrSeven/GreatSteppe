@@ -121,7 +121,9 @@ func run(action: String,confirmed:=false) -> void:
 	var ok:=land.act(sim,active,action)
 	last=sim.message
 	failed=not ok
-	if ok: game.sounds.play("coin" if action in ["hire","build","gift","relief"] else "accord")
+	if ok:
+		var cues:={"hire":"muster","build":"build","gift":"coin","relief":"coin"}
+		game.sounds.play(cues.get(action,"accord"))
 	game.sync()
 	game.show_detail()
 	if sim.realm.defeated:

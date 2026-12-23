@@ -34,7 +34,7 @@ func _ready() -> void:
 		push_error("Cannot load terrain fields")
 		get_tree().quit(1)
 		return
-	init_style()
+	init_style(preload("res://valley/audio/commands.gd").new())
 	RenderingServer.directional_shadow_atlas_set_size(4096,true)
 	field.build($Landscape)
 	scenery.build($Scenery,field,places.art)

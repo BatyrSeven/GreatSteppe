@@ -101,7 +101,7 @@ func request_war() -> void:
 func agree(declare: bool) -> void:
 	if selection!=CITY or sim.war or (declare and not confirming): return
 	sim.treaty(declare)
-	game.sounds.play("low" if declare else "accord")
+	game.sounds.play("danger" if declare else "accord")
 	choose(CITY)
 
 func rent() -> void:

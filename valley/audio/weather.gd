@@ -125,6 +125,7 @@ func advance(dt: float,game: Node,amount: float) -> void:
 	var frost: float=game.frost
 	var far_mix: float=(1.-game.atlas)*coast
 	var curtain: float=.52 if game.session.visible else .67 if game.march.encounter or game.orders.open_book else 1.
+	if game.battle_window.duels.stage: curtain=.211
 	amount*=curtain
 	var cold:=maxf(frost,.7*ridge)
 	var summer: float=game.scenery.summer
