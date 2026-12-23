@@ -35,7 +35,7 @@ pwsh -File tools/verify_valley.ps1 -View campaign -Resolution 1280x720 -TimeoutS
 pwsh -File tools/build_valley.ps1 -Profile
 ```
 
-[Воспроизведение проверок и перенос V9.7](docs/VALLEY.md#воспроизведение) · [Контрольная точка V9.7](docs/DAY_9.7.md)
+[Итоги V9.8 и снимки игры](docs/DAY_9.8.md) · [Воспроизведение проверок и перенос V9.7](docs/VALLEY.md#воспроизведение) · [Контрольная точка V9.7](docs/DAY_9.7.md)
 
 ## Второй прототип · 2D
 
