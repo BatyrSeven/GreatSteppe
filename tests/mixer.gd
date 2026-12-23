@@ -702,6 +702,7 @@ func run() -> void:
 		"life": await inhabited()
 		"commands": await commands()
 		"music": await soundtrack()
+		"album": await audition()
 		"settings": await sliders()
 		"repertoire": await repertoire()
 		"continuous": await repertoire(true)
@@ -711,3 +712,68 @@ func run() -> void:
 	await game.sounds.drain()
 	print("Mixer ",checks," checks, ",errors," failed, ",labels.size()," clips")
 	quit(0 if not errors else 1)
+
+
+func audition() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"),false)
+	var music: Node=scene.score
+	var menu: Control=game.session
+	music.entered.connect(playing)
+	game.sounds.sounded.connect(order_sound)
+	menu.saves.folder=out+"/album-test"
+	current_scene=game
+	menu.start()
+	start()
+	await create_timer(2.181).timeout
+	menu.page(menu.CREDITS)
+	await create_timer(1.5).timeout
+	expect(menu.album.buttons.size()==music.ALBUM.size() and music.current==&"shu","Opening song and credits")
+	choose_song(&"spice")
+	await create_timer(3.87).timeout
+	expect(music.current==&"spice" and music.played==2 and music.power>.48,"Switch to the trade theme")
+	var pos: float=music.player.get_playback_position()
+	choose_song(&"spice")
+	await create_timer(.66).timeout
+	expect(music.current==&"spice" and music.player.get_playback_position()>pos and music.played==2,"Selecting current track must not restart")
+	choose_song(&"watch")
+	await create_timer(.127).timeout
+	choose_song(&"winter_star")
+	await create_timer(.113).timeout
+	choose_song(&"willows")
+	await create_timer(4.193).timeout
+	expect(music.current==&"willows" and not events.has("watch") and not events.has("winter_star"),"Last click wins while fading")
+	save("gallery")
+	start()
+	menu.back()
+	await create_timer(1.18).timeout
+	expect(music.played==3 and music.current==&"willows","Title keeps the selected song")
+	menu.begin()
+	await create_timer(3.777).timeout
+	expect(not music.player.playing and not menu.visible and not music.request,"Return to automatic score")
+	await create_timer(3.67).timeout
+	expect(music.current==&"grassland","Spring campaign score")
+	menu.open()
+	menu.page(menu.CREDITS)
+	choose_song(&"watch")
+	await create_timer(3.883).timeout
+	expect(music.power>.27 and music.current==&"watch","Listen during pause")
+	menu.back()
+	await create_timer(1.211).timeout
+	expect(music.power<.181 and music.current==&"watch","Duck again in pause")
+	save("campaign")
+	start()
+	menu.ask("home")
+	menu.confirm()
+	await create_timer(7.81).timeout
+	expect(music.current==&"shu" and music.played==6 and menu.front and music.intro,"Title music after leaving campaign")
+	save("reprise")
+
+func choose_song(track: StringName) -> void:
+	var b: Button=game.session.album.buttons[track]
+	for down in [true,false]:
+		var click:=InputEventMouseButton.new()
+		click.position=b.get_global_rect().get_center()
+		click.button_index=MOUSE_BUTTON_LEFT
+		click.pressed=down
+		root.push_input(click,true)

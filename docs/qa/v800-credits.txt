@@ -1,0 +1,16 @@
+Mix album 60 fps limit | source
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Track shu frame 8704
+AUDIO Track spice frame 216064
+AUDIO Track willows frame 434176
+AUDIO gallery frames 609792 peak 0.18096 RMS (0.02803, 0.029051) contacts 120 played { &"shu": 1, "page": 1, "tap": 5, &"spice": 1, &"willows": 1 }
+AUDIO Track grassland frame 370176
+AUDIO Track watch frame 441344
+AUDIO campaign frames 653312 peak 0.1594 RMS (0.01359, 0.019641) contacts 62 played { "accord": 1, &"grassland": 1, "page": 2, "tap": 1, &"watch": 1 }
+AUDIO Track shu frame 104448
+AUDIO reprise frames 368128 peak 0.1077 RMS (0.022736, 0.020969) contacts 425 played { &"shu": 1 }
+Mixer 21 checks, 0 failed, 3 clips
+6C85BA46291211F5A711E4F535E7DF50DDE8776272D10E21F62EC935783682EE campaign.wav
+CAE64C6A88DBA11EF159E110A3DE97B15D40E76C49BF01049FD392DAEE6DACAF gallery.wav
+666AC3A42F1F73EFA8B65B605157959C4FB81EAF5336FA3A5DEE8F088F359B59 reprise.wav
