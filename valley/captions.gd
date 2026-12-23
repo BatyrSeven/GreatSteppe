@@ -113,20 +113,29 @@ func nameplate(id: int) -> void:
 	if alpha[id]<.01: return
 	var caption: String=Sites[id][0]
 	var anchor: Vector2=game.view.unproject_position(world(id)).round()
+	if not Rect2(Vector2.ZERO,size).has_point(anchor): return
 	var active:=selected==id
 	var fs:=18 if active else 16
 	var font: Font=game.strong
 	var width:=ceilf(font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x)+50
 	var dy: float=-49 if id==0 else -31
 	if game.view.size<48 and id==0: dy=-79
-	var rect:=Rect2(anchor+Vector2(-width*.5,dy-27).round(),Vector2(width,31))
-	if not clear_at(rect):
-		rect.position.y=maxf(anchor.y+24,110)
-		if not clear_at(rect): return
-	if anchor.y<0 or anchor.x<0 or anchor.x>size.x or anchor.y>size.y: return
+	# Prefer a centred title. Near the goal and inbox the pass can have
+	# neither centred slot available. Slide the title along its leader.
+	var rect:=Rect2(0,0,width,31)
+	var placed:=false
+	for fraction: float in [.5,.9,.1]:
+		rect.position.x=roundf(anchor.x-width*fraction)
+		for y: float in [anchor.y+dy-27,maxf(anchor.y+24,110)]:
+			rect.position.y=y
+			if clear_at(rect):
+				placed=true
+				break
+		if placed: break
+	if not placed: return
 	targets[id]=rect
 	var col:=Color("ffdb8f",alpha[id])
-	var stem:=rect.get_center().x
+	var stem:=anchor.x
 	var endpoint:=Vector2(stem,rect.end.y if rect.end.y<anchor.y else rect.position.y)
 	draw_line(anchor,endpoint,Color("35261d",alpha[id]),3,true)
 	draw_line(anchor,endpoint,col,1.3,true)

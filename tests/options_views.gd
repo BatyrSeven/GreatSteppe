@@ -538,7 +538,7 @@ func book() -> void:
 func inspect_marks(dense: bool) -> void:
 	var text: Control=game.map_text
 	var occupied: Array[Rect2]=[]
-	for block: Control in [game.detail,game.guide.box,game.orders.notice,game.orders.goal,game.orders.visitor,game.orders.alert,game.orders.food_aid]:
+	for block: Control in [game.detail,game.guide.box,game.orders.notice,game.orders.goal,game.orders.visitor,game.orders.alert,game.orders.food_aid,game.banner.news]:
 		if block.visible: occupied.append(block.get_rect())
 	var posts: Array[Rect2]=[]
 	for group: Dictionary in [text.badges,text.targets,game.orders.badges]:
@@ -603,11 +603,27 @@ func signs() -> void:
 	start_khan()
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
+	# First-season mail varies with the campaign seed. At 16:9 this button
+	# covers the usual position of the pass underneath the goal.
+	var mail: Array=game.march.politics.inbox
+	if mail.is_empty():
+		var talks: GDScript=load("res://valley/negotiations.gd")
+		if not verify(talks.offer(game.march,101,[talks.T.make(game.march,"trade",101,100)]),"First-season invitation"): return
+	game.banner.refresh()
 	await shot("river")
+	if not verify(game.banner.news.visible and game.orders.goal.visible,"Both campaign buttons visible"): return
 	var density:=3.75 if size.y==2160 else 1.25 if size.y==720 else 2.
 	if not verify(is_equal_approx(root.get_oversampling(),density),"Font raster scale "+str(root.get_oversampling())): return
 	if not verify(text.targets.has_all([0,1,2,6,7,8,9,10,11]),"Missing river labels "+str(text.targets.keys())): return
 	inspect_marks(false)
+	var offers:=mail.duplicate()
+	mail.clear()
+	game.banner.refresh()
+	await RenderingServer.frame_post_draw
+	if not verify(not game.banner.news.visible and text.targets.has(1),"Pass without mail"): return
+	inspect_marks(false)
+	mail.assign(offers)
+	game.banner.refresh()
 	var center: Vector3=text.world(6)
 	view.goal=Vector2(center.x,center.z)
 	view.preset(0,true)
