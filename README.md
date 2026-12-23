@@ -2,15 +2,17 @@
 
 Одиночная пошаговая стратегия о Казахском ханстве. Первая кампания начинается в долине Шу. Один ход занимает сезон.
 
-## V9.3 · Бета
+## V9.4 · Бета
 
-Запустите `builds/GreatSteppe-Valley-9.3.exe` или нажмите F5 в редакторе. Для Windows x64 сборка с проверками создаётся через `pwsh -File tools/build_valley.ps1 -Native`. Каталог builds исключён из Git.
+Запустите `builds/GreatSteppe-Valley-9.4.exe` или нажмите F5 в редакторе. Для Windows x64 сборка с проверками создаётся через `pwsh -File tools/build_valley.ps1 -Native`. Каталог builds исключён из Git.
 
 ![Великая степь](screenshots/v800-menu-opening.png)
 
 Во время [первого перехода](screenshots/v800-teaching-guide-price.png) советник поможет выбрать путь и оставить силы на разбивку лагеря. Нажмите F1, чтобы открыть книгу похода, или J, чтобы выбрать цель. Загляните в [настройки и управление](docs/INTERFACE.md). Клавиши, поведение камеры, громкость и параметры изображения сохраняются отдельно от кампании.
 
 [План релиза](docs/RELEASE_PLAN.md) · [Правила кампании](docs/VALLEY.md) · [Карта](screenshots/v800-map-domains.png) · [Полководцы](screenshots/v800-people-generals.png) · [Подготовка переводов](docs/localization/README.md)
+
+Перед зимой сравните в F2, хватит ли [корма на два стада](screenshots/v940-forage-kin-lease.png). Если Аккала запросит плату за Бозтау, загляните в [прогноз казны](screenshots/v940-arrival-arrival-book.png). До прибытия можно [остановить обоз](screenshots/v940-winter-halt.png) и выбрать другой луг.
 
 ![Поединок батыров](screenshots/v930-approach.png)
 
