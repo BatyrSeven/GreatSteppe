@@ -1,6 +1,7 @@
 extends RefCounted
 ## Browsing a visitor, earlier decisions and the journal never consumes a turn.
 const March=preload("res://valley/march.gd")
+const Art=preload("res://valley/paintings.gd")
 const Stories=March.Petitions
 const Markets=March.Frontier.Markets
 const W:=1040
@@ -44,7 +45,7 @@ func show(tab: int) -> void:
 
 func render() -> void:
 	for child in panel.get_children():
-		child.hide()
+		panel.remove_child(child)
 		child.queue_free()
 	if page==3:
 		legacy.finish(accolade)
@@ -106,11 +107,8 @@ func paragraph(parent: Control,words: String,x: int,y: int,w: int,h: int,fs:=19)
 func visitors() -> void:
 	var p:=sim.petitions
 	var v: Dictionary=p.current if selected<0 else p.history[selected]
-	var scene:=0
-	if v:
-		if v.site==6 or v.site in March.World.CAPITALS: scene=1
-		elif v.id in ["road","winter","winterled","brokenroad","warehouse","escort","prisoners","exchange"]: scene=2
-	game.art(panel,game.SCENES[scene],24,103,300,132)
+	var scene: int=Art.PICTURES[v.id] if v else Art.COUNCIL
+	game.art(panel,Art.STORIES[scene],24,103,300,132).name="Illustration"
 	game.stripe(panel,24,234,300,2,game.GOLD)
 	var due: String="Новых просьб нет"
 	if p.current:

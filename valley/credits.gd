@@ -26,7 +26,7 @@ func open(menu: Control) -> void:
 	var text: Label=game.label(p,"Весной 1465 года к берегам Шу приходят новые семьи. За перевалом ждут купцы, на равнине ищут пастбища соседние роды. Какой станет степь, решит ваш поход.",32,114,464,137,20,game.MILK,game.serif)
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	game.label(p,"Авторская историческая стратегия",32,260,475,29,18,game.GOLD,game.strong)
-	text=game.label(p,"География и события переосмыслены для игры. Код, тексты, графика, движения и звук созданы с участием OpenAI Codex. Портреты нарисованы с помощью генератора изображений OpenAI.",32,292,467,133,17,game.TEXT)
+	text=game.label(p,"География и события переосмыслены для игры. Код, тексты, графика, движения и звук созданы с участием OpenAI Codex. Иллюстрации и портреты созданы с помощью генератора изображений OpenAI.",32,292,467,133,17,game.TEXT)
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	game.label(p,"Звук и инструменты",32,432,467,30,18,game.GOLD,game.strong)
 	game.label(p,"BigSoundBank  ·  Joseph Sardin",32,473,472,27,17,game.TEXT)

@@ -1,6 +1,7 @@
 extends Control
 ## Captures input from contact until the report closes, including the approach.
 const March=preload("res://valley/march.gd")
+const Art=preload("res://valley/paintings.gd")
 const Battle=March.Battle
 const Faces=preload("res://valley/portraits.gd")
 const DuelPanel=preload("res://valley/duel_panel.gd")
@@ -75,7 +76,7 @@ func draw_window() -> void:
 		caption=sim.date()+"    /    "+fight.title
 	# The panorama corresponds to the actual defensive bonus.
 	var scene: int=2 if fight.high else (1 if fight.siege or fight.stronghold else 0)
-	game.art(panel,game.SCENES[scene],W-423,2,421,94)
+	game.art(panel,Art.FRONTS[scene],W-423,2,421,94)
 	var fade:=GradientTexture1D.new()
 	fade.gradient=Gradient.new()
 	fade.gradient.colors=PackedColorArray([game.DEEP,Color(game.DEEP,.0)])

@@ -4,7 +4,7 @@
 
 ## Для анкеты Steam
 
-В [анкете Valve](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) учитываем заранее подготовленные материалы. Проект создаётся с участием OpenAI Codex. Сюда относятся тексты и программный код, правила и данные мира, модели и анимации Blender, процедурные материалы и эффекты, оформление интерфейса, портреты, музыка и звуки. Исходные записи природы и инструментальные сэмплы получены из отдельно указанных библиотек CC0. Во время партии программные правила, шейдеры и анимации работают локально с фиксированным набором ресурсов. Перед отправкой издатель проверяет актуальную формулировку в Steamworks и состав конкретной сборки.
+В [анкете Valve](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) учитываем заранее подготовленные материалы. Проект создаётся с участием OpenAI Codex. Сюда относятся тексты и программный код, правила и данные мира, модели и анимации Blender, процедурные материалы и эффекты, оформление интерфейса, портреты, иллюстрации, музыка и звуки. Исходные записи природы и инструментальные сэмплы получены из отдельно указанных библиотек CC0. Во время партии программные правила, шейдеры и анимации работают локально с фиксированным набором ресурсов. Перед отправкой издатель проверяет актуальную формулировку в Steamworks и состав конкретной сборки.
 
 ## Условия использования
 
@@ -62,4 +62,53 @@ Second row: veteran with an angular jaw, thin grey beard and fur-trimmed green h
 Third row: a solemn wiry man in weathered metal helmet and teal scarf, older broad happy man with grey beard and white felt hat, shrewd green-eyed lean man in a red head scarf and chain mail, young clean-shaven man in pale leather helmet and green collar.
 Fourth row: stern man with freckles and dark fur cap, older thin man with long silver moustache and low metal helmet with a nose guard, quiet mid-thirties man with short beard under red-brown fur hat, unshaven stocky man in a bright steel conical helmet with green tassel.
 Avoid repeated faces, fantasy armor, caricature, glamour, modern items, actual historical persons, logos, lettering, numbers, watermarks, framing, circles, dividing lines. Exactly 4 rows and 4 columns. Square canvas, high resolution.
+```
+
+## Иллюстрации летописи и похода
+
+Проект Great Steppe, встроенный OpenAI image_gen в Codex, 23.12.2026. Получены три отдельных исходных атласа размером 1536×1024. Использованы без изменения файла. Рамки [задаются при показе](../valley/paintings.gd). В легендах важны тип местности, облик города и сюжет события. Это художественная интерпретация. [Стенд с 12 миниатюрами](../screenshots/v800-paintings-panoramas.png) составлен только в сценарии проверки и не входит в игру. [Протокол на четырёх разрешениях](qa/v800-paintings.txt).
+
+## horizons
+
+[Два пути победы и потеря последней стоянки](../valley/art/horizons.png). Встроенный инструмент, исходный запрос без изображений.
+
+```text
+Use case: stylized-concept
+Asset type: one production atlas of THREE ultrawide painted historical landscapes stacked vertically, for the epilogue of an original historical strategy game. Overall image is landscape 3:2. Fill EXACTLY the top third, middle third and bottom third with three separate horizontal paintings of equal height. Each of the three banners is 4.5 times wider than tall, no margins, no frame, no writing, no gutters. Full bleed. Crisp straight horizontal cuts. No dividing ornaments.
+Scene: the lands on the Chu river and Syr Darya in 15th-century Central Asia. Rich handpainted gouache and thin oils, compelling naturalistic painterly detail, fine lively brushwork, believable scale. Strong desaturated dark turquoise shadows and ochre highlights, cool blue-grey distances, atmospheric light, sparing vermilion. Each reads at tiny size. Horizon through middle of EACH strip. Leave outermost edges quiet; concentrate the main subject in the middle-right (65–80% across frame), vertically centered in each strip. On the left there will be an in-game dark fade overlay later, keep this area interesting but subdued.
+TOP STRIP, the Oath. Clear summer morning, golden light raking a rolling sea of feathergrass stretching to blue snowy Tian Shan, bright distant winding river. At 70% across, a nomadic camp of three round ivory felt yurts with low domed roofs, rust patterned bands, a tall spear bearing a turquoise pennant, a few mounted Kazakh men and loose horses in profile on the grass. A hopeful sense of peace.
+MIDDLE STRIP, Caravan City. Radiant apricot late afternoon glancing across a fortified Silk Road city. Focal cluster two restrained turquoise tiled domes and monumental rectangular baked adobe iwan with deep blue tile accents behind crenellated crumbling buff mudbrick walls with circular towers and dark open gateway at 70% across. Small line of laden two-hump Bactrian camels led by a trader crossing raked dusty light in front. Flat-roofed houses beyond. Hazy mountains behind.
+BOTTOM STRIP, the Lost Pass. A brooding blue hour high in a snowy rocky pass. Vast sombre craggy peaks, restless low silver clouds, an icy stream winding through dark firs and boulders. One lonely rider on a dark horse riding home on a trail on a nearer ridge at 70% across, seen in silhouette against a narrow sliver of cold pink sunset in the mist. Desolate but beautiful.
+No text, watermarks, titles or logos. No photos, CGI, fantasy, East Asian pagodas, European castles, modern objects or modern flags. No giant close-ups. All three scenes must occupy the full width from left to right edge. Each appears ONCE.
+```
+
+## fronts
+
+[Степное поле, осада и горный проход](../valley/art/fronts.png). Встроенный инструмент, исходный запрос без изображений.
+
+```text
+Use case: stylized-concept
+Asset type: one production atlas of THREE very wide painted battle panoramas stacked vertically for an original historical PC strategy game. Overall canvas landscape aspect ratio 3:2. Fill EXACTLY the top third, middle third and bottom third with three separate horizontal paintings of equal height. Each strip is 4.5 times wider than tall, no margins, no frame or lettering. Full bleed. Clean straight horizontal cuts. No dividing ornaments.
+Art: narrative military history illustrations of the 15th-century Central Asian steppe. Meticulously hand-painted gouache and thin oil, naturalistic horses, historically plausible materials, air and light, confident brushwork. Refined palette of bronze and ochre catching light against cool smoky blue and dark teal shadows, vermilion accents, silhouettes and expressive atmosphere. The LEFT third of each strip quieter with only distant landscape, ranks, sky or dust. Place main, immediately readable focal subjects around 70% across each strip (slightly to the right of center), in the inner two-thirds vertically of each strip. No foreground subject clipped by the horizontal cut.
+TOP STRIP: Warm late afternoon of a cavalry charge across rolling golden steppe. Panoramic side view with dust trails behind. On the right two separated dark bay horses gallop to the right, mid-distance, showing their full bodies, each with a Kazakh cavalryman in a conical helm and mail and a short deep red or peacock blue kaftan. One lance angled up with a crimson pennon. Tiny host of horsemen rushing out of dust in background. No weapons held toward the viewer or closeup faces.
+MIDDLE STRIP: Siege at dusk. Seen slightly from behind a line of helmeted soldiers and round leather shields, tall spears and a deep turquoise flag in foreground on the middle left. The focus on the right a massive Central Asian earth-brick gate flanked by round towers, crenellated city walls in raking amber sunlight, arched entrance and small turquoise tiled dome beyond. Rising orange sparks, hints of smoke from braziers. Strong dark silhouettes.
+BOTTOM STRIP: Mountain ambush in daylight. On the right a rank of Turkic steppe archers in conical iron helmets and mail with simple teal and umber cloth coats in profile on a rocky outcrop looking down into the valley to the left. One of them raising a short reflex bow. Blue-grey crags, frost, a deep gorge with an opposing line of tiny mounted soldiers. Cool desaturated morning mist, dramatic shafts of silver light, small ochre pennant.
+No text, numerals, interface, borders, signatures, brands, modern flags, modern equipment, firearms, European medieval castles, samurai, fantasy, horns, monsters, blood, corpses or visible injuries. Three distinct bands all the way across.
+```
+
+## dispatches
+
+[Караван, пастбище, очаг, совет, город, дозор](../valley/art/dispatches.png). Встроенный инструмент, исходный запрос без изображений.
+
+```text
+Use case: stylized-concept
+Asset type: ONE production texture atlas for narrative event cards in an original historical strategy game. Strict 2 columns by 3 rows, SIX separate rectangular paintings. Output landscape canvas 3:2. Each tile is an ultra-wide panorama (width:height 2.25), all exactly equal size, aligned in a clean grid, flush straight cuts at center and thirds. No frame, no spacing, no text whatsoever.
+Art direction: Fifteenth-century Central Asia, Kazakh steppe, Chu valley and cities of the Silk Road. Rich, subtle gouache and oil paintings with fine naturalistic detail. A physical world of weathered felt, carved wood, leather, hand-dyed cloth, subtle ornament. Cinematic compositions with dramatic shafts of warm sun or firelight through cool shadows, deep blue-grey, petrol teal, iron red, golden ochre. Small readable silhouettes of fictional Kazakh and Central Asian adults, faces in profile, dignified everyday clothing. Concentrate one instantly legible action at the center of each tile. Fill the entire canvas.
+ROW ONE LEFT — merchants loading rolled crimson and turquoise textiles on two shaggy brown two-humped Bactrian camels beside a shallow river crossing, a plank bridge and snowy peaks reflecting in the water behind in early golden sunlight.
+ROW ONE RIGHT — bright pastoral meadow rippling with tall golden late summer grasses. An adult woman in a white head cloth and blue coat stands with her long staff in profile, watching a small flock of fat-tailed sheep by reeds and a stream; a distant cream yurt, rolling hills on the horizon.
+ROW TWO LEFT — indoors at night in a Kazakh felt yurt, warm domestic scene, glowing embers under a big black cauldron over a fire, a woman in a red dress with ivory headscarf in profile tending supper, hearth light on the curved timber lattice, shadows and woven rugs.
+ROW TWO RIGHT — formal council, seen across the shoulders of two elders in fur-trimmed hats, a dignified middle-aged Kazakh envoy in a teal brocade robe and fur-edged cap offers a rolled letter tied with a red cord. Tall embroidered ceremonial banner; sunny steppe camp outside.
+ROW THREE LEFT — a street of a medieval Central Asian craft district, rough ochre mudbrick walls, deep arched gateway framed with patterned blue tiles, flowing canal with a large wooden water wheel in foreground, a craftsman carrying a basket. Afternoon light.
+ROW THREE RIGHT — cold snowy evening on a dangerous mountain pass, two horsemen wearing conical helmets and heavy brown and blue cloaks, one carries a burning torch, snow-capped rocky cliffs, pines, violet storm clouds; a tiny string of riders receding in the distance.
+Keep the scenes separate. No lettering, captions, interface, logos, signature, modern articles, modern flags, exotic fantasy, pagodas, miniskirts, firearms or other anachronisms. Exactly SIX distinct panels, straight uninterrupted edges.
 ```

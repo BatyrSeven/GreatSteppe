@@ -1677,6 +1677,123 @@
         "approved_by": null,
         "evidence": "docs/qa/v800-people.txt"
       }
+    },
+    {
+      "id": "horizons-png",
+      "path": "valley/art/horizons.png",
+      "role": "Victory objectives and campaign epilogues",
+      "status": "tested in Godot",
+      "sha256": "287BB6BBA0FA7ABF08E27B22B4FEEB6BC1C887F686FBC546E13B5D422A185DB0",
+      "bytes": 3280589,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 1,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "trading city at dusk",
+        "oath at the summer camp",
+        "single rider retreating over a pass"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#horizons",
+        "generation": "dff7ce37-f779-46a4-80b0-26d673b2a987"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
+    },
+    {
+      "id": "fronts-png",
+      "path": "valley/art/fronts.png",
+      "role": "Prebattle and report terrain headers",
+      "status": "tested in Godot",
+      "sha256": "08C83484A410A3943893434CC54BED468A5A7F3637DA881580816D6B927B9B3F",
+      "bytes": 2999072,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 1,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "right-aligned salient subjects",
+        "ambient dust at the left",
+        "strong contrast between the open field, siege and ambush"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#fronts",
+        "generation": "3bd8bf71-a60f-46ed-9fe2-398e5a94de2c"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
+    },
+    {
+      "id": "dispatches-png",
+      "path": "valley/art/dispatches.png",
+      "role": "Six settings for 28 stories and their decisions",
+      "status": "tested in Godot",
+      "sha256": "CEF7CEE637817F181240E277338BC21E961A6081FDAEBDF9AD9255AAE6098C2E",
+      "bytes": 3364767,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 2,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "warm hearth and cold mountain night",
+        "woven and leather goods in the daylit marketplace",
+        "visual continuity in the chronicle"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dispatches",
+        "generation": "75b50a9c-b29a-4853-8eb7-58fe9789c73c"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
     }
   ]
 }

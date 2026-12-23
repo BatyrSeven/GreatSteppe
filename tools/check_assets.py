@@ -200,6 +200,11 @@ def check_pack(pack, assets, counts, tracked):
 
     for name, row in assets.items():
         path = Path(name)
+        if path.suffix == ".svg" and name.startswith("art/"):
+            # The archived 2D campaign retains these originals. No redirects
+            # or payloads from that game belong in the current export.
+            counts["legacy_sources_excluded"] += 1
+            continue
         if path.suffix in IMPORTED:
             target = redirect(name, ".import")
             require(target.startswith(".godot/imported/"+path.name+"-") and

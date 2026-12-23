@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--paintings" in args: await paintings()
 	elif "--people" in args: await people()
 	elif "--signs" in args: await signs()
 	elif "--guide" in args: await lesson()
@@ -643,6 +644,69 @@ func wearing(panel: Node,sheet: Texture2D,span: int,tile: int) -> bool:
 		var uv: Vector4=item.material.get_shader_parameter("square")
 		if roundi(uv.x*span)+span*roundi(uv.y*span)==tile and is_equal_approx(uv.w*span,1.): return true
 	return false
+
+func paintings() -> void:
+	var plates: GDScript=load("res://valley/paintings.gd")
+	var m: RefCounted=game.march
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	m.reset()
+	game.select(-1)
+	var art:=Control.new()
+	game.hud.add_child(art)
+	art.size=Vector2(1112,764)
+	art.position=((root.get_visible_rect().size-art.size)*.5).round()
+	var bg: Panel=game.panel(art,0,0,1112,764,game.DEEP,game.GOLD,6)
+	for i in 3:
+		for slot in 2:
+			var tile: AtlasTexture=(plates.HORIZONS if slot==0 else plates.FRONTS)[i]
+			if not verify(Rect2(Vector2.ZERO,tile.atlas.get_size()).encloses(tile.region),"Landscape bounds"): return
+			game.art(bg,tile,16+slot*546,14+i*125,534,116)
+	for i in 6:
+		var tile: AtlasTexture=plates.STORIES[i]
+		if not verify(Rect2(Vector2.ZERO,tile.atlas.get_size()).encloses(tile.region),"Story bounds"): return
+		game.art(bg,tile,16+(i%3)*364,394+floori(i/3.)*182,352,166)
+	await shot("panoramas")
+	art.hide()
+	art.queue_free()
+	var book: RefCounted=game.orders.chronicle
+	var p: RefCounted=m.petitions
+	var chosen: Array=[]
+	if not verify(plates.PICTURES.size()==p.nodes.size(),"Unillustrated event"): return
+	for id: String in p.nodes:
+		var site:=9 if p.legal_site(id,9) else 28 if p.legal_site(id,28) else 18
+		if not verify(p.legal_site(id,site),"No test site for "+id): return
+		p.issue(m,id,site)
+		book.show(1)
+		await RenderingServer.frame_post_draw
+		var pick: int=plates.PICTURES[id]
+		var image: TextureRect=book.panel.get_node_or_null("Illustration")
+		if not verify(image!=null and image.texture==plates.STORIES[pick],"Visitor "+id): return
+		if pick not in chosen:
+			chosen.append(pick)
+			await shot("audience-"+id)
+		else: letter_check.inspect(game,"visitor-"+id)
+		for option: Dictionary in p.nodes[id].choices:
+			# Project each choice separately in the history view. Consequences
+			# and eligibility are exercised by the simulation tests.
+			p.history=[{"id":id,"choice":option.id,"site":site,"season":m.season,"applied":p.amounts(m,option)}]
+			book.selected=0
+			book.render()
+			await RenderingServer.frame_post_draw
+			image=book.panel.get_node_or_null("Illustration")
+			if not verify(image!=null and image.texture==plates.STORIES[pick],"History "+id+" "+option.id): return
+			letter_check.inspect(game,"outcome-"+id+"-"+option.id)
+		p.history.clear()
+	if not verify(chosen.size()==6,"Unused paintings"): return
+	key(KEY_ESCAPE)
+	m.reset()
+	game.sync()
+	key(KEY_J)
+	await shot("campaigns")
+	key(KEY_ESCAPE)
+	print("Checked ",letter_check.inspected," labels and actions, ",p.nodes.size()," illustrated stories")
 
 func people() -> void:
 	var faces: GDScript=load("res://valley/portraits.gd")

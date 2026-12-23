@@ -2,6 +2,7 @@ extends RefCounted
 ## Goals live in the chronicle. The campaign only pauses for a chosen victory
 ## or the loss of the last free household, never for a progress notification.
 const March=preload("res://valley/march.gd")
+const Art=preload("res://valley/paintings.gd")
 const Goals=March.Ambitions
 const Markets=March.Frontier.Markets
 const RIGHT:=HORIZONTAL_ALIGNMENT_RIGHT
@@ -44,7 +45,7 @@ func show_goal(tag: int,x: int) -> void:
 	var selected:=a.chosen==tag
 	var first:=tag==Goals.OATH
 	var box: Panel=game.panel(panel,x,104,488,494,game.DARK,game.GOLD if done or selected else game.DIM,5)
-	game.art(box,game.SCENES[0 if first else 1],2,2,484,92)
+	game.art(box,Art.HORIZONS[0 if first else 1],2,2,484,92)
 	game.stripe(box,2,94,484,2,game.LINE)
 	game.label(box,Goals.NAMES[tag],18,101,445,42,27,game.MILK,game.bold)
 	if first: nomads(box)
@@ -109,7 +110,7 @@ func finish(tag: int) -> void:
 	var t: Dictionary=a.totals(sim) if lost else a.earned[tag]
 	var heading: String="Ханство распалось" if lost else Goals.NAMES[tag]
 	var caption: String="КОНЕЦ ПОХОДА" if lost else "ЦЕЛЬ ДОСТИГНУТА"
-	game.art(panel,game.SCENES[2 if lost else 1 if tag==Goals.TRADE else 0],2,2,1036,200)
+	game.art(panel,Art.HORIZONS[2 if lost else 1 if tag==Goals.TRADE else 0],2,2,1036,200)
 	var shade:=GradientTexture2D.new()
 	shade.gradient=Gradient.new()
 	shade.gradient.colors=PackedColorArray([Color("061819fc"),Color("061819db"),Color("06181900")])
