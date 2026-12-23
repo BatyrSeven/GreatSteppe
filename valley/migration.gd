@@ -86,8 +86,8 @@ func set_out(m: RefCounted,index: int,automatic:=false) -> bool:
 
 static func fold_winter(m: RefCounted) -> void:
 	var c: Clan=m.realm.clan
-	if c.zone!=2 or m.realm.owned: return
 	c.winter_until=-1
+	if c.zone!=2 or m.realm.owned: return
 	c.zone=-1
 	c.goal=0
 	m.footprint()

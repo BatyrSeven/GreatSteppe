@@ -141,6 +141,7 @@ func annex(m: RefCounted,peaceful: bool) -> void:
 	r.owned=true
 	r.occupied=false
 	r.grazing_until=-1
+	r.clan.winter_until=-1
 	status=ANNEX
 	governor="Бекзат" if peaceful else "Ораз"
 	trade=false

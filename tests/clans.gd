@@ -1,5 +1,6 @@
 extends SceneTree
 ## Exercise the production campaign against the baked terrain.
+const State=preload("res://valley/campaign_state.gd")
 const March=preload("res://valley/march.gd")
 const Surface=preload("res://valley/surface.gd")
 const Pact=March.Treaties
@@ -16,7 +17,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,last,leave_gate]
+	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,revocation,saved_rights,last,leave_gate]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -211,6 +212,47 @@ func seasons() -> bool:
 	expect(c.zone==-1 and c.goal==0,"On expiry the second camp folds")
 	for i in 4: m.end_season()
 	expect(c.zone==0 and not March.Migration.needs_exit(m),"Returns across bridge")
+	return true
+
+func revocation() -> bool:
+	var c:=join_clan()
+	expect(m.treaty(false),"Access for the second camp")
+	c.zone=-1
+	c.p=Clan.PITCHES[2]
+	expect(m.migration.set_out(m,2) and c.winter_until==4,"Pay for the winter grounds")
+	m.end_season()
+	expect(m.migration.set_out(m,0) and c.zone<0 and c.winter_until==4,"Rights remain while crossing")
+	expect(m.accords.act(m,"revoke") and c.winter_until==-1 and c.goal==0,"Revocation reaches a travelling household without turning it around")
+	expect(m.treaty(false) and c.winter_until==-1 and m.realm.rent_paid==8,"A new transit agreement does not restore an old lease or refund it")
+	m.reset()
+	c=join_clan()
+	m.treaty(false)
+	c.zone=-1
+	c.p=Clan.PITCHES[2]
+	expect(m.migration.set_out(m,2),"Fresh lease")
+	m.accords.annex(m,true)
+	m.sync_access()
+	expect(c.zone==2 and c.winter_until==-1 and m.realm.can_graze(2),"City accession clears the charge and keeps both camps open")
+	return true
+
+func saved_rights() -> bool:
+	var old:=State.capture(m)
+	old.clan.winter_until=1
+	expect(State.restore(m,old) and m.realm.clan.winter_until==-1 and old.clan.winter_until==1,"Read old traveller without restoring revoked passage or altering the file")
+	m.treaty(false)
+	var valid:=State.capture(m)
+	valid.clan.winter_until=1
+	valid.clan.zone=2
+	valid.clan.p=Clan.PITCHES[2]
+	expect(State.restore(m,valid) and m.realm.clan.winter_until==1,"Unexpired lease on reload")
+	var expired:=valid.duplicate(true)
+	expired.clan.winter_until=m.season
+	expect(not State.restore(m,expired) and m.realm.clan.winter_until==1,"Reject an occupied winter camp outside its agreement")
+	expired.clan.winter_until=m.season+3
+	expect(not State.valid(expired),"No indefinite winter lease")
+	expired.clan.zone=-1
+	expired.clan.winter_until=m.season
+	expect(State.restore(m,expired) and m.realm.clan.winter_until==-1,"Clear an old unused expiry after leaving")
 	return true
 
 func last() -> bool:
