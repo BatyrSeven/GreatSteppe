@@ -587,8 +587,26 @@ func signs() -> void:
 	if not await hint(game.guide.CAMP): return
 	guide_button("Dismiss")
 	await shot("river")
+	var density:=3.75 if size.y==2160 else 1.25 if size.y==720 else 2.
+	if not verify(is_equal_approx(root.get_oversampling(),density),"Font raster scale "+str(root.get_oversampling())): return
 	if not verify(text.targets.has_all([0,1,2,6,7,8,9,10,11]),"Missing river labels "+str(text.targets.keys())): return
 	inspect_marks(false)
+	var center: Vector3=text.world(6)
+	view.goal=Vector2(center.x,center.z)
+	view.preset(0,true)
+	game.zoom_view(.4)
+	view.step(2.)
+	await shot("city-gate")
+	if not verify(is_equal_approx(view.scale_height,13.) and text.targets.has(6),"Name absent at full zoom"): return
+	var plate: Rect2=text.targets[6]
+	var under: Vector2=plate.get_center()+Vector2(plate.size.x*.2,0)
+	if not verify(text.sign_at(under)==6,"Caption and hit area must line up"): return
+	print("City label ",size," density ",root.get_oversampling()," plate ",plate)
+	click(under)
+	if not verify(text.selected==6 and game.detail.visible,"Click on magnified city name"): return
+	game.home_view()
+	view.preset(1,true)
+	await RenderingServer.frame_post_draw
 	if not await pick_soldiers(): return
 	for id: int in [6,7,8,9,10,0,1,2]:
 		if not verify(text.targets.has(id),"Missing point "+str(id)): return

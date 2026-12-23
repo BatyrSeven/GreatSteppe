@@ -1,0 +1,1127 @@
+{
+  "procedure": "Godot GL Compatibility. Same PC and Russian campaign 1223, same eye at full zoom. Read framebuffer after 12 frames per change. First and last crops use city 6 hit rectangle expanded by 3 screen pixels. Green samples in x [33.3%,91%), y [20%,80%) excluding seal and frame. Count components >=206 as lit, [80,206) as transitional. Steps are absolute green changes to right and lower neighbours. Not a readability score.",
+  "v940_pack": {
+    "3840": {
+      "samples": [
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407119876,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407119464,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407124876,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407127164,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407124916,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407124916,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407129220,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407128988,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407128988,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        },
+        {
+          "density": 2.54136323928833,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 407127208,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 2.54136323928833,
+          "texture_bytes": 474879947,
+          "video_bytes": 601221051,
+          "width": 3840
+        }
+      ],
+      "first": {
+        "width": 338,
+        "height": 102,
+        "lit": 1889,
+        "transitional": 952,
+        "p95_step": 74,
+        "p99_step": 136
+      },
+      "last": {
+        "width": 338,
+        "height": 102,
+        "lit": 1889,
+        "transitional": 952,
+        "p95_step": 74,
+        "p99_step": 136
+      }
+    },
+    "1920": {
+      "samples": [
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981372,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403976180,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981316,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403983604,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981356,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981356,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403987908,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403985428,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403985428,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        },
+        {
+          "density": 1.27068161964417,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403979264,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 1.27068161964417,
+          "texture_bytes": 322303947,
+          "video_bytes": 448645051,
+          "width": 1920
+        }
+      ],
+      "first": {
+        "width": 172,
+        "height": 54,
+        "lit": 358,
+        "transitional": 509,
+        "p95_step": 91,
+        "p99_step": 124
+      },
+      "last": {
+        "width": 172,
+        "height": 54,
+        "lit": 358,
+        "transitional": 507,
+        "p95_step": 91,
+        "p99_step": 124
+      }
+    },
+    "2560": {
+      "samples": [
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403980244,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403975316,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403987236,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403980492,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403980492,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403983016,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403989760,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403984564,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403985032,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        },
+        {
+          "density": 1.27110230922699,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403978288,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 1.27110230922699,
+          "texture_bytes": 338892747,
+          "video_bytes": 465248119,
+          "width": 2560
+        }
+      ],
+      "first": {
+        "width": 172,
+        "height": 54,
+        "lit": 351,
+        "transitional": 550,
+        "p95_step": 86,
+        "p99_step": 115
+      },
+      "last": {
+        "width": 172,
+        "height": 54,
+        "lit": 351,
+        "transitional": 548,
+        "p95_step": 86,
+        "p99_step": 115
+      }
+    },
+    "1280": {
+      "samples": [
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403975536,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981692,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403983980,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981732,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403981732,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403984256,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403986272,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403985804,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403986272,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        },
+        {
+          "density": 0.847121119499207,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 403979528,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294655947,
+          "video_bytes": 420997051,
+          "width": 1280
+        }
+      ],
+      "first": {
+        "width": 116,
+        "height": 38,
+        "lit": 110,
+        "transitional": 339,
+        "p95_step": 92,
+        "p99_step": 114
+      },
+      "last": {
+        "width": 116,
+        "height": 38,
+        "lit": 110,
+        "transitional": 339,
+        "p95_step": 92,
+        "p99_step": 114
+      }
+    }
+  },
+  "source": {
+    "3840": {
+      "samples": [
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414535143,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414535159,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414538495,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414540783,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414538535,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414538535,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414540551,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414539159,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414539323,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        },
+        {
+          "density": 3.75,
+          "height": 2160,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 414539323,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 2.54136323928833,
+          "texture_bytes": 479729611,
+          "video_bytes": 606070715,
+          "width": 3840
+        }
+      ],
+      "first": {
+        "width": 338,
+        "height": 102,
+        "lit": 2085,
+        "transitional": 645,
+        "p95_step": 83,
+        "p99_step": 154
+      },
+      "last": {
+        "width": 338,
+        "height": 102,
+        "lit": 2085,
+        "transitional": 645,
+        "p95_step": 83,
+        "p99_step": 154
+      }
+    },
+    "1920": {
+      "samples": [
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408249979,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248551,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408245835,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248123,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248123,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248123,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408250139,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248635,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248911,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408244343,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 1.27068161964417,
+          "texture_bytes": 324007883,
+          "video_bytes": 450348987,
+          "width": 1920
+        }
+      ],
+      "first": {
+        "width": 172,
+        "height": 54,
+        "lit": 470,
+        "transitional": 306,
+        "p95_step": 125,
+        "p99_step": 168
+      },
+      "last": {
+        "width": 172,
+        "height": 54,
+        "lit": 470,
+        "transitional": 307,
+        "p95_step": 125,
+        "p99_step": 168
+      }
+    },
+    "2560": {
+      "samples": [
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408248851,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408245439,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408251755,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408247259,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408247259,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408249507,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408251991,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408250295,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408250295,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        },
+        {
+          "density": 2.0,
+          "height": 1080,
+          "label": "[P: (942.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 408243479,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 1.27110230922699,
+          "texture_bytes": 340596683,
+          "video_bytes": 466952055,
+          "width": 2560
+        }
+      ],
+      "first": {
+        "width": 172,
+        "height": 54,
+        "lit": 464,
+        "transitional": 327,
+        "p95_step": 125,
+        "p99_step": 167
+      },
+      "last": {
+        "width": 172,
+        "height": 54,
+        "lit": 464,
+        "transitional": 326,
+        "p95_step": 125,
+        "p99_step": 166
+      }
+    },
+    "1280": {
+      "samples": [
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406670911,
+          "nodes": 4490,
+          "pass": 1,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406672703,
+          "nodes": 4490,
+          "pass": 2,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406679019,
+          "nodes": 4490,
+          "pass": 3,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406674523,
+          "nodes": 4490,
+          "pass": 4,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406674523,
+          "nodes": 4490,
+          "pass": 5,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406676771,
+          "nodes": 4490,
+          "pass": 6,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406677007,
+          "nodes": 4490,
+          "pass": 7,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406677559,
+          "nodes": 4490,
+          "pass": 8,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406677559,
+          "nodes": 4490,
+          "pass": 9,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        },
+        {
+          "density": 1.25,
+          "height": 720,
+          "label": "[P: (691.0, 161.0), S: (131.0, 38.0)]",
+          "mem": 406670743,
+          "nodes": 4490,
+          "pass": 10,
+          "scale": 0.847121119499207,
+          "texture_bytes": 294787019,
+          "video_bytes": 421128123,
+          "width": 1280
+        }
+      ],
+      "first": {
+        "width": 116,
+        "height": 38,
+        "lit": 162,
+        "transitional": 242,
+        "p95_step": 118,
+        "p99_step": 157
+      },
+      "last": {
+        "width": 116,
+        "height": 38,
+        "lit": 161,
+        "transitional": 243,
+        "p95_step": 118,
+        "p99_step": 157
+      }
+    }
+  }
+}

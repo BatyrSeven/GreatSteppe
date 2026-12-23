@@ -1,5 +1,6 @@
 extends "res://ui/kit.gd"
 
+const Type=preload("res://valley/typefaces.gd")
 const BADGE=preload("res://valley/art/seal.png")
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
@@ -35,7 +36,6 @@ var layer:=0
 var route_mode:=0
 
 func set_typefaces() -> void:
-	const Type=preload("res://valley/typefaces.gd")
 	serif=Type.SERIF
 	bold=Type.BOLD
 	sans=Type.SANS
@@ -237,6 +237,7 @@ func setup() -> void:
 	layout()
 
 func layout() -> void:
+	Type.fit(get_viewport())
 	var keep_help:=is_instance_valid(help) and help.visible
 	for child in hud.get_children():
 		hud.remove_child(child)
