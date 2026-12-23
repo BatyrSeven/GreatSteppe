@@ -98,6 +98,22 @@ const GROOMS:=["Арман","Байжан","Ерлан","Болат","Дания
 static func label(kind: String) -> String:
 	return KINDS[kind][1]
 
+# The same herd supplies horses, relief and cattle. Count that stock at a
+# common price when comparing what each side actually gives up in a swap.
+static func goods_value(row: Dictionary) -> int:
+	if row.kind in ["gold","dues","reparations"]: return row.amount*maxi(1,row.term)
+	if row.kind=="prisoner": return ceili(row.amount*.2)
+	return KINDS[row.kind][4]*row.amount
+
+static func concession(d: Dictionary) -> int:
+	var balance:=0
+	for row: Dictionary in d.rows:
+		if row.kind not in GOODS: return 0
+		var cost:=goods_value(row)
+		if row.kind in LIVESTOCK: cost=KINDS.cattle[4]*row.amount
+		balance+=cost if row.giver==d.b else -cost
+	return maxi(0,balance)
+
 static func solo(kind: String) -> bool:
 	return KINDS[kind][5]=="solo"
 

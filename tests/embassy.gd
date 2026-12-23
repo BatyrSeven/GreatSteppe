@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,arrival,camp_fee,political,war,aid,summons,frontier_raid,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
+	for test: Callable in [basic,barter,stale,nomads,second_herd,arrival,camp_fee,political,war,aid,summons,frontier_raid,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,foreign_winter,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -77,6 +77,52 @@ func basic() -> bool:
 	expect(m.passage and m.accords.allied(0),"defensive passage")
 	expect(T.availability(m,"war",100,6)!="" and T.availability(m,"revoke",100,6)!="","no illegal rows")
 	expect(m.realm.gold==March.Homes.Treasury.recorded(m),"treasury")
+	return true
+
+func barter() -> bool:
+	var starting:=m.realm.gold
+	var reserve:=m.realm.city_treasury
+	var goods:=m.politics.goods.duplicate(true)
+	var old:=m.accords.standing
+	var won:=0
+	for i in 100:
+		var ask:=N.draft(m,6,"gold",false)
+		ask.rows[0].amount=1
+		var q:=N.review(m,ask)
+		if i:
+			expect(not q.error and q.chance==0 and q.get("shortfall")==1 and N.objection(m,ask,q).contains("1 зол."),"previous concession explained")
+		if N.send(m,q).status=="signed": won+=1
+		if i==0: expect(State.restore(m,State.capture(m)),"reload after a grant")
+	expect(won==1 and m.realm.gold==starting+1 and m.realm.city_treasury==reserve-1,"asking coin by coin cannot empty a court")
+	var short:=N.draft(m,6,"gold",false)
+	short.rows[0].amount=4
+	short.rows.append(T.make(m,"grain",100,6))
+	expect(N.rate(m,short).get("shortfall")==1,"partial payment")
+	short.rows.reverse()
+	expect(N.rate(m,short).get("shortfall")==1,"order cannot hide a shortfall")
+	expect(N.rate(m,N.draft(m,101,"gold",false)).chance>0,"another household can still help")
+	var count:=0
+	for i in 60:
+		var d:=N.draft(m,6,"gold",i%2==0)
+		d.rows[0].amount=3
+		d.rows.append(T.make(m,"grain",6 if i%2==0 else 100,100 if i%2==0 else 6))
+		if i%3==1: d.rows.reverse()
+		if N.send(m,N.review(m,d)).status=="signed": count+=1
+		if i==1: expect(State.restore(m,State.capture(m)),"reload after barter")
+	expect(count==60 and m.politics.goods==goods and m.realm.gold==starting+1 and m.realm.city_treasury==reserve-1,"balanced swaps remain available")
+	expect(m.accords.standing==old+2,"one credit per season even with reordered reciprocal trades")
+	print("Akkala · gifts ",won,"/100, fair swaps ",count,"/60, standing ",old," -> ",m.accords.standing)
+	var package:=N.draft(m,6,"trade")
+	package.rows.append(T.make(m,"gold",100,6))
+	package.rows.reverse()
+	expect(C.subject_of(package.rows)=="trade","price is not the subject")
+	play(package,false)
+	play(N.draft(m,6,"pass",false),false)
+	var history:=m.politics.history(m,6,100)
+	expect(history.contains("Открытие рынка") and history.contains("«Торговый договор»") and history.contains("«Проход войскам»") and history.contains("Обмен припасами"),"name each agreement in attitude history")
+	m.end_season()
+	var again:=N.rate(m,N.draft(m,6,"gold",false))
+	expect(not again.error and again.chance>0 and not again.has("shortfall"),"seasonal concession renews")
 	return true
 
 func stale() -> bool:

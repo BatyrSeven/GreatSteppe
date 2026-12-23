@@ -202,11 +202,10 @@ static func signature(m: RefCounted,d: Dictionary,seal: String="") -> String:
 
 static func value(row: Dictionary) -> int:
 	var k: String=row.kind
-	if k in CASH: return row.amount*maxi(1,row.term)
+	if k in T.GOODS: return T.goods_value(row)
 	if k=="tariff": return row.amount*row.term
 	if k=="vassal": return 20+row.amount*4+row.levy*3
 	var v: int=T.KINDS[k][4]
-	if k in T.GOODS: return v*row.amount if k!="prisoner" else ceili(row.amount*.2)
 	if k in T.Service.TERMS:
 		return v+5*(row.term-1)+(row.term if row.supplier==row.giver else -row.term)+roundi((row.spoils-50)*.1)-row.reward*(row.term if k=="convoy" else 1)
 	if k in T.SOLDIERS: return v+5*(row.term-1)
@@ -278,6 +277,15 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 		out.factors.append(["Ответ собеседника" if out.firm else "Безвозмездный дар",100-score])
 		score=100
 	out.chance=clampi(score,0,100)
+	# A fixed seasonal roll must not let many tiny requests drain the court.
+	# Leave the draft editable so an equal exchange can be built in either order.
+	if not out.firm and p.changes.get(P.key(d.a,d.b)+"/concession",-1)==m.season:
+		var gap:=T.concession(d)
+		if gap>0:
+			out.shortfall=gap
+			out.price=maxi(gap,100-score)
+			out.factors.append(["Уступка уже получена в этом сезоне",-maxi(0,score)])
+			out.chance=0
 	return out
 
 static func counter(m: RefCounted,d: Dictionary) -> Dictionary:
@@ -288,7 +296,7 @@ static func counter(m: RefCounted,d: Dictionary) -> Dictionary:
 	for row: Dictionary in offer.rows:
 		if row.kind=="gold": coins=row
 		if row.kind=="protect" and row.giver==d.a and row.term<2: row.term=2
-	var difference:=100-int(rate(m,offer).chance)
+	var difference: int=q.price if q.has("price") else 100-int(rate(m,offer).chance)
 	if difference>0:
 		if coins and coins.giver!=d.a:
 			if coins.amount<=difference: return {}
@@ -460,11 +468,15 @@ static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
 
 static func objection(m: RefCounted,d: Dictionary,q: Dictionary,refused:=false) -> String:
 	if q.error: return q.error
+	if q.has("shortfall"): return "Вам уже уступили в цене. Добавьте товаров ещё на %d зол."%q.shortfall
 	if q.firm: return "Согласие получено. Осталась ваша подпись."
 	if q.single: return "Решение вступит в силу после подтверждения."
 	if q.chance==100: return "Условия устраивают собеседника."
 	if not refused and q.chance>=80: return "Собеседник склоняется к согласию. Решение ещё не принято."
 	if m.politics.attitude(d.b,d.a)<0: return "Мешают прежние обиды. Нужны уступки."
+	if not refused and d.rows.all(func(r: Dictionary)->bool: return r.kind in T.GOODS):
+		if T.concession(d)>0: return "Вы просите уступку. Предложите больше взамен, чтобы повысить шанс."
+		if q.chance>0: return "Обмен возможен. Предложите условия или продолжите торг."
 	for row: Dictionary in d.rows:
 		if row.kind=="pasture" and row.giver==d.b:
 			if m.forage[row.site]<mini(row.amount,6000): return "На этом лугу мало корма."

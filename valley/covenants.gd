@@ -429,7 +429,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			if p.office in [a,b]:
 				row.market=T.owned_market(m,b if a==p.office else a)
 				trade(m,a,b,true,row.market)
-			p.change(m,b,a,5,"Торговый договор")
+			p.change(m,b,a,5,"Открытие рынка")
 		"pass","mutual":
 			if other==6 and (a==6 or k=="mutual"): m.accords.pass_until=row.until
 		"gold","dues","reparations":
@@ -439,7 +439,8 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			p.goods[b][k]+=n
 		"cattle","horses","famine","restitution":
 			herd(m,a,b,n*100)
-			if k in ["famine","restitution"]: p.change(m,b,a,12,"Помощь семьям")
+			if k in ["famine","restitution"]:
+				credit(m,b,a,12,T.label(k),"relief")
 		"prisoner":
 			if a==p.office: m.realm.prisoners-=n
 			else: p.goods[a].prisoner-=n
@@ -562,6 +563,23 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			p.change(m,a,b,12,"Новые полномочия")
 	if k in T.SOLDIERS: dispatch(m,row)
 
+static func credit(m: RefCounted,beneficiary: int,other: int,amount: int,why: String,subject: String) -> void:
+	var p: P=m.politics
+	var key:=P.key(beneficiary,other)+"/"+subject
+	if p.changes.get(key,-1)==m.season: return
+	p.changes[key]=m.season
+	p.change(m,beneficiary,other,amount,why)
+
+# Pick a stable subject rather than the first line edited. Adding a payment
+# or moving a clause cannot produce a second reward for the same subject.
+static func subject_of(rows: Array) -> String:
+	var kinds: Array=[]
+	for row: Dictionary in rows:
+		if row.kind not in T.GOODS: kinds.append(row.kind)
+	for kind: String in T.KINDS:
+		if kind in kinds: return kind
+	return "exchange"
+
 static func sign(m: RefCounted,d: Dictionary) -> void:
 	var p: P=m.politics
 	var deal:=p.serial+1
@@ -586,13 +604,16 @@ static func sign(m: RefCounted,d: Dictionary) -> void:
 		var bonus:=clampi(ceili(row.amount*float(T.KINDS[row.kind][4])*1.55),1,25)
 		var mark:=P.key(row.giver,row.taker)+"/gift"
 		if p.changes.get(mark,-1)!=m.season:
-			p.change(m,row.taker,row.giver,bonus,"Дар")
+			p.change(m,row.taker,row.giver,bonus,"Дар · "+T.label(row.kind))
 			p.changes[mark]=m.season
 			if row.taker==6: m.accords.last_gift=m.season
 			elif row.taker==10: m.realm.clan.gift_turn=m.season
 			elif row.taker in F.SEATS: m.realm.lands.seats[row.taker].gift=m.season
 	elif not T.solo(d.rows[0].kind) and d.rows[0].kind not in T.JOINT:
-		p.change(m,d.b,d.a,2,"Согласованные условия")
+		var subject:=subject_of(d.rows)
+		var why:="Обмен припасами" if subject=="exchange" else "За соглашение «%s»"%T.label(subject)
+		credit(m,d.b,d.a,2,why,"signed/"+subject)
+	if T.concession(d)>0: p.changes[P.key(d.a,d.b)+"/concession"]=m.season
 	p.reconcile(m,"Договор и присяга")
 	m.rivals.reconsider(m)
 	m.sync_access()
