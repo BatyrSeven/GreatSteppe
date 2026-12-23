@@ -327,11 +327,11 @@ func desk() -> void:
 	var can_talk: bool=not quote.error and not quote.single and not quote.vote and not d.threat and quote.chance<100
 	if can_talk:
 		game.button(center,"Что вас устроит?",0,626,255,56,compare,"dip","active","Узнать цену согласия. Предложение ещё не отправлено.").name="Counter"
-	elif incoming and not quote.firm:
-		game.button(center,"Вернуть письмо",0,626,250,56,restore_letter,"book","flat")
-	elif not d.rows:
+	elif not d.rows and not incoming:
 		game.button(center,"Найти партнёра",0,626,250,56,owner.tab.bind(owner.PARTNERS),"","flat")
-	if d.rows:
+	if incoming and d!=incoming:
+		game.button(center,"К письму",274,626,129,56,restore_letter,"","flat","Вернуть исходные условия собеседника").name="RestoreLetter"
+	elif d.rows:
 		game.button(center,"Очистить",274,626,129,56,empty_draft,"","flat")
 	var go: Button=game.button(center,"Проверить условия",422,626,372,56,review,"next","gold",quote.error,not quote.error.is_empty())
 	go.name="Review"
@@ -350,6 +350,8 @@ func decision_band(offer: Dictionary,q: Dictionary) -> void:
 	stamp.add_theme_font_size_override("font_size",19)
 	var info: String=note if note else N.objection(m,offer,q)
 	if q.firm and not note: info="Условия предложил собеседник. Ответ до конца сезона."
+	elif incoming and offer==incoming and not q.error and not note:
+		info="Положение изменилось. Собеседнику нужно заново одобрить условия."
 	elif q.vote and not q.error: info=vote_hint(offer.rows[0]).get_slice("\n",0)+" Нажмите «Голосование» для разбора."
 	response=text(center,info,260,463,531,66,16,game.RED if q.error and d.rows or d.threat else game.TEXT,true)
 	finance=text(center,balance(offer),1,534,791,79,16,game.GOLD,false,CENTER)

@@ -324,6 +324,14 @@ func summons() -> bool:
 		var opening:=p.attitude(101,100)
 		expect(C.refusal_cost(m,request)==penalty,"price announced")
 		var snapshot:=State.capture(m)
+		var goodwill:=N.review(m,N.draft(m,101,"gold"))
+		expect(goodwill.text.contains("Ответ на просьбу"),"separate military request disclosed")
+		expect(N.send(m,goodwill).status=="signed","can send an unrelated gift")
+		expect(request in p.inbox and p.attitude(101,100)>=opening,"a separate gift never counts as refusing help")
+		var pending:=N.review(m,request)
+		expect(pending.firm and N.send(m,pending).status=="signed" and request not in p.inbox,"can still answer the original call")
+		if not State.restore(m,snapshot): return false
+		p=m.politics
 		N.dismiss(m,request)
 		N.dismiss(m,request)
 		expect(p.attitude(101,100)==opening-penalty and not p.war(100,102),"single refusal cost")

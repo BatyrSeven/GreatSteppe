@@ -161,7 +161,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	if vote and d.rows.size()>1: return "Вопрос на голосование выносится отдельно"
 	return ""
 
-# A promise concerns these parties, their standing and the named assets.
+# A promise concerns these parties, their authority and the named assets.
 # Concluding a separate deal does not withdraw other letters for the season.
 static func pledge(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
@@ -186,7 +186,7 @@ static func pledge(m: RefCounted,d: Dictionary) -> String:
 		parts.append(part)
 	parts.sort()
 	return str(hash([d.a,d.b,d.threat,parts,m.season,p.owner(d.a),p.owner(d.b),p.leader(m,d.a),
-		p.leader(m,d.b),p.attitude(d.b,d.a),T.enemy(m,d.a,d.b)]))
+		p.leader(m,d.b),T.enemy(m,d.a,d.b)]))
 
 # A confirmation, on the other hand, is only valid for the exact situation
 # just reviewed. Check legality, summary, chances and the parties again.
@@ -301,6 +301,18 @@ static func counter(m: RefCounted,d: Dictionary) -> Dictionary:
 	offer.seal=pledge(m,offer)
 	return offer
 
+static func awaiting_aid(m: RefCounted,letter: Dictionary,d: Dictionary) -> bool:
+	if letter.b!=d.b: return false
+	var request: Dictionary=letter.rows[0]
+	if request.kind=="call":
+		if not T.support(m,request.taker,request.giver,request.site): return false
+	elif request.kind=="levy":
+		if not m.politics.local or m.politics.state!=letter.b: return false
+	else: return false
+	for term: Dictionary in d.rows:
+		if term.kind==request.kind and term.giver==request.giver and term.site==request.site: return false
+	return true
+
 static func summary(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	var lines:=PackedStringArray()
@@ -373,6 +385,10 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 	for id: int in balance:
 		if balance[id]: lines.append("Казна · %s   %d → %d"%[P.title(id),p.gold(m,id),p.gold(m,id)+balance[id]])
 	if d.threat: lines.append("Ультиматум · доверие −10. При отказе начнётся война.")
+	if not T.solo(d.rows[0].kind):
+		for letter: Dictionary in p.inbox:
+			if awaiting_aid(m,letter,d):
+				lines.append("Ответ на просьбу о помощи дайте отдельно до конца сезона в разделе «Письма».")
 	return "\n".join(lines)
 
 static func review(m: RefCounted,d: Dictionary) -> Dictionary:
@@ -421,11 +437,9 @@ static func send(m: RefCounted,ticket: Dictionary) -> Dictionary:
 	C.sign(m,d)
 	for item: Dictionary in p.inbox.duplicate():
 		if item.b!=d.b: continue
-		if item.rows[0].kind in ["call","levy"]:
-			var fulfilled:=false
-			for term: Dictionary in d.rows:
-				if term.kind==item.rows[0].kind and term.giver==p.office and term.site==item.rows[0].site: fulfilled=true
-			if not fulfilled: C.refuse_aid(m,item)
+		# Only an explicit refusal or expiry carries a penalty. A trade
+		# agreement with this ruler is not an answer to a military summons.
+		if awaiting_aid(m,item,d): continue
 		p.inbox.erase(item)
 	var status: String="vote" if quote.vote else ("action" if quote.single else "signed")
 	var caption: String="На голосовании" if quote.vote else (T.label(first.kind) if quote.single else "Договор заключён")

@@ -214,6 +214,8 @@ func correspondence() -> bool:
 	await shot("letter")
 	if not await scroll_tap("DraftRow1",meeting) or not tap("PlusOne",meeting) or not tap("AddTerm",meeting): return false
 	if not verify(not table.quote.firm and table.d.rows[1].amount==9,"An edit revokes an earlier guarantee"): return false
+	await shot("reply")
+	if not tap("RestoreLetter",meeting) or not verify(table.quote.firm and table.d.rows[1].amount==8 and p.inbox.size()>0,"Read the original without closing negotiations or accepting"): return false
 	if not tap("DeclineLetter",meeting) or not verify(p.attitude(p.state,p.office)==score,"Decline needs confirmation"): return false
 	if not tap("ConfirmDecline",meeting) or not verify(p.attitude(p.state,p.office)==score-5 and table.result.status=="declined","Refusal has a price"): return false
 	if not tap("ReadRecord",meeting): return false
