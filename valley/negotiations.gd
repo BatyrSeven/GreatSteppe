@@ -175,7 +175,9 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 		if r.kind=="pasture": part+="/"+str(r.get("delay",0))
 		if r.kind in T.Service.TERMS: part+="/"+str([r.muster,r.supplier,r.spoils,r.reward])
 		if r.kind in T.SOLDIERS:
-			part+="/"+str(T.contingent(m,r))
+			# The codec restores StringName keys (e.g. &"clan") as String.
+			# Stable field order and spelling keep the seal tied to the squad.
+			part+="/"+JSON.stringify(T.contingent(m,r))
 			if r.unit>0 and m.forces.has(r.unit):
 				var u: Dictionary=m.forces[r.unit]
 				part+="/"+str([u.p,u.horse,u.foot,u.share,u.leader])

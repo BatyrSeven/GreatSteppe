@@ -662,6 +662,16 @@ func third_party() -> bool:
 	var d: Dictionary=p.inbox[0]
 	expect(d.by==101 and d.rows[0].kind=="levy","khan asks for a temporary host")
 	var q:=N.review(m,d)
+	expect(not q.error and q.firm,"a new levy request is binding")
+	var mail:=Archive.Codec.new().write(State.capture(m))
+	expect(State.restore(m,Archive.Codec.new().read(mail)),"save and load before reading the letter")
+	p=m.politics
+	q=N.review(m,p.inbox[0])
+	expect(q.firm and q.signature==d.seal,"a sealed offer must survive a round trip with the named clan squad")
+	var squad: Dictionary=T.contingent(m,d.rows[0])[0]
+	squad.size_now-=1
+	expect(N.signature(m,p.inbox[0])!=d.seal,"a real change of squad size must invalidate the seal")
+	squad.size_now+=1
 	expect(not q.error and q.firm and N.send(m,q).status=="signed","accept an incoming offer")
 	expect(p.gold(m,p.state)<home and State.valid(State.capture(m)),"payment from AI, no access to its treasury")
 	var state:=State.capture(m)
