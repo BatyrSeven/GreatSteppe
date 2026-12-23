@@ -1,0 +1,2714 @@
+{
+  "build": "GreatSteppe-Valley-9.7.exe",
+  "sha256": "EE9E1E7D14707833B9934F1A150C8BB3414A871234A14DFC24576EC88E8614C7",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "oath",
+    "trade",
+    "autosave-after-every-season",
+    "continue-after-each-victory",
+    "compare-every-autosave-except-view"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "oath-input",
+      "ms": 6008,
+      "command": {
+        "button": 1,
+        "x": 1158,
+        "y": 99
+      },
+      "response_ms": 66,
+      "elapsed_ms": 434
+    },
+    {
+      "event": "oath-input",
+      "ms": 6443,
+      "command": {
+        "button": 1,
+        "x": 427,
+        "y": 535
+      },
+      "response_ms": 66,
+      "elapsed_ms": 408
+    },
+    {
+      "event": "oath-input",
+      "ms": 6851,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 88,
+      "elapsed_ms": 281
+    },
+    {
+      "event": "oath-input",
+      "ms": 7132,
+      "command": {
+        "key": "F3"
+      },
+      "response_ms": 109,
+      "elapsed_ms": 309
+    },
+    {
+      "event": "oath-input",
+      "ms": 7441,
+      "command": {
+        "button": 1,
+        "x": 737,
+        "y": 84
+      },
+      "response_ms": 68,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "oath-input",
+      "ms": 7847,
+      "command": {
+        "button": 1,
+        "x": 430,
+        "y": 328
+      },
+      "response_ms": 66,
+      "elapsed_ms": 438
+    },
+    {
+      "event": "oath-input",
+      "ms": 8285,
+      "command": {
+        "button": 1,
+        "x": 430,
+        "y": 328
+      },
+      "response_ms": 66,
+      "elapsed_ms": 424
+    },
+    {
+      "event": "oath-input",
+      "ms": 8709,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 65,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "oath-input",
+      "ms": 8975,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "oath-input",
+      "ms": 9240,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "oath-input",
+      "ms": 9645,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 63,
+      "elapsed_ms": 250
+    },
+    {
+      "event": "oath-input",
+      "ms": 9895,
+      "command": {
+        "key": "Home"
+      },
+      "response_ms": 79,
+      "elapsed_ms": 1336
+    },
+    {
+      "event": "oath-input",
+      "ms": 11231,
+      "command": {
+        "button": 1,
+        "x": 425,
+        "y": 413
+      },
+      "response_ms": 66,
+      "elapsed_ms": 405
+    },
+    {
+      "event": "oath-input",
+      "ms": 11636,
+      "command": {
+        "button": 1,
+        "x": 255,
+        "y": 205
+      },
+      "response_ms": 66,
+      "elapsed_ms": 437
+    },
+    {
+      "event": "oath-input",
+      "ms": 12073,
+      "command": {
+        "button": 1,
+        "x": 258,
+        "y": 286
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "oath-input",
+      "ms": 12478,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 63,
+      "elapsed_ms": 251
+    },
+    {
+      "event": "oath-input",
+      "ms": 12729,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 78,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "oath-input",
+      "ms": 12996,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 390
+      },
+      "response_ms": 66,
+      "elapsed_ms": 407
+    },
+    {
+      "event": "oath-input",
+      "ms": 13403,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "oath-input",
+      "ms": 13809,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 429
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "oath-input",
+      "ms": 14213,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 425
+    },
+    {
+      "event": "oath-input",
+      "ms": 14638,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 468
+      },
+      "response_ms": 66,
+      "elapsed_ms": 405
+    },
+    {
+      "event": "oath-input",
+      "ms": 15043,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 67,
+      "elapsed_ms": 389
+    },
+    {
+      "event": "oath-input",
+      "ms": 15432,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 75,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "oath-input",
+      "ms": 15698,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 77,
+      "elapsed_ms": 435
+    },
+    {
+      "event": "oath-input",
+      "ms": 16133,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 108,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "oath-1",
+      "process": 5044,
+      "season": 1,
+      "schema": 16,
+      "gold": 98,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 16481,
+      "working_bytes": 766840832,
+      "committed_bytes": 1305985024,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "1333EDE54695D26D9453D42B543AEF3D8FF058DAA8FA847B2C4C7B3AD031FD57",
+      "campaign": "9FF1930A3A7D96BADB7C4C8426F5D564737E6E1CD6BABAD512F67DC496F1C083"
+    },
+    {
+      "event": "oath-input",
+      "ms": 16511,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 63,
+      "elapsed_ms": 263
+    },
+    {
+      "event": "oath-input",
+      "ms": 16774,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 253
+    },
+    {
+      "event": "oath-input",
+      "ms": 17027,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 441
+    },
+    {
+      "event": "oath-input",
+      "ms": 17468,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 73,
+      "elapsed_ms": 298
+    },
+    {
+      "event": "oath-2",
+      "process": 5044,
+      "season": 2,
+      "schema": 16,
+      "gold": 102,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 17769,
+      "working_bytes": 767197184,
+      "committed_bytes": 1306312704,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "191C0FF43D3F88D6E52700B6F9E5B604BA3C2359062B84FCA592075B1EE4AB74",
+      "campaign": "8F4409EFDF99A68C47DEF779A5580C2539C7268AF6128A11049526F63F7DBDCE"
+    },
+    {
+      "event": "oath-input",
+      "ms": 17777,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 64,
+      "elapsed_ms": 256
+    },
+    {
+      "event": "oath-input",
+      "ms": 18033,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 390
+      },
+      "response_ms": 66,
+      "elapsed_ms": 408
+    },
+    {
+      "event": "oath-input",
+      "ms": 18441,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 68,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "oath-input",
+      "ms": 18847,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 504
+      },
+      "response_ms": 68,
+      "elapsed_ms": 439
+    },
+    {
+      "event": "oath-input",
+      "ms": 19286,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 468
+      },
+      "response_ms": 66,
+      "elapsed_ms": 421
+    },
+    {
+      "event": "oath-input",
+      "ms": 19707,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 68,
+      "elapsed_ms": 407
+    },
+    {
+      "event": "oath-input",
+      "ms": 20114,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 504
+      },
+      "response_ms": 71,
+      "elapsed_ms": 438
+    },
+    {
+      "event": "oath-input",
+      "ms": 20552,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 56,
+      "elapsed_ms": 249
+    },
+    {
+      "event": "oath-input",
+      "ms": 20801,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 73,
+      "elapsed_ms": 440
+    },
+    {
+      "event": "oath-input",
+      "ms": 21241,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 100,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "oath-3",
+      "process": 5044,
+      "season": 3,
+      "schema": 16,
+      "gold": 88,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 21586,
+      "working_bytes": 768688128,
+      "committed_bytes": 1307545600,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "B954EBFE4AE0B4585D0BE5465BCABB76D6B1478EFD2251931AC396CEA91E70F7",
+      "campaign": "41FADDF7295C99B23DF71AF2F81D61BC7EBBECF56E25EE7180E4D6D251FE820F"
+    },
+    {
+      "event": "oath-input",
+      "ms": 21592,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 82,
+      "elapsed_ms": 272
+    },
+    {
+      "event": "oath-input",
+      "ms": 21864,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 429
+      },
+      "response_ms": 66,
+      "elapsed_ms": 421
+    },
+    {
+      "event": "oath-input",
+      "ms": 22285,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 418
+    },
+    {
+      "event": "oath-input",
+      "ms": 22703,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 71,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "oath-input",
+      "ms": 22968,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 72,
+      "elapsed_ms": 436
+    },
+    {
+      "event": "oath-input",
+      "ms": 23404,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 103,
+      "elapsed_ms": 329
+    },
+    {
+      "event": "oath-4",
+      "process": 5044,
+      "season": 4,
+      "schema": 16,
+      "gold": 83,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 23735,
+      "working_bytes": 769347584,
+      "committed_bytes": 1308258304,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "82E21DC1AB014D12258E53F7BEB9849E468060F198F095621AAD4910B9C01065",
+      "campaign": "D76F1E01B35D24BEEBA42696F85D10478987919AB332F12B85FBA5EB94D181B7"
+    },
+    {
+      "event": "oath-input",
+      "ms": 23740,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 257
+    },
+    {
+      "event": "oath-input",
+      "ms": 23997,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 429
+      },
+      "response_ms": 66,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "oath-input",
+      "ms": 24404,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 408
+    },
+    {
+      "event": "oath-input",
+      "ms": 24812,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 388
+    },
+    {
+      "event": "oath-input",
+      "ms": 25201,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 73,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "oath-input",
+      "ms": 25467,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 74,
+      "elapsed_ms": 438
+    },
+    {
+      "event": "oath-input",
+      "ms": 25905,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 102,
+      "elapsed_ms": 326
+    },
+    {
+      "event": "oath-5",
+      "process": 5044,
+      "season": 5,
+      "schema": 16,
+      "gold": 78,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 26233,
+      "working_bytes": 769441792,
+      "committed_bytes": 1308286976,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "4DC0598A2341CEB452EFEE9B060CBEC1A8785CEAB4D6A2FEC3125479583272AB",
+      "campaign": "09894FE04405B21F5EA6529FC1720B63AFBE61FEC837A34B244283677B3EFD1C"
+    },
+    {
+      "event": "oath-input",
+      "ms": 26239,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 68,
+      "elapsed_ms": 259
+    },
+    {
+      "event": "oath-input",
+      "ms": 26498,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 76,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "oath-input",
+      "ms": 26765,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 76,
+      "elapsed_ms": 436
+    },
+    {
+      "event": "oath-input",
+      "ms": 27201,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 107,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "oath-6",
+      "process": 5044,
+      "season": 6,
+      "schema": 16,
+      "gold": 82,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 27545,
+      "working_bytes": 768512000,
+      "committed_bytes": 1308385280,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "20DC45C259AD8FD723BE875975B8B4EE4F0ED4D8FB41AFAE0DD3187E0E19CDC7",
+      "campaign": "25BBB4F5C6F45A7A2B6CA736F3151DEC1E9E6A6144576B2503FA5AD5B35B25A8"
+    },
+    {
+      "event": "oath-input",
+      "ms": 27551,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 57,
+      "elapsed_ms": 242
+    },
+    {
+      "event": "oath-input",
+      "ms": 27793,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 81,
+      "elapsed_ms": 280
+    },
+    {
+      "event": "oath-input",
+      "ms": 28074,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 423
+    },
+    {
+      "event": "oath-input",
+      "ms": 28497,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 111,
+      "elapsed_ms": 345
+    },
+    {
+      "event": "oath-7",
+      "process": 5044,
+      "season": 7,
+      "schema": 16,
+      "gold": 86,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 28851,
+      "working_bytes": 766545920,
+      "committed_bytes": 1308565504,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "96DB050103013B67F956AFB9EE4E6B06F948BD22C6309DB53B811DDF5C323E3B",
+      "campaign": "42E235809CD73690615D7C523681C1BF079EBF9EAE84C7A66A04C29AFE79018A"
+    },
+    {
+      "event": "oath-input",
+      "ms": 28859,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 81,
+      "elapsed_ms": 432
+    },
+    {
+      "event": "oath-input",
+      "ms": 29292,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 82,
+      "elapsed_ms": 327
+    },
+    {
+      "event": "oath-8",
+      "process": 5044,
+      "season": 8,
+      "schema": 16,
+      "gold": 90,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 29622,
+      "working_bytes": 766607360,
+      "committed_bytes": 1308569600,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "F50EF5722C7CFC96F0FA7C8A4F97A142C6C2568DB626B75E6E4A5DFD0FE48A3F",
+      "campaign": "36C3D9B4E1C73A8AC7CCA002B156D81324888B334BD90CE69FCBDDA512B9D2BB"
+    },
+    {
+      "event": "oath-input",
+      "ms": 29628,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 79,
+      "elapsed_ms": 443
+    },
+    {
+      "event": "oath-input",
+      "ms": 30071,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 103,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "oath-9",
+      "process": 5044,
+      "season": 9,
+      "schema": 16,
+      "gold": 94,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 30417,
+      "working_bytes": 766693376,
+      "committed_bytes": 1308631040,
+      "handles": 532,
+      "threads": 31,
+      "retries": 0,
+      "hash": "BA4A12FB568C2FA31DBB1C0A0BB2503B7DE8F1303598D1100342AD9865BC2352",
+      "campaign": "5EEE4DAD9CD82A50C79C392197E4BC708D59A28F153CE1BEF0700FC5036C4E67"
+    },
+    {
+      "event": "oath-input",
+      "ms": 30423,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 85,
+      "elapsed_ms": 444
+    },
+    {
+      "event": "oath-input",
+      "ms": 30867,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 107,
+      "elapsed_ms": 345
+    },
+    {
+      "event": "oath-10",
+      "process": 5044,
+      "season": 10,
+      "schema": 16,
+      "gold": 98,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 31215,
+      "working_bytes": 766689280,
+      "committed_bytes": 1308598272,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "C458BAB24E18509DC3771FA0B72DDF6B9885CF198714917D1CE33173DF299CE2",
+      "campaign": "330192CBDA56F72DA7DB0D0FD23FC768C04037B39DA995B166174AC6A8B0AD4B"
+    },
+    {
+      "event": "oath-input",
+      "ms": 31221,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 87,
+      "elapsed_ms": 456
+    },
+    {
+      "event": "oath-input",
+      "ms": 31678,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 312
+    },
+    {
+      "event": "oath-11",
+      "process": 5044,
+      "season": 11,
+      "schema": 16,
+      "gold": 102,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 31995,
+      "working_bytes": 767053824,
+      "committed_bytes": 1309081600,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "12FCA72E363B435D7E410FE03E2252F6B66BCDC602FA332074272E71741D5D3E",
+      "campaign": "A78DEED9A4D42F04AD05A4A81727EE392DD82A763EE5913C99F86E8915227857"
+    },
+    {
+      "event": "oath-input",
+      "ms": 32001,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 73,
+      "elapsed_ms": 445
+    },
+    {
+      "event": "oath-input",
+      "ms": 32446,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 72,
+      "elapsed_ms": 310
+    },
+    {
+      "event": "oath-12",
+      "process": 5044,
+      "season": 12,
+      "schema": 16,
+      "gold": 106,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 32758,
+      "working_bytes": 767168512,
+      "committed_bytes": 1309081600,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "3E0DE2C3A5AC44314B3BD0C4A4688D620AB85A205891834D436F236B741B4EAF",
+      "campaign": "E865AA284A0FCB9535E7D14FBA47630F84B942C621A264AFE0C40926D7CA4E67"
+    },
+    {
+      "event": "oath-input",
+      "ms": 32764,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 76,
+      "elapsed_ms": 445
+    },
+    {
+      "event": "oath-input",
+      "ms": 33209,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 89,
+      "elapsed_ms": 328
+    },
+    {
+      "event": "oath-13",
+      "process": 5044,
+      "season": 13,
+      "schema": 16,
+      "gold": 110,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 33542,
+      "working_bytes": 767320064,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "D25C7C3910845BA8C7E81C6AE68151ED8D5415B07507824DEF21CDA2D13AAAB1",
+      "campaign": "A58A9733064BC30CEECB347406F38E06252A40E0EBE2294D1AD457F7BC438704"
+    },
+    {
+      "event": "oath-input",
+      "ms": 33548,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 59,
+      "elapsed_ms": 415
+    },
+    {
+      "event": "oath-input",
+      "ms": 33963,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 77,
+      "elapsed_ms": 313
+    },
+    {
+      "event": "oath-14",
+      "process": 5044,
+      "season": 14,
+      "schema": 16,
+      "gold": 114,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 34279,
+      "working_bytes": 764559360,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "19CE77EF2ADB14C6C4DC533A21BA3465F95B3AA780B4DF2196E840CE68293E1C",
+      "campaign": "D8A07A6D0FFEFC49691E1DBF929B2F58E629A9AC7AC1A601C251663489AE1482"
+    },
+    {
+      "event": "oath-input",
+      "ms": 34287,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 87,
+      "elapsed_ms": 457
+    },
+    {
+      "event": "oath-input",
+      "ms": 34745,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 129,
+      "elapsed_ms": 364
+    },
+    {
+      "event": "oath-15",
+      "process": 5044,
+      "season": 15,
+      "schema": 16,
+      "gold": 118,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 35115,
+      "working_bytes": 763269120,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "63AD4CC1108500ECDDEFC00BB46ABACD090AB2100FB606B280920C8D3B79B4F0",
+      "campaign": "877409ACF9072F34A07C7A97C49201B66EFA22BDDCD458A39F7F19BDE082B70A"
+    },
+    {
+      "event": "oath-input",
+      "ms": 35121,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 86,
+      "elapsed_ms": 443
+    },
+    {
+      "event": "oath-input",
+      "ms": 35564,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 110,
+      "elapsed_ms": 345
+    },
+    {
+      "event": "oath-16",
+      "process": 5044,
+      "season": 16,
+      "schema": 16,
+      "gold": 122,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 35911,
+      "working_bytes": 763289600,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "9387C6AA1A299AF1C7445D0AD52AF2B085DD8FDC302C9248148EAA26F89D5727",
+      "campaign": "54FF655BABE279F0A467600FAD3324D4B814E0CEF92B3EED6F0DA49FDD19B273"
+    },
+    {
+      "event": "oath-input",
+      "ms": 35917,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 57,
+      "elapsed_ms": 417
+    },
+    {
+      "event": "oath-input",
+      "ms": 36334,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 107,
+      "elapsed_ms": 341
+    },
+    {
+      "event": "oath-17",
+      "process": 5044,
+      "season": 17,
+      "schema": 16,
+      "gold": 126,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 36678,
+      "working_bytes": 763281408,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "2685817DDD2D32DF0871FFB04803B55004878C83FB6B1EDA104C0EAC5A450A6A",
+      "campaign": "0A7B26FF003E8C997EA047E6E4E6B4DEA23A37FFE841C24EFAB4B2134066A6DC"
+    },
+    {
+      "event": "oath-input",
+      "ms": 36685,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 55,
+      "elapsed_ms": 416
+    },
+    {
+      "event": "oath-input",
+      "ms": 37101,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 106,
+      "elapsed_ms": 346
+    },
+    {
+      "event": "oath-18",
+      "process": 5044,
+      "season": 18,
+      "schema": 16,
+      "gold": 131,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 37450,
+      "working_bytes": 760279040,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "6BFBFF0BFCD6A4536B7C2FD7E191E491D09530C12D8038FAB6068E0F2F024CAC",
+      "campaign": "314B0DDAD3A44FE9BBA73831243C92584A882D8138659A42297F77DBA1B902FC"
+    },
+    {
+      "event": "oath-input",
+      "ms": 37455,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 85,
+      "elapsed_ms": 448
+    },
+    {
+      "event": "oath-input",
+      "ms": 37903,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 104,
+      "elapsed_ms": 326
+    },
+    {
+      "event": "oath-19",
+      "process": 5044,
+      "season": 19,
+      "schema": 16,
+      "gold": 136,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 38231,
+      "working_bytes": 759558144,
+      "committed_bytes": 1309249536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "B03FAA59C501061951BCCC2B10ECB8FEC15B66AD788239F6C10A25F16B9930EA",
+      "campaign": "F2C45B10DBC9A42DA6C9891F9F3F847F2CD0F01EAD5E8D68EBF0C1709F359826"
+    },
+    {
+      "event": "oath-input",
+      "ms": 38239,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 68,
+      "elapsed_ms": 429
+    },
+    {
+      "event": "oath-input",
+      "ms": 38668,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 105,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "oath-20",
+      "process": 5044,
+      "season": 20,
+      "schema": 16,
+      "gold": 141,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 39012,
+      "working_bytes": 759566336,
+      "committed_bytes": 1312006144,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "D1763D07C6653326721D7731934ACE5C7897BFDF56212B6F6498123A5BB8F761",
+      "campaign": "847619E33FC169B37ED6A3E5DFDB91CC03CD69650EA0F3FAA837A4F57F7844D4"
+    },
+    {
+      "event": "oath-input",
+      "ms": 39019,
+      "command": {
+        "button": 1,
+        "x": 643,
+        "y": 559
+      },
+      "response_ms": 78,
+      "elapsed_ms": 397
+    },
+    {
+      "event": "oath-input",
+      "ms": 39416,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 91,
+      "elapsed_ms": 453
+    },
+    {
+      "event": "oath-input",
+      "ms": 39870,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 104,
+      "elapsed_ms": 343
+    },
+    {
+      "event": "oath-21",
+      "process": 5044,
+      "season": 21,
+      "schema": 16,
+      "gold": 146,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 40216,
+      "working_bytes": 760557568,
+      "committed_bytes": 1313177600,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "0C627917A836F9215A3739EF4DBC6A3E1F613E2DB7A00B88CA8EF75DEAE50923",
+      "campaign": "1D26A88F9008BB20C5E246C5921C24315C2AA00EE8D702D7DBC1145E71E160FD"
+    },
+    {
+      "event": "oath-input",
+      "ms": 40224,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 84,
+      "elapsed_ms": 443
+    },
+    {
+      "event": "oath-input",
+      "ms": 40667,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 107,
+      "elapsed_ms": 341
+    },
+    {
+      "event": "oath-22",
+      "process": 5044,
+      "season": 22,
+      "schema": 16,
+      "gold": 151,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 41011,
+      "working_bytes": 760664064,
+      "committed_bytes": 1313177600,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "17B73F4037CCF0074B45EDCDF6D7F6E6C2DA1D01D8394FAB22BEE161FC2D25D2",
+      "campaign": "A1D385575D8E660B62AF0756915E1764F989F5CEDDBA18A4A21BD9E7B5F12EAB"
+    },
+    {
+      "event": "oath-input",
+      "ms": 41017,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 57,
+      "elapsed_ms": 430
+    },
+    {
+      "event": "oath-input",
+      "ms": 41448,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 79,
+      "elapsed_ms": 327
+    },
+    {
+      "event": "oath-23",
+      "process": 5044,
+      "season": 23,
+      "schema": 16,
+      "gold": 156,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 41778,
+      "working_bytes": 760668160,
+      "committed_bytes": 1313177600,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "3A2F6C09BF25CBF64B1354D7A95B74832A1642E57B9C38122FEEDF049A33230C",
+      "campaign": "28F01279B170A0BD68837D05AFD550988DB8B47BDF2560DADFE95132C0B1A77B"
+    },
+    {
+      "event": "oath-input",
+      "ms": 41784,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 56,
+      "elapsed_ms": 428
+    },
+    {
+      "event": "oath-input",
+      "ms": 42212,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 90,
+      "elapsed_ms": 315
+    },
+    {
+      "event": "oath-24",
+      "process": 5044,
+      "season": 24,
+      "schema": 16,
+      "gold": 161,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 42529,
+      "working_bytes": 761397248,
+      "committed_bytes": 1313845248,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "89657DFF6BAFF283682ECFCCA14D521E5EB0619DBEF8C2A33D4B866E187D8191",
+      "campaign": "BBBDDECF2A44B394FC3E4C68BCBA936C81EB704A5A66A9F208FAD7213A5379B7"
+    },
+    {
+      "event": "oath-input",
+      "ms": 42535,
+      "command": {
+        "button": 1,
+        "x": 937,
+        "y": 607
+      },
+      "response_ms": 66,
+      "elapsed_ms": 398
+    },
+    {
+      "event": "oath-input",
+      "ms": 42933,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 74,
+      "elapsed_ms": 437
+    },
+    {
+      "event": "oath-input",
+      "ms": 43370,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 104,
+      "elapsed_ms": 329
+    },
+    {
+      "event": "oath-25",
+      "process": 5044,
+      "season": 25,
+      "schema": 16,
+      "gold": 154,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 43701,
+      "working_bytes": 761978880,
+      "committed_bytes": 1314447360,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "84074A32FAC350E7F6912B42E7CADF8274B65F06D490EB5BF112382F5FF8606A",
+      "campaign": "2FE2CF4231D5D309BD7477FF8B680B2B2AB0E09C96C4F27C84188CC95221C9B9"
+    },
+    {
+      "event": "oath-input",
+      "ms": 43707,
+      "command": {
+        "key": "J"
+      },
+      "response_ms": 65,
+      "elapsed_ms": 258
+    },
+    {
+      "event": "oath-input",
+      "ms": 43965,
+      "command": {
+        "button": 1,
+        "x": 427,
+        "y": 535
+      },
+      "response_ms": 66,
+      "elapsed_ms": 409
+    },
+    {
+      "event": "oath-input",
+      "ms": 44375,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 252
+    },
+    {
+      "event": "oath-result",
+      "process": 5044,
+      "season": 25,
+      "schema": 16,
+      "gold": 154,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 45019,
+      "working_bytes": 761974784,
+      "committed_bytes": 1314447360,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "E390C9B4D8F3696A148BEF3437E9ED57E6A914346E99B7DCCDD70CF0B2991518"
+    },
+    {
+      "event": "oath-end",
+      "inputs": 102,
+      "autosaves": 25,
+      "earned": {
+        "season": 24,
+        "ruler": 2,
+        "people": 8351,
+        "gold": 161,
+        "herd": 17103,
+        "troops": 1700,
+        "battles": 0,
+        "wins": 0,
+        "losses": 0,
+        "killed": 0,
+        "trade": 141,
+        "hunger": 0,
+        "winters": 6,
+        "peak": 8351,
+        "elections": 1,
+        "clans": [
+          27,
+          28,
+          29
+        ],
+        "city": -1
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "oath-exit",
+      "process": 5044,
+      "code": 0,
+      "ms": 45506,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    },
+    {
+      "event": "trade-input",
+      "ms": 51413,
+      "command": {
+        "key": "J"
+      },
+      "response_ms": 86,
+      "elapsed_ms": 279
+    },
+    {
+      "event": "trade-input",
+      "ms": 51692,
+      "command": {
+        "button": 1,
+        "x": 853,
+        "y": 535
+      },
+      "response_ms": 66,
+      "elapsed_ms": 438
+    },
+    {
+      "event": "trade-input",
+      "ms": 52130,
+      "command": {
+        "key": "J"
+      },
+      "response_ms": 68,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "trade-input",
+      "ms": 52396,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 69,
+      "elapsed_ms": 264
+    },
+    {
+      "event": "trade-input",
+      "ms": 52661,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 405
+    },
+    {
+      "event": "trade-input",
+      "ms": 53066,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "trade-input",
+      "ms": 53332,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 267
+    },
+    {
+      "event": "trade-input",
+      "ms": 53599,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 202
+      },
+      "response_ms": 66,
+      "elapsed_ms": 403
+    },
+    {
+      "event": "trade-input",
+      "ms": 54002,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "trade-input",
+      "ms": 54406,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 241
+      },
+      "response_ms": 66,
+      "elapsed_ms": 426
+    },
+    {
+      "event": "trade-input",
+      "ms": 54832,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "trade-input",
+      "ms": 55238,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 61,
+      "elapsed_ms": 250
+    },
+    {
+      "event": "trade-input",
+      "ms": 55488,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 76,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "trade-input",
+      "ms": 55753,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 459
+      },
+      "response_ms": 66,
+      "elapsed_ms": 423
+    },
+    {
+      "event": "trade-input",
+      "ms": 56176,
+      "command": {
+        "button": 1,
+        "x": 108,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 472
+    },
+    {
+      "event": "trade-input",
+      "ms": 56649,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 83,
+      "elapsed_ms": 280
+    },
+    {
+      "event": "trade-input",
+      "ms": 56929,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 69,
+      "elapsed_ms": 268
+    },
+    {
+      "event": "trade-input",
+      "ms": 57197,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 163
+      },
+      "response_ms": 66,
+      "elapsed_ms": 393
+    },
+    {
+      "event": "trade-input",
+      "ms": 57590,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "trade-input",
+      "ms": 57996,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 442
+      },
+      "response_ms": 70,
+      "elapsed_ms": 407
+    },
+    {
+      "event": "trade-input",
+      "ms": 58403,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 61,
+      "elapsed_ms": 251
+    },
+    {
+      "event": "trade-input",
+      "ms": 58654,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 77,
+      "elapsed_ms": 441
+    },
+    {
+      "event": "trade-input",
+      "ms": 59095,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 103,
+      "elapsed_ms": 344
+    },
+    {
+      "event": "trade-1",
+      "process": 14536,
+      "season": 1,
+      "schema": 16,
+      "gold": 108,
+      "forces": 2,
+      "guide": 0,
+      "seed": 0,
+      "ms": 59442,
+      "working_bytes": 776712192,
+      "committed_bytes": 1309057024,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "62494ABDED95B3FA37A9FF9109768AC2DC71CE1C22A444F6844EE64AE99D838C",
+      "campaign": "AB28CB00A75524D4FEC43D9F179D98794DA9BA05B1258C87F982D5D13E44EB35"
+    },
+    {
+      "event": "trade-input",
+      "ms": 59451,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 81,
+      "elapsed_ms": 270
+    },
+    {
+      "event": "trade-input",
+      "ms": 59721,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 459
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "trade-input",
+      "ms": 60126,
+      "command": {
+        "button": 1,
+        "x": 108,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 436
+    },
+    {
+      "event": "trade-input",
+      "ms": 60562,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 70,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "trade-input",
+      "ms": 60828,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 70,
+      "elapsed_ms": 268
+    },
+    {
+      "event": "trade-input",
+      "ms": 61096,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 69,
+      "elapsed_ms": 264
+    },
+    {
+      "event": "trade-input",
+      "ms": 61360,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 71,
+      "elapsed_ms": 440
+    },
+    {
+      "event": "trade-input",
+      "ms": 61800,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 297
+    },
+    {
+      "event": "trade-2",
+      "process": 14536,
+      "season": 2,
+      "schema": 16,
+      "gold": 95,
+      "forces": 2,
+      "guide": 0,
+      "seed": 0,
+      "ms": 62100,
+      "working_bytes": 774639616,
+      "committed_bytes": 1309634560,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "FB1CFE6113680D492169EA241420816B2ECC290C394275DB41D628A3577D0D57",
+      "campaign": "92C70D281B0B0150C6A17F38BBE35DB7812E144D3E44627CF1D3CD8B467AC190"
+    },
+    {
+      "event": "trade-input",
+      "ms": 62105,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 60,
+      "elapsed_ms": 259
+    },
+    {
+      "event": "trade-input",
+      "ms": 62364,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 459
+      },
+      "response_ms": 66,
+      "elapsed_ms": 412
+    },
+    {
+      "event": "trade-input",
+      "ms": 62777,
+      "command": {
+        "button": 1,
+        "x": 108,
+        "y": 504
+      },
+      "response_ms": 66,
+      "elapsed_ms": 454
+    },
+    {
+      "event": "trade-input",
+      "ms": 63231,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 268
+    },
+    {
+      "event": "trade-input",
+      "ms": 63499,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "trade-input",
+      "ms": 63765,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 241
+      },
+      "response_ms": 66,
+      "elapsed_ms": 410
+    },
+    {
+      "event": "trade-input",
+      "ms": 64175,
+      "command": {
+        "button": 1,
+        "x": 633,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 468
+    },
+    {
+      "event": "trade-input",
+      "ms": 64644,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 419
+    },
+    {
+      "event": "trade-input",
+      "ms": 65063,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 68,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "trade-input",
+      "ms": 65329,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 69,
+      "elapsed_ms": 434
+    },
+    {
+      "event": "trade-input",
+      "ms": 65763,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 102,
+      "elapsed_ms": 329
+    },
+    {
+      "event": "trade-3",
+      "process": 14536,
+      "season": 3,
+      "schema": 16,
+      "gold": 73,
+      "forces": 4,
+      "guide": 0,
+      "seed": 0,
+      "ms": 66095,
+      "working_bytes": 775819264,
+      "committed_bytes": 1313824768,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "C1E4694254B92528E9B824AD7759A1A5591FC0254D75934C850C38662AA86B4B",
+      "campaign": "DA4A97E5F35BE2C1A1DF07A6B521BE08EC7C88F2287ABA2346C39C8975EB7D68"
+    },
+    {
+      "event": "trade-input",
+      "ms": 66102,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 63,
+      "elapsed_ms": 259
+    },
+    {
+      "event": "trade-input",
+      "ms": 66361,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 459
+      },
+      "response_ms": 66,
+      "elapsed_ms": 404
+    },
+    {
+      "event": "trade-input",
+      "ms": 66765,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 66,
+      "elapsed_ms": 262
+    },
+    {
+      "event": "trade-input",
+      "ms": 67027,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 102,
+      "elapsed_ms": 296
+    },
+    {
+      "event": "trade-input",
+      "ms": 67323,
+      "command": {
+        "button": 1,
+        "x": 304,
+        "y": 202
+      },
+      "response_ms": 66,
+      "elapsed_ms": 406
+    },
+    {
+      "event": "trade-input",
+      "ms": 67729,
+      "command": {
+        "button": 1,
+        "x": 953,
+        "y": 442
+      },
+      "response_ms": 66,
+      "elapsed_ms": 407
+    },
+    {
+      "event": "trade-input",
+      "ms": 68136,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 62,
+      "elapsed_ms": 249
+    },
+    {
+      "event": "trade-input",
+      "ms": 68385,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 439
+    },
+    {
+      "event": "trade-input",
+      "ms": 68824,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 108,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "trade-4",
+      "process": 14536,
+      "season": 4,
+      "schema": 16,
+      "gold": 83,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 69168,
+      "working_bytes": 777596928,
+      "committed_bytes": 1317408768,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "1913CB8A93D8D0F34DC85BC6FD7D771C4207AF2A1A73EB3BF87149946516034E",
+      "campaign": "D20A71C7469A5F55E496D3E3AF15611EA6FD581358657F2C09160E9DEDE94413"
+    },
+    {
+      "event": "trade-input",
+      "ms": 69175,
+      "command": {
+        "key": "F2"
+      },
+      "response_ms": 57,
+      "elapsed_ms": 256
+    },
+    {
+      "event": "trade-input",
+      "ms": 69431,
+      "command": {
+        "button": 1,
+        "x": 262,
+        "y": 459
+      },
+      "response_ms": 66,
+      "elapsed_ms": 407
+    },
+    {
+      "event": "trade-input",
+      "ms": 69838,
+      "command": {
+        "button": 1,
+        "x": 185,
+        "y": 592
+      },
+      "response_ms": 66,
+      "elapsed_ms": 437
+    },
+    {
+      "event": "trade-input",
+      "ms": 70275,
+      "command": {
+        "button": 1,
+        "x": 243,
+        "y": 634
+      },
+      "response_ms": 66,
+      "elapsed_ms": 460
+    },
+    {
+      "event": "trade-input",
+      "ms": 70735,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 63,
+      "elapsed_ms": 251
+    },
+    {
+      "event": "trade-input",
+      "ms": 70986,
+      "command": {
+        "key": "Home"
+      },
+      "response_ms": 78,
+      "elapsed_ms": 1336
+    },
+    {
+      "event": "trade-input",
+      "ms": 72322,
+      "command": {
+        "button": 1,
+        "x": 875,
+        "y": 319
+      },
+      "response_ms": 66,
+      "elapsed_ms": 422
+    },
+    {
+      "event": "trade-input",
+      "ms": 72744,
+      "command": {
+        "button": 1,
+        "x": 255,
+        "y": 205
+      },
+      "response_ms": 66,
+      "elapsed_ms": 423
+    },
+    {
+      "event": "trade-input",
+      "ms": 73167,
+      "command": {
+        "button": 1,
+        "x": 258,
+        "y": 304
+      },
+      "response_ms": 66,
+      "elapsed_ms": 392
+    },
+    {
+      "event": "trade-input",
+      "ms": 73559,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 72,
+      "elapsed_ms": 267
+    },
+    {
+      "event": "trade-input",
+      "ms": 73826,
+      "command": {
+        "key": "F6"
+      },
+      "response_ms": 72,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "trade-input",
+      "ms": 74091,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 74,
+      "elapsed_ms": 265
+    },
+    {
+      "event": "trade-input",
+      "ms": 74356,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 76,
+      "elapsed_ms": 436
+    },
+    {
+      "event": "trade-input",
+      "ms": 74792,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 93,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "trade-5",
+      "process": 14536,
+      "season": 5,
+      "schema": 16,
+      "gold": 55,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 75137,
+      "working_bytes": 780582912,
+      "committed_bytes": 1329168384,
+      "handles": 532,
+      "threads": 32,
+      "retries": 0,
+      "hash": "6B6B73128714F1B801330B1A156DADF00ECB091B7F66576FA31BC05C8C7AC22B",
+      "campaign": "9D432B616DCC48422BA22326A225C3EDE038B06464E9FFE6C7AEF11F9AFE30D9"
+    },
+    {
+      "event": "trade-input",
+      "ms": 75146,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 56,
+      "elapsed_ms": 422
+    },
+    {
+      "event": "trade-input",
+      "ms": 75568,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 100,
+      "elapsed_ms": 344
+    },
+    {
+      "event": "trade-6",
+      "process": 14536,
+      "season": 6,
+      "schema": 16,
+      "gold": 85,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 75913,
+      "working_bytes": 780836864,
+      "committed_bytes": 1329221632,
+      "handles": 532,
+      "threads": 31,
+      "retries": 0,
+      "hash": "E375F5F953DF49E4B2D5F6C19D5DEE9F3786F7B85958A071E273ABA3335FF5D9",
+      "campaign": "D874B604F8570DC8117D134CB1EFD33F0C3F9FD15C30B7A9DD404263A1A455E1"
+    },
+    {
+      "event": "trade-input",
+      "ms": 75919,
+      "command": {
+        "key": "Home"
+      },
+      "response_ms": 82,
+      "elapsed_ms": 1334
+    },
+    {
+      "event": "trade-input",
+      "ms": 77253,
+      "command": {
+        "button": 1,
+        "x": 875,
+        "y": 319
+      },
+      "response_ms": 66,
+      "elapsed_ms": 422
+    },
+    {
+      "event": "trade-input",
+      "ms": 77675,
+      "command": {
+        "button": 1,
+        "x": 255,
+        "y": 205
+      },
+      "response_ms": 66,
+      "elapsed_ms": 436
+    },
+    {
+      "event": "trade-input",
+      "ms": 78111,
+      "command": {
+        "button": 1,
+        "x": 258,
+        "y": 304
+      },
+      "response_ms": 66,
+      "elapsed_ms": 421
+    },
+    {
+      "event": "trade-input",
+      "ms": 78532,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 69,
+      "elapsed_ms": 266
+    },
+    {
+      "event": "trade-input",
+      "ms": 78798,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 70,
+      "elapsed_ms": 421
+    },
+    {
+      "event": "trade-input",
+      "ms": 79219,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 84,
+      "elapsed_ms": 312
+    },
+    {
+      "event": "trade-7",
+      "process": 14536,
+      "season": 7,
+      "schema": 16,
+      "gold": 50,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 79534,
+      "working_bytes": 781017088,
+      "committed_bytes": 1329414144,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "302924F6C62C7E91E5AE077153C0C538E1B4D182C81AC4E3029BE798F242A039",
+      "campaign": "E325CAC208CE2215FE5E541689EEB65EACA86E967FCB2159243E8559499C5703"
+    },
+    {
+      "event": "trade-input",
+      "ms": 79541,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 61,
+      "elapsed_ms": 414
+    },
+    {
+      "event": "trade-input",
+      "ms": 79955,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 95,
+      "elapsed_ms": 327
+    },
+    {
+      "event": "trade-8",
+      "process": 14536,
+      "season": 8,
+      "schema": 16,
+      "gold": 83,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 80285,
+      "working_bytes": 780541952,
+      "committed_bytes": 1329729536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "30FF65DDF1866DFB189B21B739A3225504F603B1F70D0DDDB71355C5DF24B5AC",
+      "campaign": "D9983A89D1165529937B330FD41118409EC7C32B8BD0D72D1278729D0A5AC6E8"
+    },
+    {
+      "event": "trade-input",
+      "ms": 80295,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 75,
+      "elapsed_ms": 439
+    },
+    {
+      "event": "trade-input",
+      "ms": 80734,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 316
+    },
+    {
+      "event": "trade-9",
+      "process": 14536,
+      "season": 9,
+      "schema": 16,
+      "gold": 116,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 81052,
+      "working_bytes": 779563008,
+      "committed_bytes": 1329729536,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "1DB762FAC24B9A0A9F2DAB5685BDF9C8A459DF9BF54F12AC4D3BE40890F3A43E",
+      "campaign": "92D28FB283F02DFBA14E5E902E0D3A29C2A8C3676BD6E3EE1EEF2A61105B06AD"
+    },
+    {
+      "event": "trade-input",
+      "ms": 81058,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 78,
+      "elapsed_ms": 446
+    },
+    {
+      "event": "trade-input",
+      "ms": 81505,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 85,
+      "elapsed_ms": 328
+    },
+    {
+      "event": "trade-10",
+      "process": 14536,
+      "season": 10,
+      "schema": 16,
+      "gold": 149,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 81835,
+      "working_bytes": 779608064,
+      "committed_bytes": 1329897472,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "B8F43FD54317CB9B174577960640AD29DE6BAAD2D9B17C34511CD85923E96A42",
+      "campaign": "09F19F419AAF70E2E3C78C7E35BF96946345631B75B4FEBB1DB09BCA43D5D596"
+    },
+    {
+      "event": "trade-input",
+      "ms": 81841,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 62,
+      "elapsed_ms": 432
+    },
+    {
+      "event": "trade-input",
+      "ms": 82274,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 129,
+      "elapsed_ms": 374
+    },
+    {
+      "event": "trade-11",
+      "process": 14536,
+      "season": 11,
+      "schema": 16,
+      "gold": 182,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 82650,
+      "working_bytes": 779829248,
+      "committed_bytes": 1330065408,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "8F746D3B3A0B285C9A4C8568AB9A1710F5DDFE265057112084977E3007667DCB",
+      "campaign": "82F21A78401DFAB5EA81647D4A575EE52ADB2740146EE3753F843F2DCB1229EC"
+    },
+    {
+      "event": "trade-input",
+      "ms": 82656,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 447
+    },
+    {
+      "event": "trade-input",
+      "ms": 83103,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 100,
+      "elapsed_ms": 343
+    },
+    {
+      "event": "trade-12",
+      "process": 14536,
+      "season": 12,
+      "schema": 16,
+      "gold": 215,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 83451,
+      "working_bytes": 779841536,
+      "committed_bytes": 1330065408,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "CA40F335D6F08123BF718C34932070A6AC3556050FB45EFD45C169B863FC8AB0",
+      "campaign": "515160E5061DAE4441E366BC2F7310F72458204BD2ABDA7996113DE4D2A253A6"
+    },
+    {
+      "event": "trade-input",
+      "ms": 83457,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 79,
+      "elapsed_ms": 441
+    },
+    {
+      "event": "trade-input",
+      "ms": 83898,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 104,
+      "elapsed_ms": 344
+    },
+    {
+      "event": "trade-13",
+      "process": 14536,
+      "season": 13,
+      "schema": 16,
+      "gold": 248,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 84244,
+      "working_bytes": 779853824,
+      "committed_bytes": 1330065408,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "3B6BCC450ADA143FFDA8CA253D8E1296CB8608364945445265860332BF1631EE",
+      "campaign": "BE5A479473019A62697B5D2FD3D412CD4BD9795775F8EE54FFF6EFEC158929DC"
+    },
+    {
+      "event": "trade-input",
+      "ms": 84250,
+      "command": {
+        "key": "J"
+      },
+      "response_ms": 86,
+      "elapsed_ms": 272
+    },
+    {
+      "event": "trade-input",
+      "ms": 84522,
+      "command": {
+        "key": "Escape"
+      },
+      "response_ms": 81,
+      "elapsed_ms": 267
+    },
+    {
+      "event": "trade-input",
+      "ms": 84789,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 80,
+      "elapsed_ms": 452
+    },
+    {
+      "event": "trade-input",
+      "ms": 85241,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 129,
+      "elapsed_ms": 375
+    },
+    {
+      "event": "trade-14",
+      "process": 14536,
+      "season": 14,
+      "schema": 16,
+      "gold": 281,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 85620,
+      "working_bytes": 780472320,
+      "committed_bytes": 1332695040,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "95F02CED361CBB784986F4AC19EB8680B362C46BFC13AD3D6E637FBC8C549141",
+      "campaign": "8FC499E64E9ECD3D5401EBAA272C966A2609B096DE00CA3A00620DB23B383EDF"
+    },
+    {
+      "event": "trade-input",
+      "ms": 85626,
+      "command": {
+        "button": 1,
+        "x": 937,
+        "y": 607
+      },
+      "response_ms": 66,
+      "elapsed_ms": 409
+    },
+    {
+      "event": "trade-input",
+      "ms": 86036,
+      "command": {
+        "key": "T"
+      },
+      "response_ms": 67,
+      "elapsed_ms": 423
+    },
+    {
+      "event": "trade-input",
+      "ms": 86459,
+      "command": {
+        "key": "Space"
+      },
+      "response_ms": 111,
+      "elapsed_ms": 342
+    },
+    {
+      "event": "trade-15",
+      "process": 14536,
+      "season": 15,
+      "schema": 16,
+      "gold": 314,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 86803,
+      "working_bytes": 781209600,
+      "committed_bytes": 1333501952,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "8E8BBCFAFB8A976E2F0142CED0D0565B5271CFD8DD9DABE5E72963E09611310A",
+      "campaign": "0590F2CCF6AF5E55116756B5AEF817977E912DDFF11DF1557BFCA5210B10A71C"
+    },
+    {
+      "event": "trade-result",
+      "process": 14536,
+      "season": 15,
+      "schema": 16,
+      "gold": 314,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 87195,
+      "working_bytes": 781213696,
+      "committed_bytes": 1333501952,
+      "handles": 529,
+      "threads": 30,
+      "retries": 0,
+      "hash": "9731A9A4D12133E80016D4911055E96A8AF392DF6A695B3AD81A354939E00FF0"
+    },
+    {
+      "event": "trade-end",
+      "inputs": 93,
+      "autosaves": 15,
+      "earned": {
+        "season": 14,
+        "ruler": 0,
+        "people": 5683,
+        "gold": 281,
+        "herd": 4433,
+        "troops": 1200,
+        "battles": 0,
+        "wins": 0,
+        "losses": 0,
+        "killed": 0,
+        "trade": 160,
+        "hunger": 0,
+        "winters": 3,
+        "peak": 5683,
+        "elections": 0,
+        "clans": [],
+        "city": 6
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "trade-exit",
+      "process": 14536,
+      "code": 0,
+      "ms": 87740,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    }
+  ]
+}
