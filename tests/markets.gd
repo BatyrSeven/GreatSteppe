@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[profits,detours,archive,repeated,traffic,interdiction]
+	var scenarios: Array[Callable]=[profits,detours,archive,repeated,traffic,interdiction,pick_banner,relief_orders,council_and_checkpoint,projection_matrix]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -47,6 +47,142 @@ func ambush() -> int:
 	m.realm.lands.seats[15].known=true
 	m.realm.lands.act(m,15,"war")
 	return foe
+
+func pick_banner() -> bool:
+	var foe:=ambush()
+	var leg: Dictionary=m.forecast().links[0]
+	var source:=State.capture(m)
+	expect(Markets.reinforcement(m,leg)==1,"Recommend a free company, not the household guard")
+	expect(State.capture(m)==source and m.selected<0,"Recommendation spends nothing")
+	var small:=m.spawn(Vector2(-68,11),40,0)
+	expect(Markets.reinforcement(m,leg)==1,"Prefer enough men over a smaller close escort")
+	var strong:=m.spawn(Vector2(-68,15),100,0)
+	expect(Markets.reinforcement(m,leg)==strong,"Closest sufficient banner")
+	m.forces[strong].share=0.
+	m.forces[1].plan={"due":1}
+	expect(Markets.reinforcement(m,leg)==small,"Allow a contribution without overwriting orders")
+	m.freight.guard=small
+	expect(Markets.reinforcement(m,leg)<0,"Never commandeer an existing escort")
+	m.forces[strong].share=1.
+	m.forces[strong].p=leg.where+Vector2(0.,6.)
+	var safe: Dictionary=m.forecast().links[0]
+	expect(not safe.why and Markets.reinforcement(m,safe)<0,"No missing guard")
+	m.forces.erase(foe)
+	return true
+
+func relief_orders() -> bool:
+	var foe:=ambush()
+	var routes: Array=m.forecast().links
+	var cost:=Markets.tally(routes)
+	expect(cost.amount==5 and cost.face==12 and cost.opened==2 and cost.total==5,"Cost across the whole network")
+	m.choose(1)
+	var state:=State.capture(m)
+	var before:=m.generation
+	var markets: Markets=m.realm.lands.markets
+	var price:=markets.projection(m,routes,m.preview(Vector2(-63.,3.)),12)
+	print("Arrive ",price)
+	expect(price.amount==12 and price.opened==5 and price.guard==200 and price.shortage==0,"Recover all three shipments")
+	var too_far:=markets.projection(m,routes,m.preview(Vector2(-63.,13.)),12)
+	expect(too_far.amount==5 and too_far.guard==0 and too_far.shortage==100,"Outside the escort area")
+	var assault:=m.preview(m.forces[foe].p,foe)
+	expect(assault.enemy==foe and not markets.projection(m,routes,assault,12),"Combat is not a guaranteed delivery")
+	expect(not markets.projection(m,routes,{"error":"Нет пути"},12),"No projection without an order")
+	expect(state==State.capture(m) and before==m.generation and routes==m.forecast().links,"Projection must not change the campaign")
+	m.forces[1].share=.06
+	m.choose(1)
+	var far:=m.preview(Vector2(-63.,3.))
+	expect(not far.future.is_empty() and markets.projection(m,routes,far,12).amount==5,"Only count the current leg")
+	m.forces[1].share=1.
+	m.choose(1)
+	m.toggle_row(m.forces[1].rows[0].id)
+	var split:=markets.projection(m,routes,m.preview(Vector2(-63.,3.)),12)
+	expect(split.guard==100 and split.amount==12 and m.forces.size()==3,"Preview one company")
+	var order:=m.commit(Vector2(-63.,3.))
+	if order.has("error"): return false
+	var paid:=m.forecast()
+	expect(paid.regional_trade==split.amount and paid.links[0].guard==split.guard,"Projecting agrees with dispatch")
+	var leave:=markets.projection(m,paid.links,m.preview(Vector2(-44,9)),12)
+	expect(leave.guard==0 and leave.amount==5 and leave.shortage==100,"Leaving puts deliveries back at risk")
+	m.forces[foe].p=Vector2(-90.,0.)
+	var next:=m.forecast()
+	expect(m.previous_budget.is_empty() and paid.links[0].guard==100 and next.links[0].guard==0,"Keep the last report immutable")
+	return true
+
+func council_and_checkpoint() -> bool:
+	ambush()
+	var markets: Markets=m.realm.lands.markets
+	m.station=Homes.CAMP
+	m.toggle_row(m.reserve[0].id)
+	var routes: Array=m.forecast().links
+	var relief:=m.preview(Vector2(-63.,3.))
+	if relief.has("error") or not m.dispatching(): return false
+	var preview:=markets.projection(m,routes,relief,12)
+	expect(preview.guard==100 and preview.amount==12,"Leaving camp to defend a route")
+	var order:=m.commit(Vector2(-63.,3.))
+	if order.has("error"): return false
+	expect(m.forecast().regional_trade==preview.amount and m.guard==500,"The dispatched company is counted once")
+	m.reset()
+	ambush()
+	m.treaty(true)
+	m.forces[2].p=Vector2(12.,-15.)
+	m.choose(1)
+	routes=m.forecast().links
+	var bridge:=m.preview(Vector2(-5.,0.))
+	if bridge.has("error"): return false
+	expect(routes[0].enemy==100 and Markets.tally(routes).amount>0,"Some routes initially open")
+	preview=m.realm.lands.markets.projection(m,routes,bridge,12)
+	expect(preview.amount==0 and preview.opened==0,"The whole caravan road shuts at the crossing")
+	m.commit(Vector2(-5.,0.))
+	expect(m.forecast().regional_trade==preview.amount,"Projected customs closure matched the actual order")
+	return true
+
+func projection_matrix() -> bool:
+	# A second enemy guards the same trunk road. The worst gap can switch
+	# between patrols after the player protects a different section.
+	ambush()
+	var other:=m.spawn(Vector2(-37,0),200,0,true)
+	m.forces[other].source=21
+	m.realm.lands.seats[21].known=true
+	if not m.realm.lands.act(m,21,"war"): return false
+	for id: int in [28,29,30,32]: expect(sign_with(id),"Border contract "+str(id))
+	var orders:=0
+	var times: Array[int]=[]
+	var sample:=State.capture(m)
+	for n in 3:
+		if n>0 and not State.restore(m,sample): return false
+		m.choose(1)
+		if n==1: m.toggle_row(m.forces[1].rows[0].id)
+		if n==2: m.forces[1].share=.15
+		m.measure()
+		var network: Array=m.forecast().links
+		var snapshot:=State.capture(m)
+		var market: Markets=m.realm.lands.markets
+		expect(network.size()==9 and network[0].blocked_by==other,"Dominant threat on the Taraz road")
+		for x: int in [-105,-73,-66,-59,-44,-37,-32,-25]:
+			for z: int in [4,8,12]:
+				var point:=Vector2(x,z)
+				var order:=m.preview(point)
+				if order.has("error") or order.enemy>=0: continue
+				var start:=Time.get_ticks_usec()
+				var projection:=market.projection(m,network,order,12)
+				times.append(Time.get_ticks_usec()-start)
+				if projection.is_empty(): return false
+				var committed:=m.commit(point)
+				if committed.has("error") or m.encounter: return false
+				var actual: Array=m.forecast().links
+				var report:=Markets.tally(actual)
+				var focus: Dictionary=actual[0]
+				expect(projection.amount==report.amount and projection.opened==report.opened,"All routes at "+str(point))
+				expect(projection.open==(focus.amount>0) and projection.shortage==maxi(0,focus.enemy-focus.guard),"Current threat at "+str(point))
+				orders+=1
+				if not State.restore(m,snapshot): return false
+				market=m.realm.lands.markets
+				network=m.forecast().links
+	expect(orders>32,"Order coverage")
+	if times:
+		times.sort()
+		print("Projection over nine contracts, ",orders," orders / median ",times[times.size()>>1]," us / worst ",times[-1]," us")
+	return true
 
 func profits() -> bool:
 	var foe:=ambush()

@@ -20,18 +20,19 @@ var blocked:=0
 func assigned(id: int) -> bool:
 	return guard>=1 and id==guard
 
-func checkpoint(m: RefCounted) -> String:
+func checkpoint(m: RefCounted,shift: Dictionary={}) -> String:
 	if not m.road: return "Нет дороги"
-	var bridge:=false
-	var pass_closed:=false
+	var blockers:=PackedVector2Array()
+	if shift and m.war and shift.field: blockers.append(shift.goal)
 	for u: Dictionary in m.forces.values():
 		if not u.get("raider",false) and not (m.hostile(u) if u.foreign else m.war): continue
-		if not u.foreign and u.id==0: continue
-		var p: Vector2=u.p
+		if not u.foreign and (u.id==0 or (shift and shift.leaves==u.id)): continue
+		blockers.append(u.p)
+	var pass_closed:=false
+	for p in blockers:
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,PATH[1],PATH[2]))<=m.CONTACT:
-			bridge=true
+			return "Мост перекрыт"
 		if p.distance_to(EAST_PASS)<=m.CONTACT: pass_closed=true
-	if bridge: return "Мост перекрыт"
 	if m.realm.occupied or m.realm.lands.holds.has(Homes.CITY): return "Рынок занят"
 	if m.realm.deserted(Homes.CITY): return "Рынок опустел"
 	if pass_closed: return "Перевал перекрыт"

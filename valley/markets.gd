@@ -69,7 +69,7 @@ static func nearest(p: Vector2,line: PackedVector2Array) -> Vector2:
 			point=q
 	return point
 
-static func defenders(m: RefCounted,p: Vector2) -> int:
+static func defenders(m: RefCounted,p: Vector2,shift: Dictionary={}) -> int:
 	var size:=0
 	for escort: Dictionary in m.forces.values():
 		if escort.foreign or escort.id<=0 or escort.p.distance_to(p)>ESCORT_RADIUS: continue
@@ -77,13 +77,67 @@ static func defenders(m: RefCounted,p: Vector2) -> int:
 	for id: int in m.realm.centres():
 		if m.realm.controls(id) and m.realm.place(id).distance_to(p)<=ESCORT_RADIUS:
 			size+=Squads.amount(m.stationed(id))
+	if shift:
+		if shift.start.distance_to(p)<=ESCORT_RADIUS: size-=shift.count
+		if shift.goal.distance_to(p)<=ESCORT_RADIUS: size+=shift.count
 	return size
+
+static func tally(legs: Array) -> Dictionary:
+	var report:={"total":legs.size(),"opened":0,"amount":0,"face":0}
+	for leg: Dictionary in legs:
+		report.face+=leg.face
+		report.amount+=leg.amount
+		if leg.amount>0: report.opened+=1
+	return report
+
+# Selection only. Prefer a banner that can cover the remaining shortage.
+# Distances are straight-line estimates, never a promise of arrival this turn.
+static func reinforcement(m: RefCounted,leg: Dictionary) -> int:
+	if leg.get("blocked_by",-1)<0 or leg.enemy<=leg.guard or m.realm.defeated: return -1
+	var best:=-1
+	var distance:=INF
+	var shortage:=INF
+	for unit: Dictionary in m.forces.values():
+		if unit.foreign or unit.id<=0 or unit.plan or m.left(unit)<=.001: continue
+		if m.freight.assigned(unit.id) or m.exit_only(unit.id) or unit.id in m.meetings or unit.id in m.meetings.values(): continue
+		var away: float=unit.p.distance_squared_to(leg.where)
+		if away<=ESCORT_RADIUS*ESCORT_RADIUS: continue
+		var missing:=maxi(0,leg.enemy-leg.guard-m.number(unit))
+		if missing<shortage or (missing==shortage and (away<distance or (away==distance and unit.id<best))):
+			shortage=missing
+			distance=away
+			best=unit.id
+	return best
+
+# Use the real destinations and threats. A single move can free several
+# routes, leave another without an escort or force an alternate marketplace.
+func projection(m: RefCounted,legs: Array,order: Dictionary,active: int) -> Dictionary:
+	if not order.has("goal") or order.enemy>=0 or not m.own(): return {}
+	var arriving: bool=order.future.is_empty()
+	if arriving and order.assault: return {}
+	var unit: Dictionary=m.movers()
+	if unit.get("wagon",false): return {}
+	var shift:={"start":unit.p,"goal":order.goal,"count":m.number(unit),
+		"leaves":unit.id if unit.id>0 and not m.partial() else -1,
+		"field":not arriving or not (order.enter or order.back)}
+	var projected: Array=[]
+	var focus: Dictionary={}
+	for leg: Dictionary in legs:
+		var next:=quote(m,leg.id,shift)
+		if leg.id==active: focus=next
+		projected.append(next)
+	if not focus: return {}
+	var report:=tally(projected)
+	report.guard=focus.guard
+	report.shortage=maxi(0,focus.enemy-focus.guard)
+	report.open=focus.amount>0
+	return report
 
 static func blank(id: int) -> Dictionary:
 	return {"id":id,"hub":-1,"amount":0,"face":0,"why":"","blocked_by":-1,"where":Vector2.ZERO,
 		"line":PackedVector2Array(),"cost":0,"guard":0,"enemy":0,"deliveries":0}
 
-static func threat(m: RefCounted,leg: Dictionary) -> void:
+static func threat(m: RefCounted,leg: Dictionary,shift: Dictionary={}) -> void:
 	# A hostile banner on a local track only threatens caravans using it.
 	# Central customs closures (the original Shu crossing) still apply separately.
 	for unit: Dictionary in m.forces.values():
@@ -91,7 +145,7 @@ static func threat(m: RefCounted,leg: Dictionary) -> void:
 		var here:=nearest(unit.p,leg.line)
 		if here.distance_to(unit.p)>RISK_RADIUS: continue
 		var n: int=m.number(unit)
-		var guards:=defenders(m,here)
+		var guards:=defenders(m,here,shift)
 		if leg.enemy>0 and leg.enemy-leg.guard>=n-guards: continue
 		leg.enemy=n
 		leg.guard=guards
@@ -100,7 +154,7 @@ static func threat(m: RefCounted,leg: Dictionary) -> void:
 			leg.blocked_by=unit.id
 			leg.why="Засада   ·   "+name_of(unit.source)
 
-func quote(m: RefCounted,id: int) -> Dictionary:
+func quote(m: RefCounted,id: int,shift: Dictionary={}) -> Dictionary:
 	var s: Dictionary=m.realm.lands.seats[id]
 	var first:=blank(id)
 	first.deliveries=s.deliveries
@@ -128,11 +182,11 @@ func quote(m: RefCounted,id: int) -> Dictionary:
 		if leg.line.is_empty():
 			leg.why="Путь занят"
 		elif hub==CITY:
-			leg.why=m.freight.checkpoint(m)
+			leg.why=m.freight.checkpoint(m,shift)
 			match leg.why:
 				"Мост перекрыт": leg.where=Vector2.ZERO
 				"Перевал перекрыт": leg.where=m.freight.EAST_PASS
-		if not leg.why: threat(m,leg)
+		if not leg.why: threat(m,leg,shift)
 		if not leg.why:
 			leg.amount=leg.face
 			leg.deliveries+=1
