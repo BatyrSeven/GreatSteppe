@@ -418,11 +418,49 @@ function Test-UnassignedCouncil {
     [void]$State.leaders.Remove('posts')
 }
 
+function Compare-V13WinterHarvest {
+    param($Winter,$SpringV8,$SpringCurrent)
+    # Both V8 saves are pinned to their original hashes. Only the replay of
+    # that winter can differ. Loading either original must remain lossless.
+    $start=$Winter.body | ConvertFrom-Json -AsHashtable -Depth 100
+    if ($Winter.version -ne 13 -or $start.core.season -ne 15 -or $SpringV8.core.season -ne 16 -or $SpringCurrent.core.season -ne 16) {
+        throw 'Invalid seasons in the V8 harvest replay'
+    }
+    foreach ($id in 18,24) {
+        $key="~$id"
+        $seat=$start.lands.seats[$key]
+        $rows=@($seat.rows)
+        foreach ($force in $start.core.forces.Values) {
+            if ($force.source -eq $id) { $rows+=$force.rows }
+        }
+        $foot=($rows | Measure-Object -Property size_now -Sum).Sum
+        if ($seat.attached -or $seat.occupied -or $seat.war -or ($rows | Where-Object mounted) -or $foot -ne 400) {
+            throw "Expected independent town with 400 infantry at $key"
+        }
+        $herd=[int]$start.centres.livestock[$key]
+        $limit=[int]$seat.level*1000
+        $growth=[Math]::Min([Math]::Max(0,$limit-$herd),[int][Math]::Round($herd*0.02,[MidpointRounding]::AwayFromZero))
+        $grain=80+8*$seat.level
+        $demand=[Math]::Ceiling($start.centres.population[$key]*36/1000)+[Math]::Ceiling($foot*12/200)
+        $surplus=$grain-$demand
+        $expected=$herd+$growth
+        if ($surplus -le 0 -or $SpringV8.centres.livestock[$key] -ne ($expected+$surplus) -or $SpringCurrent.centres.livestock[$key] -ne $expected) {
+            throw "Incorrect cattle or grain accounting at $key"
+        }
+        $timeline.Add([ordered]@{
+            event="corrected-grain-$id"; herd=$herd; growth=$growth; grain=$grain; demand=$demand
+            legacy=$expected+$surplus; expected=$expected; observed=$SpringCurrent.centres.livestock[$key]
+        })
+        $SpringV8.centres.livestock[$key]=$expected
+    }
+}
+
 function Compare-UpgradedCampaign {
-    param([string] $Name,$Old,$New)
+    param([string] $Name,$Old,$New,$WinterSnapshot=$null)
     if ($Old.version -ne 13 -or $New.version -ne 16) { throw "Unexpected schema at $Name" }
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    if ($null -ne $WinterSnapshot) { Compare-V13WinterHarvest $WinterSnapshot $a $b }
     Test-UnassignedCouncil $Name $b
     $ledger=$b.centres.accounts
     $posted=$ledger.taxes+$ledger.dues+$ledger.crafts+$ledger.market+$ledger.trade+$ledger.tribute-$ledger.upkeep-$ledger.purchases+$ledger.unpaid
@@ -462,7 +500,7 @@ function Invoke-CampaignUpgrade {
     Advance-Campaign
     $new=Read-CampaignProof 'spring' $summer 16 $upgraded.time
     $reference=Get-Content -LiteralPath $olderWinter -Encoding utf8 -Raw|ConvertFrom-Json -AsHashtable
-    Compare-UpgradedCampaign 'winter-replayed' $reference $new
+    Compare-UpgradedCampaign 'winter-replayed' $reference $new -WinterSnapshot $old
     if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $oldHash) { throw 'Backup must preserve original bytes' }
 }
 
