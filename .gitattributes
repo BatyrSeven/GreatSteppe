@@ -26,3 +26,14 @@ docs/qa/*-native.json text eol=crlf
 docs/qa/*-traces.json text eol=crlf
 docs/qa/*-upgrade.json text eol=crlf
 docs/qa/*-imports.json text eol=lf
+# Evidence links to exact on-disk copies, including fresh Windows worktrees.
+tools/steam/*.py text eol=lf
+tools/steam/*.gd text eol=lf
+tools/steam/*.ps1 text eol=lf
+docs/steam/*.txt text eol=lf
+docs/steam/copy/*.txt text eol=lf
+docs/qa/*-review.json text eol=lf
+docs/qa/*-review-slots.json text eol=crlf
+docs/qa/*-store.json text eol=lf
+docs/qa/*-media.json text eol=lf
+docs/qa/*-kit.json text eol=lf
