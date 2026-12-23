@@ -809,11 +809,13 @@ function Invoke-WinterTrial {
     # on the map to go straight to the fair and buy one lot at the camp.
     Send-CampaignKey 0x78 400
     Send-CampaignKey 0x09
-    Send-CampaignKey 0x0d 550
-    [SteppeFrame]::Click($window,$game.Id,1157,594)
-    Start-Sleep -Milliseconds 350
-    [SteppeFrame]::Click($window,$game.Id,638,385)
-    Start-Sleep -Milliseconds 250
+    Send-CampaignKey 0x0d 750
+    # Wait for the game window to respond after each release, including
+    # when rendering slows down. A second click could buy a second lot.
+    Send-RealmClick 1157 594 500
+    $fairResponse=$lastResponse
+    Send-RealmClick 638 385 350
+    $timeline.Add([ordered]@{event='fair-input'; open_ms=$fairResponse; buy_ms=$lastResponse})
     Send-CampaignKey 0x1b 300
     Advance-Campaign
     $rescued=Read-CampaignProof 'fed' $spring 24 $loss.time

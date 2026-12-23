@@ -1,0 +1,533 @@
+{
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "script": "C2D095932DDB09219F91144253DEFA073F92CBE8677EED07013D1FCDBC24EDE3",
+  "first_attempt": {
+    "build": "GreatSteppe-Valley-9.8.exe",
+    "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+    "phase": "winter",
+    "replay_fps": 30,
+    "ms": 12661,
+    "reason": "Unexpected winter result rescue",
+    "timeline": [
+      {
+        "event": "winter",
+        "process": 16480,
+        "season": 23,
+        "schema": 14,
+        "gold": 56,
+        "forces": 2,
+        "guide": 0,
+        "seed": 192,
+        "ms": 7260,
+        "working_bytes": 747257856,
+        "committed_bytes": 1368530944,
+        "handles": 534,
+        "threads": 32,
+        "retries": 0,
+        "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+      },
+      {
+        "event": "unaided",
+        "process": 16480,
+        "season": 24,
+        "schema": 17,
+        "gold": 54,
+        "forces": 2,
+        "guide": 0,
+        "seed": 192,
+        "ms": 8623,
+        "working_bytes": 757743616,
+        "committed_bytes": 1357275136,
+        "handles": 534,
+        "threads": 32,
+        "retries": 0,
+        "hash": "73289C627E267E5DAE770BC82EE3D7B28F734C694DBCCF91E7C3FCB9551A5A95"
+      },
+      {
+        "event": "losses",
+        "gold": 54,
+        "people": 3367,
+        "herd": 0,
+        "troops": 720.0,
+        "authority": 42,
+        "shortage": 109,
+        "herd_delta": -139,
+        "crisis": true
+      },
+      {
+        "event": "fed",
+        "process": 16480,
+        "season": 24,
+        "schema": 17,
+        "gold": 54,
+        "forces": 2,
+        "guide": 0,
+        "seed": 192,
+        "ms": 12637,
+        "working_bytes": 759181312,
+        "committed_bytes": 1326710784,
+        "handles": 534,
+        "threads": 32,
+        "retries": 0,
+        "hash": "A9AA356BE8C227EE12FE01646E7429371FE4526006CC01EBB031D8CE7EAC0BB1"
+      }
+    ]
+  },
+  "confirmed": [
+    {
+      "file": "native-20261224-041311-14320",
+      "summary": "190D1552D49618D4D82D8C8A98CE5553AF8F331D69428A8BD5587897B71384A0",
+      "timeline": [
+        {
+          "event": "winter",
+          "process": 8888,
+          "season": 23,
+          "schema": 14,
+          "gold": 56,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 7518,
+          "working_bytes": 753991680,
+          "committed_bytes": 1366614016,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+        },
+        {
+          "event": "unaided",
+          "process": 8888,
+          "season": 24,
+          "schema": 17,
+          "gold": 54,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 9000,
+          "working_bytes": 764424192,
+          "committed_bytes": 1347260416,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "FC9455A6166F78E1179150460B1A2866F5EDC62F2FCBE2B2136D250789F33657"
+        },
+        {
+          "event": "losses",
+          "gold": 54,
+          "people": 3367,
+          "herd": 0,
+          "troops": 720.0,
+          "authority": 42,
+          "shortage": 109,
+          "herd_delta": -139,
+          "crisis": true
+        },
+        {
+          "event": "fair-input",
+          "open_ms": 66,
+          "buy_ms": 66
+        },
+        {
+          "event": "fed",
+          "process": 8888,
+          "season": 24,
+          "schema": 17,
+          "gold": 42,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 13721,
+          "working_bytes": 768688128,
+          "committed_bytes": 1329393664,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "1601D5031BB40A9E5CBABC914EC7696AEBB8141FCE69B03E2DB55F28C5796A7E"
+        },
+        {
+          "event": "rescue",
+          "gold": 42,
+          "people": 3590,
+          "herd": 351,
+          "troops": 900.0,
+          "authority": 50,
+          "shortage": 0,
+          "herd_delta": -288,
+          "crisis": false
+        },
+        {
+          "event": "winter-exit",
+          "process": 8888,
+          "code": 0,
+          "ms": 14317,
+          "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+        }
+      ]
+    },
+    {
+      "file": "native-20261224-041330-11096",
+      "summary": "F8E560E9280C766FA604C475FBEB0B5FB28539A8A9B7F67554334BE626615C67",
+      "timeline": [
+        {
+          "event": "winter",
+          "process": 16248,
+          "season": 23,
+          "schema": 14,
+          "gold": 56,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 7454,
+          "working_bytes": 759345152,
+          "committed_bytes": 1371099136,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+        },
+        {
+          "event": "unaided",
+          "process": 16248,
+          "season": 24,
+          "schema": 17,
+          "gold": 54,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 8874,
+          "working_bytes": 769921024,
+          "committed_bytes": 1358639104,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "1BE9E060BC395C43158ECBB4E594EFC802614274C2D2AE2581821F4919D48F84"
+        },
+        {
+          "event": "losses",
+          "gold": 54,
+          "people": 3367,
+          "herd": 0,
+          "troops": 720.0,
+          "authority": 42,
+          "shortage": 109,
+          "herd_delta": -139,
+          "crisis": true
+        },
+        {
+          "event": "fair-input",
+          "open_ms": 75,
+          "buy_ms": 66
+        },
+        {
+          "event": "fed",
+          "process": 16248,
+          "season": 24,
+          "schema": 17,
+          "gold": 42,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 13634,
+          "working_bytes": 776794112,
+          "committed_bytes": 1333649408,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "6B936864E0FBFC747DBC682EB2D46BF0B348C3E9ABA9EA1FABE5349FCB6ED22B"
+        },
+        {
+          "event": "rescue",
+          "gold": 42,
+          "people": 3590,
+          "herd": 351,
+          "troops": 900.0,
+          "authority": 50,
+          "shortage": 0,
+          "herd_delta": -288,
+          "crisis": false
+        },
+        {
+          "event": "winter-exit",
+          "process": 16248,
+          "code": 0,
+          "ms": 14226,
+          "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+        }
+      ]
+    },
+    {
+      "file": "native-20261224-041349-14928",
+      "summary": "B989B399D7AB2F2E429696B3FAFC5C54F957AA061F023E84F9125E31E22FCC4F",
+      "timeline": [
+        {
+          "event": "winter",
+          "process": 15900,
+          "season": 23,
+          "schema": 14,
+          "gold": 56,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 8239,
+          "working_bytes": 765587456,
+          "committed_bytes": 1368195072,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+        },
+        {
+          "event": "unaided",
+          "process": 15900,
+          "season": 24,
+          "schema": 17,
+          "gold": 54,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 9688,
+          "working_bytes": 776708096,
+          "committed_bytes": 1357115392,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "B1BEB6C050ECA98D8B546494DF50F89713F591D2290BA335AE419DAD18040528"
+        },
+        {
+          "event": "losses",
+          "gold": 54,
+          "people": 3367,
+          "herd": 0,
+          "troops": 720.0,
+          "authority": 42,
+          "shortage": 109,
+          "herd_delta": -139,
+          "crisis": true
+        },
+        {
+          "event": "fair-input",
+          "open_ms": 78,
+          "buy_ms": 71
+        },
+        {
+          "event": "fed",
+          "process": 15900,
+          "season": 24,
+          "schema": 17,
+          "gold": 42,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 14454,
+          "working_bytes": 781201408,
+          "committed_bytes": 1333673984,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "A9E592FCFACD54C629805BA16C119AD762E6FEEF00CB63ACEBD7A91572BB2BBD"
+        },
+        {
+          "event": "rescue",
+          "gold": 42,
+          "people": 3590,
+          "herd": 351,
+          "troops": 900.0,
+          "authority": 50,
+          "shortage": 0,
+          "herd_delta": -288,
+          "crisis": false
+        },
+        {
+          "event": "winter-exit",
+          "process": 15900,
+          "code": 0,
+          "ms": 15048,
+          "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+        }
+      ]
+    },
+    {
+      "file": "native-20261224-041408-11092",
+      "summary": "5322CEABBE0695645DBDFCCCFD612C20EC171AB46EE69901034C56E840DB249F",
+      "timeline": [
+        {
+          "event": "winter",
+          "process": 11088,
+          "season": 23,
+          "schema": 14,
+          "gold": 56,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 7644,
+          "working_bytes": 754343936,
+          "committed_bytes": 1350930432,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+        },
+        {
+          "event": "unaided",
+          "process": 11088,
+          "season": 24,
+          "schema": 17,
+          "gold": 54,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 9045,
+          "working_bytes": 765079552,
+          "committed_bytes": 1347538944,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "2E7305453CA8E5A92291A4686E587777A288C01F45FCF7012DDACA2858A09764"
+        },
+        {
+          "event": "losses",
+          "gold": 54,
+          "people": 3367,
+          "herd": 0,
+          "troops": 720.0,
+          "authority": 42,
+          "shortage": 109,
+          "herd_delta": -139,
+          "crisis": true
+        },
+        {
+          "event": "fair-input",
+          "open_ms": 66,
+          "buy_ms": 66
+        },
+        {
+          "event": "fed",
+          "process": 11088,
+          "season": 24,
+          "schema": 17,
+          "gold": 42,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 13731,
+          "working_bytes": 770342912,
+          "committed_bytes": 1330171904,
+          "handles": 535,
+          "threads": 32,
+          "retries": 0,
+          "hash": "A582781D26F7A024D05C988E353C86BA34C6FA095396CA49FC38FD0D012AFDD8"
+        },
+        {
+          "event": "rescue",
+          "gold": 42,
+          "people": 3590,
+          "herd": 351,
+          "troops": 900.0,
+          "authority": 50,
+          "shortage": 0,
+          "herd_delta": -288,
+          "crisis": false
+        },
+        {
+          "event": "winter-exit",
+          "process": 11088,
+          "code": 0,
+          "ms": 14285,
+          "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+        }
+      ]
+    },
+    {
+      "file": "native-20261224-041426-15412",
+      "summary": "9C2445CDE9889CA9F689F5EC8CC6385835728F43E26DCA27995ED51851224ADB",
+      "timeline": [
+        {
+          "event": "winter",
+          "process": 1328,
+          "season": 23,
+          "schema": 14,
+          "gold": 56,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 8338,
+          "working_bytes": 754241536,
+          "committed_bytes": 1366872064,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7"
+        },
+        {
+          "event": "unaided",
+          "process": 1328,
+          "season": 24,
+          "schema": 17,
+          "gold": 54,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 10159,
+          "working_bytes": 764973056,
+          "committed_bytes": 1346744320,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "86A759270EEE502799DCBB33D002304D6EDD90B9143BDD4E4E66D241DF780FD0"
+        },
+        {
+          "event": "losses",
+          "gold": 54,
+          "people": 3367,
+          "herd": 0,
+          "troops": 720.0,
+          "authority": 42,
+          "shortage": 109,
+          "herd_delta": -139,
+          "crisis": true
+        },
+        {
+          "event": "fair-input",
+          "open_ms": 91,
+          "buy_ms": 66
+        },
+        {
+          "event": "fed",
+          "process": 1328,
+          "season": 24,
+          "schema": 17,
+          "gold": 42,
+          "forces": 2,
+          "guide": 0,
+          "seed": 192,
+          "ms": 16013,
+          "working_bytes": 769892352,
+          "committed_bytes": 1325232128,
+          "handles": 534,
+          "threads": 32,
+          "retries": 0,
+          "hash": "42ABE78B7F46D10CF284F1A190DF2E71C5D97292F128D3A2C675CEA8E3FC92BE"
+        },
+        {
+          "event": "rescue",
+          "gold": 42,
+          "people": 3590,
+          "herd": 351,
+          "troops": 900.0,
+          "authority": 50,
+          "shortage": 0,
+          "herd_delta": -288,
+          "crisis": false
+        },
+        {
+          "event": "winter-exit",
+          "process": 1328,
+          "code": 0,
+          "ms": 16568,
+          "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.8 3072 intervals\nShutdown complete window"
+        }
+      ]
+    }
+  ]
+}
