@@ -256,14 +256,15 @@ class Piece:
         x[-round(2.19*RATE):]*=sweep(clock(2.19),2.18,.0)[:,None]
         return loudness(x,-19.8,-3.2)
 
-    def publish(self,key,demo=False):
+    def publish(self,key,demo=False,folder=OUT):
         print(key,self.n,"notes",round(self.length,3),"s",self.counts,flush=True)
         mix=self.bake()
         if demo:
             WORK.mkdir(exist_ok=True,parents=True)
             print(key,wav(WORK/(key+"-demo.wav"),mix),flush=True)
             return
-        data,audit=encode(OUT/(key+".ogg"),mix,6)
+        folder.mkdir(parents=True,exist_ok=True)
+        _,audit=encode(folder/(key+".ogg"),mix,6)
         audit.update({"title":self.title,"notes":self.n,"articulations":self.counts,"bars":len(self.bpm),
                       "peak_bpm":max(self.bpm),"min_bpm":min(self.bpm),"metre":self.metre,
                       "seed":self.seed})

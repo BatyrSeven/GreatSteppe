@@ -10,7 +10,7 @@ param(
     [string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
     [ValidatePattern('^[a-zA-Z][a-zA-Z0-9_]*$')][string] $Label = "reel_$((Get-Date).ToString('yyyyMMdd_HHmmss'))_$PID",
-    [ValidateSet('steps','ambience','life','commands','music')][string] $Sequence = 'steps',
+    [ValidateSet('steps','ambience','life','commands','music','repertoire','continuous')][string] $Sequence = 'steps',
     [ValidateRange(20,240)][int] $FramesPerSecond = 75
 )
 $ErrorActionPreference='Stop'
@@ -21,8 +21,9 @@ $dir=(New-Item -ItemType Directory -Path (Join-Path $project "builds/$Label")).F
 $log=Join-Path $dir 'monitor.log'
 $stdout=Join-Path $dir 'run.log'
 $stderr=Join-Path $dir 'err.log'
+$seconds=if ($Sequence -eq 'continuous') { 1350 } else { 320 }
 $argsGame=@('--windowed','--resolution','1600x900','--verbose','--max-fps',$FramesPerSecond,
-    '--quit-after','60000','--log-file',$log)
+    '--quit-after',($seconds*$FramesPerSecond),'--log-file',$log)
 $hash='source'
 if ($Pack) {
     $path=(Get-Item -LiteralPath $Pack).FullName
@@ -51,7 +52,7 @@ try {
 try {
     $watch=[Diagnostics.Stopwatch]::StartNew()
     while (-not $proc.WaitForExit(700)) {
-        if ($watch.Elapsed.TotalSeconds -gt 320 -or
+        if ($watch.Elapsed.TotalSeconds -gt $seconds -or
             ((Test-Path -LiteralPath $stderr) -and (Select-String -LiteralPath $stderr -Pattern 'SCRIPT ERROR:|FATAL ERROR:'))) {
             $proc.Kill($true)
             Get-Content -LiteralPath $stderr -Tail 24

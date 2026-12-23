@@ -1,0 +1,23 @@
+Mix repertoire 60 fps limit | source
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Track grassland frame 27648
+AUDIO field_grassland frames 489472 peak 0.16457 RMS (0.025671, 0.02657) contacts 0 played { &"banner": 1, &"sandal": 4, &"bleat": 1 }
+AUDIO Track high_summer frame 109056
+AUDIO field_high_summer frames 491008 peak 0.20034 RMS (0.034042, 0.041626) contacts 30 played { &"song": 1, &"rider_grass": 3, &"bridle": 1, &"rider_road": 5, &"sandal": 4 }
+AUDIO Track willows frame 109568
+AUDIO field_willows frames 489472 peak 0.17868 RMS (0.038744, 0.037118) contacts 0 played {  }
+AUDIO Track winter_star frame 110080
+AUDIO field_winter_star frames 489472 peak 0.11456 RMS (0.019431, 0.020642) contacts 0 played {  }
+AUDIO Track spice frame 110080
+AUDIO field_spice frames 489472 peak 0.17304 RMS (0.029596, 0.03483) contacts 448 played { &"smith": 1, &"sandal": 8, &"camel_road": 24, &"merchant": 3, &"camel_timber": 12, &"song": 1 }
+AUDIO Track watch frame 110592
+AUDIO field_watch frames 488960 peak 0.22045 RMS (0.038866, 0.035771) contacts 0 played { "tap": 1, "accord": 1 }
+AUDIO Playlist 6 selections
+Mixer 44 checks, 0 failed, 6 clips
+590727DB32173E3904D50F0B664EEAFF82F8ED82656A2C9C4F8B31E0B4356A9C field_grassland.wav
+3C583ECA3844D8515D459F4116AD1204E639C06D23E7D9FE5158E8FEF5630298 field_high_summer.wav
+646E61E9CD126016459C0281A488E4B184EA4AA79959EFABED537BA415130FB2 field_spice.wav
+0A821E95787739B89585F6C1539E26FA09657441A5CB6B260F33E52E468FB8C9 field_watch.wav
+3A17278DCA42596006C580B8C978B8A18924DD6462918F4D00AD31D2335EF6B1 field_willows.wav
+64EBB42EA63902DC1EEA1C52C7EDDFC31D923A449ED64DDD244B7A247B320C2A field_winter_star.wav

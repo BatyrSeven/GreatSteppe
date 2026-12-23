@@ -242,6 +242,46 @@ func score(stage: Node) -> void:
 	expect(not music.started and not music.current and not music.player.playing,"Reset the player")
 	stage.mute_until=0
 
+func sequence(stage: Node) -> void:
+	var music: Node=stage.score
+	var sim: RefCounted=demo.march
+	var campaign_rng: Array=[sim.duel_rng.state,sim.council_rng.state]
+	var counts: Dictionary={}
+	var phrases: Dictionary={}
+	var repeats:=0
+	var maximum:=0
+	music.recent.clear()
+	music.absence.clear()
+	music.previous_mood=&""
+	music.rng.seed=8301
+	var caravan: Node=demo.places.caravan
+	for season in 4:
+		sim.season=season
+		expect(music.next_piece(demo)==music.SEASON[season],"Season "+str(season))
+	caravan.playing=true
+	sim.accords.trade=true
+	expect(music.next_piece(demo)==&"spice","Caravan and contract")
+	sim.realm.lands.seats[12].war=true
+	expect(music.next_piece(demo)==&"watch","Threat to a district")
+	sim.realm.lands.seats[12].war=false
+	for i in 20000:
+		sim.season=i/5
+		sim.war=i%29<3
+		sim.accords.trade=not sim.war and (i%13)<6
+		var piece: StringName=music.next_piece(demo)
+		counts[piece]=counts.get(piece,0)+1
+		if piece in music.recent: repeats+=1
+		music.remember(piece)
+		phrases[",".join(music.recent)]=true
+		maximum=maxi(maximum,music.absence.values().max())
+	print("Repertoire 20000 draws ",counts," longest gap ",maximum," sequences ",phrases.size())
+	expect(counts.size()==6 and counts.values().min()>=1600,"Frequent changes cannot starve a cue")
+	expect(not repeats and maximum<=13,"Exclude last three songs and bound gaps")
+	expect(phrases.size()>100 and music.TITLE not in counts,"Variety and no title during play")
+	expect([sim.duel_rng.state,sim.council_rng.state]==campaign_rng,"No effect on battle or council RNG")
+	caravan.playing=false
+	sim.campaign(1465)
+
 func cut(stage: Node) -> void:
 	var cam: Camera3D=demo.view
 	demo.places.caravan.playing=false
@@ -291,6 +331,7 @@ func test() -> void:
 	villagers(demo.soundscape)
 	commands()
 	score(demo.soundscape)
+	sequence(demo.soundscape)
 	await cut(demo.soundscape)
 	print("Listening: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

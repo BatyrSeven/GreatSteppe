@@ -471,6 +471,112 @@ func soundtrack() -> void:
 	scene.silence()
 	expect(not music.player.playing and music.power==.0,"Music shutdown")
 
+func tracking(while_playing: bool,limit: float,offset: float=-1.) -> void:
+	var music: Node=scene.score
+	var begin:=Time.get_ticks_msec()
+	var progress:=.0
+	while music.player.playing==while_playing:
+		var duration: float=(Time.get_ticks_msec()-begin)*.001
+		if duration>limit:
+			expect(false,"Audio stall "+str([while_playing,limit,offset,progress]))
+			return
+		if while_playing:
+			var elapsed: float=music.player.get_playback_position()
+			expect(elapsed+.03>=progress,"Track moves forward")
+			progress=elapsed
+			if offset>=.0 and elapsed>=offset: return
+		await create_timer(.243).timeout
+		tap.clear_buffer()
+
+func health(song: StringName,begin: int,seconds: float) -> void:
+	var span: float=(Time.get_ticks_msec()-begin)*.001
+	print("AUDIO Full ",song," real ",snappedf(span,.01)," seconds expected ",snappedf(seconds,.01),
+		" at ",Time.get_ticks_msec()," ms, frames ",Engine.get_frames_drawn()," RAM ",OS.get_static_memory_usage(),
+		" nodes ",int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))," orphan ",int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+	expect(absf(span-seconds)<2.5,"Whole track within two and a half seconds "+song)
+	expect(scene.score.current==&"" and scene.score.waiting>16.,"Natural end "+song)
+
+func repertoire(complete:=false) -> void:
+	var music: Node=scene.score
+	var sim: RefCounted=game.march
+	var camels: Node=game.places.caravan
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"),false)
+	music.entered.connect(playing)
+	game.sounds.sounded.connect(order_sound)
+	camels.playing=false
+	scene.weather.active=true
+	music.active=true
+	music.rng.seed=99
+	var contexts:=[
+		[&"grassland",0,Vector2(-24.,4.9),42.4],
+		[&"high_summer",1,Vector2(-15.,4.),91.8],
+		[&"willows",2,Vector2(-5.,26.),112.2],
+		[&"winter_star",3,Vector2(-4.,26.),.0],
+		[&"spice",4,Vector2(23.,-9.),98.6],
+		[&"watch",5,Vector2(8.,-6.),104.]]
+	for item in contexts:
+		var id: StringName=item[0]
+		var season: int=item[1]
+		var offset: float=item[3]
+		if music.player.playing and not complete:
+			music.player.seek(music.player.stream.get_length()-1.264)
+			await create_timer(1.89).timeout
+			expect(not music.player.playing and music.waiting>16. and music.waiting<47.,"Natural rest before "+id)
+			# Advance the interval only. The player must pick the next piece.
+			music.waiting=.39
+		sim.season=season
+		game.winter=season==3
+		if id==&"spice":
+			expect(sim.accords.act(sim,"trade") and sim.ambitions.track(sim,2),"Caravan contract")
+		elif id==&"watch":
+			camels.playing=false
+			expect(sim.treaty(true),"At war")
+		aim(item[2],16.)
+		if complete: await tracking(false,54.)
+		else: await create_timer(1.71).timeout
+		var began:=Time.get_ticks_msec()
+		expect(music.current==id and music.player.playing and music.played==season+1,"Entered "+id)
+		if not music.player.playing: return
+		var length: float=music.player.stream.get_length()
+		if complete:
+			await tracking(true,length+5.,maxf(1.5,offset))
+		elif offset:
+			music.player.seek(offset)
+			await create_timer(.246).timeout
+		start()
+		await create_timer(2.066).timeout
+		match id:
+			&"high_summer":
+				sim.choose(1)
+				game.columns.refresh()
+				var ride: Dictionary=sim.commit(Vector2(-27.,.0))
+				expect(ride.has("path"),"Road westward "+str(ride.get("error","")))
+				if ride.has("path"): game.columns.play_orders([ride])
+			&"spice":
+				aim(Vector2(-7.,.0),17.)
+				camels.distance=game.field.trail.get_closest_offset(Vector2(-14.,0.))
+				camels.pose()
+				camels.playing=true
+			&"watch":
+				game.orders.choose(1)
+				game.command_window.open()
+				game.command_window.appoint(0)
+		await create_timer(8.129).timeout
+		var label: String="field_"+String(id)
+		save(label)
+		expect(music.current==id and music.player.get_playback_position()>offset+9.,"Ten seconds "+id)
+		match id:
+			&"high_summer": expect(events.has(&"rider_grass") and events.has(&"rider_road") and called>=2,"Riding and strings")
+			&"winter_star": expect(game.frost>.96 and scene.weather.gains[scene.weather.GALE]>.9,"Frost and winter strings")
+			&"spice": expect(events.has(&"merchant") and called>=12,"Bells over music")
+			&"watch": expect(events.has("tap") and events.has("accord"),"Appoint during the drums")
+		if complete:
+			await tracking(true,length+5.)
+			health(id,began,length)
+	print("AUDIO Playlist ",music.played," selections")
+	scene.silence()
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -509,6 +615,8 @@ func run() -> void:
 		"life": await inhabited()
 		"commands": await commands()
 		"music": await soundtrack()
+		"repertoire": await repertoire()
+		"continuous": await repertoire(true)
 		_: expect(false,"Unknown sequence")
 	expect(tap.get_discarded_frames()==0,"No discarded samples")
 	AudioServer.remove_bus_effect(0,index)
