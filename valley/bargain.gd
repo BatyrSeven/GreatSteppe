@@ -476,8 +476,15 @@ func editor() -> void:
 		y+=63
 	if edited.term:
 		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
+		if k=="border": periods=[2,4]
 		var expiry:=T.through(T.ends(m,edited)-1)
 		choice_line("term","Сезонов",str(edited.term)+"    ·    "+expiry,y,periods)
+		y+=63
+	if k=="border":
+		var kin:=T.Arbitration.parties(m,edited.giver,edited.taker)
+		choice_line("first","Первым пасёт",P.title(edited.first),y,kin)
+		y+=63
+		game.label(center,"Судья · "+T.Arbitration.judge(m,kin)+"     /     "+P.title(kin[0])+" и "+P.title(kin[1])+" чередуются",1,y,784,48,17,game.GOLD,game.strong)
 		y+=63
 	if k=="tariff":
 		choice_line("amount","За сезон",str(edited.amount)+" золота",y,[1,2,3])

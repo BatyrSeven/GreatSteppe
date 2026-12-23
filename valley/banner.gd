@@ -2,6 +2,7 @@ extends RefCounted
 ## The banner exposes sovereign and delegated powers without sharing a treasury.
 const M=preload("res://valley/march.gd")
 const P=M.Sovereignty
+const T=M.Clauses
 const S=preload("res://valley/diplomatic_status.gd")
 const Faces=preload("res://valley/dignitaries.gd")
 const Crests=preload("res://valley/insignia.gd")
@@ -283,9 +284,14 @@ func migrate() -> void:
 		var route:=p.journey(m,field)
 		var title: String="Родная зимовка" if field==-1 else "Летнее жайлау" if field==-2 else M.Homes.Grazing.names[field]
 		var item: Button=game.button(scroll,"",0,0,0,0,preview.bind(field),"","active" if trip==field else "flat","",route.has("error"))
+		item.name="Meadow"+str(field)
 		item.custom_minimum_size=Vector2(615,58)
 		game.label(item,title,14,9,240,40,18,game.GOLD if trip==field else game.MILK,game.strong)
-		game.label(item,route.get("error","Путь открыт"),250,2,370,54,16,game.MUTED if route.has("error") else game.GREEN,game.sans,RIGHT).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var line: String="Путь открыт"
+		if field>=0:
+			line="Корм %s · стадо %s"%[game.num(m.forage[field]),game.num(m.realm.livestock[p.office])]
+			if T.Arbitration.award(m,p.office).get("site",-1)==field: line="Ваша очередь · "+line
+		game.label(item,route.get("error",line),250,2,370,54,16,game.MUTED if route.has("error") else game.GREEN,game.sans,RIGHT).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	game.button(panel,"Назад",26,515,204,51,draw,"","flat").grab_focus()
 	game.button(panel,"Перевести семьи",364,515,326,51,move_families,"tent","gold","Один переход в сезон",trip== -3 or p.journey(m,trip).has("error"))
 

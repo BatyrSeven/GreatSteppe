@@ -53,13 +53,17 @@ static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Arr
 	var r: Homes=m.realm
 	var pen: bool=r.buildings.get(Homes.PEN,m.season+1)<=m.season
 	var fields: Array=[]
+	var visitors: Dictionary={}
+	if m.politics.active:
+		for id: int in Homes.Frontier.World.KIN:
+			var field: int=m.Clauses.Arbitration.plot(m,id)
+			if field>=0: visitors[field]=int(visitors.get(field,0))+r.livestock[id]
 	if clan_zone==-2: clan_zone=r.clan.zone
 	for i in CAPACITY.size():
 		var stock: int=m.forage[i]
 		var capacity: int=CAPACITY[i]
 		var extra: int=r.livestock[Homes.TRIBE] if i<3 and clan_zone==i else 0
-		if m.politics.local and r.lands.seats[m.politics.office].get("pitch",-1)==i:
-			extra+=r.livestock[m.politics.office]
+		extra+=int(visitors.get(i,0))
 		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
@@ -97,8 +101,8 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 		"village":0,"upkeep":0,"taxes":0,"crafts":0,"trade":0,"market":0,"pasture":-1}
 	if id in r.lands.seats:
 		r.lands.quote(m,id,herd,s)
-		if r.lands.seats[id].has("pitch"):
-			var pitch: int=r.lands.seats[id].pitch
+		var pitch: int=m.Clauses.Arbitration.plot(m,id) if m.politics.active else -1
+		if pitch>=0:
 			s.pasture=pitch
 			s.rate=fields[pitch].rate
 			s.growth=graze(herd,s.rate,fields[pitch].demand,fields[pitch].stock)

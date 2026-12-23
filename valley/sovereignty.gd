@@ -398,11 +398,11 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 
 func local_season(m: RefCounted) -> void:
 	var s: Dictionary=m.realm.lands.seats[office]
-	if s.has("pitch") and not m.realm.can_graze(s.pitch):
+	if s.has("pitch") and m.Clauses.Arbitration.permission(m,office,s.pitch):
 		s.erase("pitch")
 		s.summer=false
 		m.footprint()
-		record(m,"Срок выпаса истёк. Семьи вернулись на свою зимовку.")
+		record(m,"Право выпаса закончилось. Семьи вернулись на свою зимовку.")
 	if m.season%4==0 and s.loyalty>=55:
 		m.realm.authority=mini(100,m.realm.authority+2)
 
@@ -435,7 +435,9 @@ func journey(m: RefCounted,field: int,commit:=false) -> Dictionary:
 	var land: RefCounted=m.realm.lands
 	var s: Dictionary=land.seats[office]
 	var to: Vector2=World.point(office,field==-2) if field<0 else Homes.Grazing.centers[field]
-	if field>=0 and not m.realm.can_graze(field): return {"error":"Договоритесь о праве выпаса"}
+	if field>=0:
+		var why: String=m.Clauses.Arbitration.permission(m,office,field)
+		if why: return {"error":why}
 	if land.center(office)==to: return {"error":"Семьи уже здесь"}
 	if s.occupied: return {"error":"Стойбище занято"}
 	for u: Dictionary in m.forces.values():

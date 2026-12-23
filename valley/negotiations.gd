@@ -53,6 +53,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		if why: return T.label(k)+" · "+why
 		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
+		if k=="border" and row.first not in T.Arbitration.parties(m,a,b): return "Сменились участники спора"
 		if k in T.SOLDIERS:
 			if row.unit not in T.army(m,a): return "Нужен доступный отряд"
 			if row.get("squad",0) not in T.detachments(m,row.unit): return "Состав войска изменился. Выберите отряд заново"
@@ -93,6 +94,7 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 	var parts:=PackedStringArray()
 	for r: Dictionary in d.rows:
 		var part: String="%s/%d/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit,r.get("squad",0)]
+		if r.kind=="border": part+="/"+str([r.first,T.Arbitration.judge(m,T.Arbitration.parties(m,r.giver,r.taker))])
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
 			if r.unit>0 and m.forces.has(r.unit):
@@ -211,6 +213,11 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		var side:=P.title(row.giver)+" → "+P.title(row.taker)
 		if T.shared(k): side="Обе стороны"
 		lines.append(side+" · "+T.describe(m,row))
+		if k=="border":
+			var kin:=T.Arbitration.parties(m,row.giver,row.taker)
+			var judge:=T.Arbitration.judge(m,kin)
+			kin.erase(row.first)
+			if kin: lines.append("Решает "+judge+". "+P.title(row.first)+" и "+P.title(kin.front())+" меняются каждый сезон. Внешние союзники не участвуют.")
 		if k in CASH and T.paid_now(m,row):
 			balance[row.giver]-=row.amount
 			balance[row.taker]+=row.amount

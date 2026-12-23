@@ -312,7 +312,8 @@ static func report(q: Dictionary,sample: March) -> bool:
 			var plot: Dictionary=q.pastures[site.pasture]
 			if not plot.allowed or plot.projected_growth!=site.growth: return false
 			if plot.demand<=plot.clan and site.herd>site.get("purchase",0): return false
-		elif site.id!=CAMP and site.pasture>3: return false
+		elif site.id!=CAMP and site.id not in World.KIN and site.pasture>3: return false
+		elif site.pasture>=q.pastures.size(): return false
 	if q.has("departed") and not departed: return false
 	if not q.get("purchase_cost",0) is int or q.get("purchase_cost",0)!=spend: return false
 	for unit: Variant in q.armies:

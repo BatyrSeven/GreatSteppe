@@ -420,7 +420,7 @@ func quote(m: RefCounted,id: int,herd: int,line: Dictionary) -> void:
 	line.rate=rate
 	line.growth=m.Economy.graze(herd,rate,herd,stock)
 
-func feed_reserve(m: RefCounted,id: int) -> void:
+func feed_reserve(m: RefCounted,id: int,fields: Array=[]) -> void:
 	var s: Dictionary=seats[id]
 	var r: RefCounted=m.realm
 	var kin:=id in World.KIN
@@ -428,6 +428,11 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 	var herd: int=r.livestock[id]
 	var summary:={"people":mouths,"taxes":0,"market":0,"crafts":0,"growth":0,"trade":0}
 	quote(m,id,herd,summary)
+	if kin and fields and m.politics.active:
+		var plot: int=m.Clauses.Arbitration.plot(m,id)
+		if plot>=0:
+			var field: Dictionary=fields[plot]
+			summary.growth=m.Economy.graze(herd,field.rate,field.demand,field.stock)
 	var patrol:=Patrols.field(m,id)
 	var guard: Dictionary=m.Economy.formation("",id,[],s.rows)
 	if patrol:
@@ -484,13 +489,14 @@ func settle(m: RefCounted,report: Dictionary) -> void:
 			s.standing=mini(100,s.standing+3)
 			s.treasury=mini(5000,s.treasury+2)
 		if not s.attached:
-			feed_reserve(m,id)
+			feed_reserve(m,id,report.pastures)
 			if s.occupied and not nearby(m,id,10.):
 				s.occupied=false
 				announce(m,id,"Ханское войско ушло. Снята оккупация.")
 		if id not in World.KIN: continue
 		var replenished:=0 if m.season%4==2 else 3100
 		var herd: int=m.realm.livestock[id]
+		if m.politics.active and m.Clauses.Arbitration.plot(m,id)>=0: herd=0
 		s.pasture=mini(9800,maxi(0,s.pasture-(herd if s.summer else 0))+replenished)
 		s.winter=mini(11200,maxi(0,s.winter-(0 if s.summer else herd))+replenished)
 		if not s.attached: continue

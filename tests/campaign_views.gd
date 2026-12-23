@@ -360,6 +360,8 @@ func diplomacy() -> bool:
 	if not tap("Counter",meeting) or not tap("AdoptCounter",meeting) or not verify(table.d.rows[0].amount==8 and table.d.rows[3].term==2 and table.quote.firm,"Another season instead of another payment"): return false
 	await shot("winter-answer")
 	if not tap("InspectMap",meeting) or not tap("Pin12",meeting): return false
+	if not verify(meeting.chart.has_node("Mark_protect") and meeting.chart.has_node("Mark_pasture"),"Winter ground and military post on the same map"): return false
+	await shot("winter-map")
 	if not verify(not find(meeting,"EmbassyTab2") and not find(meeting,"EmbassyTab1"),"Draft protected while reading the map"): return false
 	if not tap("К переговорам",meeting): return false
 	if not verify(table.d.rows.size()==4 and table.d.b==6,"Round trip preserves draft"): return false

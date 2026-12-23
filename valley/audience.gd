@@ -45,6 +45,7 @@ var map_origin:=-1
 var scroll_pos:=0
 var pointer:=Vector2.ZERO
 var legend: Label
+var annotated:=""
 var explained:=false
 
 func setup(root: Control,initial: int,kind: int,letters: bool) -> void:
@@ -280,6 +281,7 @@ func draw_map() -> void:
 		key.add_theme_color_override("icon_normal_color",Color(S.COLOURS[i]))
 	legend=game.label(center,"",17,602,651,68,16,game.TEXT,game.strong,CENTER)
 	legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	mark_agreements()
 	inspect(pin)
 	if pin>=0: chart_link()
 	sidebar()
@@ -297,9 +299,80 @@ func chart_link() -> void:
 		link.draw_dashed_line(a,b,game.GOLD,3.,7.)
 	)
 
+func mark_agreements() -> void:
+	annotated=""
+	var rows: Array=[]
+	if return_talk:
+		rows=session.tentative().rows if session.stage==session.EDIT else session.d.rows
+	elif pin>=0 and p.office in [actor,pin]:
+		rows=T.contracts(m,actor,pin)
+	var lines:=PackedStringArray()
+	var used: Array[Rect2]=[]
+	for node: Node in chart.get_children():
+		if node is Button: used.append(node.get_rect().grow(14.))
+	for row: Dictionary in rows:
+		var target: Vector2
+		var participants: Array=[]
+		var tint: Color=game.GOLD
+		var description: String
+		if row.kind in ["pasture","border"]:
+			if row.site<0: continue
+			target=M.Homes.Grazing.centers[row.site]
+			tint=game.GREEN
+			participants=T.Arbitration.parties(m,row.giver,row.taker) if row.kind=="border" else [10 if row.unit==-10 else row.taker]
+			description=M.Homes.Grazing.names[row.site]+" · корм "+game.num(m.forage[row.site])
+			if row.kind=="border":
+				var first: int=T.Arbitration.user(m,row) if row.has("second") else row.first
+				description+=" · очередь рода "+P.title(first)
+		elif row.kind in T.SOLDIERS+["objective"]:
+			target=N.C.goal(m,row) if row.kind!="levy" else p.point(m,row.taker)
+			participants=[row.giver]
+			description=T.label(row.kind)+" · "+T.destination(m,row)
+		elif row.kind=="land":
+			target=p.point(m,row.site)
+			participants=[row.taker]
+			description=P.title(row.site)+" → "+P.title(row.taker)
+		else: continue
+		var mark:=Control.new()
+		mark.name="Mark_"+row.kind
+		mark.size=chart.size
+		mark.mouse_filter=MOUSE_FILTER_IGNORE
+		chart.add_child(mark)
+		chart.move_child(mark,2)
+		var point:=chart.map_point(target)
+		var label:=T.destination(m,row)
+		if row.kind=="levy": label=P.title(row.taker)
+		var span:=Vector2(game.strong.get_string_size(label,0,-1,15).x+20.,28.)
+		var direction:=1. if tint==game.GOLD else -1.
+		var at:=chart.place_pin(point+Vector2(0.,direction*55.),span,used)
+		used.append(Rect2(at-span*.5,span))
+		var tag: Panel=game.panel(chart,at.x-span.x*.5,at.y-14,span.x,28,game.DEEP,tint,6)
+		tag.mouse_filter=MOUSE_FILTER_IGNORE
+		game.label(tag,label,2,0,span.x-4,28,15,tint,game.strong,CENTER)
+		var ends:=PackedVector2Array()
+		for who: int in participants:
+			ends.append(chart.pins[who].get_rect().get_center())
+		mark.draw.connect(mark_point.bind(mark,point,ends,tint,at))
+		lines.append(description)
+	annotated="\n".join(lines.slice(0,2))
+
+func mark_point(mark: Control,target: Vector2,ends: PackedVector2Array,tint: Color,at: Vector2) -> void:
+	mark.draw_line(at,target,game.DEEP,4.,true)
+	mark.draw_line(at,target,tint,2.,true)
+	for where: Vector2 in ends:
+		mark.draw_line(where,target,game.DEEP,4.,true)
+		mark.draw_dashed_line(where,target,tint,2.5,6.)
+		mark.draw_arc(where,26.,0.,TAU,48,tint,2.,true)
+	mark.draw_circle(target,11.,game.DEEP)
+	mark.draw_arc(target,10.,0.,TAU,36,tint,2.,true)
+	mark.draw_circle(target,4.,tint)
+
 func inspect(id: int) -> void:
 	if not is_instance_valid(legend): return
 	if id<0 or id==actor:
+		if annotated:
+			legend.text=annotated
+			return
 		legend.text="Синий — своя держава, красный — война, ? — нет сведений.\nСтрелка вправо — выбранная сторона платит или открывает границу."
 		return
 	var from:=id if towards else actor
@@ -410,7 +483,8 @@ func sidebar() -> void:
 	game.ornament(right,15,539,315)
 	var action_y:=553
 	if return_talk:
-		game.button(right,"Вернуться к черновику",13,603,319,56,resume_talk,"dip","gold")
+		game.label(right,"Собеседник · "+p.leader(m,map_origin),13,562,319,36,17,game.GOLD,game.strong,CENTER)
+		game.label(right,"Условия сохранены · Esc",13,606,319,38,16,game.MUTED,game.sans,CENTER)
 		return
 	if self_card or (actor in P.SEATS and m.realm.controls(actor)) or (actor==10 and m.realm.clan.protection>m.season):
 		game.button(right,"Управление владением",13,action_y,319,43,manage,"city","active")

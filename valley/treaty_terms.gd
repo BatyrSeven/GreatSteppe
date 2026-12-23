@@ -2,6 +2,7 @@ extends RefCounted
 ## Clause definitions shared by offers, incoming requests, AI and receipts.
 const P=preload("res://valley/sovereignty.gd")
 const World=P.World
+const Arbitration=preload("res://valley/arbitration.gd")
 const Groups:=["Союзы","Обмен","Проход и мир","Степь","Война и поход","Земли и дань","Родство и власть","Решения"]
 # Group, short label, explanation, seasons, base value, direction.
 const KINDS:={
@@ -152,7 +153,7 @@ static func army(m: RefCounted,a: int) -> Array:
 			result.append(unit.id)
 	else:
 		for s: int in m.politics.domains(a) if a in P.STATES else [a]:
-			if m.realm.controls(s): continue
+			if m.realm.controls(s) and (a!=s or m.politics.local): continue
 			var rows: Array=m.stationed(s)
 			for row: Dictionary in rows:
 				if row.get("ready",0)<=m.season:
@@ -194,11 +195,12 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	if kind=="land":
 		for site: int in p.domains(a) if a in P.STATES else [a]:
 			if site in World.CAPITALS and not m.realm.lands.holds.has(site): ids.append(site)
-	elif kind=="pasture" or kind=="border":
+	elif kind=="border":
+		ids=Arbitration.sites(m,a,b)
+	elif kind=="pasture":
 		for i in P.Homes.Grazing.COUNT:
 			var landlord: int=P.Homes.Grazing.owners[i]
 			if landlord==a or (landlord>=0 and p.owner(landlord)==a): ids.append(i)
-		if kind=="border" and not ids: ids=[1]
 	elif kind=="expel":
 		for id: int in league(m,a).get("members",[]):
 			if id!=a: ids.append(id)
@@ -228,6 +230,9 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	var units:=army(m,a) if kind in SOLDIERS else []
 	var row:={"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
 	if kind in SOLDIERS: enlist(m,row)
+	if kind=="border":
+		var kin:=Arbitration.parties(m,a,b)
+		row.first=kin[0] if kin else -1
 	return row
 
 static func destination(m: RefCounted,row: Dictionary) -> String:
@@ -262,6 +267,7 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	var k: String=row.kind
 	var parts:=PackedStringArray([label(k)])
 	if k=="tariff": parts.append("%d за сезон"%row.amount)
+	if k=="border" and row.has("first"): parts.append("первым "+P.title(row.first))
 	if k in GOODS:
 		parts.append("%d голов"%(row.amount*100) if k in LIVESTOCK or k=="calves" else str(row.amount))
 	if k=="marriage":
@@ -406,7 +412,11 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 		"respite":
 			if a not in P.STATES or p.owner(b)!=a: return "Отсрочку даёт свой хан"
 		"border":
-			if not P.tribe(a) or not P.tribe(b) or p.owner(a)!=p.owner(b): return "Нужны два рода одной державы"
+			var kin:=Arbitration.parties(m,a,b)
+			if kin.size()!=2: return "Нужны два рода одной державы в одном крае"
+			for id: int in kin:
+				if Arbitration.award(m,id): return "Очередь выпаса уже определена"
+			if not Arbitration.sites(m,a,b): return "Нет общего луга"
 		"withdraw":
 			if not occupied(m,b) and m.Occupation.held_by(m.realm.lands,a)<0: return "Нет осады"
 		"objective":
@@ -454,6 +464,9 @@ static func legal_row(row: Variant) -> bool:
 		if not row.get("squad",0) is int or row.get("squad",0)<0 or row.get("squad",0)>100000000: return false
 		if row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS): return false
 	if row.kind not in SOLDIERS and row.unit!=0 and not (row.kind=="pasture" and row.site==2 and row.giver==6 and row.unit==-10): return false
+	if row.kind=="border":
+		if row.get("first") not in World.KIN or row.term<2: return false
+		if row.has("second") and (row.second not in World.KIN or row.second==row.first or not row.get("judge") is String): return false
 	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
 	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS
 	if row.kind in ["campaign","convoy","levy","protect","objective"]: return row.site in [0,9] or row.site in P.SEATS

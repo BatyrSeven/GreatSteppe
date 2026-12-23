@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,arbitration,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -260,6 +260,49 @@ func accounts() -> bool:
 		m.end_season()
 		expect(m.realm.gold==preview.gold and m.previous_budget.gold_delta==m.realm.gold-initial,"local ledger matches projection")
 		expect(March.Homes.Treasury.recorded(m)==m.realm.gold and State.valid(State.capture(m)),"local purse recorded")
+	return true
+
+func arbitration() -> bool:
+	m.campaign(1465,101,27)
+	var d:=N.draft(m,28,"border")
+	d.rows[0].site=19
+	expect(N.summary(m,d).contains("хан Юнус"),"khan without a regional council")
+	play(d)
+	var trip:=m.politics.journey(m,19,true)
+	expect(not trip.has("error"),"actual Shynar camp on its summer meadow: "+str(trip.get("error","")))
+	var report:=m.forecast()
+	expect(report.pastures[19].demand==m.realm.livestock[27] and report.sites[0].pasture==19,"one family grazes this season")
+	expect(State.restore(m,State.capture(m)),"save on a far meadow")
+	m.end_season()
+	var row:=T.Arbitration.award(m,27)
+	expect(row and T.Arbitration.user(m,row)==28 and m.politics.journey(m,19).has("error"),"next herd has the turn")
+	expect(m.forecast().pastures[19].demand==m.realm.livestock[28],"second herd consumes forage exactly once")
+	expect(State.restore(m,State.capture(m)),"previous report contains a regional pasture")
+	m.end_season()
+	expect(not T.Arbitration.award(m,27) and not T.Arbitration.permission(m,27,19),"normal rights after the award")
+	m.campaign(1465,101)
+	m.realm.authority=70
+	expect(March.Frontier.Unions.act(m,0,"delegate",28),"delegate to common biy")
+	play(N.draft(m,100,"defence"))
+	d=N.draft(m,27,"border")
+	expect(N.summary(m,d).contains("бий Тулеген"),"biy arbitrates the same two herds")
+	play(d)
+	expect(not m.politics.wars and T.has(m,101,100,["defence"]),"award is a domestic decision")
+	var soldiers:=m.total()
+	var duties: Array=[]
+	for clan: int in [27,28]:
+		var call:=N.draft(m,clan,"levy",false)
+		var squad_id: int=call.rows[0].squad
+		play(call)
+		duties.append([m.serial,clan,squad_id])
+		expect(m.forces[m.serial].has("loan") and m.forces[m.serial].rows[0].id==squad_id,"named levy detached")
+		expect(not P.Squads.chosen(m.stationed(clan),[squad_id],true),"no double command")
+	expect(m.total()==soldiers,"no extra soldiers created by domestic service")
+	m.end_season()
+	m.end_season()
+	for duty: Array in duties:
+		expect(not m.forces.has(duty[0]) and P.Squads.chosen(m.stationed(duty[1]),[duty[2]],true).size()==1,"retained identity on return")
+	expect(State.valid(State.capture(m)) and not m.politics.wars,"service ends in peace")
 	return true
 
 func validation() -> bool:

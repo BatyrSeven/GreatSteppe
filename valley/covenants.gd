@@ -136,7 +136,7 @@ static func dispatch(m: RefCounted,row: Dictionary) -> void:
 			if item.get("ready",0)>m.season: continue
 			troops.erase(item)
 			var id: int=m.deploy(m.realm.place(seat),[item],false,0.)
-			m.forces[id].source=m.realm.support()
+			m.forces[id].source=seat if m.realm.controls(seat) else m.realm.support()
 			m.forces[id].loan=row.id
 			row.serving=id
 			break
@@ -365,13 +365,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 					seat.pressure=0
 					seat.lease=row.until
 		"border":
-			var arbiter: String=p.leader(m,p.owner(a))
-			if a in P.World.KIN and b in P.World.KIN:
-				var zone: int=P.World.info[a].zone
-				if zone==P.World.info[b].zone and m.realm.lands.unions.has(zone):
-					arbiter="бий "+F.leader(m.realm.lands.unions[zone].leader)
-			p.record(m,"Спор о выпасе разрешил "+arbiter+". Первым идёт род "+P.title(a)+".")
-			p.change(m,b,a,8,"Раздел выпаса")
+			T.Arbitration.settle(m,row)
 		"guarantee":
 			if a==p.office and b==10: m.realm.clan.protection=row.until
 			elif a==p.office and b in P.World.KIN:
@@ -612,6 +606,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 		if row.has("serving") and (not row.serving is int or row.serving<1 or row.serving>d.core.serial): return false
 		if row.has("target") and (not row.target is Vector2 or not row.target.is_finite()): return false
 		if row.has("market") and (row.kind!="trade" or row.market not in P.SEATS): return false
+		if row.kind=="border" and not row.has("second"): return false
 		if row.kind in T.SOLDIERS and (row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS)): return false
 		if row.kind in ["claim","renounce"] and (row.site<0 or row.site>=d.court.princes.size()): return false
 	for u: Dictionary in d.core.forces.values():
