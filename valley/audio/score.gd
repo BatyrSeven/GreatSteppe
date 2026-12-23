@@ -12,6 +12,7 @@ const ALBUM:={
 const TITLE:=&"shu"
 const FIELD:=[&"grassland",&"high_summer",&"willows",&"winter_star",&"spice",&"watch"]
 const SEASON:=[&"grassland",&"high_summer",&"willows",&"winter_star"]
+var request:=&""
 var active:=false
 var player:=AudioStreamPlayer.new()
 var rng:=RandomNumberGenerator.new()
@@ -35,6 +36,7 @@ func prepare() -> void:
 	player.finished.connect(finished)
 
 func halt() -> void:
+	request=&""
 	player.stop()
 	power=.0
 	waiting=.0
@@ -99,6 +101,12 @@ func begin(key: StringName) -> void:
 	remember(key)
 	entered.emit(key)
 
+func listen(key: StringName) -> void:
+	if not active or key not in ALBUM: return
+	request=key if key!=current else &""
+	fading=request!=&"" and player.playing
+	waiting=.0
+
 func advance(dt: float,game: Node) -> void:
 	if not active: return
 	var front: bool=game.session.front
@@ -107,21 +115,23 @@ func advance(dt: float,game: Node) -> void:
 		intro=front
 		waiting=.186 if front else .47
 	if intro!=front:
+		request=&""
 		intro=front
 		fading=player.playing
 		waiting=.356 if intro else 4.231
 	if current==&"":
 		waiting=maxf(.0,waiting-dt)
 		if waiting>.0 or (not intro and game.march.encounter): return
-		begin(next_piece(game))
+		begin(request if request else next_piece(game))
+		request=&""
 	var wanted:=.0
 	if not fading:
 		wanted=db_to_linear(-5.1 if intro else -10.4)
-		if game.session.visible and not intro: wanted*=.57
+		if game.session.visible and not intro and game.session.mode!=game.session.CREDITS: wanted*=.57
 		if game.march.encounter:
 			wanted*=.159 if game.battle_window.duels.stage else .39
 		elif game.orders.open_book or game.diplomacy.visible: wanted*=.749
-	var ease:=1.-exp(-dt*(2.46 if fading else 3.69 if wanted<power else 1.6))
+	var ease:=1.-exp(-dt*(7.73 if request and fading else 2.46 if fading else 3.69 if wanted<power else 1.6))
 	power=lerpf(power,wanted,ease)
 	player.volume_db=linear_to_db(maxf(.0001,power))
 	if fading and power<=.0014:

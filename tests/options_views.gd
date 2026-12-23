@@ -46,7 +46,8 @@ func capture() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
-	if "--return-options" in args: await returning()
+	if "--welcome" in args: await portrait()
+	elif "--return-options" in args: await returning()
 	else: await setup()
 	await game.sounds.drain()
 	print("Options ",checks," checks, process ",OS.get_process_id())
@@ -250,3 +251,96 @@ func monitor() -> void:
 	await create_timer(.54).timeout
 	verify(root.mode==Window.MODE_WINDOWED and prefs.read_profile(prefs.path()).profile.mode==0,"Window hotkey persists")
 	btn("Настройки")
+
+func portrait() -> void:
+	var png="res://valley/art/opening.png"
+	verify(ProjectSettings.get_setting_with_override("application/boot_splash/image")==png,"Boot setting")
+	verify(ProjectSettings.get_setting_with_override("application/boot_splash/show_image"),"Show opening")
+	verify(ProjectSettings.get_setting_with_override("application/config/icon")=="res://valley/art/seal.png","Icon setting")
+	var img:=Image.new()
+	if not verify(img.load_png_from_buffer(FileAccess.get_file_as_bytes(png))==OK and img.get_size()==Vector2i(1920,1080),"Engine must be able to decode raw bootstrap PNG"): return
+	var tone: Color=ProjectSettings.get_setting_with_override("application/boot_splash/bg_color")
+	for point in [Vector2i(0,0),Vector2i(1919,0),Vector2i(0,1079),Vector2i(1919,1079)]:
+		var v:=img.get_pixelv(point)
+		verify(absf(v.r-tone.r)<.005 and absf(v.g-tone.g)<.005 and absf(v.b-tone.b)<.005,"Matte corner")
+	verify(game.BADGE.get_width()==576 and game.BADGE.get_image().has_mipmaps(),"Emblem import")
+	verify(menu.dim.LETTERS.get_width()==2240 and menu.dim.LETTERS.get_image().has_mipmaps(),"Relief import")
+	verify(menu.mode==menu.HOME and menu.recent==-1,"No previous save in a new profile")
+	verify(root.gui_get_focus_owner().text=="Новый поход","Default action")
+	await shot("opening")
+	key(KEY_UP)
+	await process_frame
+	if not verify(root.gui_get_focus_owner().text=="Выйти из игры","Keyboard wraps at the top"): return
+	key(KEY_ENTER)
+	await process_frame
+	verify(menu.mode==menu.CONFIRM and root.gui_get_focus_owner().text=="Отмена","Protect exit with a neutral button")
+	key(KEY_ESCAPE)
+	await process_frame
+	key(KEY_DOWN)
+	key(KEY_DOWN)
+	await process_frame
+	verify(root.gui_get_focus_owner().text=="Настройки","Keyboard order")
+	btn("Об игре")
+	var score: Node=game.soundscape.score
+	verify(menu.mode==menu.CREDITS and menu.album.buttons.size()==7,"All tracks have a row")
+	btn("spice")
+	await create_timer(1.37).timeout
+	if not verify(score.current==&"spice" and score.player.playing and score.player.bus==&"Music","Play selected song"): return
+	await shot("authors")
+	btn("watch")
+	btn("grassland")
+	btn("willows")
+	await create_timer(1.41).timeout
+	verify(score.current==&"willows" and score.played==3,"Play only the latest request")
+	btn("Назад")
+	await process_frame
+	btn("Новый поход")
+	await process_frame
+	if not verify(not menu.visible and game.hud.visible,"Start a new campaign"): return
+	var m: RefCounted=game.march
+	for i in 3:
+		key(KEY_T)
+		key(KEY_SPACE)
+		verify(m.season==i+1,"Next season from spring")
+		await process_frame
+	await create_timer(.68).timeout
+	key(KEY_M)
+	key(KEY_M)
+	key(KEY_P)
+	key(KEY_G)
+	key(KEY_L)
+	key(KEY_F5)
+	if not verify(m.season==3 and game.winter and game.layer==2 and menu.saves.find(0).has("state"),"Winter quick save"): return
+	var expected: Dictionary=menu.Archives.State.capture(m,menu.view_state())
+	var check:=FileAccess.get_sha256(menu.saves.path(0))
+	var old: Vector2=game.view.goal
+	key(KEY_ESCAPE)
+	await shot("pause")
+	btn("В главное меню")
+	await shot("leave")
+	btn("Отмена")
+	verify(not menu.front and menu.mode==menu.HOME and game.view.goal==old and game.winter,"Cancel and retain the map")
+	verify(menu.Archives.State.capture(m,menu.view_state())==expected,"Cancel retains entire winter state")
+	btn("Об игре")
+	verify(not menu.front and menu.mode==menu.CREDITS,"Credits while paused")
+	key(KEY_ESCAPE)
+	btn("В главное меню")
+	btn("В меню")
+	await shot("resume")
+	if not verify(menu.front and menu.mode==menu.HOME and menu.recent==0 and root.gui_get_focus_owner().text=="Продолжить","Most recent save on return"): return
+	verify(m.season==0 and not game.winter and game.frost==0 and game.atlas==0 and game.layer==0 and game.route_mode==0 and game.edges==0,"Return to spring")
+	verify(not game.orders.visible and not game.hud.visible and not game.map_text.visible,"No leftover overlay")
+	verify(game.columns.columns.size()==2 and game.columns.active==-1 and game.places.caravan.playing,"Fresh panorama")
+	verify(check==FileAccess.get_sha256(menu.saves.path(0)),"Returning to title must never rewrite a slot")
+	key(KEY_ENTER)
+	await process_frame
+	await shot("winter-return")
+	verify(not menu.visible and not menu.front and game.winter and game.frost==1 and game.atlas==1,"Winter atlas restored")
+	verify(menu.Archives.State.capture(m,menu.view_state())==expected,"Map, camera, orders and campaign identical")
+	key(KEY_ESCAPE)
+	btn("Новый поход")
+	btn("Начать")
+	await process_frame
+	verify(not menu.front and not menu.visible and m.season==0 and not game.winter and game.hud.visible,"New campaign from pause")
+	verify(check==FileAccess.get_sha256(menu.saves.path(0)),"Quick slot preserved")
+	print("Opening plate, listening room, winter campaign and safe return verified")

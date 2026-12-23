@@ -1,0 +1,53 @@
+24 captures, 228 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+opening (1280, 720) labels 0 time 5161
+authors (1280, 720) labels 5 time 7133
+pause (1280, 720) labels 0 time 10645
+leave (1280, 720) labels 3 time 11216
+resume (1280, 720) labels 0 time 11855
+winter-return (1280, 720) labels 0 time 12437
+Opening plate, listening room, winter campaign and safe return verified
+Options 57 checks, process 18408
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+opening (1920, 1080) labels 0 time 5571
+authors (1920, 1080) labels 5 time 7766
+pause (1920, 1080) labels 0 time 11464
+leave (1920, 1080) labels 3 time 12410
+resume (1920, 1080) labels 0 time 13500
+winter-return (1920, 1080) labels 0 time 14490
+Opening plate, listening room, winter campaign and safe return verified
+Options 57 checks, process 14204
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+opening (2560, 1080) labels 0 time 5891
+authors (2560, 1080) labels 5 time 8411
+pause (2560, 1080) labels 0 time 12110
+leave (2560, 1080) labels 3 time 13337
+resume (2560, 1080) labels 0 time 14667
+winter-return (2560, 1080) labels 0 time 15949
+Opening plate, listening room, winter campaign and safe return verified
+Options 57 checks, process 16868
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+opening (3840, 2160) labels 0 time 8229
+authors (3840, 2160) labels 5 time 11726
+pause (3840, 2160) labels 0 time 17471
+leave (3840, 2160) labels 3 time 20479
+resume (3840, 2160) labels 0 time 23920
+winter-return (3840, 2160) labels 0 time 27162
+Opening plate, listening room, winter campaign and safe return verified
+Options 57 checks, process 392
+Options captures complete, failed false

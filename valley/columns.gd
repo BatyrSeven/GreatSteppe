@@ -321,6 +321,26 @@ func halt() -> void:
 		pose(active,route[-1],heading_at(distance))
 	for i in group.get_child_count()-1: group.get_child(i).rest()
 
+func restart() -> void:
+	# Old poses may still be halfway across a bridge. Never apply that
+	# animation to a different campaign with the same numerical army ID.
+	for group: Node3D in columns.values():
+		remove_child(group)
+		group.queue_free()
+	columns.clear()
+	facing.clear()
+	waiting.clear()
+	parked.clear()
+	decks.clear()
+	path_distances.clear()
+	route.clear()
+	active=-1
+	delivery=-1
+	level=-1
+	progress=0.
+	distance=0.
+	refresh()
+
 func finish() -> void:
 	if not sim.meetings.is_empty(): return
 	if active>0 and progress<distance: halt()

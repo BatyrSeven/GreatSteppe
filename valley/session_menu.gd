@@ -5,7 +5,9 @@ const Archives=preload("res://valley/archives.gd")
 const March=Archives.March
 const CENTER=HORIZONTAL_ALIGNMENT_CENTER
 const RIGHT=HORIZONTAL_ALIGNMENT_RIGHT
-enum { HOME, WRITE, READ, CONFIRM, SETTINGS }
+const Frontispiece=preload("res://valley/frontispiece.gd")
+enum { HOME, WRITE, READ, CONFIRM, SETTINGS, CREDITS }
+var album:=preload("res://valley/credits.gd").new()
 var options:=preload("res://valley/options_window.gd").new()
 var game: Node
 var sim: March
@@ -22,7 +24,7 @@ var recent:=-1
 var panel: Panel
 var pending_auto:=false
 var menu_time:=0.
-var dim: TextureRect
+var dim: Frontispiece
 
 func setup(root: Node,campaign: March) -> void:
 	game=root
@@ -64,8 +66,11 @@ func title() -> void:
 
 func _process(dt: float) -> void:
 	if visible and mode==SETTINGS: options.tick()
+	if visible and mode==CREDITS: album.tick(game)
 	if visible and front and mode==HOME:
-		if not game.preferences.data.calm: menu_time+=dt
+		if not game.preferences.data.calm:
+			menu_time+=minf(dt,.08)
+			if is_instance_valid(dim): dim.illuminate(menu_time)
 		game.view.yaw_goal=-.17+sin(menu_time*.075)*.09
 		game.view.goal=Vector2(-17.+sin(menu_time*.089)*6.,-9.+sin(menu_time*.047)*3.)
 		game.places.caravan.advance(minf(dt,.08))
@@ -147,7 +152,7 @@ func ask(key: String,slot: int=-1) -> void:
 
 func shortcut(key: Key) -> void:
 	if key==KEY_ESCAPE: back()
-	elif mode not in [CONFIRM,SETTINGS] and not front:
+	elif mode not in [CONFIRM,SETTINGS,CREDITS] and not front:
 		if key==KEY_F5 and not sim.realm.defeated: save_to(Archives.QUICK)
 		elif key==KEY_F9: quick_load()
 
@@ -201,12 +206,29 @@ func begin() -> void:
 	saves.last_turn=-1
 	return_to_map({},"Весна 1465 года   ·   У берегов Шу")
 
+func leave_campaign() -> void:
+	# Do not build an intermediate playable map. Drop moving units and old
+	# terrain state before the menu starts its spring panorama again.
+	sim.reset()
+	saves.last_turn=-1
+	restore_scene({})
+	game.orders.updated()
+	game.sync()
+	title()
+
 func return_to_map(v: Dictionary,notice: String) -> void:
 	front=false
+	restore_scene(v)
+	close()
+	game.orders.updated(notice)
+	game.sounds.play("accord")
+	game.orders.conclusion()
+
+func restore_scene(v: Dictionary) -> void:
 	pending_auto=false
 	game.follow=false
 	game.orders.delivering=false
-	game.columns.finish()
+	game.columns.restart()
 	game.places.caravan.restart()
 	game.traces.clear()
 	game.scenery.weather(-1.,sim.season)
@@ -220,6 +242,10 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	game.orders.center_card.page=0
 	game.orders.center_card.show_new=-1
 	game.orders.pending_action={}
+	game.orders.contract=-1
+	game.orders.last_order={}
+	game.orders.hover=-1
+	game.orders.exit_line.clear()
 	var cam: Camera3D=game.view
 	cam.lock_zoom=false
 	cam.velocity=Vector2.ZERO
@@ -233,14 +259,11 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	cam.scale_height=cam.zoom_goal
 	cam.aim()
 	game.atlas=1. if game.layer==2 else 0.
-	close()
-	game.orders.updated(notice)
-	game.sounds.play("accord")
-	game.orders.conclusion()
 
 func confirm() -> void:
 	match question:
 		"quit": game.shutdown("menu")
+		"home": leave_campaign()
 		"new": begin()
 		"load": load_from(selected)
 		"save": save_to(selected)
@@ -260,6 +283,7 @@ func layout() -> void:
 		WRITE,READ: slots()
 		CONFIRM: confirmation()
 		SETTINGS: options.draw()
+		CREDITS: album.open(self)
 
 func frame(w: int,h: int,caption: String,heading: String) -> void:
 	panel=game.panel(self,roundf((size.x-w)/2.),roundf((size.y-h)/2.),w,h,game.DEEP,game.GOLD,8)
@@ -270,51 +294,53 @@ func frame(w: int,h: int,caption: String,heading: String) -> void:
 	game.ornament(panel,24,93,w-48)
 
 func show_title() -> void:
-	var gradient:=GradientTexture2D.new()
-	gradient.gradient=Gradient.new()
-	gradient.gradient.offsets=PackedFloat32Array([0.,.38,.68,1.])
-	gradient.gradient.colors=PackedColorArray([Color("06191bee"),Color("081b20ed"),Color("0b242780"),Color("0d242600")])
-	gradient.width=512
-	gradient.height=4
-	dim=TextureRect.new()
-	dim.texture=gradient
-	dim.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	dim.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	game.place(dim,self,0,0,minf(1070.,size.x*.75),size.y)
-	var x:=roundf(clampf(size.x*.073,66.,166.))
-	var y:=roundf((size.y-664.)*.5)
-	var w:=414
-	var crest: TextureRect=game.art(self,game.BADGE,x+158,y,98,98)
-	crest.modulate=Color(1.,.96,.9)
-	game.label(self,"Великая",x-40,y+104,w+80,97,81,game.MILK,game.bold,CENTER)
-	game.label(self,"степь",x-40,y+177,w+80,111,96,game.MILK,game.bold,CENTER)
-	game.ornament(self,x+29,y+309,w-58)
-	game.label(self,"1 4 6 5     /     Д О Л И Н А   Ш У",x,y+325,w,35,16,game.GOLD,game.strong,CENTER)
-	var row:=y+401.
+	var x:=roundf(clampf(size.x*.073,75.,175.))
+	var y:=roundf((size.y-(710. if recent>=0 else 638.))*.5)
+	var w:=420.
+	var plate:=Vector2(x+w*.5,y+165.)
+	dim=Frontispiece.new()
+	dim.build(self,Vector2(minf(1080.,size.x*.75),size.y),plate,518.,true)
+	var row:=y+374.
+	var actions: Array[Button]=[]
 	if recent>=0:
-		game.label(self,"Последняя запись   ·   "+March.calendar(list[recent].season),x,row-37,w,31,15,game.TEXT,game.strong,CENTER)
-		var load_button: Button=game.button(self,"Продолжить",x+8,row,w-16,56,load_from.bind(recent),"","gold")
-		load_button.grab_focus()
-		row+=68.
-	var first: Button=game.button(self,"Новый поход",x+8,row,w-16,56,new_campaign,"","gold" if recent<0 else "active")
-	if recent<0: first.grab_focus()
-	game.button(self,"Загрузить поход",x+8,row+68,w-16,53,page.bind(READ),"","flat")
-	game.button(self,"Настройки",x+8,row+130,w-16,51,options.begin.bind(self),"","flat")
-	game.button(self,"Выйти из игры",x+8,row+187,w-16,47,ask.bind("quit"),"","bare")
-	if error: game.label(self,error,30,size.y-50,800,32,16,game.RED,game.strong)
+		var label: String=list[recent].title+"    /    "+March.calendar(list[recent].season)
+		if list[recent].backup: label="Резервная запись   ·   "+March.calendar(list[recent].season)
+		game.label(self,label,x,row-44,w,31,16,game.TEXT,game.strong,CENTER)
+		actions.append(action("Продолжить",x,row,w,load_from.bind(recent),true))
+		row+=73.
+	actions.append(action("Новый поход",x,row,w,new_campaign,recent<0))
+	row+=73. if recent<0 else 63.
+	actions.append(action("Загрузить поход",x,row,w,page.bind(READ)))
+	actions.append(action("Настройки",x,row+63.,w,options.begin.bind(self)))
+	actions.append(game.button(self,"Об игре",x+18.,row+135.,167,45,page.bind(CREDITS),"","bare"))
+	actions.append(game.button(self,"Выйти из игры",x+211.,row+135.,190,45,ask.bind("quit"),"","bare"))
+	game.stripe(self,x+200.,row+148.,1,20,game.LINE)
+	for i in actions.size():
+		var b: Button=actions[i]
+		b.focus_neighbor_top=b.get_path_to(actions[i-1])
+		b.focus_neighbor_bottom=b.get_path_to(actions[(i+1)%actions.size()])
+	actions[0].grab_focus()
+	if error: game.label(self,error,42,size.y-47,914,36,16,game.RED,game.strong)
+
+func action(caption: String,x: float,y: float,w: float,callback: Callable,primary:=false) -> Button:
+	var b: Button=game.button(self,caption,x,y,w,60 if primary else 51,callback,"","gold" if primary else "flat")
+	Frontispiece.finish(b,primary,game.bold if primary else game.strong)
+	return b
 
 func pause() -> void:
-	frame(490,634,sim.date().to_upper(),"Великая степь")
+	frame(490,685,sim.date().to_upper(),"Великая степь")
 	game.button(panel,"Вернуться к карте",30,117,430,53,close,"map","gold","Esc").grab_focus()
 	game.button(panel,"Сохранить поход",30,183,430,49,page.bind(WRITE),"save","active","Быстрое сохранение   ·   F5",sim.realm.defeated)
 	game.button(panel,"Загрузить поход",30,242,430,49,page.bind(READ),"load","flat","Быстрая загрузка   ·   F9")
 	game.button(panel,"Управление",30,301,430,49,controls,"help","flat","F1")
 	game.button(panel,"Настройки",30,360,430,49,options.begin.bind(self),"sound","flat")
 	game.button(panel,"Новый поход",30,419,430,49,new_campaign,"tent","flat")
-	game.ornament(panel,31,492,428)
-	game.label(panel,"F5   ·   Быстрая запись      F9   ·   Загрузка",18,502,454,33,16,game.MUTED,game.strong,CENTER)
-	game.button(panel,"Выйти из игры",30,551,430,51,ask.bind("quit"),"","flat")
-	if error: game.label(panel,error,15,608,460,23,15,game.RED,game.strong,CENTER)
+	game.ornament(panel,31,489,428)
+	game.button(panel,"В главное меню",30,511,210,49,ask.bind("home"),"","flat")
+	game.button(panel,"Выйти из игры",250,511,210,49,ask.bind("quit"),"","flat")
+	game.label(panel,"F5   ·   Быстрая запись      F9   ·   Загрузка",18,579,454,33,16,game.MUTED,game.strong,CENTER)
+	if error: game.label(panel,error,15,626,460,28,15,game.RED,game.strong,CENTER)
+	else: game.button(panel,"Об игре",152,620,186,41,page.bind(CREDITS),"","bare")
 
 func controls() -> void:
 	close()
@@ -355,9 +381,9 @@ func slots() -> void:
 	if writing: game.button(panel,"Назад",578,height-112,188,41,back,"","flat")
 
 func confirmation() -> void:
-	var heading: String={"quit":"Выйти из игры?","save":"Заменить запись?","new":"Новый поход?","load":"Загрузить поход?"}[question]
+	var heading: String={"home":"В главное меню?","quit":"Выйти из игры?","save":"Заменить запись?","new":"Новый поход?","load":"Загрузить поход?"}[question]
 	frame(568,300,"ВЕЛИКАЯ СТЕПЬ",heading)
-	var action: String={"quit":"Выйти","save":"Сохранить","new":"Начать","load":"Загрузить"}[question]
+	var action: String={"home":"В меню","quit":"Выйти","save":"Сохранить","new":"Начать","load":"Загрузить"}[question]
 	var details: String="Прогресс после последней записи будет потерян."
 	if front: details="Завершить игру и вернуться на рабочий стол."
 	if question=="save": details="Предыдущая запись останется в резервной копии."

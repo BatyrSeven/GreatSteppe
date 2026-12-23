@@ -78,3 +78,62 @@ func _draw() -> void:
 		for sign_x: float in [-1.,1.]:
 			chain(h+sign_x*Vector2(h.x-58.,0.),Vector2.DOWN,h.y-58.)
 			chain(h+sign_x*Vector2(0.,h.y-58.),Vector2.RIGHT,h.x-58.)
+
+
+## Button decoration is deliberately separate from the interactive element.
+## The Button still owns focus, shortcuts, accessibility and sounds.
+class Plaque extends Control:
+	var button: Button
+	var primary:=false
+
+	func shape(margin: float,corner: float) -> PackedVector2Array:
+		var m:=margin
+		var d:=margin+corner
+		var x:=size.x
+		var y:=size.y
+		return PackedVector2Array([Vector2(m,d),Vector2(d,m),Vector2(x-d,m),
+			Vector2(x-m,d),Vector2(x-m,y-d),Vector2(x-d,y-m),Vector2(d,y-m),
+			Vector2(m,y-d),Vector2(m,d)])
+
+	func diamond(cx: float,r: float,col: Color) -> void:
+		var y:=size.y*.5
+		draw_colored_polygon(PackedVector2Array([Vector2(cx-r*1.4,y),Vector2(cx,y-r),
+			Vector2(cx+r*1.4,y),Vector2(cx,y+r)]),col)
+
+	func _draw() -> void:
+		var pressed:=button.get_draw_mode()==BaseButton.DRAW_PRESSED
+		var lit:=button.is_hovered() or button.has_focus()
+		var ink:=Color("5b3415") if primary else Color("dda65c") if lit else Color("89744a")
+		var base:=Color("dfa756") if primary else Color("184443") if lit else Color("0b2426")
+		var edge:=Color("edc582") if primary or lit else Color("846d43")
+		if pressed: base=base.darkened(.14)
+		elif button.is_hovered(): base=base.lightened(.12 if primary else .065)
+		var a:=base.lightened(.26 if primary else .036)
+		var b:=base.darkened(.05 if primary else .19)
+		var corners:=shape(0.,10.)
+		draw_polygon(corners.slice(0,8),PackedColorArray([a,a,a,a,b,b,b,b]))
+		draw_polyline(corners,edge,1.25,true)
+		draw_polyline(shape(3.5,8.),ink if primary or lit else Color("394039"),.95,true)
+		for sign_x: float in [-1.,1.]:
+			var x: float=size.x*.5+(size.x*.5-25.)*sign_x
+			diamond(x,4.7,ink)
+			diamond(x,2.,base)
+			diamond(x-sign_x*10.,1.87,ink)
+		if button.has_focus():
+			draw_polyline(shape(-2.5,11.),Color("ffdf93"),1.62,true)
+			for x: float in [-14.,size.x+14.]: diamond(x,5.5,Color("f8db99"))
+
+static func finish(b: Button,gold: bool,font: Font) -> void:
+	var die_cast:=Plaque.new()
+	die_cast.primary=gold
+	die_cast.button=b
+	die_cast.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	die_cast.show_behind_parent=true
+	b.add_child(die_cast)
+	die_cast.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for style in ["normal","hover","pressed","focus","hover_pressed"]:
+		b.add_theme_stylebox_override(style,StyleBoxEmpty.new())
+	b.add_theme_font_override("font",font)
+	b.add_theme_font_size_override("font_size",23 if gold else 20)
+	for event: Signal in [b.focus_entered,b.focus_exited,b.mouse_entered,b.mouse_exited,b.button_down,b.button_up]:
+		event.connect(die_cast.queue_redraw)

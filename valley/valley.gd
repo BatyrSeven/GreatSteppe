@@ -73,7 +73,7 @@ func start_profile() -> void:
 	# display probes change the player's personal settings.
 	if session.saves.folder!="user://campaigns":
 		preferences.folder=session.saves.folder
-	preferences.restore(sounds.enabled)
+	preferences.restore(sounds.enabled if session.saves.folder=="user://campaigns" else true)
 	# An old 2D mute is migrated only once. All subsequent volume changes
 	# belong to the Mix bus and never rewrite the other game's switch.
 	sounds.enabled=true
