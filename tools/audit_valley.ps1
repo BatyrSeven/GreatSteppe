@@ -3,7 +3,7 @@
 .SYNOPSIS
 Read the contents of an exported Great Steppe game and check them against source and rights records.
 .EXAMPLE
-pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.2.exe -Masters
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.3.exe -Masters
 #>
 [CmdletBinding()]
 param(
