@@ -208,7 +208,7 @@ def check_pack(pack, assets, counts, tracked, scenes=None):
     # Include the import stubs, their targets, the script bytecode, raw data
     # and the few engine bootstrap files. Require an exact inventory.
     allowed = {"project.binary", ".godot/uid_cache.bin", ".godot/global_script_class_cache.cfg"}
-    exported = {"default_bus_layout.tres": ".res", "valley/valley.tscn": ".scn"}
+    exported = {"default_bus_layout.tres": ".res", "valley/valley.tscn": ".scn", "valley/first_light.tscn": ".scn"}
 
     def redirect(name, suffix):
         stub = name+suffix

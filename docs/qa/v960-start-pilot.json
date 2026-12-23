@@ -1,0 +1,131 @@
+{
+  "control": "F1958714C5961623B1613EDCCD7C2AFA2A6A2F9171CA7BEC38B4D0E74A1D9575",
+  "trial": "EDC1F8FF605B3AF4BB9AB56E79DDEB6933D94D3AB1D15DC622FECC787CC35648",
+  "godot": "4.7.2.stable.mono.official.ed1daf0bf",
+  "audio": "Dummy",
+  "resolution": "1920x1080",
+  "runs": [
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 4279,
+      "width": 1920,
+      "role": "control",
+      "round": 1,
+      "peak_working_set": 849879040
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 3378,
+      "width": 1920,
+      "role": "trial",
+      "round": 1,
+      "peak_working_set": 850481152
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 3363,
+      "width": 1920,
+      "role": "trial",
+      "round": 2,
+      "peak_working_set": 860381184
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 4208,
+      "width": 1920,
+      "role": "control",
+      "round": 2,
+      "peak_working_set": 846041088
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 4220,
+      "width": 1920,
+      "role": "control",
+      "round": 3,
+      "peak_working_set": 851963904
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 3395,
+      "width": 1920,
+      "role": "trial",
+      "round": 3,
+      "peak_working_set": 854396928
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 3378,
+      "width": 1920,
+      "role": "trial",
+      "round": 4,
+      "peak_working_set": 849530880
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 4286,
+      "width": 1920,
+      "role": "control",
+      "round": 4,
+      "peak_working_set": 862322688
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 4221,
+      "width": 1920,
+      "role": "control",
+      "round": 5,
+      "peak_working_set": 850108416
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "focus": "Новый поход",
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "menu_ms": 3350,
+      "width": 1920,
+      "role": "trial",
+      "round": 5,
+      "peak_working_set": 851378176
+    }
+  ],
+  "median_ms_control": 4221,
+  "median_ms_trial": 3378
+}

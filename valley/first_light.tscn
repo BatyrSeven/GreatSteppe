@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://wxdahvurui6e"]
+
+[ext_resource type="Script" uid="uid://ci4knv3laljys" path="res://valley/first_light.gd" id="1"]
+
+[node name="FirstLight" type="Node"]
+script = ExtResource("1")

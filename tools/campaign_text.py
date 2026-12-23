@@ -29,7 +29,7 @@ def gather() -> Catalog:
     entries: Catalog = defaultdict(set)
     scripts = sorted((ROOT / "valley").rglob("*.gd"))
     scripts += [ROOT / f"ui/{name}.gd" for name in ("kit", "icons", "sounds")]
-    for path in scripts + [ROOT / "project.godot", ROOT / "valley/valley.tscn"]:
+    for path in scripts + [ROOT / "project.godot", *sorted((ROOT / "valley").glob("*.tscn"))]:
         name = path.relative_to(ROOT).as_posix()
         for number, row in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
             if not CYRILLIC.search(row):

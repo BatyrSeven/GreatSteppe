@@ -14,15 +14,28 @@ func expect(ok: bool,why: String) -> void:
 		push_error(why)
 		failed=true
 
+func isolate(node: Node) -> void:
+	if node.name=="ShuValley" and node.get_parent()==root:
+		demo=node
+		demo.session.saves.folder="user://qa-quit-%s"%OS.get_process_id()
+
 func run() -> void:
 	# Lower only the test process. The system volume stays untouched.
 	AudioServer.set_bus_volume_db(0,-28.)
-	demo=load("res://valley/valley.tscn").instantiate()
-	demo.session.saves.folder="user://qa-quit-%s"%OS.get_process_id()
-	root.add_child(demo)
-	current_scene=demo
+	node_added.connect(isolate)
+	var entry: PackedScene=load(ProjectSettings.get_setting_with_override("application/run/main_scene"))
+	var start:=entry.instantiate()
+	root.add_child(start)
+	current_scene=start
 	await process_frame
 	await process_frame
+	node_added.disconnect(isolate)
+	if not demo or current_scene!=demo:
+		push_error("Configured entry did not open the valley")
+		quit(1)
+		return
+	expect(not is_instance_valid(start),"Opening scene released")
+	expect(not demo.field.prepared and demo.field.steps==3072,"Map initialisation completed")
 	expect(demo.session.front and demo.session.visible and not auto_accept_quit,"Window and title ready")
 	var sounds: Node=demo.sounds
 	sounds.enabled=true

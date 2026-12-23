@@ -15,6 +15,7 @@ func _initialize() -> void:
 		push_error("No terrain")
 		quit(1)
 		return
+	check_terrain(field)
 	m.start(field.navigation,field.trail)
 	var scenarios: Array[Callable]=[links,distances,expeditions,reselection]
 	for scenario in scenarios:
@@ -28,6 +29,30 @@ func expect(ok: bool,why: String) -> void:
 	if not ok:
 		failures+=1
 		push_error(why)
+
+func check_terrain(field: Surface) -> void:
+	var pages:=Surface.Pages.new()
+	var task:=Thread.new()
+	if task.start(pages.read)!=OK:
+		expect(false,"Could not launch terrain reader")
+		return
+	var direct:=Surface.trade_route()
+	expect(task.wait_to_finish()==true,"Independent terrain read")
+	expect(pages.elevation==field.height.to_byte_array() and pages.navigation==field.navigation,"Unchanged height and navigation")
+	expect(pages.biomes==field.biomes and pages.routes==field.routes,"Unchanged settlements and roads")
+	expect(direct.point_count>1 and direct.get_baked_points()==field.trail.get_baked_points(),"Same caravan route without loading textures")
+	var bad:=Surface.Pages.new()
+	expect(not bad.read(Surface.MARKS),"Require a terrain header")
+	expect(not bad.read(Surface.DATA,Surface.DATA),"Require the matching road atlas")
+	var f:=FileAccess.open(Surface.DATA,FileAccess.READ)
+	f.seek(f.get_length()-7)
+	expect(Surface.Pages.block(f).is_empty() and Surface.Pages.points(f).is_empty(),"Truncated records must stop before decoding")
+	f.seek(12)
+	expect(Surface.Pages.block(f,32).is_empty(),"Wrong declared page size")
+	var other:=Surface.new()
+	other.prepared=bad
+	bad.navigation=PackedByteArray()
+	expect(not other.load_fields() and not other.prepared,"Discard invalid prepared input")
 
 const World=Routes.World
 

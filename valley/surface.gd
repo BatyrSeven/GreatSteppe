@@ -1,9 +1,11 @@
 extends RefCounted
 ## The mesh, map cursor and scattering sample the same metre grid.
-const DATA := "res://valley/shu.bin"
+const Pages=preload("res://valley/terrain_pages.gd")
+const DATA:=Pages.DATA
 const Routes=preload("res://valley/routes.gd")
-const MARKS:="res://valley/road_marks.bin"
+const MARKS:=Pages.MARKS
 const CHUNK := 128
+var prepared: Pages
 var steps: int
 var half: float
 var navigation: PackedByteArray
@@ -19,9 +21,7 @@ var mesh_level:=0
 var layers: Array[Node3D]=[]
 
 static func _read(file: FileAccess) -> PackedByteArray:
-	var bytes := file.get_32()
-	var size := file.get_32()
-	return file.get_buffer(size).decompress(bytes,FileAccess.COMPRESSION_DEFLATE)
+	return Pages.block(file)
 
 static func _texture(data: PackedByteArray, size: int, format: Image.Format, mip: bool) -> ImageTexture:
 	var img := Image.create_from_data(size,size,false,format,data)
@@ -29,39 +29,41 @@ static func _texture(data: PackedByteArray, size: int, format: Image.Format, mip
 	return ImageTexture.create_from_image(img)
 
 # Simulations can read the same commercial route without creating textures.
-static func trade_route(file: FileAccess=null) -> Curve2D:
+static func trade_route() -> Curve2D:
+	var file:=FileAccess.open(DATA,FileAccess.READ)
+	if not file or file.get_buffer(4).get_string_from_ascii()!="SHU5": return Curve2D.new()
+	file.seek(12)
+	for i in 5:
+		if file.get_length()-file.get_position()<8: return Curve2D.new()
+		file.get_32()
+		var compressed:=file.get_32()
+		if compressed>file.get_length()-file.get_position(): return Curve2D.new()
+		file.seek(file.get_position()+compressed)
+	return curve(Pages.points(file))
+
+static func curve(points: PackedVector2Array) -> Curve2D:
 	var route:=Curve2D.new()
-	if not file:
-		file=FileAccess.open(DATA,FileAccess.READ)
-		if not file or file.get_buffer(4).get_string_from_ascii()!="SHU5": return route
-		file.seek(12)
-		for i in 5:
-			file.get_32()
-			var compressed:=file.get_32()
-			file.seek(file.get_position()+compressed)
-	while file.get_position()+8<=file.get_length():
-		route.add_point(Vector2(file.get_float(),file.get_float()))
+	for p: Vector2 in points: route.add_point(p)
 	route.bake_interval=.12
 	return route
 
 func load_fields() -> bool:
-	var file := FileAccess.open(DATA,FileAccess.READ)
-	if not file or file.get_buffer(4).get_string_from_ascii() != "SHU5": return false
-	steps=file.get_32()
-	half=file.get_float()
-	var raw := _read(file)
-	biomes=_read(file)
-	routes=_read(file)
-	var grain:=_read(file)
-	navigation=_read(file)
-	if steps!=3072 or half!=592. or navigation.size()!=Routes.COUNT: return false
-	var bytes: int=(steps+1)*(steps+1)*4
-	if raw.size()!=bytes or routes.size()!=bytes or biomes.size()!=bytes or grain.size()!=4194304: return false
-	height=raw.to_float32_array()
+	var data:=prepared
+	prepared=null
+	if not data:
+		data=Pages.new()
+		if not data.read(): return false
+	if data.navigation.size()!=Routes.COUNT: return false
+	steps=Pages.STEPS
+	half=Pages.HALF
+	biomes=data.biomes
+	routes=data.routes
+	navigation=data.navigation
+	height=data.elevation.to_float32_array()
 	sites=JSON.parse_string(FileAccess.get_file_as_string("res://valley/sites.json"))
-	trail=trade_route(file)
-	var elevation := _texture(raw,steps+1,Image.FORMAT_RF,false)
-	detail=_texture(grain,1024,Image.FORMAT_RGBA8,true)
+	trail=curve(data.road)
+	var elevation := _texture(data.elevation,steps+1,Image.FORMAT_RF,false)
+	detail=_texture(data.grain,1024,Image.FORMAT_RGBA8,true)
 	land.shader=preload("res://valley/pasture.gdshader")
 	stream.shader=preload("res://valley/river.gdshader")
 	for mat: ShaderMaterial in [land,stream]:
@@ -87,19 +89,7 @@ func load_fields() -> bool:
 	stream.set_shader_parameter("fords",fords)
 	land.set_shader_parameter("biome",_texture(biomes,steps+1,Image.FORMAT_RGBA8,true))
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
-	return load_marks()
-
-func load_marks() -> bool:
-	var f:=FileAccess.open(MARKS,FileAccess.READ)
-	if not f or f.get_buffer(4).get_string_from_ascii()!="DOT3": return false
-	if f.get_32()<1: return false
-	var digest:=HashingContext.new()
-	digest.start(HashingContext.HASH_SHA256)
-	digest.update(routes)
-	if f.get_buffer(32)!=digest.finish(): return false
-	var dots:=_read(f)
-	if dots.size()!=1024*768*4: return false
-	var tiles:=Image.create_from_data(1024,768,false,Image.FORMAT_RGBA8,dots)
+	var tiles:=Image.create_from_data(1024,768,false,Image.FORMAT_RGBA8,data.dots)
 	land.set_shader_parameter("road_marks",ImageTexture.create_from_image(tiles))
 	return true
 
