@@ -78,6 +78,7 @@ func run_case() -> void:
 	var before:=checks
 	totals={"seed":key_id,"strategy":strategy,"requests":0,"actions":0,"active_orders":0,
 		"trade_sum":0,"crises":0,"income":0,"upkeep":0,"purchases":0,"max_bytes":0,"restores":0}
+	if strategy=="border": totals.fronts={}
 	bench={"summary":totals,"history":[]}
 	for m: March in [main,replay]: m.campaign(key_id)
 	desk=Saves.new(folder)
@@ -145,9 +146,42 @@ func stream() -> void:
 			"troops":main.total(),"authority":r.authority,"war":main.war,"crisis":b.crisis,
 			"battles":main.ambitions.battles-old_battles,"ruler":main.court.ruler,
 			"issues":main.ambitions.issue,"camps":main.ambitions.cohort(main).size(),"level":r.level if r.owned else 0})
+		if strategy=="border": frontier_report(bench.history.back())
 		if (t+1)%50==0: print("Season ",strategy," ",t+1," loaded, gold ",r.gold," herd ",r.total(r.livestock))
 	check(main.season==TURNS or main.realm.defeated,"missing ending")
 	check(totals.crises==main.ambitions.hunger and totals.trade_sum==main.ambitions.trade_income,"missing final budget")
+
+# Count real interdictions, including seasons where no engagement was needed.
+# A broken trade treaty alone is not a physical blockade.
+func frontier_report(history: Dictionary) -> void:
+	var land:=main.realm.lands
+	var fronts: Array=[]
+	for id: int in [12,15]:
+		var seat: Dictionary=land.seats[id]
+		var key:=str(id)
+		if not totals.fronts.has(key):
+			totals.fronts[key]={"motive":main.rivals.MOTIVES[seat.motive],"at_war":0,"deployed":0,
+				"blocked_turns":0,"shipments":0,"withheld":0,"furthest":0}
+		if not seat.war: continue
+		var summary: Dictionary=totals.fronts[key]
+		summary.at_war+=1
+		var patrol:=March.Patrols.field(main,id)
+		if not patrol: continue
+		summary.deployed+=1
+		var lost:=0
+		var closed: Array=[]
+		for leg: Dictionary in main.previous_budget.get("links",[]):
+			if leg.blocked_by!=patrol.id: continue
+			closed.append(leg.id)
+			lost+=int(leg.face)
+		var dist:=roundi(patrol.p.distance_to(land.gate(id)))
+		summary.furthest=maxi(summary.furthest,dist)
+		summary.blocked_turns+=int(lost>0)
+		summary.shipments+=closed.size()
+		summary.withheld+=lost
+		fronts.append({"id":id,"patrol":patrol.id,"p":str(patrol.p),"men":March.number(patrol),
+			"closed":closed,"withheld":lost})
+	if fronts: history.fronts=fronts
 
 func add_budget(b: Dictionary) -> void:
 	totals.income+=int(b.income)
