@@ -4,3 +4,11 @@ docs/licenses/*.txt text eol=lf
 *.wav binary
 *.ogg binary
 *.flac binary
+# Directly packaged text, vector art, generation inputs and releases.
+art/*.svg text eol=lf
+valley/*.json text eol=lf
+valley/*.gdshader text eol=lf
+valley/*.gdshaderinc text eol=lf
+docs/*.txt text eol=lf
+*.glb binary
+*.png binary

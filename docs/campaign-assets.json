@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "project": "Great Steppe",
+  "audit_date": "2026-12-23",
+  "rights": "Project source. No external works or bundled fonts in these files. Owner confirms publication rights.",
+  "ai_record": "docs/ASSETS.md",
+  "creator": "Great Steppe project with OpenAI Codex",
+  "assets": [
+    {
+      "path": "art/city.svg",
+      "sha256": "9c9f34fdea46da5f5c3c330ea0687a60a8d274efe12d555357343aa4d7bf846d",
+      "bytes": 76544,
+      "role": "Fortified settlement panorama",
+      "source_commit": "2f001e0",
+      "source_date": "2026-12-17",
+      "origin": "tools/landscapes.mjs"
+    },
+    {
+      "path": "art/steppe.svg",
+      "sha256": "bcd30bdde3eb5aca15e035d754e532749d817762d46bc301b0b7ca673242ddd3",
+      "bytes": 76734,
+      "role": "Steppe panorama",
+      "source_commit": "2f001e0",
+      "source_date": "2026-12-17",
+      "origin": "tools/landscapes.mjs"
+    },
+    {
+      "path": "art/mountains.svg",
+      "sha256": "d809d086dcd6d0f24aaf193f0fb1328f2640f1c5ba53baf3aca8caa20bfc7ecf",
+      "bytes": 72563,
+      "role": "Mountain panorama",
+      "source_commit": "2f001e0",
+      "source_date": "2026-12-17",
+      "origin": "tools/landscapes.mjs"
+    },
+    {
+      "path": "art/seal.svg",
+      "sha256": "02bdc63c030e27911ae9b11825f481c1d4b010ca3bf44dbd2078895f2ac3b645",
+      "bytes": 504,
+      "role": "Original roof seal and application icon",
+      "source_commit": "2f001e0",
+      "source_date": "2026-12-17",
+      "origin": "Project file"
+    },
+    {
+      "path": "valley/sites.json",
+      "sha256": "2796304810bab25fcfd12259f0c600204e99b5f36dc80abd4a6e180748fc830a",
+      "bytes": 1972,
+      "role": "Shu campaign map coordinates",
+      "source_commit": "2f001e0",
+      "source_date": "2026-12-17",
+      "origin": "Project file"
+    },
+    {
+      "path": "valley/regions.json",
+      "sha256": "9827c9dcd4dd8fbf0749510a45fc99fdf7b2deb57ff6fa58db42cf0293c4e886",
+      "bytes": 5444,
+      "role": "World layout, crossings and camp names",
+      "source_commit": "a87a89c",
+      "source_date": "2026-12-23",
+      "origin": "Project file"
+    },
+    {
+      "path": "valley/petitions.json",
+      "sha256": "07009ef918f4f24ff9f1c5a161b58ddd5dd4b52d789734bca7e9256c734d3506",
+      "bytes": 12429,
+      "role": "Campaign events and outcomes",
+      "source_commit": "14cc721",
+      "source_date": "2026-12-22",
+      "origin": "Project file"
+    },
+    {
+      "path": "valley/petitions.ru.json",
+      "sha256": "0a0dd59c40610a6f1eab6b3c7494346f9cbb4d2cea60d4123acfd581f11c8785",
+      "bytes": 25901,
+      "role": "Original dialogue, Russian",
+      "source_commit": "14cc721",
+      "source_date": "2026-12-22",
+      "origin": "Project file"
+    }
+  ]
+}

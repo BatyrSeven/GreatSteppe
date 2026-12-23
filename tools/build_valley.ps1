@@ -6,10 +6,12 @@ Build and test a self-contained Windows x64 campaign from the Valley x64 preset.
 pwsh -File tools/build_valley.ps1
 .NOTES
 The verified EXE and ZIP are copied out of an isolated staging folder last.
+Python 3.10+ (stdlib only) checks the asset inventory. Use -Masters to recheck the authoring libraries too.
 Old milestones are never deleted. A repeated build uses the same versioned names.
 #>
 [CmdletBinding()]
-param([string] $Godot=$env:GODOT_BIN, [switch] $Profile)
+param([string] $Godot=$env:GODOT_BIN, [switch] $Profile,
+      [string] $Python=$env:GREAT_STEPPE_PYTHON, [switch] $Masters)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -32,6 +34,8 @@ $zip=Join-Path $stage "$name-Windows-x64.zip"
 $report=Join-Path $stage 'checks.txt'
 $readme=Join-Path $project 'docs/VALLEY.txt'
 $notices=Join-Path $builds 'Godot-licenses.txt'
+$credits=Join-Path $project 'docs/CREDITS.txt'
+$rights=Join-Path $stage 'inventory.json'
 $expectedVersion=[regex]::Escape("V$version")
 if ((Get-Content $readme -Raw -Encoding utf8) -notmatch "$expectedVersion\s") { throw 'Player guide version mismatch' }
 
@@ -64,10 +68,13 @@ try {
     foreach ($entry in 'valley/shu.bin','valley/groves.bin','valley/landmarks.bin','valley/sites.json','valley/regions.json','valley/valley.tscn') {
         if (-not $exported.Contains("res://$entry")) { throw "Missing export resource $entry" }
     }
+    & (Join-Path $PSScriptRoot 'audit_valley.ps1') -Pack $exe -Directory $stage -Godot $engine -Python $Python -Masters:$Masters
+    $audit=Get-Content -LiteralPath $rights -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($audit.game_sha256 -ne (Get-FileHash -LiteralPath $exe).Hash) { throw 'Asset inventory mismatch' }
     & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Pack $exe -Godot $engine | Tee-Object -FilePath $report -Append
     Invoke-ValleyEngine 'notices' @('--script','res://tools/notices.gd')
     if ((Get-Content $notices -Raw -Encoding utf8) -notmatch 'Godot Engine 4\.7\.2-stable') { throw 'Invalid engine notices' }
-    $payload=@($exe,$readme,$notices)
+    $payload=@($exe,$readme,$notices,$credits)
     $hashes=[ordered]@{}
     $archive=[IO.Compression.ZipFile]::Open($zip,[IO.Compression.ZipArchiveMode]::Create)
     try {
@@ -100,6 +107,8 @@ try {
     if ($Profile) { & (Join-Path $PSScriptRoot 'profile_valley.ps1') -Executable $exe }
     $manifest=Join-Path $stage "$name-build.json"
     [ordered]@{ version=$version; commit=$revision; dirty=$dirty; engine=$engineVersion
+        assets=$audit.summary; resources_sha256=$audit.resources_sha256
+        inventory_sha256=(Get-FileHash -LiteralPath $rights).Hash
         files=$hashes; archive_sha256=(Get-FileHash -LiteralPath $zip).Hash
         tests=@(Get-Content $report | Where-Object {$_ -match 'checks'}); smoke=$startup.Trim()
     } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifest -Encoding utf8
@@ -108,6 +117,7 @@ try {
         $copy=Join-Path $builds (Split-Path -Leaf $file)
         if ((Get-FileHash -LiteralPath $file).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) { throw "Publication copy differs: $copy" }
     }
+    Copy-Item -LiteralPath $rights -Destination (Join-Path $builds "$name-inventory.json") -Force
     Write-Output "Verified $name in $stage"
     Get-Content -LiteralPath $manifest -Encoding utf8
 } finally { Pop-Location }

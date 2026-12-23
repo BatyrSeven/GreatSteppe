@@ -1,0 +1,46 @@
+ВЕЛИКАЯ СТЕПЬ  •  GREAT STEPPE
+Благодарности и источники
+
+Авторская кампания в степях XV века. География, названия, события, музыка и
+образы служат игровому замыслу. Сюжет не является учебным пособием по истории.
+
+При создании кода, текстов, процедурной графики, моделей, анимации,
+музыки и звука использован OpenAI Codex. Игра работает локально.
+Модели и движения подготовлены в Blender. Партитуры написаны для игры.
+
+ПОЛЕВЫЕ ЗАПИСИ  /  FIELD RECORDINGS
+Joseph Sardin • BigSoundBank.com
+https://bigsoundbank.com/
+Вода, ветер, огонь, животные, шаги, ремесло, движение и сигналы.
+Фрагменты отобраны, обработаны и сведены с синтезированным звуком.
+
+МУЗЫКАЛЬНЫЕ ИНСТРУМЕНТЫ  /  INSTRUMENT SAMPLES
+VSCO 2 Community Edition
+Versilian Studios • Sam Gossner
+Ivy Audio • Simon Dalzell
+https://versilian-studios.com/vsco-community/
+
+Versilian Community Sample Library (VCSL)
+Versilian Studios LLC • Sam Gossner
+https://versilian-studios.com/vcsl/
+
+Исходные полевые записи и отдельные ноты из указанных библиотек
+распространяются по CC0 1.0 Universal.
+The original field recordings and individual instrument samples from
+these libraries are available under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+МУЗЫКА  /  ORIGINAL SCORE
+Над Шу
+Первая трава
+Торги у переправы
+Тень ивы
+Зимняя звезда
+Летний выпас
+Сигнальные огни
+
+ДВИЖОК  /  ENGINE
+Godot Engine • Juan Linietsky, Ariel Manzur and contributors
+https://godotengine.org/
+Лицензии движка и встроенных компонентов находятся в Godot-licenses.txt.
+See Godot-licenses.txt for engine and third-party dependency notices.

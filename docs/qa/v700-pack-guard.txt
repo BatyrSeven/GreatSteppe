@@ -1,0 +1,9 @@
+Reference package 81E67F48B980BF49A7000E450F27143A8DFECD8AC93C1EE15252DA66BAD606BC
+extra rejected Unexpected resources ['tests/scratch.gdc']. Missing []
+missing rejected Missing redirect valley/audio/shu.ogg.import
+misroute rejected Incorrect import .godot/imported/watch.ogg-d9e334371279f67435617e8dbad997ea.oggvorbisstr
+changed rejected SHA-256 differs for project\.godot\imported\shu.ogg-dcb84f1bdc0169d27aa80c0b40384896.oggvorbisstr
+raw rejected Raw data differs valley/shu.bin
+omitted rejected Invalid target for valley/valley.gd.remap
+untracked rejected Unexpected resources ['art/custom.ttf']. Missing []
+Seven altered inventory reports rejected. No change to binaries.
