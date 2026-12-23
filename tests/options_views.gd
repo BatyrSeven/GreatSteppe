@@ -1634,6 +1634,7 @@ func last_family() -> void:
 	var desk: RefCounted=menu.Archives.new(start)
 	if not verify(desk.store(0,m,menu.view_state()),"Store the real first season"): return
 	var path: Dictionary={"width":size.x,"height":size.y}
+	var codec: RefCounted=menu.Archives.Codec.new()
 	record_trial=true
 	var councils:=0
 	for i in 128:
@@ -1643,15 +1644,17 @@ func last_family() -> void:
 		key(KEY_T)
 		if game.turn_show.visible: key(KEY_SPACE)
 		await process_frame
-		trial_events.append({"turn":i+1,"gold":m.realm.gold})
 		if not verify(m.season==i+1 and not m.encounter and not m.realm.defeated,"Play to last family "+str(i+1)): return
+		var state: Dictionary=menu.Archives.State.capture(m)
+		var body: String=codec.write(state)
+		if not verify(not state.is_empty() and not body.is_empty(),"Encode season "+str(i+1)): return
+		trial_events.append({"turn":i+1,"gold":m.realm.gold,"campaign":body.sha256_text()})
 	var plan: Dictionary=m.forecast()
 	print("Last family ",m.date()," councils ",councils," people ",m.realm.population.get(9,0)," herd ",m.realm.livestock.get(9,0)," gold ",m.realm.gold," loss ",plan.people_delta)
 	if not verify(m.realm.population[9]==1 and m.realm.livestock[9]==0 and plan.people_delta==-1,"Last resident at risk"): return
 	record_trial=false
 	path.season=m.season
 	path.events=trial_events
-	var codec: RefCounted=menu.Archives.Codec.new()
 	path.result=codec.write(menu.Archives.State.capture(m))
 	trial_events=[]
 	key(KEY_F5)

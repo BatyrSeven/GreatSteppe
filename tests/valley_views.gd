@@ -1549,7 +1549,11 @@ func step_campaign(turn: int) -> bool:
 	key(KEY_T)
 	if demo.turn_show.visible: key(KEY_SPACE)
 	await process_frame
-	if trace_out: pointer_log.append({"turn":turn,"gold":demo.march.realm.gold})
+	if trace_out:
+		var state:=Archives.State.capture(demo.march)
+		var body:=Archives.Codec.new().write(state)
+		if not verify(not state.is_empty() and not body.is_empty(),"Encode season "+str(turn)): return false
+		pointer_log.append({"turn":turn,"gold":demo.march.realm.gold,"campaign":body.sha256_text()})
 	return verify(demo.march.season==turn and not demo.march.ending,"Play season "+str(turn))
 
 func court_path() -> bool:
@@ -1806,6 +1810,40 @@ func battle_path() -> void:
 	if not trace_save(): return
 	print("First battle through the interface, completed ",m.date())
 
+# Replay the same adjacent clan rows with no frame boundary, then split
+# hover/press/release across drawings. This runs after the actual recording.
+func quick_council() -> void:
+	var win: Control=demo.land_window
+	var original:=Archives.State.capture(demo.march)
+	var count:=0
+	for trial in 36:
+		key(KEY_F6)
+		if not verify(win.visible,"Open the council during repeated clicks"): return
+		if trial%3==1: await RenderingServer.frame_post_draw
+		for seat: int in [29,28,27,28]:
+			var row: Button
+			for b in win.panel.get_children():
+				if b is Button and b.get_meta("land",-1)==seat: row=b
+			if not verify(row!=null,"Council row "+str(seat)): return
+			var point:=row.get_global_rect().get_center()
+			var move:=InputEventMouseMotion.new()
+			move.position=point
+			root.push_input(move,true)
+			for down in [true,false]:
+				if trial%3==2: await RenderingServer.frame_post_draw
+				var event:=InputEventMouseButton.new()
+				event.button_index=MOUSE_BUTTON_LEFT
+				event.position=point
+				event.pressed=down
+				root.push_input(event,true)
+			if not verify(win.active==seat and win.chosen.get_meta("land")==seat,"Council selected a different seat on attempt "+str(count)): return
+			count+=1
+		key(KEY_ESCAPE)
+		if not verify(not win.visible,"Dismiss after selecting a clan"): return
+		await process_frame
+	if not verify(original==Archives.State.capture(demo.march),"Opening the council changed the simulation"): return
+	print("Council selection ",count," clicks in 36 sessions, campaign unchanged")
+
 func ambitions_check(long_run:=false) -> void:
 	var m: Archives.March=demo.march
 	for seed: int in [1223,0]:
@@ -1821,6 +1859,9 @@ func ambitions_check(long_run:=false) -> void:
 		if seed==0 and not await city_path(): return
 		if long_run and not await continue_to_1515(): return
 		if not trace_save(): return
+		if seed==1223 and not long_run:
+			await quick_council()
+			if failed: return
 
 func capture() -> void:
 	four_k=OS.get_cmdline_user_args().has("--4k")

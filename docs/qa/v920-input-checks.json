@@ -1,0 +1,281 @@
+{
+  "version": "9.2",
+  "git": "46962abcdc438a018decd68536e904954ab2ba30",
+  "sha256": "381EFEFA3C8790A14ABE449532D80176874470F72D819A06DE44124FFBF0FA08",
+  "comparison": "SHA256 of Godot campaign body with empty view",
+  "native": [
+    {
+      "trial": "initial",
+      "step": "oath-3",
+      "seed": 1223,
+      "sha256": "8809C3CFABAF5B838B543FA42BCBA56431B209BFD9D30764A5D93B87AC05824F",
+      "campaign": "5688EEBD3DCF8CDAD5D62819FF0814089E0C135A335C2D1104EAB000204BAAAE",
+      "gold": 88,
+      "last": "Карагай. Установлена связь. Отношения +25.",
+      "gifts": [
+        2,
+        -1,
+        2
+      ]
+    },
+    {
+      "trial": "initial",
+      "step": "oath-4",
+      "seed": 1223,
+      "sha256": "D95D308F77166793AAEC88731FA34BD9F1F52BFD254D17A958926D8733CF415B",
+      "campaign": "C8875D109BE3767A5AA284B9D15D3FBD57B71BAD046FBFC40FC6C7DA532E156F",
+      "gold": 83,
+      "last": "Буркит. Дар принят. Доверие 83.",
+      "gifts": [
+        2,
+        -1,
+        3
+      ]
+    },
+    {
+      "trial": "repeat",
+      "step": "oath-3",
+      "seed": 1223,
+      "sha256": "6A26CCFD9F16513B87C7C57445DAD6AB18AAB43590029CFBA64D6D9C3660DB72",
+      "campaign": "5688EEBD3DCF8CDAD5D62819FF0814089E0C135A335C2D1104EAB000204BAAAE",
+      "gold": 88,
+      "last": "Карагай. Установлена связь. Отношения +25.",
+      "gifts": [
+        2,
+        -1,
+        2
+      ]
+    },
+    {
+      "trial": "repeat",
+      "step": "oath-4",
+      "seed": 1223,
+      "sha256": "6E7D08C2D0EE7E16B3EB55D0E59B0432ED44CB4B236391B4F79611D4584B1B2E",
+      "campaign": "F2910875AAD806B4AA588147A827991473B0463EFBACAF661C9FB4B13281E96A",
+      "gold": 83,
+      "last": "Карагай. Дар принят. Доверие 43.",
+      "gifts": [
+        2,
+        3,
+        2
+      ]
+    },
+    {
+      "trial": "spaced",
+      "step": "oath-4",
+      "seed": 1223,
+      "sha256": "B00BDD8A43880F8E0A86365D0E5A6F4F1811A91990B94C47033880F24D329E32",
+      "campaign": "F2910875AAD806B4AA588147A827991473B0463EFBACAF661C9FB4B13281E96A",
+      "gold": 83,
+      "last": "Карагай. Дар принят. Доверие 43.",
+      "gifts": [
+        2,
+        3,
+        2
+      ]
+    },
+    {
+      "trial": "initial",
+      "step": "sortie-1",
+      "seed": 1465,
+      "sha256": "76544A80F72718D6086FA30F719C9006D186EF954E21E8D8D43B4824DEBC467F",
+      "campaign": "781042EF9BE75E0E9F6E7FEAE26B7EAB38EE8D23840D888A17083EDDB080257C",
+      "gold": 149,
+      "tactic": "Весна 1465   ·   Победа. Дозор отступил. Встреча с дозором. Сбалансированная тактика.",
+      "losses": 77
+    },
+    {
+      "trial": "repeat",
+      "step": "sortie-1",
+      "seed": 1465,
+      "sha256": "B58D926D20BCFB4FF5447281814028B822AFCCA786C3D08256BAF25DE7BA0C71",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D",
+      "gold": 149,
+      "tactic": "Весна 1465   ·   Победа. Дозор отступил. Встреча с дозором. Агрессивная тактика.",
+      "losses": 96
+    },
+    {
+      "trial": "repeat",
+      "step": "sortie-1",
+      "seed": 1465,
+      "sha256": "1A320ED29DAFA81E6B10CD64F26801B4B2F53307DE9E7696A26CDE2B35A2950D",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D",
+      "gold": 149,
+      "tactic": "Весна 1465   ·   Победа. Дозор отступил. Встреча с дозором. Агрессивная тактика.",
+      "losses": 96
+    },
+    {
+      "trial": "repeat",
+      "step": "sortie-1",
+      "seed": 1465,
+      "sha256": "3DEA6C5C47B36DA0AD98500ADAA422FAFDA4FFB078F28AEA1ABFFF8FD40F5557",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D",
+      "gold": 149,
+      "tactic": "Весна 1465   ·   Победа. Дозор отступил. Встреча с дозором. Агрессивная тактика.",
+      "losses": 96
+    },
+    {
+      "trial": "skip",
+      "step": "sortie-1",
+      "seed": 1465,
+      "sha256": "77F7B5B3E639D6859AAD25D72A15A41B361F5973407E54AD66BA28EA1B719736",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D",
+      "gold": 149,
+      "tactic": "Весна 1465   ·   Победа. Дозор отступил. Встреча с дозором. Агрессивная тактика.",
+      "losses": 96
+    }
+  ],
+  "editor_pack_hotkeys": [
+    {
+      "toggle": false,
+      "interval": 190,
+      "split": 0,
+      "clicks": 44,
+      "events": 88,
+      "wrong": 0
+    },
+    {
+      "toggle": false,
+      "interval": 66,
+      "split": 0,
+      "clicks": 256,
+      "events": 512,
+      "wrong": 0
+    },
+    {
+      "toggle": true,
+      "interval": 85,
+      "split": 0,
+      "clicks": 120,
+      "events": 240,
+      "wrong": 0
+    },
+    {
+      "toggle": true,
+      "interval": 190,
+      "split": 0,
+      "clicks": 90,
+      "events": 180,
+      "wrong": 0
+    },
+    {
+      "toggle": true,
+      "interval": 6,
+      "split": 0,
+      "clicks": 58,
+      "events": 116,
+      "wrong": 24
+    },
+    {
+      "toggle": true,
+      "interval": 22,
+      "split": 0,
+      "clicks": 64,
+      "events": 128,
+      "wrong": 3
+    },
+    {
+      "toggle": false,
+      "interval": 6,
+      "split": 0,
+      "clicks": 58,
+      "events": 116,
+      "wrong": 0
+    },
+    {
+      "toggle": true,
+      "interval": 39,
+      "split": 0,
+      "clicks": 81,
+      "events": 162,
+      "wrong": 0
+    },
+    {
+      "toggle": true,
+      "interval": 6,
+      "split": 0,
+      "clicks": 30,
+      "events": 60,
+      "wrong": 12,
+      "before_open": 13
+    },
+    {
+      "toggle": true,
+      "interval": 6,
+      "split": 52,
+      "clicks": 58,
+      "events": 116,
+      "wrong": 0,
+      "before_open": 0
+    }
+  ],
+  "duel_traces": [
+    {
+      "wait": 6390,
+      "probe": false,
+      "events": [
+        "t=0 f=145 duel=2 tactic=0",
+        "t=3688 f=252 duel=0 tactic=0",
+        "t=6421 f=334 down phase=0 tactic=0 row=Агрессивная hovered=Button position=(640.0, 446.0)",
+        "t=6488 f=336 up phase=0 tactic=0 row=Агрессивная hovered=Button position=(640.0, 446.0)",
+        "t=6499 f=336 Aggressive selected",
+        "t=6755 f=344 down phase=0 tactic=1 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=6821 f=346 up phase=0 tactic=1 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=7355 f=362 SUMMARY clicks 3 events 6 errors 0"
+      ]
+    },
+    {
+      "wait": 3490,
+      "probe": false,
+      "events": [
+        "t=0 f=145 duel=2 tactic=0",
+        "t=3558 f=252 down phase=2 tactic=0 row= hovered=Panel position=(640.0, 446.0)",
+        "t=3625 f=254 up phase=0 tactic=0 row=Агрессивная hovered=none position=(640.0, 446.0)",
+        "t=3625 f=254 duel=0 tactic=0",
+        "t=3925 f=263 down phase=0 tactic=0 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=3992 f=265 up phase=0 tactic=0 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=4525 f=281 SUMMARY clicks 3 events 6 errors 1"
+      ]
+    },
+    {
+      "wait": 6390,
+      "probe": false,
+      "events": [
+        "t=0 f=145 forced stall 2980 ms",
+        "t=2981 f=145 duel=2 tactic=0",
+        "t=6458 f=249 down phase=2 tactic=0 row= hovered=Panel position=(640.0, 446.0)",
+        "t=6525 f=251 up phase=0 tactic=0 row=Агрессивная hovered=none position=(640.0, 446.0)",
+        "t=6525 f=251 duel=0 tactic=0",
+        "t=6825 f=260 down phase=0 tactic=0 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=6892 f=262 up phase=0 tactic=0 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=7425 f=278 SUMMARY clicks 3 events 6 errors 1"
+      ]
+    },
+    {
+      "wait": 6390,
+      "probe": true,
+      "events": [
+        "t=0 f=145 forced stall 2980 ms",
+        "t=2981 f=145 duel=2 tactic=0",
+        "t=6500 f=250 duel=0 tactic=0",
+        "t=11600 f=403 down phase=0 tactic=0 row=Агрессивная hovered=Button position=(640.0, 446.0)",
+        "t=11666 f=405 up phase=0 tactic=0 row=Агрессивная hovered=Button position=(640.0, 446.0)",
+        "t=11677 f=405 Aggressive selected",
+        "t=11933 f=413 down phase=0 tactic=1 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=12000 f=415 up phase=0 tactic=1 row=Вступить в бой hovered=Button position=(895.0, 598.0)",
+        "t=12500 f=430 SUMMARY clicks 3 events 6 errors 0"
+      ]
+    }
+  ],
+  "direct": "Council selection 144 clicks in 36 sessions, campaign unchanged",
+  "order_sample": [
+    "f=22 ms=4901 Escape visible=true active=29 panel=263553296615",
+    "f=23 ms=4921 down visible=false active=29 panel=263553296615",
+    "f=23 ms=4922 up visible=false active=29 panel=263553296615",
+    "f=23 ms=4924 F6 visible=false active=29 panel=263553296615",
+    "f=24 ms=4955 Escape visible=true active=29 panel=269358212272",
+    "f=24 ms=4957 F6 visible=false active=29 panel=269358212272",
+    "f=25 ms=4988 down visible=true active=29 panel=275079244014 row=27",
+    "Mismatch n=2 expected=28 observed=29"
+  ]
+}

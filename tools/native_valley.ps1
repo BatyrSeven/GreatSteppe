@@ -16,6 +16,8 @@ Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -WinterTrial checks the optional 1470 playtest save, losses and the fair.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
+Make fresh recordings after changes to the replay format. Each recorded season
+requires the SHA-256 of all simulation fields, with only the view set to {}.
 A sortie recording includes a real-time duel and post-battle inspection.
 A defeattrial recording plays to 1497, checks two losses, restarts and rescues.
 A reign recording continues through 200 seasons, including all council votes.
@@ -95,14 +97,27 @@ public static class SteppeFrame {
     public static void Click(IntPtr h,uint id,int x,int y) {
         Click(h,id,x,y,false);
     }
+    // Keep a hover, press and release distinct on a renderer running at 30 Hz.
+    // Never deliver a second press if a frame takes longer than expected.
+    static void Settle(IntPtr h,uint id) {
+        var elapsed=System.Diagnostics.Stopwatch.StartNew();
+        do {
+            System.Threading.Thread.Sleep(52);
+            if (Ready(h,id)) return;
+        } while(Own(h,id) && elapsed.ElapsedMilliseconds<6000);
+        throw new Exception("Game failed to respond during a click");
+    }
     public static void Click(IntPtr h,uint id,int x,int y,bool right) {
         Bounds area;
         if (!Own(h,id) || !GetClientRect(h,out area) || area.Right!=1280 || area.Bottom!=720)
             throw new Exception("Expected a 1280 by 720 game window");
         if (x<0 || x>=1280 || y<0 || y>=720) throw new Exception("Point outside campaign");
         IntPtr point=(IntPtr)(x|(y<<16));
-        if (!PostMessage(h,0x200,IntPtr.Zero,point) || !PostMessage(h,right ? 0x204u : 0x201u,(IntPtr)(right ? 2 : 1),point) ||
-            !PostMessage(h,right ? 0x205u : 0x202u,IntPtr.Zero,point)) throw new Exception("Post click failed");
+        if (!PostMessage(h,0x200,IntPtr.Zero,point)) throw new Exception("Post hover failed");
+        Settle(h,id);
+        if (!PostMessage(h,right ? 0x204u : 0x201u,(IntPtr)(right ? 2 : 1),point)) throw new Exception("Post press failed");
+        Settle(h,id);
+        if (!PostMessage(h,right ? 0x205u : 0x202u,IntPtr.Zero,point)) throw new Exception("Post release failed");
     }
     public static void Close(IntPtr h,uint id) {
         if (!Own(h,id) || !PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero)) throw new Exception("Close window failed");
@@ -230,6 +245,39 @@ function Invoke-LastHousehold {
     Write-Host "Last family, two stops, restart and recovery, $actions inputs"
 }
 
+function Wait-CampaignPresentation {
+    param([int] $Duration)
+    # Clock time alone is insufficient during a stalled animation. Only count
+    # intervals for which the game window processed the responsiveness probe.
+    $remaining=$Duration
+    $missed=0
+    $timer=[Diagnostics.Stopwatch]::StartNew()
+    while ($remaining -gt 0) {
+        if ($game.HasExited -or $timer.ElapsedMilliseconds -gt $Duration+15000) { throw 'Presentation timed out' }
+        $slice=[math]::Min(100,$remaining)
+        Start-Sleep -Milliseconds $slice
+        if ([SteppeFrame]::Ready($window,$game.Id)) { $remaining-=$slice } else { ++$missed }
+    }
+    $timeline.Add([ordered]@{event="$phase-playback"; expected_ms=$Duration; elapsed_ms=$timer.ElapsedMilliseconds; missed=$missed})
+}
+
+function Get-CampaignFingerprint {
+    param([string] $Body)
+    # Exclude exactly the camera, overlays and tutorial. Preserve full precision,
+    # typed keys and ordering in the save codec rather than re-encoding in .NET.
+    $document=[Text.Json.JsonDocument]::Parse($Body)
+    try {
+        $view=$document.RootElement.GetProperty('view').GetRawText()
+        $target='"view":'+$view
+        if ($Body.IndexOf($target,[StringComparison]::Ordinal) -lt 0 -or
+            $Body.IndexOf($target,[StringComparison]::Ordinal) -ne $Body.LastIndexOf($target,[StringComparison]::Ordinal)) {
+            throw 'Unable to locate a unique view entry'
+        }
+        $data=[Text.Encoding]::UTF8.GetBytes($Body.Replace($target,'"view":{}'))
+        return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data))
+    } finally { $document.Dispose() }
+}
+
 function Invoke-CampaignInputs {
     param([hashtable] $Case)
     $codes=@{Escape=0x1B; Home=0x24; Space=0x20; F2=0x71; F3=0x72; F6=0x75; J=0x4A; T=0x54}
@@ -244,10 +292,10 @@ function Invoke-CampaignInputs {
             Send-CampaignKey $codes[$event.key] $delay
         } elseif ($event.Contains('wait') -and $event.wait -ge 0 -and $event.wait -le 10000) {
             if ($SkipDuel -and $event.Contains('duel') -and $event.duel) {
-                Start-Sleep -Milliseconds 1500
+                Wait-CampaignPresentation 1200
                 Send-CampaignKey 0x20 1000
                 ++$inputs
-            } else { Start-Sleep -Milliseconds $event.wait }
+            } else { Wait-CampaignPresentation $event.wait }
             continue
         } elseif ($event.Contains('x') -and $event.button -in 1,2) {
             [SteppeFrame]::Click($window,$game.Id,$event.x,$event.y,($event.button -eq 2))
@@ -259,6 +307,11 @@ function Invoke-CampaignInputs {
             $prior=Read-CampaignProof "$phase-$season" $path $season $prior.time
             $line=$prior.body|ConvertFrom-Json -AsHashtable -Depth 100
             if ($line.centres.gold -ne $event.gold) { throw "Treasury differs at $phase $season. Observed $($line.centres.gold), expected $($event.gold)" }
+            $actual=Get-CampaignFingerprint $prior.body
+            if ($event.campaign -ne $actual) {
+                throw "Campaign differs at $phase $season after $inputs inputs. Expected $($event.campaign) got $actual. Inspect $dir"
+            }
+            $timeline[-1].campaign=$actual
             if ($PaceSeconds) {
                 Start-Sleep -Seconds $PaceSeconds
                 if ($game.HasExited) {throw "Exit during season $season"}
@@ -446,6 +499,7 @@ if ($TraceDirectory) {
         if ($SkipDuel) { $checks+='skip-presentation' }
     }
 }
+if ($TraceDirectory) { $checks+='compare-every-autosave-except-view' }
 if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
@@ -465,6 +519,10 @@ foreach ($phase in $phases) {
             }
         }
         $case=Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $start 'inputs.json')|ConvertFrom-Json -AsHashtable
+        $turns=@($case.events|Where-Object {$_.Contains('turn')})
+        if ($turns.Count -ne $case.season -or ($turns|Where-Object {!$_.Contains('campaign') -or $_.campaign -notmatch '^[a-f0-9]{64}$'})) {
+            throw 'Repeat -View to record per-season campaign checksums'
+        }
         if ($case.width -ne 1280 -or $case.height -ne 720 -or !$case.events.Count) { throw "Wrong capture $start" }
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
         Copy-Item -LiteralPath (Join-Path $start 'quick.json') -Destination $quick
