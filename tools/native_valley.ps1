@@ -12,6 +12,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.1.exe
 -Upgrade checks winter save migration against two recorded states from V8.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
+-WinterTrial checks the optional 1470 playtest save, losses and the fair.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
 A reign recording continues through 200 seasons, including all council votes.
@@ -20,12 +21,20 @@ and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
-      [switch] $Upgrade, [ValidateRange(0,300)][int] $PaceSeconds=0)
+      [switch] $Upgrade, [switch] $WinterTrial, [ValidateRange(0,300)][int] $PaceSeconds=0)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
 $project=Split-Path -Parent $PSScriptRoot
-if ($exe.Name -notlike 'GreatSteppe-Valley-*.exe' -or !$exe.FullName.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) { throw 'Expected a local Great Steppe build' }
+$isDepot=$exe.Name -eq 'GreatSteppe.exe' -and $exe.Directory.Name -eq 'content'
+if ((!$isDepot -and $exe.Name -notlike 'GreatSteppe-Valley-*.exe') -or !$exe.FullName.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) { throw 'Expected a local Great Steppe build' }
+if ($isDepot) {
+    $manifest=Join-Path $exe.Directory.Parent.FullName 'manifest.json'
+    $depot=Get-Content -LiteralPath $manifest -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    if ($depot.launch -cne $exe.Name -or $depot.package.exe_sha256 -cne (Get-FileHash -LiteralPath $exe.FullName).Hash) {
+        throw 'Wrong executable in the local preview folder'
+    }
+}
 $dir=(New-Item -ItemType Directory -Path (Join-Path $project "builds/native-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$PID")).FullName
 Write-Output "Isolated Windows profile $dir"
 # Input is addressed only to the HWND and process that this script starts.
@@ -235,10 +244,62 @@ function Invoke-CampaignUpgrade {
     if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $oldHash) { throw 'Backup must preserve original bytes' }
 }
 
+function Confirm-TrialResult {
+    param([string] $Event,$Record,[int] $Gold,[int] $People,[int] $Herd,[int] $Troops,[int] $Authority,[int] $Shortage)
+    $state=$Record.body|ConvertFrom-Json -AsHashtable -Depth 100
+    $report=$state.core.previous_budget
+    $camp=$report.sites[0]
+    $house=$state.centres
+    $soldiers=($state.core.reserve | Measure-Object size_now -Sum).Sum
+    foreach($army in $state.core.forces.Values) {
+        if (!$army.foreign) { $soldiers+=($army.rows | Measure-Object size_now -Sum).Sum }
+    }
+    if ($state.petitions.seed -ne 192 -or $camp.id -ne 9 -or $house.gold -ne $Gold -or
+        $house.population['~9'] -ne $People -or $house.livestock['~9'] -ne $Herd -or
+        $house.authority -ne $Authority -or $soldiers -ne $Troops -or $report.troops -ne $Troops -or
+        $camp.shortage -ne $Shortage -or $report.crisis -ne ($Shortage -gt 0) -or
+        ($Shortage -and ($camp.herd_delta -ne -139 -or $report.herd_delta -ne -139))) {
+        throw "Unexpected winter result $Event. Inspect $dir"
+    }
+    $timeline.Add([ordered]@{ event=$Event; gold=$house.gold; people=$house.population['~9']
+        herd=$house.livestock['~9']; troops=$soldiers; authority=$house.authority
+        shortage=$camp.shortage; herd_delta=$report.herd_delta; crisis=$report.crisis })
+}
+
+function Invoke-WinterTrial {
+    $first=Read-CampaignProof 'winter' $quick 23
+    $spring=Join-Path $profile 'campaigns/auto-1.json'
+    Advance-Campaign
+    $loss=Read-CampaignProof 'unaided' $spring 24 $first.time
+    Confirm-TrialResult 'losses' $loss 54 3367 0 720 42 109
+    # Reload the exact quicksave with the F9 confirmation, use the warning
+    # on the map to go straight to the fair and buy one lot at the camp.
+    Send-CampaignKey 0x78 400
+    Send-CampaignKey 0x09
+    Send-CampaignKey 0x0d 550
+    [SteppeFrame]::Click($window,$game.Id,1157,594)
+    Start-Sleep -Milliseconds 350
+    [SteppeFrame]::Click($window,$game.Id,638,385)
+    Start-Sleep -Milliseconds 250
+    Send-CampaignKey 0x1b 300
+    Advance-Campaign
+    $rescued=Read-CampaignProof 'fed' $spring 24 $loss.time
+    Confirm-TrialResult 'rescue' $rescued 42 3590 351 900 50 0
+    if ((Get-FileHash -LiteralPath $quick).Hash -cne $trialHash) { throw 'Winter save changed' }
+}
+
 $longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
 if ($PaceSeconds -and !$TraceDirectory) { throw 'Pacing needs campaign inputs' }
+if ($WinterTrial) {
+    if ($Upgrade -or $TraceDirectory) { throw 'Use a separate run for the winter trial' }
+    $phases=@('winter')
+    $checks=@('winter-1470','stock-loss','reload','fair','avoid-losses','preserve-quick')
+    $trialPath=Join-Path $project 'docs/playtest/winter-1470.json'
+    $trialHash='CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7'
+    if ((Get-FileHash -LiteralPath $trialPath).Hash -cne $trialHash) { throw 'Changed winter fixture' }
+}
 if ($Upgrade) {
     if ($TraceDirectory) { throw 'Use a separate run for campaign replay' }
     $phases=@('upgrade')
@@ -291,6 +352,10 @@ foreach ($phase in $phases) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
         Copy-Item -LiteralPath $olderSave -Destination $quick
     }
+    if ($WinterTrial) {
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
+        Copy-Item -LiteralPath $trialPath -Destination $quick
+    }
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
     $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList '--windowed --resolution 1280x720 --audio-driver Dummy --max-fps 30 --disable-vsync' -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
@@ -308,6 +373,8 @@ foreach ($phase in $phases) {
         Send-CampaignKey 0x0d 900
         if ($TraceDirectory) {
             Invoke-CampaignInputs $case
+        } elseif ($WinterTrial) {
+            Invoke-WinterTrial
         } elseif ($Upgrade) {
             Invoke-CampaignUpgrade
         } elseif ($phase -eq 'start') {
