@@ -34,7 +34,10 @@ void fragment() {
 	vec3 col=mix(vec3(tone),base,.419)*mix(vec3(.49,.594,.716),vec3(.977,.941,.919),dye);
 	col*=1.-.459*wet;
 	col=mix(col,vec3(.591,.629,.674)*surface.r,snow);
-	ALBEDO=mix(col,col*.68+vec3(.221,.169,.127),atlas*.692);
+	float light=smoothstep(.093,.794,top+.51*(surface.r-.849)+.15*map.g);
+	vec3 stone=mix(vec3(.436,.28,.149),vec3(.891,.727,.542),light);
+	ALBEDO=mix(col,stone*.572,atlas);
+	EMISSION=atlas*stone*.438;
 	AO=surface.r;
 	ROUGHNESS=mix(surface.g,.218,wet*(1.-frost));
 	NORMAL_MAP=map;

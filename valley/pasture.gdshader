@@ -31,6 +31,7 @@ uniform vec4 convoy_frame;
 uniform vec4 pastures[30];
 // Projected share of the herd that can feed here. Negative means no grazing right.
 uniform float pasture_cover[30];
+uniform sampler2D road_marks : filter_nearest, repeat_disable;
 uniform float borders = 1.;
 uniform float commerce = 0.;
 varying vec3 normal_w;
@@ -56,6 +57,102 @@ void vertex(){
 	normal_w=normalize(mix(normal_w,vec3(0.,1.,0.),clearing));
 	NORMAL = normal_w;
 }
+vec3 engraving(vec3 N,vec4 tint_noise,vec4 detail,vec4 trail,vec4 bio,
+		float flecks,float sink,float snow) {
+	vec2 p=world.xz;
+	float h=world.y;
+	float hill=smoothstep(.082,.812,bio.g+.31*flecks);
+	float face=dot(N,normalize(vec3(-.86,.449,-.26)));
+	vec3 paper=mix(vec3(1.03,.864,.642),vec3(.999,.684,.484),sink);
+	float wash=(tint_noise.x-.5)*.076+flecks*.248+(detail.x-.5)*.057;
+	float fibre=texture(grain,p/46.).g-.5;
+	paper+=wash+fibre*.047;
+	float foot=quill(h*.51,clamp(fwidth(h)*.283,.004,.026));
+	float contour=quill(h*.51-.077,clamp(fwidth(h)*.163,.002,.012));
+	paper*=1.-(.167*foot+.114*contour)*(1.-hill)*(.68+.523*tint_noise.x);
+	// A warm wash in the valleys, a thicker nib along the edge of
+	// the ridge. The same projection is used across each mesh boundary.
+	float lit=smoothstep(-.18,.84,face);
+	vec3 ochre=mix(vec3(.711,.519,.362),vec3(1.103,.923,.724),lit);
+	float crag=smoothstep(.213,.866,hill+.223*(.66-N.y));
+	float divide=smoothstep(.134,.562,length(fwidth(N)));
+	float dark=1.-smoothstep(-.41,.57,face);
+	float spur=dot(p,vec2(.81,.28))+h*.41+tint_noise.x*.497+detail.x*.234;
+	float ridge=dot(p,vec2(.537,-.553))-h*.281+tint_noise.x*.734+detail.y*.044;
+	float ink=quill(spur*1.638,.124)+quill(spur*.821,.078)*.829+quill(spur*.371,.051)*.597;
+	float hatch=quill(ridge*.994,.081)+.817*quill(ridge*.532,.062);
+	float charge=(.26+.589*dark+.156*tint_noise.x)*smoothstep(.227,.747,detail.x+.258*tint_noise.x);
+	float shade=ink*charge+hatch*dark*.536;
+	float crest=smoothstep(3.7,11.,h+1.561*tint_noise.x+snow);
+	ochre+=wash;
+	ochre=mix(ochre,vec3(1.165,1.077,.968),
+		clamp(.788*crest*lit+.217*snow+.274*lit,0.,1.));
+	ochre=mix(ochre,vec3(.381,.174,.071),clamp(shade*.522+.239*divide,0.,.84));
+	paper=mix(paper,ochre,crag*smoothstep(.31,3.11,h));
+	paper=mix(paper,vec3(.568,.297,.134),trail.r*.469);
+	// Fine dark registration line and the bare strip of paper between
+	// it and the inland contours. A steep cliff needs only one stroke.
+	float bank=max(.016,fwidth(h));
+	float strand=1.-smoothstep(.061,.136+bank*.552,h);
+	float glow=1.-smoothstep(.07,.146+.38*bank,abs(h-.246));
+	float rim=1.-smoothstep(.031,.081+.252*bank,abs(h-.395));
+	float terrace=1.-smoothstep(.046,.148,bank);
+	paper=mix(paper,vec3(1.13,.929,.656),.592*terrace*glow);
+	paper=mix(paper,vec3(.452,.258,.128),.411*terrace*rim);
+	paper=mix(paper,vec3(.246,.129,.066),strand*.945);
+	return paper;
+}
+
+// One list for each broad map square. Its segments follow the 15
+// Catmull-Rom trails, including both sides of a fork. No nearest-road
+// interpolation across corners, no tessellation bound to the camera.
+vec4 record_at(int index) {
+	return round(texelFetch(road_marks,ivec2(index%1024,index/1024),0)*255.);
+}
+
+vec3 gold_path(vec3 page,vec2 p,float gap,float scale_px) {
+	if(gap>2.1 || any(greaterThan(abs(p),vec2(383.)))) return page;
+	ivec2 cell=ivec2(floor(p))+384;
+	vec4 head=record_at(cell.y*768+cell.x);
+	int start=int(head.x)+256*int(head.y)+65536*int(head.z);
+	vec2 local=fract(p)-.5;
+	float px=clamp(scale_px,.023,1.47);
+	float width=4.;
+	vec2 q=vec2(4.);
+	for(int i=0;i<min(64,int(head.w));i++){
+		vec4 shape=(record_at(start+i)-128.)/64.;
+		vec2 delta=local-shape.xy;
+		vec2 v=shape.zw-shape.xy;
+		float size_sq=dot(v,v);
+		if (size_sq<.0001) {
+			if(dot(delta,delta)<dot(q,q)) q=delta;
+		} else {
+			vec2 offset=delta-v*clamp(dot(delta,v)/size_sq,0.,1.);
+			width=min(width,dot(offset,offset));
+		}
+	}
+	float line=mix(sqrt(width),gap,smoothstep(.46,.684,gap));
+	float dash=1.-smoothstep(.039+px*.138,.074+px*.7,line);
+	float edge=1.-smoothstep(.064+px*.59,.161+px*1.25,line);
+	vec3 track=mix(page,vec3(.397,.196,.083),edge*.742);
+	track=mix(track,vec3(.847,.49,.135),dash);
+	float size=min(.551,.181+.632*px);
+	float aa=min(.312,.017+.447*px);
+	float d=length(q);
+	float cast=length(q-vec2(.08,.149));
+	float shine=length(q+vec2(.36,.34)*size);
+	float soft=1.-smoothstep(.62*size,size+aa*1.477+.089,cast);
+	float rim=1.-smoothstep(size+.037-aa,size+.062+aa,d);
+	float bead=1.-smoothstep(size-aa,size+aa,d);
+	float gleam=1.-smoothstep(size*.116,size*.644+aa,shine);
+	float dot_shade=clamp(.611-.499*(q.x+q.y)/size,.0,1.);
+	vec3 gold=mix(vec3(.702,.282,.035),vec3(1.157,.848,.251),dot_shade);
+	gold=mix(gold,vec3(1.165,1.113,.889),gleam*.922);
+	track=mix(track,vec3(.357,.146,.047),.657*soft);
+	track=mix(track,vec3(.493,.207,.053),rim);
+	return mix(track,gold,bead);
+}
+
 void fragment(){
 	vec2 p = world.xz;
 	vec2 uv = grid_uv(p);
@@ -192,29 +289,16 @@ void fragment(){
 	float edge = (trail.a-.5)*12.;
 	float aa = max(.04,fwidth(edge));
 	float scale_px=max(length(dFdx(p)),length(dFdy(p)));
-	float pencil=(p.x+p.y*.461)*1.91+1.56*n.x+.129*n.y+d.x*.56+world.y*.288;
-	float hatch=abs(fract(pencil)-.5);
-	float ring=abs(fract(world.y*.57)-.5);
-	float stride=fwidth(world.y)*.57;
-	float ridge=smoothstep(.14,.91,bio.g+.28*speckle);
-	vec3 paper=mix(vec3(.966,.803,.57),vec3(.941,.627,.416),smoothstep(-aa,aa,edge)*borders);
-	paper+=.317*speckle+.066*(d.x-.5);
-	float west=dot(norm,normalize(vec3(-.786,.559,-.273)));
-	float crayon=1.-smoothstep(.036,.116+.5*scale_px,hatch);
-	float dark=1.-smoothstep(-.65,.61,west);
-	float sketch=(1.-smoothstep(.09,.251,scale_px))*(.07+.769*dark)*smoothstep(.18,.7,d.x+.48*speckle);
-	float line_h=1.-smoothstep(.008,.038+stride*.5,ring);
-	paper*=1.-.122*(1.-.87*ridge)*line_h*(1.-smoothstep(.074,.48,stride))-.357*ridge*crayon*sketch;
-	paper*=1.-ridge*dark*.339;
-	paper=mix(paper,vec3(1.,.939,.809),smoothstep(.58,.992,west)*ridge*.489);
-	paper=mix(paper,vec3(.623,.379,.18),trail.r*.497);
-	paper=mix(paper,vec3(1.,.93,.80),ice*.59);
-	if (relations>0) {
-		vec3 polity=relations==3 ? vec3(.98,.26,.18) : (relations==2 ? vec3(.32,.75,.59) : vec3(.96,.62,.28));
-		paper=mix(vec3(.93,.825,.613),polity,smoothstep(-aa,aa,edge));
+	float inside_core=smoothstep(-aa,aa,edge);
+	if(atlas>0.) {
+		vec3 paper=engraving(norm,n,d,trail,bio,speckle,inside_core*borders,ice);
+		if(relations>0) {
+			vec3 polity=relations==3 ? vec3(.98,.26,.18) : (relations==2 ? vec3(.32,.75,.59) : vec3(.96,.62,.28));
+			paper=mix(paper,polity,.659*inside_core);
+		}
+		if(control_state==2) paper=mix(paper,vec3(.35,.77,.67),inside_core*.717);
+		ground=mix(ground,paper,atlas);
 	}
-	if(control_state==2) paper=mix(paper,vec3(.35,.77,.67),smoothstep(-aa,aa,edge)*.89);
-	ground = mix(ground,paper,atlas);
 	if(control_state==1 && edge>0.) {
 		float stripes=1.-smoothstep(.075,.1,abs(fract((p.x+p.y)*.33)-.5));
 		ground=mix(ground,mix(vec3(.16,.59,.51),vec3(.98,.46,.17),stripes),.085+.36*atlas);
@@ -248,12 +332,10 @@ void fragment(){
 	// Outer tiles cover .5 per texel. Preserve the centre of a narrow trail
 	// where the other axis still samples on the finer inner lattice.
 	float gap=textureLod(paths,uv,0.).b*4.;
-	float softness=clamp(scale_px,.064,1.6);
-	float halo=1.-smoothstep(.164+softness*.38,.318+softness*1.64,gap);
-	float route=1.-smoothstep(.108+softness*.237,.213+softness*.822,gap);
-	float light=.5+.5*sin((p.x-p.y)*1.79-TIME*1.41);
-	ground=mix(ground,vec3(.459,.179,.048),halo*commerce*.86);
-	ground=mix(ground,mix(vec3(.932,.493,.077),vec3(1.,.943,.53),light),route*commerce);
+	if(commerce>0.) {
+		vec3 chart=gold_path(ground,p,gap,scale_px);
+		ground=mix(ground,chart,commerce);
+	}
 	float trees=texture(canopy,p/1024.+.5).r;
 	if (encampment.w>.5 && all(lessThan(abs(p-encampment.xy),vec2(5.8,3.9)))) trees=0.;
 	if (clan_camp.w>.5 && all(lessThan(abs(p-clan_camp.xy),vec2(4.32,3.13)))) trees=0.;

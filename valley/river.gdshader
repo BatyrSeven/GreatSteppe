@@ -86,6 +86,34 @@ float hoof_lane(vec2 p) {
 	return d;
 }
 
+vec3 engraved(vec2 p,vec2 lane,vec4 grain_map,vec4 large,float depth,float pool) {
+	// A pen line follows the current. The lash fades with depth on
+	// approach to the bridge. No scrolling noise in the printed chart.
+	vec2 page=mix(lane,vec2(p.x+.214*p.y,p.y-.157*p.x),pool*.83);
+	float stroke=page.x+.57*(large.x-.5)+.243*(grain_map.x-.5);
+	float curl=texture(grain,vec2(stroke*.289,page.y*.099)).x;
+	float pressure=smoothstep(.537,.772,curl+.231*(grain_map.x-.5));
+	float gold=quill(stroke*1.236,.046)*pressure;
+	float silver=quill(stroke*.579+.31,.042)*smoothstep(.557,.792,large.x-.653*(curl-.5));
+	float edge=max(fwidth(depth),.017);
+	float strand=1.-smoothstep(.027,.137+edge*.353,depth);
+	float gleam=1.-smoothstep(.031,.079+edge*.449,abs(depth-.339));
+	vec3 deep=vec3(.137,.419,.415);
+	vec3 water=mix(vec3(.102,.271,.276),deep,smoothstep(.167,.708,depth));
+	water+=vec3(.093,.184,.16)*(curl-.42)+.091*(grain_map.g-.5)+.069*(large.x-.5);
+	water=mix(water,vec3(.594,.798,.718),.527*silver);
+	water=mix(water,vec3(1.147,.835,.39),.81*gold+gleam*(.139+.481*pressure));
+	water=mix(water,vec3(.117,.108,.083),strand*.541);
+	// A ford is a shallow, disturbed passage. Reserve the dark
+	// line for the banks even when the whole stream is ankle deep.
+	float near_ford=hoof_lane(p);
+	float ford=1.-smoothstep(.652,2.33,near_ford+1.19*(large.g-.5));
+	float breakers=smoothstep(.484,.793,curl*.627+grain_map.g*.429);
+	vec3 shelf=mix(vec3(.219,.519,.499),vec3(.928,.864,.662),breakers);
+	water=mix(water,shelf,ford*(.624+.374*breakers));
+	return water;
+}
+
 void fragment(){
 	vec2 p=world.xz;
 	vec2 uv=grid_uv(p);
@@ -173,14 +201,13 @@ void fragment(){
 		foam*=1.-(.829-.209*ford)*frost;
 	}
 	water=mix(water,vec3(.691,.741,.741),foam);
-	vec3 ink=mix(vec3(.12,.276,.246),vec3(.243,.473,.425),smoothstep(.011,.31,depth));
-	float stroke=smoothstep(.68,.929,swell.y*.32+swell.x*.48+a.w*.2);
-	ink+=stroke*vec3(.423,.22,.039);
-	ink+=.102*motion+.082*fine;
+	vec3 ink=vec3(.0);
+	if(atlas>.0) ink=engraved(p,lane,fixed_noise,large,depth,pool);
+	drift*=1.-atlas;
 	vec3 surface_normal=normalize(vec3(drift.x,1.,drift.y));
 	NORMAL=normalize((VIEW_MATRIX*vec4(surface_normal,0.)).xyz);
-	ALBEDO=mix(water,ink*.42,atlas);
-	EMISSION=ink*.579*atlas;
+	ALBEDO=mix(water,ink*.208,atlas);
+	EMISSION=ink*.804*atlas;
 	ROUGHNESS=mix(.337+.126*shallows+.242*foam,.532,frozen);
 	SPECULAR=(.148+.086*dark)*(1.-.8*atlas);
 }

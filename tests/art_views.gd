@@ -130,6 +130,11 @@ var shots: Dictionary={
 	"range":[Vector2(2,-21),2.7,124.,58.,.13],
 	"vellum":[Vector2(0,-6),1.5,64.,44.,0.],
 	"ink":[Vector2(12,-4),1.4,24.,38.,-.14],
+	"junction":[Vector2(-124.,-16.66),2.7,14.,57.,.1],
+	"ink-ford":[Vector2(-4.,26.),1.04,24.,48.,.15],
+	"ink-camp":[Vector2(-24.,6.4),2.76,16.,38.,.52],
+	"ink-pass":[Vector2(37.,-32.),5.51,33.,47.,-.14],
+	"ink-syr":[Vector2(-253.,118.),.92,34.,48.,1.22],
 	"silk-road":[Vector2(-123.,-23.),3.21,47.,48.,-.34],
 	"atlas":[Vector2(-52,-3),2.7,495.,72.,0.]
 }
@@ -288,8 +293,8 @@ func shoot() -> void:
 		game.march.season={"summer":1,"autumn":2,"winter":3}.get(label.get_slice("-",0),0)
 		game.scenery.weather(-1.,game.march.season)
 		game.places.art.weather(-1.,game.march.season,game.frost,0.,s[2])
-		game.layer=2 if label in ["vellum","ink"] else 0
-		game.route_mode=1 if label=="silk-road" else 0
+		game.layer=2 if label in ["vellum","ink"] or label.begins_with("ink-") else 0
+		game.route_mode=1 if label in ["junction","silk-road"] else 0
 		game.atlas=1. if game.layer==2 else smoothstep(84.,120.,s[2])
 		var sky: Node=game.flight
 		sky.locked=s.size()>5

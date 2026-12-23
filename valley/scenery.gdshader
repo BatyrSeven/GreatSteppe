@@ -123,10 +123,22 @@ void fragment() {
 		ALBEDO=reed*mix(.434,1.079,smoothstep(.19,.756,height))*(.819+.172*dye);
 		EMISSION=ALBEDO*.041;
 	} else if (tile==10 || tile==11) ALBEDO=mix(ALBEDO*.84,vec3(.411,.375,.341),frost*.831);
-	float cartography=smoothstep(.25,.95,atlas)*mix(.114,.957,small*small);
-	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),
-		vec3(.57,.506,.314)*(.899+.338*brightness),cartography);
-	ALBEDO*=1.-cartography;
+	// Dark boundaries around the crown survive the mip level change.
+	float cartography=smoothstep(.09,.98,atlas);
+	float edge=1.-smoothstep(threshold-.012,threshold+.319,cover);
+	float light=clamp(.279*dye+brightness*.94+top*.243+.21*(map.r-.5),.0,1.);
+	vec3 umber=vec3(.204,.134,.063);
+	vec3 cool=mix(vec3(.144,.224,.122),vec3(.547,.557,.276),light);
+	vec3 warm=mix(vec3(.293,.213,.073),vec3(.902,.749,.231),light);
+	vec3 print_color=mix(warm,cool,conifer*.941);
+	print_color=mix(print_color,umber,max(.48*edge,stem));
+	// Reduce contrast below roughly 5 pixels per tree. Otherwise dense
+	// woods turn into salt and pepper on the political map.
+	float distant=smoothstep(72.,222.,span);
+	print_color=mix(print_color,vec3(.733,.616,.388),distant*.787);
+	print_color=mix(print_color,vec3(.849,.686,.419),herb*.793);
+	EMISSION=mix(ALBEDO*(mix(.078,.041,herb)+small*.05),print_color*.56,cartography);
+	ALBEDO=mix(ALBEDO,print_color*.474,cartography);
 	NORMAL_MAP=vec3(map.rg,1.);
 	NORMAL_MAP_DEPTH=.39*(1.-.63*small);
 	ROUGHNESS=mix(map.b,.902,snow);

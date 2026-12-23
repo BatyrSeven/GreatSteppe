@@ -951,6 +951,62 @@ func materials() -> void:
 	demo._process(.82)
 
 
+func ink_roads() -> void:
+	var field: RefCounted=demo.field
+	var texture: Texture2D=field.land.get_shader_parameter("road_marks")
+	expect(is_instance_valid(texture) and texture.get_size()==Vector2(1024,768),"Silk road ink texture")
+	var file:=FileAccess.open(field.MARKS,FileAccess.READ)
+	if not file:
+		expect(false,"Atlas directory is in the game")
+		return
+	expect(file.get_buffer(4).get_string_from_ascii()=="DOT3","Ink version")
+	var count:=file.get_32()
+	var checksum:=HashingContext.new()
+	checksum.start(HashingContext.HASH_SHA256)
+	checksum.update(field.routes)
+	expect(file.get_buffer(32)==checksum.finish(),"Marks and commercial field match")
+	var data: PackedByteArray=field._read(file)
+	var limit:=768*768
+	var slots:=0
+	var peak:=0
+	var beads: Dictionary={}
+	for address in 768*768:
+		var block:=data.decode_u32(address*4)
+		var length:=block>>24
+		if not length: continue
+		var first:=block&0xffffff
+		if first!=limit or length>64 or first+length>1024*768:
+			expect(false,"Unsafe dot index %d"%address)
+			return
+		limit=first+length
+		peak=maxi(peak,length)
+		slots+=1
+		@warning_ignore("integer_division")
+		var origin:=Vector2i(address%768-384,address/768-384)
+		for i in range(first,limit):
+			var packed:=data.decode_u32(i*4)
+			if packed>>16==(packed&65535):
+				beads[origin*64+Vector2i((packed&255)-96,((packed>>8)&255)-96)]=true
+	expect(count>1700 and beads.size()==count,"All distinct gold markers")
+	var miss:=0.
+	var checked:=0
+	var trail: Curve2D=field.trail
+	for i in trail.point_count:
+		var p:=trail.get_point_position(i)
+		var key:=Vector2i(p.floor())+Vector2i(384,384)
+		var block:=data.decode_u32((key.y*768+key.x)*4)
+		var start:=block&0xffffff
+		var pos:=p-p.floor()-Vector2(.5,.5)
+		var gap:=3.
+		for j in range(start,start+(block>>24)):
+			var a:=Vector2(data[j*4],data[j*4+1])/64.-Vector2(2.,2.)
+			var b:=Vector2(data[j*4+2],data[j*4+3])/64.-Vector2(2.,2.)
+			if a!=b: gap=minf(gap,pos.distance_to(Geometry2D.get_closest_point_to_segment(pos,a,b)))
+		miss=maxf(miss,gap)
+		checked+=1
+	print("Ink ",count," gold markers, ",slots," cells, max ",peak," records, ",checked," caravan points, worst ",miss)
+	expect(checked>1000 and miss<.012,"Unbroken caravan line")
+
 func groves() -> void:
 	var forest: RefCounted=demo.scenery
 	var art: RefCounted=demo.places.art
@@ -1194,6 +1250,7 @@ func test() -> void:
 	group("Fold",8000)
 	tiled_ground()
 	materials()
+	ink_roads()
 	groves()
 	sites()
 	sheepfold()

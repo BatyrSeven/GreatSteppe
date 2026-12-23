@@ -1351,6 +1351,48 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-flight.txt"
       }
+    },
+    {
+      "id": "road_marks-bin",
+      "path": "valley/road_marks.bin",
+      "role": "World-space geometry index for the engraved Silk Road",
+      "status": "tested in Godot",
+      "sha256": "78C5CF1B5FA61249D65C076F0D0F84FF6DAA3D590A499FEA4502E50AF0001BD0",
+      "bytes": 359441,
+      "technical": {
+        "format": "DOT3",
+        "texture": [
+          1024,
+          768,
+          "RGBA8"
+        ],
+        "roads": 15,
+        "markers": 1812,
+        "cells": 14679,
+        "entries": 85267
+      },
+      "visual_locks": [
+        "road registration",
+        "forks",
+        "gilt",
+        "per-zoom legibility"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/road_marks.py, tools/art/valley_data.py, valley/regions.json, valley/shu.bin"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-ink.txt"
+      }
     }
   ]
 }

@@ -2,6 +2,7 @@ extends RefCounted
 ## The mesh, map cursor and scattering sample the same metre grid.
 const DATA := "res://valley/shu.bin"
 const Routes=preload("res://valley/routes.gd")
+const MARKS:="res://valley/road_marks.bin"
 const CHUNK := 128
 var steps: int
 var half: float
@@ -86,6 +87,20 @@ func load_fields() -> bool:
 	stream.set_shader_parameter("fords",fords)
 	land.set_shader_parameter("biome",_texture(biomes,steps+1,Image.FORMAT_RGBA8,true))
 	land.set_shader_parameter("paths",_texture(routes,steps+1,Image.FORMAT_RGBA8,true))
+	return load_marks()
+
+func load_marks() -> bool:
+	var f:=FileAccess.open(MARKS,FileAccess.READ)
+	if not f or f.get_buffer(4).get_string_from_ascii()!="DOT3": return false
+	if f.get_32()<1: return false
+	var digest:=HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	digest.update(routes)
+	if f.get_buffer(32)!=digest.finish(): return false
+	var dots:=_read(f)
+	if dots.size()!=1024*768*4: return false
+	var tiles:=Image.create_from_data(1024,768,false,Image.FORMAT_RGBA8,dots)
+	land.set_shader_parameter("road_marks",ImageTexture.create_from_image(tiles))
 	return true
 
 static func water_span(a: Vector2,b: Vector2) -> Vector4:

@@ -56,7 +56,7 @@
       "sha256": "c82d06fd7d8f40640d6c317558247d6f19250a3b8c11614734bee6fd814f59a3",
       "bytes": 5455,
       "role": "World layout, crossings and camp names",
-      "source_commit": "a87a89c",
+      "source_commit": "eae1d20",
       "source_date": "2026-12-23",
       "origin": "Project file. Corrected the eastern approach to Taraz with OpenAI Codex on 2026-12-23. See docs/MAP_BUILD.md."
     },
