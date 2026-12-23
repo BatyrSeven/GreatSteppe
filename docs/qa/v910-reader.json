@@ -1,0 +1,10 @@
+{
+  "test": "temporary lock against copy of V9.0 auto-3",
+  "sha256": "B47888E933FCBB159F1AA9586A5C008EAAB1433A21EB3F2C224E3F342C41E9BB",
+  "season": 122,
+  "ms": 856,
+  "blocked": 6,
+  "ordinary": 0,
+  "wrong_season_rejected": true,
+  "invalid_json_rejected": true
+}

@@ -12,6 +12,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.1.exe
 -Upgrade checks winter save migration against two recorded states from V8.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
+-AutumnTrial rehearses a busy autosave and resumes an actual V9.0 checkpoint.
 -WinterTrial checks the optional 1470 playtest save, losses and the fair.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
@@ -22,7 +23,7 @@ and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
-      [switch] $Upgrade, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0)
+      [switch] $Upgrade, [switch] $AutumnTrial, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
@@ -62,6 +63,10 @@ public static class SteppeFrame {
     static bool Own(IntPtr h,uint id) {
         uint owner;
         return h!=IntPtr.Zero && GetWindowThreadProcessId(h,out owner)!=0 && id==owner;
+    }
+    public static void BusyCopy(string path) {
+        var hold = System.IO.File.Open(path,System.IO.FileMode.Open,System.IO.FileAccess.Read,System.IO.FileShare.None);
+        System.Threading.Tasks.Task.Delay(660).ContinueWith(task => hold.Dispose());
     }
     public static IntPtr Find(uint id) {
         IntPtr result=IntPtr.Zero;
@@ -117,9 +122,29 @@ function Send-CampaignKey {
 function Read-CampaignProof {
     param([string] $Name,[string] $Path,[int] $Season,[long] $After=0)
     $limit=[datetime]::UtcNow.AddSeconds(12)
+    $retries=0
     while ([datetime]::UtcNow -lt $limit -and !$game.HasExited) {
         if (Test-Path -LiteralPath $Path -PathType Leaf) {
-            $record=Get-Content -LiteralPath $Path -Encoding utf8 -Raw | ConvertFrom-Json -AsHashtable
+            # Godot rotates the current file and its backup. A valid save can
+            # briefly be held by Windows or replaced between Test-Path and Open.
+            # Share both writes and renames, and parse, hash and copy one snapshot.
+            try {
+                $share=[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+                $stream=[IO.File]::Open($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,$share)
+                try {
+                    if ($stream.Length -gt 8388608) {throw "Oversized save $Name"}
+                    $data=[byte[]]::new($stream.Length)
+                    $stream.ReadExactly($data,0,$data.Length)
+                } finally { $stream.Dispose() }
+            } catch [IO.IOException] {
+                $cause=$_.Exception.GetBaseException()
+                # FILE_NOT_FOUND, PATH_NOT_FOUND, SHARING_VIOLATION, LOCK_VIOLATION.
+                if (($cause.HResult -band 0xffff) -notin 2,3,32,33) {throw}
+                ++$retries
+                Start-Sleep -Milliseconds 100
+                continue
+            }
+            $record=[Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json -AsHashtable
             if ($record.time -gt $After) {
                 $state=$record.body | ConvertFrom-Json -AsHashtable -Depth 100
                 if ($state.core.season -ne $Season) { throw "$Name season $($state.core.season), expected $Season" }
@@ -129,17 +154,17 @@ function Read-CampaignProof {
                     gold=$state.centres.gold; forces=$state.core.forces.Count; guide=$state.view.advice
                     seed=$state.petitions.seed; ms=$stepTime.ElapsedMilliseconds
                     working_bytes=$game.WorkingSet64; committed_bytes=$game.PrivateMemorySize64
-                    handles=$game.HandleCount; threads=$game.Threads.Count
-                    hash=(Get-FileHash -LiteralPath $Path).Hash
+                    handles=$game.HandleCount; threads=$game.Threads.Count; retries=$retries
+                    hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data))
                 })
                 Write-Host "$Name season $Season, gold $($state.centres.gold), advice $($state.view.advice)"
-                Copy-Item -LiteralPath $Path -Destination (Join-Path $dir "$Name.json")
+                [IO.File]::WriteAllBytes((Join-Path $dir "$Name.json"),$data)
                 return $record
             }
         }
         Start-Sleep -Milliseconds 100
     }
-    throw "No new save for $Name in $dir"
+    throw "No new save for $Name in $dir after $retries sharing retries"
 }
 
 function Compare-CampaignProof {
@@ -197,6 +222,8 @@ function Invoke-CampaignInputs {
                     cpu_ms=[math]::Round($game.TotalProcessorTime.TotalMilliseconds)
                     handles=$game.HandleCount; threads=$game.Threads.Count
                 })
+                # Preserve each renderer sample during multi-hour runs.
+                $timeline[-1]|ConvertTo-Json -Compress|Add-Content -LiteralPath (Join-Path $dir 'samples.ndjson') -Encoding utf8
             }
             continue
         } else { throw 'Unrecognized input' }
@@ -317,6 +344,11 @@ $longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
 if ($PaceSeconds -and !$TraceDirectory) { throw 'Pacing needs campaign inputs' }
+if ($AutumnTrial) {
+    if ($Upgrade -or $TraceDirectory -or $WinterTrial) {throw 'Run autumn alone'}
+    $phases=@('autumn')
+    $checks=@('busy-autosave','recover-v90-autosave','compare-all-data','continue')
+}
 if ($WinterTrial) {
     if ($Upgrade -or $TraceDirectory) { throw 'Use a separate run for the winter trial' }
     $phases=@('winter')
@@ -388,6 +420,13 @@ foreach ($phase in $phases) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
         Copy-Item -LiteralPath $trialPath -Destination $quick
     }
+    if ($AutumnTrial) {
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
+        Copy-Item -LiteralPath (Join-Path $project 'tests/fixtures/autumn-1495.json') -Destination $autumn
+        if ((Get-FileHash -LiteralPath $autumn).Hash -cne 'B47888E933FCBB159F1AA9586A5C008EAAB1433A21EB3F2C224E3F342C41E9BB') {
+            throw 'Unexpected autumn save'
+        }
+    }
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
     $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList '--windowed --resolution 1280x720 --audio-driver Dummy --max-fps 30 --disable-vsync' -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
@@ -416,6 +455,21 @@ foreach ($phase in $phases) {
             Invoke-WinterTrial
         } elseif ($Upgrade) {
             Invoke-CampaignUpgrade
+        } elseif ($AutumnTrial) {
+            # Force a sharing violation on a private copy, never on a live game file.
+            $probe=Join-Path $dir 'locked.json'
+            Copy-Item -LiteralPath $autumn -Destination $probe
+            [SteppeFrame]::BusyCopy($probe)
+            $record=Read-CampaignProof 'blocked' $probe 122
+            if (!$timeline[-1].retries) {throw 'Missed lock contention'}
+            $old=Read-CampaignProof 'original' $autumn 122
+            Compare-CampaignProof 'blocked copy' $record $old
+            Send-CampaignKey 0x74 350
+            $next=Read-CampaignProof 'resumed' $quick 122 $old.time
+            Compare-CampaignProof 'resumed' $old $next
+            Advance-Campaign
+            $then=Read-CampaignProof 'continued' (Join-Path $profile 'campaigns/auto-1.json') 123 $next.time
+            if (($then.body|ConvertFrom-Json -AsHashtable).centres.gold -ne 227) { throw 'Unexpected treasury' }
         } elseif ($phase -eq 'start') {
             Send-CampaignKey 0x74 300
             $first=Read-CampaignProof 'spring' $quick 0
