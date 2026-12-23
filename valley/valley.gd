@@ -3,6 +3,7 @@ extends "res://ui/kit.gd"
 const Type=preload("res://valley/typefaces.gd")
 const BADGE=preload("res://valley/art/seal.png")
 const Surface=preload("res://valley/surface.gd")
+const Villages=preload("res://valley/villages.gd")
 const Orbit=preload("res://valley/orbit.gd")
 var handbook:=preload("res://valley/handbook.gd").new()
 var guide:=preload("res://valley/field_guide.gd").new()
@@ -153,7 +154,7 @@ func _process(dt: float) -> void:
 	places.lighting(view)
 	columns.detail_for()
 	scenery.sightlines(view,columns)
-	places.art.guard(dt,march.realm,march.war)
+	places.art.guard(dt,march.realm,march.war,march)
 	if is_instance_valid(region_label):
 		var region:=Places.World.atlas_title(view.focus,view.size)
 		if region_label.text!=region:
@@ -170,7 +171,7 @@ func _process(dt: float) -> void:
 	traces.advance(dt,view.focus,view.size,frost,march.season)
 	daylight()
 	places.palette(atlas)
-	places.life.tick(dt,places,march.realm,view,atlas,frost)
+	places.life.tick(dt,places,march.realm,view,atlas,frost,march)
 	columns.palette(atlas)
 	places.art.weather(dt,march.season,frost,atlas,view.size)
 	for mat: ShaderMaterial in [field.land,field.stream,scenery.shader,scenery.stone,places.art.fabric,places.art.cold,places.art.livestock]:
@@ -418,18 +419,17 @@ func show_detail() -> void:
 		label(detail,data.title,18,10,278,30,23,MILK,bold)
 		label(detail,data.kind.to_upper(),18,44,322,21,14,GOLD,strong)
 		ornament(detail,16,74,326)
-		for i in 3:
-			var line: String=data.info[i]
-			if id in [7,8] and i==0 and march.realm.owned: line="Казахское ханство   ·   Аккала"
-			if id in [7,8] and i==2:
-				if march.realm.occupied or march.realm.lands.holds.has(6): line="Производство приостановлено"
-				elif march.realm.owned: line="До 80 ед. продовольствия за сезон" if id==7 else "+2 золота за сезон"
-			if id==Places.CARAVAN and i==2: line="Проводка от моста до ворот   ·   +5"
-			label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
-		if id in Places.World.info:
-			var seat: int=Places.World.info[id].seat
-			detail.size.y=220
-			button(detail,"Округ   ·   "+Places.World.info[seat].title,16,167,326,40,select.bind(seat),"city","active")
+		if id in Villages.owners:
+			village_card(id)
+		else:
+			for i in 3:
+				var line: String=data.info[i]
+				if id==Places.CARAVAN and i==2: line="Проводка от моста до ворот   ·   +5"
+				label(detail,line,18,83+26*i,327,25,16,TEXT,sans)
+			if id in Places.World.info:
+				var seat: int=Places.World.info[id].seat
+				detail.size.y=220
+				button(detail,"Округ   ·   "+Places.World.info[seat].title,16,167,326,40,select.bind(seat),"city","active")
 		if id==Places.CARAVAN:
 			var c:=places.caravan
 			var action: String="Приостановить" if c.playing else ("Показать заново" if c.distance>=c.finish else "Показать путь")
@@ -446,6 +446,38 @@ func show_detail() -> void:
 		label(detail,info[0],16,8,280,30,20,GOLD,bold)
 		label(detail,info[4],16,39,332,33,15,TEXT,sans)
 	button(detail,"",307,6,40,34,select.bind(-1),"close","bare")
+
+func village_card(id: int) -> void:
+	var seat:=Villages.owners[id]
+	var r:=march.realm
+	var farm:=id==seat+Villages.GRAIN
+	var town:=march.Occupation.title(seat)
+	var name_text: String="Округ   ·   "+town
+	if r.controls(seat): name_text="Казахское ханство   ·   "+town
+	var closed:=Villages.closed(r,id,march)
+	var product:=("Зерно до %d ед.   ·   приплод 2 %%"%Villages.harvest(r,seat)) if farm else ("Мастерские   ·   +%d золота"%Villages.industry(seat))
+	var state:="Поставки идут каждый сезон"
+	var ink:=GREEN
+	if Villages.occupied(r,seat):
+		state="Оккупация   ·   поставок нет"
+		ink=RED
+	elif closed:
+		state="Враг у въезда   ·   поставок нет" if r.controls(seat) else "Ваше войско перекрыло въезд"
+		ink=RED if r.controls(seat) else GOLD
+	elif r.deserted(seat) and not farm:
+		state="Мастерские ждут жителей"
+		ink=MUTED
+	elif Villages.at_war(march,seat):
+		state="Займите въезд до конца сезона"
+		ink=GOLD
+	detail.size.y=252
+	label(detail,name_text,18,83,327,25,16,TEXT)
+	label(detail,product,18,109,327,25,16,MUTED)
+	label(detail,state,18,140,327,27,17,ink,strong)
+	var hint:="ПКМ по деревне   ·   подвести войско"
+	if closed: hint="Для поставок нужен свободный въезд" if r.controls(seat) else "Отход или мир откроет въезд"
+	label(detail,hint,18,167,327,24,15,MUTED)
+	button(detail,"К городу   ·   "+town,16,198,326,40,select.bind(seat),"city","active")
 
 func road_report() -> void:
 	budget_window.open()

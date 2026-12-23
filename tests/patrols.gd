@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[allegiance,disengage,border,duelling,provisions,threat,garrison,patrol_life,charges,relief]
+	var scenarios: Array[Callable]=[raid_villages,allegiance,disengage,border,duelling,provisions,threat,garrison,patrol_life,charges,relief]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -38,6 +38,54 @@ func post(id: int,p: Vector2,horse:=100) -> Dictionary:
 	var u: Dictionary=m.forces[label]
 	u.source=id
 	return u
+
+func raid_villages() -> bool:
+	var land:=m.realm.lands
+	var seat: Dictionary=land.seats[18]
+	seat.attached=true
+	seat.known=true
+	seat.loyalty=66
+	seat.pledged=0
+	var attacker: Dictionary=land.seats[15]
+	attacker.known=true
+	attacker.war=true
+	attacker.motive=Patrol.CONQUEROR
+	var raiders:=Patrol.deploy(m,attacker)
+	if not raiders: return false
+	var intent:=Patrol.target(m,attacker,raiders)
+	var id:=20
+	var gate:=March.Villages.gates[id]
+	expect(intent.seat<0 and intent.unit<0 and intent.goal==gate,"Prefer an unguarded approach to a reinforced town")
+	var normal:=m.forecast()
+	var motions: Array=[]
+	var msg:=Patrol.move(m,attacker,raiders,motions)
+	expect(not msg.is_empty() and not m.encounter and motions.size()==1,"Visible raid without a siege")
+	expect(March.Villages.raider(m,id)==raiders.id and not land.holds and m.realm.controls(18),"Neither ownership nor occupation changes")
+	var quote:=m.forecast()
+	expect(quote.crafts==normal.crafts-2 and quote.market==normal.market and quote.taxes==normal.taxes,"Only the workshop stops")
+	var outlook:=March.Councils.outlook(m,quote,18,0)
+	m.end_season()
+	expect(m.previous_budget.crafts==quote.crafts and seat.loyalty==outlook.after,"Raid counted once at settlement")
+	var save:=State.capture(m)
+	if not State.valid(save): return false
+	var broken:=save.duplicate(true)
+	for row: Dictionary in broken.core.previous_budget.sites:
+		if row.id==18: row.cut=4
+	expect(not State.valid(broken),"Invalid loss type in prior ledger")
+	expect(State.restore(m,save) and March.Villages.raider(m,id)==raiders.id,"Save during a raid")
+	land=m.realm.lands
+	raiders=m.forces[raiders.id]
+	attacker=land.seats[15]
+	m.forces[1].p=gate+Vector2(0,6)
+	m.forces[1].rows.append_array(m.reserve)
+	m.reserve=[]
+	March.Squads.assign_rows(m.forces[1],m.forces[1].rows)
+	expect(Patrol.target(m,attacker,raiders).goal!=gate,"An escort discourages another attack")
+	m.forces[1].p=gate
+	expect(March.Villages.raider(m,id)<0 and m.forecast().crafts==normal.crafts,"A real defender can reopen the gate")
+	m.forces[1].p=March.Homes.START
+	expect(land.act(m,15,"peace") and March.Villages.raider(m,id)<0,"A treaty is enough to resume supplies")
+	return true
 
 func allegiance() -> bool:
 	var land:=m.realm.lands
@@ -262,6 +310,9 @@ func charges() -> bool:
 	m.season=4
 	var land:=m.realm.lands
 	var s: Dictionary=land.seats[12]
+	# Use all 88 grain rations before adding patrols. At the normal
+	# population 36 spare rations would feed all three companies.
+	m.realm.population[12]=2100
 	var snap:=State.capture(m)
 	land.feed_reserve(m,12)
 	var gold: int=s.treasury

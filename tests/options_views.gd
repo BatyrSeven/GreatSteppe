@@ -1885,6 +1885,77 @@ func appointments() -> bool:
 	key(KEY_ESCAPE)
 	return true
 
+func exposed_villages() -> bool:
+	var m: RefCounted=game.march
+	var fiscal: Control=game.budget_window
+	m.campaign(771)
+	m.accords.annex(m,true)
+	m.sync_access()
+	var seat: Dictionary=m.realm.lands.seats[15]
+	seat.known=true
+	seat.war=true
+	var enemy: Dictionary=m.Patrols.deploy(m,seat)
+	enemy.p=m.Villages.gates[7]
+	book_setup()
+	await shot("grain-shortfall")
+	if not verify(has_copy(fiscal.panel,"Аккала   ·   Сарыбулак не поставляет зерно"),"F3 flags the interrupted supply"): return false
+	if not account_click("CityCouncils"): return false
+	await shot("raid-council")
+	if not verify(has_copy(fiscal.panel,"Набег на деревни"),"One council penalty"): return false
+	if not account_click("Raid7"): return false
+	await create_timer(.72).timeout
+	if not verify(game.map_text.selected==7 and has_copy(game.detail,"Враг у въезда   ·   поставок нет"),"Travel to the threatened supply"): return false
+	await shot("farm-cut")
+	if not on_panel(game.detail,"К городу   ·   Аккала"): return false
+	if not verify(game.map_text.selected==6,"From farm to seat"): return false
+	var family: Dictionary=m.realm.lands.seats[27]
+	family.known=true
+	family.war=true
+	var second: Dictionary=m.Patrols.deploy(m,family)
+	second.p=m.Villages.gates[8]
+	book_setup()
+	if not account_click("CityCouncils"): return false
+	if not verify(fiscal.panel.find_child("Raid7",true,false)!=null,"Grain and workshop shortcuts available"): return false
+	await shot("two-raids")
+	if not account_click("Raid8"): return false
+	await create_timer(.73).timeout
+	if not verify(game.map_text.selected==8 and game.places.art.kilns[6].material_override==game.places.art.cold,"Kiln and selection after raid"): return false
+	await shot("craft-cut")
+	family.war=false
+	seat.war=false
+	game.select(8)
+	await create_timer(.48).timeout
+	if not verify(game.places.art.kilns[6].material_override!=game.places.art.cold,"Peace restores the fire"): return false
+	await shot("craft-reopened")
+	# Issue a normal right-click with an active banner on the map plaque.
+	m.campaign(771)
+	m.treaty(true)
+	m.forces[1].p=Vector2(11,9)
+	game.session.restore_scene({})
+	game.select(7)
+	await create_timer(.85).timeout
+	game.orders.choose(1)
+	await create_timer(.37).timeout
+	var text: Control=game.map_text
+	if not verify(text.targets.has(7),"Village label remains clickable"): return false
+	var point: Vector2=text.targets[7].get_center()
+	if not verify(game.orders.over_map(point) and game.orders.intent(point).get("target",-1)==7,"Mouse resolves the village entrance"): return false
+	var down:=InputEventMouseButton.new()
+	down.position=point
+	down.button_index=MOUSE_BUTTON_RIGHT
+	down.pressed=true
+	root.push_input(down,true)
+	await shot("raid-preview")
+	if not verify(m.Villages.raider(m,7)<0 and game.orders.last_order.get("action","")==m.Villages.reason(7),"Preview has no economic effect"): return false
+	down.pressed=false
+	root.push_input(down,true)
+	await create_timer(1.3).timeout
+	if not verify(not m.encounter and m.Villages.raider(m,7)==1,"Mouse order interrupts actual delivery"): return false
+	await shot("raid-arrived")
+	game.select(7)
+	await shot("raid-player")
+	return verify(has_copy(game.detail,"Ваше войско перекрыло въезд"),"The village explains the order")
+
 func city_governance() -> void:
 	btn("Новый поход")
 	if not await hint(game.guide.CAMP): return
@@ -1893,6 +1964,12 @@ func city_governance() -> void:
 	var m: RefCounted=game.march
 	var fiscal: Control=game.budget_window
 	var councils: RefCounted=fiscal.towns
+	if not await exposed_villages(): return
+	m.campaign(771)
+	game.session.restore_scene({})
+	game.select(-1)
+	game.orders.updated()
+	game.sync()
 	key(KEY_F3)
 	if not verify(not fiscal.panel.find_child("CityCouncils",true,false),"No tax button for a nomad"): return
 	key(KEY_F3)

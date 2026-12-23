@@ -585,6 +585,13 @@ func guidance() -> void:
 				advice="Для возвращения семей нужен безопасный путь из деревень и запас еды."
 			tint=game.GOLD
 			break
+	if not report.crisis and not report.council.warning:
+		for line: Dictionary in shown:
+			if not line.get("cut",0) or line.get("held",false): continue
+			title=short_name(line)+"   ·   "+March.Villages.loss(line.id,line.cut)
+			advice="Набег снизил поддержку совета на 3. Доходы от рынка и налогов учтены." if previous else "Для поставок освободите деревню до конца сезона. Найти её можно во вкладке «Города»."
+			tint=game.RED
+			break
 	if previous and report.has("departed"):
 		for s: Dictionary in report.sites:
 			if s.id!=report.departed: continue

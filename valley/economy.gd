@@ -1,6 +1,7 @@
 extends RefCounted
 ## A season is quoted from one snapshot. The HUD, the journal and settlement
 ## all use the same numbers. No reference to a live company goes into a report.
+const Villages=preload("res://valley/villages.gd")
 const Homes=preload("res://valley/households.gd")
 const Provisions=preload("res://valley/provisions.gd")
 const Squads=preload("res://valley/squads.gd")
@@ -105,11 +106,12 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 		else: s.growth=proposal(m,clan_zone).growth
 		s.taxes=clan.dues_at(clan_zone)
 	elif town:
+		Villages.quote(m,id,s)
 		if r.deserted(id): return s
 		s.taxes=1+floori(people/600.)+r.level
 		s.market=2*r.level
-		if not r.craft_blocked: s.crafts=2
-		if not r.grain_blocked:
+		if not Villages.stopped(s,Villages.CRAFT): s.crafts=Villages.industry(id)
+		if not Villages.stopped(s,Villages.GRAIN):
 			s.rate=2
 			s.growth=mini(maxi(0,1000*r.level-herd),roundi(herd*.02))
 	elif zone>=0:
@@ -169,9 +171,8 @@ static func armies(m: RefCounted,sites: Dictionary) -> Array:
 # Food, population and starvation use the same ledger for every ruler.
 static func harvest(s: Dictionary,r: Homes) -> void:
 	if s.get("held",false): return
-	if s.id in Homes.Frontier.World.CAPITALS:
-		s.village=mini(80+r.lands.seats[s.id].level*8,s.food+s.upkeep)
-	if s.id==Homes.CITY and not r.grain_blocked: s.village=mini(80,s.food+s.upkeep)
+	if s.id in Villages.CENTRES and not Villages.stopped(s,Villages.GRAIN):
+		s.village=mini(Villages.harvest(r,s.id),s.food+s.upkeep)
 
 # The model includes households arriving from outside the map. A settlement
 # can attract only as many families as it has room for. Existing populations
@@ -204,7 +205,7 @@ static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
 	if not s.crisis and Homes.rebuilding(s.id,s.people):
 		# Like normal growth, newcomers eat starting next season. Farms still
 		# feed the garrison while the town market and tax office are closed.
-		var open: bool=s.id!=Homes.CITY or not (r.grain_blocked or r.under_attack or r.occupied)
+		var open: bool=not Villages.stopped(s,Villages.GRAIN) and not (s.id==Homes.CITY and r.under_attack)
 		s.people_delta=mini(Homes.ARRIVALS,Homes.MIN_RESIDENTS-s.people) if open else 0
 	s.people+=s.people_delta
 

@@ -100,7 +100,7 @@ static func outlook(m: RefCounted,report: Dictionary,id: int,law: int) -> Dictio
 			add(result,"Наместник",support(m.leaders.people[m.leaders.posts[id]]))
 		if result.guard>=GUARD: add(result,"Гарнизон",2)
 		if site.crisis: add(result,"Кризис снабжения",-10)
-		if id==CITY and (r.grain_blocked or r.craft_blocked): add(result,"Набег на деревни",-3)
+		if site.get("cut",0): add(result,"Набег на деревни",-3)
 		result.after=clampi(result.after,0,100)
 		break
 	return result

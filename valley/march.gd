@@ -11,6 +11,7 @@ const Surface=preload("res://valley/surface.gd")
 var road: Curve2D
 var forage: Array=Economy.CAPACITY.duplicate()
 var previous_budget: Dictionary={}
+const Villages=preload("res://valley/villages.gd")
 const Homes=preload("res://valley/households.gd")
 const Battle=preload("res://valley/battle.gd")
 const Commanders=preload("res://valley/commanders.gd")
@@ -730,6 +731,7 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	if back:
 		if realm.lost_camp: return {"error":"Ставка утрачена"}
 		dest=realm.camp if realm.packed else realm.rally
+	if site in Villages.owners: dest=Villages.gates[site]
 	if site==Homes.CITY: dest=Homes.GATE
 	if site==Homes.TRIBE: dest=realm.clan.gate
 	if site in realm.lands.seats: dest=realm.lands.gate(site)
@@ -755,6 +757,10 @@ func preview(dest: Vector2, join: int=-1, back:=false, site: int=-1) -> Dictiona
 	elif order.assault: order.action="Бой за кочевье" if order.kin else "Штурм Аккалы"
 	elif order.enter: order.action="В охрану рода" if order.kin else "В гарнизон"
 	elif wagon: order.action="Перекочевать"
+	elif site in Villages.owners and join<0:
+		var owner:=Villages.owners[site]
+		if realm.controls(owner): order.action="Прикрыть деревню"
+		elif Villages.at_war(self,owner) and not Villages.occupied(realm,owner): order.action=Villages.reason(site)
 	order.back=back
 	order.join=join
 	order.enemy=-1
@@ -1146,6 +1152,8 @@ func commit(dest: Vector2, join: int=-1, back:=false, site: int=-1,supply: int=-
 	else:
 		if order.region>=0: realm.lands.present(self,order.region)
 		note("Переход%s. Израсходовано %s ОД."%[" через "+order.crossing.to_lower() if order.crossing else "",("%.1f"%order.cost).replace(".",",")])
+		if site in Villages.owners and Villages.raider(self,site)==u.id:
+			note(Villages.names[site]+". Держите въезд до конца сезона, чтобы сорвать поставки.")
 		choose(selected)
 	if not encounter: realm.clan.visit(self)
 	return order

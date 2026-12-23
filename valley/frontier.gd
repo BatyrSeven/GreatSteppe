@@ -1,6 +1,7 @@
 extends RefCounted
 ## A seat is either a mobile family with its own rolls or a district with
 ## two productive villages. The household ledger still owns all people.
+const Villages=preload("res://valley/villages.gd")
 const World=preload("res://valley/geography.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
@@ -397,11 +398,13 @@ func quote(m: RefCounted,id: int,herd: int,line: Dictionary) -> void:
 	var s: Dictionary=seats[id]
 	line.title=name_of(id)
 	if id in World.CAPITALS:
-		if m.realm.deserted(id): return
+		Villages.quote(m,id,line)
+		if m.realm.deserted(id) or Villages.occupied(m.realm,id): return
 		line.taxes=1+floori(line.people/600.)+s.level
-		line.crafts=2+(1 if id==21 else 0)
+		if not Villages.stopped(line,Villages.CRAFT): line.crafts=Villages.industry(id)
 		line.market=2*s.level
 		line.trade=2 if m.freight.checkpoint(m).is_empty() else 0
+		if Villages.stopped(line,Villages.GRAIN): return
 		line.rate=2
 		line.growth=mini(maxi(0,1000*s.level-herd),roundi(herd*.02))
 		return
@@ -429,18 +432,23 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 		var cost: Dictionary=m.Economy.formation("",id,[],patrol.rows)
 		guard.gold+=cost.gold
 		guard.food+=cost.food
-	var gain: int=0 if r.deserted(id) else (3+summary.market if not kin else 4)
-	var harvest: int=0 if kin else 80+s.level*8
-	var left: int=herd+summary.growth+harvest-ceili(mouths*.036)-guard.food
+	# The independent treasury's original three coins include craft sales.
+	var gain: int=0 if r.deserted(id) or s.occupied else (3+summary.market if not kin else 4)
+	if gain and Villages.stopped(summary,Villages.CRAFT): gain-=Villages.industry(id)
+	var farm_open:=not Villages.stopped(summary,Villages.GRAIN)
+	# Bread offsets current consumption only, just as in the khan's ledger.
+	var demand: int=ceili(mouths*36/1000.)+guard.food
+	var harvest:=mini(demand,Villages.harvest(r,id)) if not kin and farm_open else 0
+	var left: int=herd+summary.growth+harvest-demand
 	var paid: bool=s.treasury+gain>=guard.gold
 	s.treasury=clampi(s.treasury+gain-guard.gold,0,5000)
 	if left<0 and s.treasury>=12:
 		s.treasury-=12
 		left+=500
 	r.livestock[id]=clampi(left,0,7000 if kin else 1400*s.level)
-	var growth:=ceili(mouths*.004) if mouths<1900+300*s.level else 0
+	var growth:=ceili(mouths*.004) if not s.occupied and mouths<1900+300*s.level else 0
 	if r.deserted(id):
-		if not s.occupied and paid and left>=0: r.population[id]=mini(r.MIN_RESIDENTS,mouths+r.ARRIVALS)
+		if farm_open and not s.occupied and paid and left>=0: r.population[id]=mini(r.MIN_RESIDENTS,mouths+r.ARRIVALS)
 	else:
 		r.population[id]=maxi(100,mouths+growth if left>=0 else floori(mouths*.96))
 	if left<0 or (r.deserted(id) and not paid):

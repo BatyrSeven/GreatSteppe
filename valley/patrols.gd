@@ -2,6 +2,7 @@ extends RefCounted
 ## One field patrol per district or independent family. Reinforcements are
 ## real companies from the local reserve or the neighbouring households.
 const Count=preload("res://valley/counts.gd")
+const Villages=preload("res://valley/villages.gd")
 const World=preload("res://valley/geography.gd")
 const Squads=preload("res://valley/squads.gd")
 const Routes=preload("res://valley/routes.gd")
@@ -204,6 +205,31 @@ static func blockade(m: RefCounted,s: Dictionary,u: Dictionary,reach: float) -> 
 				"unit":-1,"seat":-1,"recall":false}
 	return pick
 
+# When a field battle or a direct assault would be wasteful, threaten an
+# exposed supply road. A platoon at the entrance can deter the next raid.
+static func supplies(m: RefCounted,s: Dictionary,u: Dictionary,reach: float) -> Dictionary:
+	var gate: Vector2=m.realm.lands.gate(s.id)
+	var best:=-INF
+	var pick:={}
+	var size: int=m.number(u)
+	for seat: int in Villages.CENTRES:
+		if not m.realm.controls(seat) or Villages.occupied(m.realm,seat): continue
+		for kind: int in [Villages.GRAIN,Villages.CRAFT]:
+			var id:=seat+kind
+			var goal:=Villages.gates[id]
+			var distance:=gate.distance_to(goal)
+			if distance>reach or m.transit.reason(goal) or Markets.defenders(m,goal)>=size: continue
+			var other:=Villages.raider(m,id)
+			if other>0 and other!=u.id: continue
+			var score: float=-distance*.35-u.p.distance_to(goal)
+			if (s.motive==CONQUEROR)==(kind==Villages.GRAIN): score+=24.
+			if other==u.id: score+=16.
+			if score<=best: continue
+			best=score
+			pick={"goal":goal,"text":Villages.names[id]+". "+("Дозор прерывает подвоз зерна." if kind==Villages.GRAIN else "Дозор мешает ремесленникам."),
+				"unit":-1,"seat":-1,"recall":false}
+	return pick
+
 static func target(m: RefCounted,s: Dictionary,u: Dictionary) -> Dictionary:
 	var gate: Vector2=m.realm.lands.gate(s.id)
 	var intent:={"goal":gate,"text":"Дозор возвращается к своим.","unit":-1,"seat":-1,"recall":true}
@@ -250,6 +276,8 @@ static func target(m: RefCounted,s: Dictionary,u: Dictionary) -> Dictionary:
 			intent.text="Поход на владение хана. "+title(id)+"."
 	if intent.unit<0 and intent.seat<0 and s.motive in [TRADER,CONQUEROR]:
 		var order:=blockade(m,s,u,reach)
+		if order: return order
+		order=supplies(m,s,u,reach)
 		if order: return order
 	return intent
 

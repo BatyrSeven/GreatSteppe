@@ -35,8 +35,8 @@ func choose(id: int) -> void:
 func move(step: int) -> void:
 	choose(list[posmod(list.find(active)+step,list.size())])
 
-func visit() -> void:
-	var id:=active
+func visit(village: int=-1) -> void:
+	var id:=active if village<0 else village
 	host.close()
 	game.orders.center_card.page=0
 	game.select(id)
@@ -104,6 +104,11 @@ func officers_panel(panel: Panel,info: Dictionary) -> void:
 	game.label(box,"Наместник возглавит гарнизон и получит ещё %d голоса на выборах хана."%C.VOTES,17,470,684,34,17,game.TEXT,game.strong,MID)
 	choice.grab_focus()
 
+func missing(seat: int) -> int:
+	for line: Dictionary in host.report.sites:
+		if line.id==seat and not line.get("held",false): return line.get("cut",0)
+	return 0
+
 func city_list(panel: Panel,risk: int) -> void:
 	var box: Panel=game.panel(panel,24,104,307,519,game.DARK,game.DIM,6)
 	game.art(box,Scenes.STORIES[Scenes.CITY],2,2,303,130)
@@ -117,7 +122,7 @@ func city_list(panel: Panel,risk: int) -> void:
 		var locked: bool=id in sim.realm.lands.holds
 		var title:=str(trust)
 		if locked: title="Занят"
-		elif risk==id: title="!   "+title
+		elif risk==id or missing(id): title="!   "+title
 		var hint:=C.warning(id) if id==risk else ("Выбрать наместника" if officers else "Посмотреть городские сборы")
 		var b: Button=game.button(box,"",10,181+i*55,287,49,choose.bind(id),"","active" if id==active else "flat",name+"   ·   "+hint)
 		b.name="Town"+str(id)
@@ -126,7 +131,7 @@ func city_list(panel: Panel,risk: int) -> void:
 			game.label(b,name,55,1,148,25,17,game.MILK,game.strong)
 			game.label(b,sim.chief_at(id).name,55,23,149,22,15,game.GOLD)
 		else: game.label(b,name,55,3,148,43,18,game.MILK,game.strong)
-		game.label(b,title,199,3,73,43,18,game.RED if locked or trust<C.BREAK else game.GOLD,game.strong,END)
+		game.label(b,title,199,3,73,43,18,game.RED if locked or trust<C.BREAK or missing(id) else game.GOLD,game.strong,END)
 	if list.size()<=3:
 		var totals:=[0,0,0]
 		for s: Dictionary in host.report.sites:
@@ -214,6 +219,7 @@ func laws(panel: Panel,current: int,info: Dictionary) -> void:
 	else: panel.get_node("BackToForecast").grab_focus()
 
 func advice(panel: Panel,risk: int,info: Dictionary,law: int) -> void:
+	var raids:=missing(active)
 	var title: String="Условия отделения зимой"
 	var message: String="Авторитет ниже 30, поддержка ниже 25 и гарнизон меньше 100. Последний свободный центр защищён."
 	var shade: Color=game.GOLD
@@ -224,6 +230,10 @@ func advice(panel: Panel,risk: int,info: Dictionary,law: int) -> void:
 	elif risk>=0:
 		title=March.Occupation.title(risk)+" может выйти из ханства этой зимой"
 		message="Дайте городу послабление или оставьте в гарнизоне хотя бы 100 бойцов до конца сезона."
+		shade=game.RED
+	elif raids:
+		title=March.Occupation.title(active)+"   ·   "+March.Villages.loss(active,raids)
+		message="Отбейте въезд в деревню до конца сезона или договоритесь о мире. Город сохраняет рынок и налоги."
 		shade=game.RED
 	elif officers:
 		title="Полководец может возглавить один город или одно войско"
@@ -243,7 +253,15 @@ func advice(panel: Panel,risk: int,info: Dictionary,law: int) -> void:
 		message="Зимой при низком авторитете оставьте в гарнизоне не менее 100 бойцов или снизьте налог."
 	game.label(panel,title,25,651,813,32,19,shade,game.strong)
 	game.label(panel,message,25,685,831,32,16,game.TEXT)
-	game.button(panel,"К городу",875,658,188,53,visit,"map","gold","Выбрать город на карте")
+	if not raids or risk>=0:
+		game.button(panel,"К городу",875,658,188,53,visit,"map","gold","Выбрать город на карте")
+	else:
+		for offset: int in [1,2]:
+			if not (raids&offset): continue
+			var id:=active+offset
+			var y:=644+34*(offset-1) if raids==3 else 658
+			var b: Button=game.button(panel,March.Villages.names[id],875,y,188,33 if raids==3 else 53,visit.bind(id),"map","gold","Показать место набега")
+			b.name="Raid"+str(id)
 
 func layout() -> void:
 	var panel: Panel=host.panel

@@ -313,7 +313,10 @@ func site(id: int) -> void:
 	var spec: Dictionary=game.field.sites[id-Places.FIRST]
 	var name_text: String=spec.title
 	var taken: bool=game.march.realm.lands.holds.has(id)
-	if taken: name_text+="  ·  оккупация"
+	if id in March.Villages.owners and March.Villages.raider(game.march,id)>0:
+		taken=true
+		name_text+="  ·  блокада"
+	elif taken: name_text+="  ·  оккупация"
 	elif id==6 and game.march.realm.occupied: name_text+="  ·  оккупация"
 	var pos:=world(id)
 	var px: Vector2=game.view.unproject_position(pos).round()

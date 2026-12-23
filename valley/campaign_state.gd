@@ -292,6 +292,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 	var spend:=0
 	for site: Variant in q.sites:
 		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>=Homes.Grazing.COUNT: return false
+		if site.has("cut") and (not March.Councils.city(site.id) or not site.cut is int or site.cut not in [1,2,3]): return false
 		if site.id==q.get("departed",-1): departed=true
 		if site.has("purchase"):
 			if not site.purchase is int or site.purchase!=Homes.LOT or site.has("no_purchase"): return false

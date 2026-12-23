@@ -1,4 +1,5 @@
 extends RefCounted
+const Villages=preload("res://valley/villages.gd")
 const Orbit=preload("res://valley/orbit.gd")
 const Resident=preload("res://valley/resident.gd")
 const World=preload("res://valley/geography.gd")
@@ -43,7 +44,7 @@ func setup(map: Node3D) -> void:
 		at(camp,id,"Baker",&"Bread",id+1,Vector3(1.094,.001,2.355),Vector3(1.094,.001,4.572),0.,.738)
 	at(map.stall,9,"Trader",&"Cloth",3,Vector3(-2.854,0.,4.977),Vector3(-2.854,0.,4.977),1.132,.731)
 
-func at_work(actor: Resident,places: Node3D,r: Homes,frost: float) -> bool:
+func at_work(actor: Resident,places: Node3D,r: Homes,frost: float,m: RefCounted=null) -> bool:
 	var id:=actor.site
 	if actor.job==&"Bread": return not places.flocks[id].transit
 	if actor.job==&"Cloth": return places.stall.visible and not r.packed and not r.lost_camp
@@ -52,13 +53,11 @@ func at_work(actor: Resident,places: Node3D,r: Homes,frost: float) -> bool:
 		if frost>.45: return false
 		id-=1
 	elif actor.job in [&"Wheel",&"Pitcher"]: id-=2
-	if id==6:
-		if actor.site==7: return not r.grain_blocked and not r.occupied
-		if actor.site==8: return not r.craft_blocked and not r.occupied
-		return not r.under_attack and not r.occupied
+	if id!=actor.site: return not Villages.closed(r,actor.site,m)
+	if id==6: return not r.under_attack and not r.occupied
 	return not r.lands.holds.has(id)
 
-func tick(dt: float,places: Node3D,r: Homes,view: Orbit,atlas: float,frost: float) -> void:
+func tick(dt: float,places: Node3D,r: Homes,view: Orbit,atlas: float,frost: float,m: RefCounted=null) -> void:
 	var pixels:=float(view.get_window().size.y)/view.size
 	if pixels<18. or view.size>68. or atlas>.67:
 		if near:
@@ -73,7 +72,7 @@ func tick(dt: float,places: Node3D,r: Homes,view: Orbit,atlas: float,frost: floa
 	for figure: Resident in people:
 		var base: Vector3=figure.get_parent_node_3d().global_position
 		var close:=view.focus.distance_squared_to(Vector2(base.x,base.z))<extent*extent
-		var active:=close and at_work(figure,places,r,frost)
+		var active:=close and at_work(figure,places,r,frost,m)
 		var lod:=int(pixels<44.)
 		figure.advance(minf(dt,.13),active,lod)
 		if active and figure.job==&"Wheel":

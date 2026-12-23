@@ -1,6 +1,7 @@
 extends RefCounted
 # A single set of authored models serves all settlements, regardless of ownership.
 # Bodies, flags and rotating axles are independent. The camera never resets a journey.
+const Villages=preload("res://valley/villages.gd")
 const ORDA=preload("res://valley/art/workshop/ordas.glb")
 const TOWNS=preload("res://valley/art/workshop/towns.glb")
 const COURT:={6:"Akkala",12:"Taraz",15:"Sygnak",18:"Sauran",21:"Otyrar",24:"Koksu"}
@@ -153,13 +154,13 @@ func city(node: MeshInstance3D,id: int) -> void:
 		panel.rotation.y=-side*SWING
 		gates[id].append(panel)
 
-func guard(dt: float,realm: RefCounted,war: bool) -> void:
+func guard(dt: float,realm: RefCounted,war: bool,m: RefCounted=null) -> void:
 	if realm.level!=last_tier:
 		last_tier=realm.level
 		for i in annexes.size():
 			annexes[i].visible=last_tier>=i+5
 	for id: int in kilns:
-		var lit: bool=not (realm.craft_blocked or realm.occupied) if id==6 else not realm.lands.holds.has(id)
+		var lit:=not Villages.closed(realm,id+Villages.CRAFT,m)
 		var finish:=fabric if lit else cold
 		if kilns[id].material_override!=finish: kilns[id].material_override=finish
 	for id: int in gates:

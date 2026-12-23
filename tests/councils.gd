@@ -2,6 +2,7 @@ extends SceneTree
 ## One quote for tax, upkeep, support and the winter council.
 const March=preload("res://valley/march.gd")
 const State=preload("res://valley/campaign_state.gd")
+const V=March.Villages
 const C=March.Councils
 const CITY=March.Homes.CITY
 const CAMP=March.Homes.CAMP
@@ -15,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var cases: Array[Callable]=[instead_of_army,at_the_gates,seasoned,enact,integrity,turns,frontier,weakness,recovery,assembly,rescue,protection,liberation]
+	var cases: Array[Callable]=[supply_lines,hold_entrance,distant_orders,foreign_settlement,instead_of_army,at_the_gates,seasoned,enact,integrity,turns,frontier,weakness,recovery,assembly,rescue,protection,liberation]
 	for test in cases:
 		m.reset()
 		test.call()
@@ -40,6 +41,152 @@ func district(id: int,trust: int,soldiers:=0) -> void:
 	seat.loyalty=trust
 	seat.pledged=m.season
 	seat.rows=m.rolls.muster(0,soldiers)
+
+func site_report(report: Dictionary,seat: int) -> Dictionary:
+	for row: Dictionary in report.sites:
+		if row.id==seat: return row
+	return {}
+
+func supply_lines() -> void:
+	var r:=m.realm
+	var data: Array=JSON.parse_string(FileAccess.get_file_as_string("res://valley/sites.json"))
+	March.World.build_sites(data)
+	for seat: int in V.CENTRES:
+		if seat==CITY: home()
+		else: district(seat,64,200)
+		r.livestock[seat]=700
+	var foe:=r.lands.seats[27] as Dictionary
+	foe.known=true
+	var rider:=March.Frontier.Patrols.deploy(m,foe)
+	if not expect(not rider.is_empty(),"Foreign patrol for the districts"): return
+	var patrol: int=rider.id
+	var base:=m.forecast()
+	for seat: int in V.CENTRES:
+		var normal:=site_report(base,seat)
+		var council:=C.outlook(m,base,seat,C.ORDINARY)
+		expect(normal.village==mini(V.harvest(r,seat),normal.food+normal.upkeep),"Open farms "+str(seat))
+		expect(normal.crafts==V.industry(seat),"Open kilns "+str(seat))
+		for offset: int in [V.GRAIN,V.CRAFT]:
+			var id:=seat+offset
+			var position:=V.gates[id]
+			var entry: Array=data[id-6].approach
+			expect(Vector2(entry[0],entry[1])==position and data[id-6].title==V.names[id],"Label and destination "+str(id))
+			expect(m.nav.reason(position).is_empty() and m.transit.reason(position).is_empty(),"Both sides can reach "+str(id))
+			rider.p=position
+			foe.war=false
+			expect(V.raider(m,id)<0 and m.forecast()==base,"Peaceful visit "+str(id))
+			foe.war=true
+			var save:=State.capture(m)
+			var q:=m.forecast()
+			var row:=site_report(q,seat)
+			expect(V.raider(m,id)==patrol and row.get("cut",0)==offset,"Blockade "+str(id))
+			expect(row.taxes==normal.taxes and row.market==normal.market,"No transfer of control "+str(id))
+			expect(q.crafts==base.crafts-(V.industry(seat) if offset==V.CRAFT else 0),"Only local craft income changes "+str(id))
+			if offset==V.GRAIN:
+				expect(row.village==0 and row.growth==0 and row.herd==normal.herd-normal.growth-normal.village,"Food and herd growth "+str(id))
+			else:
+				expect(row.village==normal.village and row.herd==normal.herd and row.crafts==0,"Kiln closed, granary open "+str(id))
+			expect(C.outlook(m,q,seat,C.ORDINARY).after==council.after-3,"Support in the right town "+str(id))
+			expect(State.capture(m)==save,"No side effects of the quote "+str(id))
+			rider.p+=Vector2(V.RADIUS+.01,0)
+			expect(V.raider(m,id)<0 and m.forecast()==base,"No stale siege after departure "+str(id))
+			foe.war=false
+	foe.war=true
+	rider.p=V.gates[13]
+	var defender:=m.forces[1] as Dictionary
+	defender.p=rider.p+Vector2(V.RADIUS,0)
+	expect(V.raider(m,13)<0,"Cover at equal or better strength")
+	r.livestock[12]=0
+	r.population[12]=75
+	defender.p=March.Homes.GATE
+	var recovery:=site_report(m.forecast(),12)
+	expect(recovery.shortage>0 and recovery.people_delta<0,"Hungry district cannot receive new families")
+	r.livestock[12]=300
+	expect(site_report(m.forecast(),12).people_delta==0,"Blocked village stops resettlement")
+	foe.war=false
+	expect(site_report(m.forecast(),12).people_delta==25,"Resettlement resumes at peace")
+
+func hold_entrance() -> void:
+	# The active army must actually reach the entrance. A target in a
+	# deferred order is never by itself a reason for a shortage.
+	for id: int in [7,8,13,14]:
+		m.reset()
+		var r:=m.realm
+		var seat:=V.owners[id]
+		var local:=seat==CITY
+		if local:
+			m.forces[2].p=March.Homes.GATE
+			expect(m.treaty(true),"Declare at Akkala")
+		else:
+			expect(r.lands.act(m,seat,"war"),"Declare at Taraz")
+		if id==8:
+			m.choose(1)
+			var watch:=m.preview(Vector2.ZERO,-1,false,id)
+			expect(watch.get("enemy",-1)==2 and V.raider(m,id)<0,"A patrol can intercept a raid "+str(watch.get("action","")))
+		if id!=7: m.forces[1].p=V.gates[id]+Vector2(0,5)
+		m.choose(1)
+		var old:=State.capture(m)
+		var planned:=m.preview(Vector2.ZERO,-1,false,id)
+		if not expect(not planned.has("error") and planned.action==V.reason(id),"Explain order "+str(id)+str(planned.get("error",""))): return
+		expect(State.capture(m)==old and V.raider(m,id)<0,"No cut during preview")
+		var order:=m.commit(Vector2.ZERO,-1,false,id)
+		if not expect(not order.has("error") and not order.future and m.forces[1].p==V.gates[id],"Arrive at village "+str(id)): return
+		expect(not m.encounter and V.raider(m,id)==1 and not r.controls(seat),"Village without siege")
+		var quote:=m.Economy.household(m,seat,-1,[],r.livestock[seat])
+		expect(quote.get("cut",0)==id-seat,"Foreign economy affected")
+		var save:=State.capture(m)
+		if not expect(State.valid(save) and State.restore(m,save),"Restore force near "+str(id)): return
+		expect(V.raider(m,id)==1,"Still at the gate")
+		var signed:=m.peace(false) if local else m.realm.lands.act(m,seat,"peace")
+		expect(signed and V.raider(m,id)<0 and not m.realm.controls(seat),"Peace immediately reopens the gate")
+		expect(not m.Economy.household(m,seat,-1,[],m.realm.livestock[seat]).has("cut"),"No stale economic flag")
+
+func distant_orders() -> void:
+	if not expect(m.realm.lands.act(m,12,"war"),"Taraz approached from outside"): return
+	var id:=13
+	var start:=V.gates[id]+Vector2(0,12)
+	m.forces[1].p=start
+	m.forces[1].share=.04
+	m.choose(1)
+	var future:=m.commit(Vector2.ZERO,-1,false,id)
+	if not expect(not future.has("error") and not future.future.is_empty(),"Supply order crosses seasons"): return
+	expect(V.raider(m,id)<0 and m.forces[1].plan.site==id,"A planned order by itself has no effect")
+	m.end_season()
+	if not expect(m.season==1 and m.forces[1].plan and V.raider(m,id)<0,"Full season to change intent"): return
+	var before:=State.capture(m)
+	m.end_season()
+	expect(m.season==2 and V.raider(m,id)==1 and m.forces[1].plan.is_empty(),"The actual arrival closes the entrance")
+	var held:=State.capture(m)
+	var herd: int=m.realm.livestock[12]
+	if not expect(State.restore(m,before),"Restore deferred order"): return
+	m.end_season()
+	expect(State.capture(m)==held,"Same harvest after restoring the pending march")
+	if not expect(State.restore(m,before),"Restore to cancel"): return
+	m.choose(1)
+	m.cancel_plan()
+	m.end_season()
+	expect(V.raider(m,id)<0 and m.realm.livestock[12]>herd,"Cancelling leaves the previous movement intact and the harvest safe")
+
+func foreign_settlement() -> void:
+	for seat: int in V.CENTRES:
+		var sides: Array=[]
+		for cut: int in [0,1,2]:
+			m.campaign(112)
+			var r:=m.realm
+			if seat==CITY: m.treaty(true)
+			else:
+				r.lands.seats[seat].known=true
+				r.lands.act(m,seat,"war")
+			r.livestock[seat]=250
+			if cut: m.forces[1].p=V.gates[seat+cut]
+			if seat==CITY: m.rivals.settle(m,m.forecast().pastures)
+			else: r.lands.feed_reserve(m,seat)
+			var cash: int=r.city_treasury if seat==CITY else r.lands.seats[seat].treasury
+			sides.append(Vector2i(r.livestock[seat],cash))
+		var prefix:="Foreign receipts "+str(seat)
+		expect(sides[0].x<=255,"No surplus grain converted into livestock "+str(seat))
+		expect(sides[0].x>sides[1].x and sides[0].y==sides[1].y,prefix+" fields")
+		expect(sides[0]-sides[2]==Vector2i(0,V.industry(seat)),prefix+" craft dues")
 
 func enact() -> void:
 	var r:=m.realm
