@@ -1,0 +1,43 @@
+V9.8 · Windows x64, 2c0fe4c08d42147f1e8c4dc61b0cb22f28e919ae
+SHA-256 93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F
+
+tools/verify_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe · sovereignty
+Sovereignty: 452 checks, 0 failed
+
+tools/verify_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe · mandates
+Victory Тараз S4 troops 200 people 1142 gold 60
+Victory Буркит S4 troops 300 people 1328 gold 48
+Victory Коксу S4 troops 400 people 1556 gold 74
+Victory Шынар S4 troops 300 people 1516 gold 48
+Victory Карагай S4 troops 200 people 1142 gold 52
+Victory Сыгнак S4 troops 600 people 2386 gold 102
+Victory Акбура S4 troops 300 people 1142 gold 48
+Victory Кулан S4 troops 200 people 1328 gold 52
+Victory Семиречье S6 troops 2000 people 9048 gold 166
+Victory Сыгнак S13 troops 1900 people 8654 gold 353
+Victory Союз кочевий S24 troops 1900 people 10207 gold 268
+Victory Дорога городов S15 troops 1300 people 6175 gold 291
+S87 army 1300 -> 1000 field 200 shortage false cash 2504 camp 273 desertions 0
+Long game S200 elections 5 troops 1000 cash 6401 population 9373 food crises 0
+Loss scenario S182 people 0 hunger 97 gold 0
+Mandates: 5082 checks, 0 failed
+
+tools/verify_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe · embassy
+Contract · loot 2 company 1 employer 1
+Consent sample (4096 seeds) { 32: [159, 456], 33: [158, 455], 34: [158, 455], 26: [128, 455], 27: [128, 455], 28: [126, 455], 29: [122, 455], 30: [138, 455], 31: [138, 455] }
+Embassy: 571 checks, 0 failed
+
+tools/verify_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe · clauses
+Signed, saved and restored 68/68 · defence, coalition, military, invite, join_league, call, gold, dues, trade, cattle, grain, horses, gear, tariff, pass, mutual, pact, guarantee, peace, truce, all_peace, withdraw, reparations, prisoner, migration, pasture, famine, calves, respite, restitution, safe, oath, convoy, border, join_war, campaign, protect, levy, mercenary, objective, proxy, mediate, embargo, sever, land, vassal, autonomy, liberty, patron, support_exit, annex, unify, marriage, claim, renounce, abdicate, petition, powers, war, revoke, stop, end, leave, expel, dissolve, upgrade, vote_war, envoy
+Clauses: 915 checks, 0 failed
+
+tools/verify_checkpoint.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe
+V9.7 checkpoint · season 1 treasury 130 troops 800 standing 37
+Checkpoint source: 8 checks, ok
+Shu valley loaded V9.8 3072 intervals
+V9.8 checkpoint · season 1 treasury 130 troops 800 standing 37
+Checkpoint upgrade: 17 checks, ok
+
+Static checks of bus references and scene files
+buses in layout: Master, Mix, UI, SFX, Ambience, Music, Water, Hearth; unknown bus references: 0
+Summary: 0 errors, 0 warnings in 474 files checked

@@ -1,0 +1,479 @@
+{
+  "resources": {
+    "art/city.svg": {
+      "category": "campaign",
+      "sha256": "9c9f34fdea46da5f5c3c330ea0687a60a8d274efe12d555357343aa4d7bf846d"
+    },
+    "art/mountains.svg": {
+      "category": "campaign",
+      "sha256": "d809d086dcd6d0f24aaf193f0fb1328f2640f1c5ba53baf3aca8caa20bfc7ecf"
+    },
+    "art/seal.svg": {
+      "category": "campaign",
+      "sha256": "02bdc63c030e27911ae9b11825f481c1d4b010ca3bf44dbd2078895f2ac3b645"
+    },
+    "art/steppe.svg": {
+      "category": "campaign",
+      "sha256": "bcd30bdde3eb5aca15e035d754e532749d817762d46bc301b0b7ca673242ddd3"
+    },
+    "valley/art/batyrs.png": {
+      "category": "workshop",
+      "import_sha256": "013ae8db60958d1a4d6b730f4e5a8cb05420328f87d364a5a79af914e0a75d44",
+      "sha256": "9d5642481fb4cdbc29eb2b01636314dc2ab3149f702397a215b6a8405d1a14b5"
+    },
+    "valley/art/captains.png": {
+      "category": "workshop",
+      "import_sha256": "0ea30cbea159bd5de3996615af46bf3e0531e1f8455554b076c26bbfe4cfa38d",
+      "sha256": "2cd521b85c4194c7f3085bc0dc4f3583eb4c7c63c3fbd3c8c900c002f31bd58e"
+    },
+    "valley/art/dispatches.png": {
+      "category": "workshop",
+      "import_sha256": "6bb0f230bdf97cd309b48301dc10997b77f4a3ebfed9ab27c6f1e2a6282f886e",
+      "sha256": "cef7cee637817f181240e277338bc21e961a6081fdaebdf9ad9255aae6098c2e"
+    },
+    "valley/art/elders-consent.png": {
+      "category": "workshop",
+      "import_sha256": "2936bb0bba0640b915a1a83b3d199e752bbf8266fc192413cdfe2ec9c50cf512",
+      "sha256": "203ba55613f3d1a53b43d5776c12c5732f82321740b6dceb4a5b92963aab6ddd"
+    },
+    "valley/art/elders-refusal.png": {
+      "category": "workshop",
+      "import_sha256": "ca4b33f851b6f4695d16201f3f831dc9a99e6122a4656b0c8ddeba4b4e051737",
+      "sha256": "dc2bd7102ddfdb459195cde088e4d52e1c6f35bcf36f3b8683fbdd1642c93b78"
+    },
+    "valley/art/elders.png": {
+      "category": "workshop",
+      "import_sha256": "af5dc24c8539a0dd4fb585d6aeac814de9873df442c8cb7e52467763de0d2bde",
+      "sha256": "c49f82ebe6f7c4a0af626be0c63e6f03e3b3fa82ca546c29945695b6f26e9e8d"
+    },
+    "valley/art/estates.png": {
+      "category": "workshop",
+      "import_sha256": "81f0b826e4ab4e7eb768969d5559cf3cb1911b97317e5c77d16467a08c11dbc4",
+      "sha256": "2c73555d02c2d59cd14ef01a93f5a69b27a36102c243f8c643356adacfedda4f"
+    },
+    "valley/art/families-consent.png": {
+      "category": "workshop",
+      "import_sha256": "b471e6088e0502e77a52cc8e87ce91416e7a5e6510baf8b21b43641d8f5c1dd9",
+      "sha256": "344ab01e9bf395e7c6010ea030e8b2390d05f834be3d05e456499d3befe540af"
+    },
+    "valley/art/families-refusal.png": {
+      "category": "workshop",
+      "import_sha256": "ba4f8bf8a3edd614bf5d0027cac1fa8e69556b4b1ea6cd7f01fe58962ec44fdf",
+      "sha256": "f167387059ee66f52428cc85cab14a04f4a59b2fdb3b16c7c160538348d206b3"
+    },
+    "valley/art/families.png": {
+      "category": "workshop",
+      "import_sha256": "25d6291cd41324e779fed42dce00a0c1f69e786007acafc916fb3f8f9371dc6e",
+      "sha256": "fc54179ed1b44e817d09c2eb9d98f4553b99b0a76a64be743d0b03a7b4ef1d65"
+    },
+    "valley/art/fronts.png": {
+      "category": "workshop",
+      "import_sha256": "5c5477f35e4f2ab0f30554b26219b7fcecb9d249d555d111b5116d9c465cd5a4",
+      "sha256": "08c83484a410a3943893434cc54bed468a5a7f3637da881580816d6b927b9b3f"
+    },
+    "valley/art/governors-consent.png": {
+      "category": "workshop",
+      "import_sha256": "59615b463b421561adbd62e028d8408971c744c2661747ef511ad7f8d150046b",
+      "sha256": "9f0761cef602770918f0e6ee5a1eb544dae1de05eb0dec18394b23b59b53cff3"
+    },
+    "valley/art/governors-refusal.png": {
+      "category": "workshop",
+      "import_sha256": "78f89df4f99ba03417088e2c09f8733c095267153f1ba2cfdd495e8f6b507ad2",
+      "sha256": "c14c11cbc05667dff019950a073395a86d2eb3e4dae7f9c8f910c5f0c1e1f76d"
+    },
+    "valley/art/governors.png": {
+      "category": "workshop",
+      "import_sha256": "38ac35135999a825720ba33fa9614df25330208b81f4cc812a0ed9a319818c12",
+      "sha256": "37aa86f56317189aea23291ed234d2283904d7663f8f95e08ded06eaf63e0065"
+    },
+    "valley/art/horizons.png": {
+      "category": "workshop",
+      "import_sha256": "cb304652b96b1ad43c1439815a356ea0e645be2f9fa6ae030bf15bd2840f0cca",
+      "sha256": "287bb6bba0fa7abf08e27b22b4feeb6bc1c887f686fbc546e13b5d422a185db0"
+    },
+    "valley/art/insignia.png": {
+      "category": "workshop",
+      "import_sha256": "a57dc4db98722d7bb0cb51631a10663ca60485713101cf2e12a8b917b8db216d",
+      "sha256": "2af917b4ea26574c183417fb04b53f3c9f3c431fe4cb185a07eeb8b6b69ba6e0"
+    },
+    "valley/art/logotype.png": {
+      "category": "workshop",
+      "import_sha256": "6db4c8a7d131871dc433391d550a9f52c65bb2968c6f89d6dbbb173ae471d2be",
+      "sha256": "d70bb14ed3626c7cf143fd2946c7a4612c3317ad4a724f741fbc5ed9e8fda0b6"
+    },
+    "valley/art/opening.png": {
+      "category": "workshop",
+      "import_sha256": "42c008a07e634c3abce6f5e6dd366ec5e74cef56662ebf98d93704290f24f680",
+      "sha256": "ee65c395200a4eb634e1b05d97071c0ad1400e7e4a8cefa84aaa582e0094c06c"
+    },
+    "valley/art/seal.png": {
+      "category": "workshop",
+      "import_sha256": "1dee387cd47fb00d06773130ae77c669d622dd5ed798ee2a970605df87fb1027",
+      "sha256": "2dd4a4613374c7935ebcef7c5a4c8465413b4d692cfcfefadb43d586cb5044a6"
+    },
+    "valley/art/sovereigns-consent.png": {
+      "category": "workshop",
+      "import_sha256": "8028fef3dca78d6ab721db39a05977c9bb33270897c44bc2aa6bd8cc15a4e9f7",
+      "sha256": "ff8eabb12f08e91622d3acb47c428f1b5ac9b1a9f2bba74a3d768e19e23384d5"
+    },
+    "valley/art/sovereigns-refusal.png": {
+      "category": "workshop",
+      "import_sha256": "6cea1ffe42cede25b867629ecae6ba8fa66c5772218ed3e43d69c8d670eba5f8",
+      "sha256": "50352bc4607b1ebe343d34be4afcbfae9d0dd6c67b93ea50606f5f26f88f3fe7"
+    },
+    "valley/art/sovereigns.png": {
+      "category": "workshop",
+      "import_sha256": "30d023e5493df4e50cd5f32a409a6189ebb0716fa15ec66b4134f8f179932494",
+      "sha256": "0b6ee6fcc3e3c74d5312f2a43a0544eb37f2acb7d46fa0bd151dbd7c1bfa81d4"
+    },
+    "valley/art/workshop/arms.glb": {
+      "category": "workshop",
+      "import_sha256": "bc3af420d5a409c199e93c29460f979d1a184c2eb54c743cb6c7b56fd3b2386c",
+      "sha256": "71332ded80a00111f8648187fbc4b0b83cd6ad99ca526ee70d7fbcc1ffc08f97"
+    },
+    "valley/art/workshop/bazaar.glb": {
+      "category": "workshop",
+      "import_sha256": "4f80dc24ea0ee1056c45b3c144b679b24770e50eec6a99ee3865ff91fe081f96",
+      "sha256": "cbeeab2bd0b0e36e88c3fac5fd5ec56a3c9ce1254d2065b744171f071837cc81"
+    },
+    "valley/art/workshop/caravan.glb": {
+      "category": "workshop",
+      "import_sha256": "60aef3f592054e4efe19fa5adcee5322dd9b9040b1e6b80302dfc80a8b4c109c",
+      "sha256": "540a6839bf5cf04b79b2b0770fabe2e045ffd8f90786f33e30a6b67ddd7d8ca8"
+    },
+    "valley/art/workshop/champion.glb": {
+      "category": "workshop",
+      "import_sha256": "dcc0c0d22d64e8c6e62c3e8c52c05edf83832b03669700166aa12b76b0a54a03",
+      "sha256": "f938ff0c6a8657fd8138d7af6b14029fbc5a33987306fd5956d57478296fd7b6"
+    },
+    "valley/art/workshop/cleavage.png": {
+      "category": "workshop",
+      "import_sha256": "7e9dcb9d9fb9eab816f33d6687ce76b012918ecefa165fd1367166993d1bccb7",
+      "sha256": "f650d8ceeaeaede98d67df1e9fbb017649bc1f2f24a6938ab838f2aba6c852be"
+    },
+    "valley/art/workshop/draught.glb": {
+      "category": "workshop",
+      "import_sha256": "1b1f088a6f06e98a7236d67b098f6cafc22b87d4640c6fbdd7448881e68ba286",
+      "sha256": "5e87e96dc00d86b0b9cbf18cefcae4ca074f1f713d3b062e5f07dac7926fa5a3"
+    },
+    "valley/art/workshop/flight.glb": {
+      "category": "workshop",
+      "import_sha256": "e0a236b0bd401dc0fb0876238d77a191295bf44864f037c9fd392410b8b65761",
+      "sha256": "a1695d2e04e7779e0c8eacd0c09dc7975d6d9c3ac7f05536d7d28a1b42d72105"
+    },
+    "valley/art/workshop/frazil.png": {
+      "category": "workshop",
+      "import_sha256": "5bc6ddb10bd6bf6de6f1bd608a70ff5aa85622b91176d80b6af166017e1c00eb",
+      "sha256": "50fc44460aef0d8c9da149483736b1ede70f6625ed0acc9d03c1c3a7e2c282ab"
+    },
+    "valley/art/workshop/gravel.png": {
+      "category": "workshop",
+      "import_sha256": "aa3827927110d86b2cb58356e81e66f405712db17c77081b9b3eec5361ed1a2e",
+      "sha256": "2d66a30220735669ed06689fa12d8fc289bf44ed87ec3f730fe3ca616d206ab1"
+    },
+    "valley/art/workshop/grazing.glb": {
+      "category": "workshop",
+      "import_sha256": "5c121360de49725642f134bacb3d31ef5575115885a2cec2189afceea61f9ad4",
+      "sha256": "709521e3e3b8edf5f77326ff0b75b7cdc56b1dbc9c66ba6efb0bf098925f68b8"
+    },
+    "valley/art/workshop/infantry.glb": {
+      "category": "workshop",
+      "import_sha256": "12d43e2041afebf5ae1344d9f38ebeccde75f2f6605d525de506639a3e9f34da",
+      "sha256": "fe459c2d3e97992338773b6068301a4ccef3b9db215c4b37a50120eb16b58f03"
+    },
+    "valley/art/workshop/litter.png": {
+      "category": "workshop",
+      "import_sha256": "5d3e51cf7ada3891efd044bc9bb86455f1e3b8c80ec5a029e38a15a14822ec1b",
+      "sha256": "d3467bdcf68a2b1da06c645028d2ce2960cbb7ef9aa570dd3540ee84770f845e"
+    },
+    "valley/art/workshop/normal.png": {
+      "category": "workshop",
+      "import_sha256": "e7ebfcd020b3f1819a204dc8b14a1b78b2bb50516d8f8358a4d1549fffedd93d",
+      "sha256": "58bee9f5819a44816acbb54017650644a537e743918658fca524ba961a2b1767"
+    },
+    "valley/art/workshop/ordas.glb": {
+      "category": "workshop",
+      "import_sha256": "d7d215e602e565085ebd4b25c5b25295072b14490c6597bf4848c202c3e256d5",
+      "sha256": "12ea8dd8d87b2a35419b758065ea46a0237ef63572473f5cca10dfae21c60c2d"
+    },
+    "valley/art/workshop/orm.png": {
+      "category": "workshop",
+      "import_sha256": "44861e60bf39faa48555e7d3d204371a0fccc088c441afbf3ee3436be0fbc890",
+      "sha256": "316a541798d8d9c78f3800a0ca09a74d1dc8547767f7dd303521a57fc1f39929"
+    },
+    "valley/art/workshop/outcrops.glb": {
+      "category": "workshop",
+      "import_sha256": "2c21eae8d63f787befd0707a50fdfdd2475ff1389e6e21d7c98244e535d577da",
+      "sha256": "7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de"
+    },
+    "valley/art/workshop/pigment.png": {
+      "category": "workshop",
+      "import_sha256": "95fcd37d74c83c85a8f4205b5f53c458050ed20ab6b13bccc84ed73ee1ce7eb7",
+      "sha256": "eaece046c053c7c542afb0812dcfe7018efaaeb2240016a28ec59f02fa558892"
+    },
+    "valley/art/workshop/riders.glb": {
+      "category": "workshop",
+      "import_sha256": "f50b084f0ed02e3e949d764e3c7daecab160230f225374ed4ccbdf2b1bd0cfa4",
+      "sha256": "e371572eb1cf040363633c8f853f82b747cc76e7d64ddee75ce93442a6bdd0b0"
+    },
+    "valley/art/workshop/riffles.png": {
+      "category": "workshop",
+      "import_sha256": "4cbe2b72e074a56bb53e69fb462a38ecffae38a6fa07f8d2a09c4949bd57f42c",
+      "sha256": "4b8769a734b5f7fc4323419834aa7fd5d4926702c7464c0e4762d9f989cd8d23"
+    },
+    "valley/art/workshop/shingle.png": {
+      "category": "workshop",
+      "import_sha256": "4943cccebb2f41dfbfcba3404364b60d1c5e7c00cb34ba2b4c62ea6ce849a119",
+      "sha256": "61998b08a8f1a2c78dd231c2cccf87e6467c318ae485859cba2d4408b5441e82"
+    },
+    "valley/art/workshop/strata.png": {
+      "category": "workshop",
+      "import_sha256": "20e5fde351bf11ff7466bdcf77efae3b1fa44544cffd03c2fd3408563b18daa4",
+      "sha256": "e0a231fcf162bdc008f9a4c0ecf758332091ca02b767d011cb06152041484020"
+    },
+    "valley/art/workshop/sward.png": {
+      "category": "workshop",
+      "import_sha256": "abd6f27aec8b92ac3c34ea5033d36fa1cbb52ee828b5232c1b3e7fd3af44c264",
+      "sha256": "29773943326ea151ae63ec4a8284df47fc14a882280f5d6289c3bbab2e44d82a"
+    },
+    "valley/art/workshop/thicket.png": {
+      "category": "workshop",
+      "import_sha256": "f5d1f6c564f0bb136e25683b20ded633e02f60987e9e5615f505a9139fefebe0",
+      "sha256": "a26f920e0e801f57297d6a2a1db57e5d384573b9251dc05ab121db7ee4f14dab"
+    },
+    "valley/art/workshop/towns.glb": {
+      "category": "workshop",
+      "import_sha256": "24cea73c97c6fdc7407c328886e96a66723802fb1543bd97aa472263512b3ec3",
+      "sha256": "a2ec5850aa3ee0b53bb116756a03533917e1efcf809d8f0e7034b11ab881beab"
+    },
+    "valley/art/workshop/veins.png": {
+      "category": "workshop",
+      "import_sha256": "19c022d553ea66f806a3e26983a3a39e15260f12a80bd0358d97173d92093cdc",
+      "sha256": "2f9096f09dffa3b0c51d7f7121c1e24082bb2f26f2582591b24ebff6411c5fb2"
+    },
+    "valley/art/workshop/villages.glb": {
+      "category": "workshop",
+      "import_sha256": "d1a8e5df942b272b541924efb5b938fdcf9c76c1e42a4003a0b0e5cd9c877e5d",
+      "sha256": "d03e1f574e13567862722bbc78906994f86eb493f1bfe891e063fd0bcc6af20a"
+    },
+    "valley/art/workshop/wagons.glb": {
+      "category": "workshop",
+      "import_sha256": "3317ee7bb85821d480d3d335324618ebcd8438786f34b8670e91eb088ae51e7b",
+      "sha256": "e62db9f36bdb9736dd5833fb62c626ba7ec9f2a062d994e42b96209d33850ea9"
+    },
+    "valley/art/workshop/woods.glb": {
+      "category": "workshop",
+      "import_sha256": "64c906509f325718be281e6afb112c073abd6515c2dddd8fe57d6e079d7f1a14",
+      "sha256": "e229f506831229be054c598b6ab3f9c61f1efcc82784f9c970549286e316cc6d"
+    },
+    "valley/audio/footfalls.json": {
+      "category": "reel",
+      "sha256": "948af8084d7d6ebc78ee278eda357c9f2b95cbca33e0153ac69542147ea5f679"
+    },
+    "valley/audio/footfalls.wav": {
+      "category": "reel",
+      "import_sha256": "b62ddc433519ad9ca3a13ab279f44bcc81ff995c54629d567fd7e2caf65e15a3",
+      "sha256": "bad34020b0319398caab4d9341c8f906da41d07fae33e8445bf56b8001f525c4"
+    },
+    "valley/audio/gale.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "d6899767fcf29649dbf21578edabc6e889d78bf107038e86905a979d89beb229",
+      "sha256": "6a229fe2c3d9b60c31047da067519e925c5196c5de75e2d9fb8f774bbfdcbba4"
+    },
+    "valley/audio/grass.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "7d3d2f0556dceda86e0401fa46464beb1f28c260350561bebdd79759acb80981",
+      "sha256": "b87d6586b64923ef7a2c21710adeea6ed4d0d2fce3b34a41337e792638d3796f"
+    },
+    "valley/audio/grassland.ogg": {
+      "category": "score",
+      "import_sha256": "df6012a0970e8172703bfa7ad50c45f885b37da60dfe64ffdc6c7462922b8e8c",
+      "sha256": "8de9c0e5b132d68e9d7150d29fdc1d0eebc0b7cd3fac24d8f795673cb20d8304"
+    },
+    "valley/audio/hearth.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "9fe6af613cd0bd94b9e14354a78b2fb6bc681769fe017fba303d18df53251d22",
+      "sha256": "5739867cca4259749f5e4ae0a920635993210d4591b70b3db8b50ecd71ff3f5f"
+    },
+    "valley/audio/high_summer.ogg": {
+      "category": "score",
+      "import_sha256": "724a98e40e51856a2026c5d46e61200c86d1912caf15864e0b0a6898883e411c",
+      "sha256": "1d61047988ff03cf5e1bebc68328b64c4e2a7c375e208430def5853f0eec5f8f"
+    },
+    "valley/audio/horizon.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "2c4c7c2935c97795c3177bb06f8ac67fab313eb756d70eef547ee5dcad49e303",
+      "sha256": "9ab1f0df8180f6684f3f309769b634ee2ce0d8439b92e510b629d129c471e710"
+    },
+    "valley/audio/life.json": {
+      "category": "reel",
+      "sha256": "d67f537c625a036c240acdca367d68b7c5ec80ac7c33049d4626fb615c236095"
+    },
+    "valley/audio/life.wav": {
+      "category": "reel",
+      "import_sha256": "7cc0289449247d227daba660e5240dd4d47fda694f01ad72dd2efad24d1be1b6",
+      "sha256": "777f06abf13aff85e892621f354fbfc2c3f192f32a9484175ae0412a775e82c1"
+    },
+    "valley/audio/river.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "d91b8324f8b68e44496c59de0ecce828786fc8e086a4a015e1dfec274af03725",
+      "sha256": "9f2b6e6a6eb587ffa263e3c5e70d9048bd9e8bf7f1e8b0bb3243902e2092cb4b"
+    },
+    "valley/audio/shallows.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "4a69ad78a856fa63a6d3041dff358ee1f2352329023c07d08c3eec6711e12e71",
+      "sha256": "2aacd95d8ae1ef42c34b21f4189cc077081baa908a83f4b2f91ff43ab2ffaadc"
+    },
+    "valley/audio/shu.ogg": {
+      "category": "score",
+      "import_sha256": "bbb5915b3414c751faab16b22f85b142c903d952351ceb70bffb757670ae2a4b",
+      "sha256": "606cff32f33109b1b2d4468167209078674eaf7ef48c3e50754ae778d513c3eb"
+    },
+    "valley/audio/signals.json": {
+      "category": "reel",
+      "sha256": "3cb9fc8c3023f03cf9415a0bfed641c3bd414d6bbd6fcb537b5f81c14b2e96e0"
+    },
+    "valley/audio/signals.wav": {
+      "category": "reel",
+      "import_sha256": "9fd68992c580587f741e0c09f1937451e730d62b12f2610b739909d3cb4ec8ae",
+      "sha256": "36e9c406957a8549a4f1da4666d1684076aedad8180cb496f92d22105335107a"
+    },
+    "valley/audio/spice.ogg": {
+      "category": "score",
+      "import_sha256": "f379b624fe8205aaa697b0f6e917735f9cff723eb671fd6a7e48e34a4fb765d4",
+      "sha256": "5487f130f6f7fc99a5aaded68d00a338f8b4b204466ef4488987310916b5b6a7"
+    },
+    "valley/audio/summer.ogg": {
+      "category": "atmosphere",
+      "import_sha256": "e0b7a275603090633505dd1e32f2317364dc86928df89227059b438c8482da87",
+      "sha256": "d94a2572f15010acde004466b033be2677680d12ab5b6f084ea7197c64659b79"
+    },
+    "valley/audio/watch.ogg": {
+      "category": "score",
+      "import_sha256": "592e867aabd9144c78aa97a8cc2fdec067f81df9e333a04da3ff76e330c5d96d",
+      "sha256": "bcf93a7d149f9e537b42c35422150d179a2c829672840574181ca542d145068f"
+    },
+    "valley/audio/willows.ogg": {
+      "category": "score",
+      "import_sha256": "3ea94d14c1898d01daa45a9de2c92c3db430c3a3ee5b2e62c8e900a0373c1cf5",
+      "sha256": "cd06d830312ce0d1dcae6a286730acc90c623e1737cd9e8b6efe8e0c616f2f31"
+    },
+    "valley/audio/winter_star.ogg": {
+      "category": "score",
+      "import_sha256": "647345604c74b810fc4d716fc5bdf21b7d0d15c36c993e37067a25f992d87041",
+      "sha256": "27588c75441fde3ebe9f24893cc584e1fe5f7b550d058c0597e8678b8ce474d1"
+    },
+    "valley/fonts/PT_Sans-Web-Bold.ttf": {
+      "category": "workshop",
+      "import_sha256": "0baf7891594a2fbd4a5af4b334520d6dd83d4d93245d16c1ca74fb37ccea6a66",
+      "sha256": "3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05"
+    },
+    "valley/fonts/PT_Sans-Web-Regular.ttf": {
+      "category": "workshop",
+      "import_sha256": "ffe9187a252b97dd69fc55743f72ed732f16fe00a9d4f76f36fe5ac2b09296be",
+      "sha256": "9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a"
+    },
+    "valley/fonts/PT_Serif-Web-Bold.ttf": {
+      "category": "workshop",
+      "import_sha256": "73a0024d5c573e0ba0164dd35cc607e972394f0dd87f1a9b3502b6cb72797063",
+      "sha256": "038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e"
+    },
+    "valley/fonts/PT_Serif-Web-Regular.ttf": {
+      "category": "workshop",
+      "import_sha256": "a0a589a6e4336ca43f28578ad3c664832e918f3d0154c93080ff4e561386fa61",
+      "sha256": "a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a"
+    },
+    "valley/fonts/SteppeMarks.ttf": {
+      "category": "workshop",
+      "import_sha256": "7f8ec50dcac45e01f229f0b577c95ddaf280aeab18b5da793ab6c58d12d76f32",
+      "sha256": "70b14509043ef3f6bedb59c31b967cb0489510601af219e445294e9d3eda8723"
+    },
+    "valley/groves.bin": {
+      "category": "workshop",
+      "sha256": "fb8571a9448ce283a9355ed7443d59b8e69297cb3e441d81a452eda69a0a3568"
+    },
+    "valley/landmarks.bin": {
+      "category": "workshop",
+      "sha256": "855b15b5392c2384f2a64ab91eeb821c73fb0b6abce912e915bba9cfb5f86c70"
+    },
+    "valley/petitions.json": {
+      "category": "campaign",
+      "sha256": "65b90e5c0838a13fd440a624aa230b2643de1aa64eefc7fd8e325dbca7ee0699"
+    },
+    "valley/petitions.ru.json": {
+      "category": "campaign",
+      "sha256": "f64a4e8801b5f34f75df59ff182db4c303028b1895ee2070dba1ca24da668c0c"
+    },
+    "valley/regions.json": {
+      "category": "campaign",
+      "sha256": "c82d06fd7d8f40640d6c317558247d6f19250a3b8c11614734bee6fd814f59a3"
+    },
+    "valley/road_marks.bin": {
+      "category": "workshop",
+      "sha256": "78c5cf1b5fa61249d65c076f0d0f84ff6daa3d590a499fea4502e50af0001bd0"
+    },
+    "valley/shu.bin": {
+      "category": "workshop",
+      "sha256": "841141486d59e3fc14d65bec1dd7abbc90962dcc203578311bf1b114cc2f1a48"
+    },
+    "valley/sites.json": {
+      "category": "campaign",
+      "sha256": "2796304810bab25fcfd12259f0c600204e99b5f36dc80abd4a6e180748fc830a"
+    }
+  },
+  "summary": {
+    "animations": 16,
+    "field_library": 42,
+    "groups": {
+      "atmosphere": 7,
+      "campaign": 8,
+      "reel": 6,
+      "score": 7,
+      "workshop": 59
+    },
+    "imports_checked": 72,
+    "instrument_library": 105,
+    "legacy_sources_excluded": 4,
+    "licensed_fonts": 4,
+    "masters_checked": true,
+    "music_frames": 46566174,
+    "nodes_checked": 187,
+    "notes_used": 93,
+    "pack_bytes": 260083824,
+    "pack_files": 430,
+    "pack_types": {
+      ".bin": 5,
+      ".binary": 1,
+      ".cfg": 1,
+      ".ctex": 35,
+      ".fontdata": 5,
+      ".gdc": 121,
+      ".gdshader": 20,
+      ".gdshaderinc": 2,
+      ".import": 72,
+      ".json": 7,
+      ".oggvorbisstr": 14,
+      ".png": 2,
+      ".remap": 124,
+      ".res": 1,
+      ".sample": 3,
+      ".scn": 17
+    },
+    "recordings_used": 40,
+    "scenes_checked": 15,
+    "source_files": 87,
+    "takes": 225,
+    "types": {
+      ".bin": 4,
+      ".glb": 15,
+      ".json": 7,
+      ".ogg": 14,
+      ".png": 35,
+      ".svg": 4,
+      ".ttf": 5,
+      ".wav": 3
+    }
+  },
+  "game_sha256": "93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F",
+  "resources_sha256": "B0D418C7DBF591A6A245A5DBB26EAC9CFF2F16D4F4E780553EFCC8F2C240B314"
+}
