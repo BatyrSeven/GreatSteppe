@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type war checked 41 issues 0
+war (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 375
+Type officers checked 76 issues 0
+officers (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 631
+Type command checked 44 issues 0
+command (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 578
+Type forces checked 64 issues 0
+forces (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+Type champions checked 54 issues 0
+champions (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 594
+Type clash checked 33 issues 0
+clash (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 775
+Type duel-morale checked 63 issues 0
+duel-morale (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 608
+Type battle-report checked 56 issues 0
+battle-report (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 588
+Type units checked 77 issues 0
+units (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 615
+Duel result Айбар победил. Мансур уступил. Боевой дух   ·   наши +15 %, противник -15 %. Field battle true
+Type aftermath checked 44 issues 0
+aftermath (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 576
+Recorded 22 inputs for 1 seasons
+First battle through the interface, completed Лето 1465
+Sortie captures complete, failed false

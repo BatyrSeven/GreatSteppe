@@ -1738,6 +1738,74 @@ func continue_to_1515() -> bool:
 		if not await step_campaign(m.season+1): return false
 	return verify(m.season==200 and m.court.decisions>=4 and m.ambitions.earned.size()==1,"Fifty years under successive rulers")
 
+func battle_path() -> void:
+	# Nothing below changes the starting army, location or combat rolls.
+	# All commands after the fresh save go through the actual interface.
+	var m: Archives.March=demo.march
+	m.campaign(1465)
+	demo.session.restore_scene({})
+	demo.select(-1)
+	demo.columns.refresh()
+	demo.orders.updated()
+	demo.sync()
+	await RenderingServer.frame_post_draw
+	if not trace_start(1465): return
+	key(KEY_F2)
+	var terms: Control=demo.diplomacy
+	button_in(terms.panel,"Объявить войну")
+	await shot("war")
+	button_in(terms.panel,"Подтвердить")
+	key(KEY_ESCAPE)
+	if not verify(m.war and not terms.visible,"War via diplomacy"): return
+	key(KEY_HOME)
+	await create_timer(1.35).timeout
+	await RenderingServer.frame_post_draw
+	var o: Control=demo.orders
+	if not verify(o.badges.has_all([1,2]),"Both forces on screen"): return
+	click(o.badges[1].get_center())
+	if not verify(m.selected==1 and demo.detail.visible,"Select the mounted force"): return
+	button_in(demo.detail,"Полководцы")
+	await shot("officers")
+	button_in(demo.command_window.panel,"Назначить")
+	if not verify(m.forces[1].leader>=0,"Commander appointed"): return
+	await shot("command")
+	if not verify(o.badges.has(2),"Enemy banner visible"): return
+	click(o.badges[2].get_center(),MOUSE_BUTTON_RIGHT)
+	var win: Control=demo.battle_window
+	if trace_out: pointer_log.append({"wait":2500})
+	await create_timer(2.1).timeout
+	if not verify(win.visible and win.panel and m.encounter,"Immediate battle after right click"): return
+	await shot("forces")
+	button_in(win.panel,"Жекпе-жек")
+	await shot("champions")
+	button_in(win.panel,"Бросить вызов")
+	if not verify(win.duels.stage!=null,"Both sides accept"): return
+	if trace_out: pointer_log.append({"wait":6200,"duel":true})
+	await create_timer(.69).timeout
+	await shot("clash")
+	await create_timer(2.6).timeout
+	if not verify(win.duels.stage==null and m.encounter.duel.morale!=0,"Animated duel settled"): return
+	await shot("duel-morale")
+	button_in(win.panel,"Агрессивная")
+	button_in(win.panel,"Вступить в бой")
+	await shot("battle-report")
+	if not verify(not win.details and m.encounter.result,"Compact report by default"): return
+	button_in(win.panel,"Подробнее")
+	await shot("units")
+	if not verify(win.details,"Detailed losses on demand"): return
+	print("Duel result ",m.encounter.duel.result.text," Field battle ",m.encounter.result.won)
+	button_in(win.panel,"Свернуть")
+	button_in(win.panel,"К карте")
+	await create_timer(.75).timeout
+	if trace_out: pointer_log.append({"wait":1000})
+	if not verify(not m.encounter and not win.visible and m.season==0,"Battle closed, same spring"): return
+	await shot("aftermath")
+	if not await step_campaign(1): return
+	await create_timer(.4).timeout
+	if not verify(not m.encounter and m.ambitions.battles==1,"First summer after field battle"): return
+	if not trace_save(): return
+	print("First battle through the interface, completed ",m.date())
+
 func ambitions_check(long_run:=false) -> void:
 	var m: Archives.March=demo.march
 	for seed: int in [1223,0]:
@@ -1832,6 +1900,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--refocus"):
 		await refocus_check()
 		print("Refocus captures complete, failed ",failed)
+		await finish()
+		return
+	if OS.get_cmdline_user_args().has("--sortie"):
+		await battle_path()
+		print("Sortie captures complete, failed ",failed)
 		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--ambitions") or OS.get_cmdline_user_args().has("--reign"):

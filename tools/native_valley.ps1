@@ -15,13 +15,14 @@ Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -WinterTrial checks the optional 1470 playtest save, losses and the fair.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
+A sortie recording includes a real-time duel and post-battle inspection.
 A reign recording continues through 200 seasons, including all council votes.
 Requires the unpacked Windows game under builds. Uses only the created process
 and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
-      [switch] $Upgrade, [switch] $WinterTrial, [ValidateRange(0,300)][int] $PaceSeconds=0)
+      [switch] $Upgrade, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
@@ -51,6 +52,13 @@ public static class SteppeFrame {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] private static extern uint MapVirtualKey(uint k,uint mode);
     [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] private static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    private static extern IntPtr SendMessageTimeout(IntPtr h,uint msg,IntPtr w,IntPtr l,uint flags,uint ms,out IntPtr data);
+    public static bool Ready(IntPtr h,uint id) {
+        IntPtr result;
+        // WM_NULL must pass the window's message loop, including after shader compilation.
+        return Own(h,id) && SendMessageTimeout(h,0,IntPtr.Zero,IntPtr.Zero,3,175,out result)!=IntPtr.Zero;
+    }
     static bool Own(IntPtr h,uint id) {
         uint owner;
         return h!=IntPtr.Zero && GetWindowThreadProcessId(h,out owner)!=0 && id==owner;
@@ -79,13 +87,16 @@ public static class SteppeFrame {
     [StructLayout(LayoutKind.Sequential)] private struct Bounds { public int Left,Top,Right,Bottom; }
     [DllImport("user32.dll")] private static extern bool GetClientRect(IntPtr handle,out Bounds area);
     public static void Click(IntPtr h,uint id,int x,int y) {
+        Click(h,id,x,y,false);
+    }
+    public static void Click(IntPtr h,uint id,int x,int y,bool right) {
         Bounds area;
         if (!Own(h,id) || !GetClientRect(h,out area) || area.Right!=1280 || area.Bottom!=720)
             throw new Exception("Expected a 1280 by 720 game window");
         if (x<0 || x>=1280 || y<0 || y>=720) throw new Exception("Point outside campaign");
         IntPtr point=(IntPtr)(x|(y<<16));
-        if (!PostMessage(h,0x200,IntPtr.Zero,point) || !PostMessage(h,0x201,(IntPtr)1,point) ||
-            !PostMessage(h,0x202,IntPtr.Zero,point)) throw new Exception("Post click failed");
+        if (!PostMessage(h,0x200,IntPtr.Zero,point) || !PostMessage(h,right ? 0x204u : 0x201u,(IntPtr)(right ? 2 : 1),point) ||
+            !PostMessage(h,right ? 0x205u : 0x202u,IntPtr.Zero,point)) throw new Exception("Post click failed");
     }
     public static void Close(IntPtr h,uint id) {
         if (!Own(h,id) || !PostMessage(h,0x10,IntPtr.Zero,IntPtr.Zero)) throw new Exception("Close window failed");
@@ -159,8 +170,15 @@ function Invoke-CampaignInputs {
             if (!$codes.ContainsKey($event.key)) { throw "Unknown campaign key $($event.key)" }
             $delay=switch ($event.key) { Home {1250} T {350} Space {220} default {185} }
             Send-CampaignKey $codes[$event.key] $delay
-        } elseif ($event.Contains('x') -and $event.button -eq 1) {
-            [SteppeFrame]::Click($window,$game.Id,$event.x,$event.y)
+        } elseif ($event.Contains('wait') -and $event.wait -ge 0 -and $event.wait -le 10000) {
+            if ($SkipDuel -and $event.Contains('duel') -and $event.duel) {
+                Start-Sleep -Milliseconds 1500
+                Send-CampaignKey 0x20 1000
+                ++$inputs
+            } else { Start-Sleep -Milliseconds $event.wait }
+            continue
+        } elseif ($event.Contains('x') -and $event.button -in 1,2) {
+            [SteppeFrame]::Click($window,$game.Id,$event.x,$event.y,($event.button -eq 2))
             Start-Sleep -Milliseconds 190
         } elseif ($event.Contains('turn')) {
             ++$season
@@ -187,11 +205,17 @@ function Invoke-CampaignInputs {
     Send-CampaignKey 0x74 300
     $record=Read-CampaignProof "$phase-result" $quick $Case.season $prior.time
     $final=$record.body|ConvertFrom-Json -AsHashtable -Depth 100
-    $aim=if ($phase -eq 'oath') {'~1'} else {'~2'}
-    $won=$final.ambitions.earned[$aim]
-    $target=if ($longRun) {200} elseif ($phase -eq 'oath') {25} else {15}
-    if (!$won -or $season -ne $target -or $won.season -ge $season -or (!$longRun -and $won.season -ne ($season-1))) { throw "Win and continue $phase" }
-    if ($longRun -and $final.court.decisions -lt 4) { throw "Expected at least four successions $phase" }
+    if ($phase -eq 'sortie') {
+        if ($season -ne 1 -or $final.ambitions.battles -ne 1) {throw 'Missing first battle'}
+        $won=[ordered]@{battles=$final.ambitions.battles;wins=$final.ambitions.wins
+            killed=$final.ambitions.killed;losses=$final.ambitions.losses;authority=$final.centres.authority}
+    } else {
+        $aim=if ($phase -eq 'oath') {'~1'} else {'~2'}
+        $won=$final.ambitions.earned[$aim]
+        $target=if ($longRun) {200} elseif ($phase -eq 'oath') {25} else {15}
+        if (!$won -or $season -ne $target -or $won.season -ge $season -or (!$longRun -and $won.season -ne ($season-1))) { throw "Win and continue $phase" }
+        if ($longRun -and $final.court.decisions -lt 4) { throw "Expected at least four successions $phase" }
+    }
     # Camera and viewing options may differ between a live Windows session and the editor.
     $reference=$Case.result|ConvertFrom-Json -AsHashtable -Depth 100
     [void]$final.Remove('view')
@@ -200,7 +224,8 @@ function Invoke-CampaignInputs {
     $expected=($reference|ConvertTo-Json -Depth 100 -Compress)
     Compare-CampaignProof $phase @{body=$expected} @{body=$check}
     $timeline.Add([ordered]@{ event="$phase-end"; inputs=$inputs; autosaves=$season; earned=$won; compared='all campaign data except view' })
-    Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"
+    if ($phase -eq 'sortie') {Write-Host "Field battle and summer $season, $inputs inputs"}
+    else {Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"}
 }
 
 function Compare-UpgradedCampaign {
@@ -317,15 +342,22 @@ if ($Upgrade) {
 if ($TraceDirectory) {
     $trace=(Get-Item -LiteralPath $TraceDirectory -ErrorAction Stop).FullName
     $longRun=$trace.EndsWith('-reign-1280x720')
-    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or (!$longRun -and !$trace.EndsWith('-ambitions-1280x720'))) {
-        throw 'Expected the output folder from -Pack -View ambitions or reign in 1280x720'
+    $sortie=$trace.EndsWith('-sortie-1280x720')
+    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or (!$longRun -and !$sortie -and !$trace.EndsWith('-ambitions-1280x720'))) {
+        throw 'Expected the output folder from -Pack -View ambitions, reign or sortie in 1280x720'
     }
     $tag=Get-Content -LiteralPath (Join-Path $trace 'campaigns.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
     if ($tag.sha256 -cne $binary) { throw 'Campaign recordings do not match this binary' }
     $phases=@('oath','trade')
     $checks=@('oath','trade','autosave-after-every-season','continue-after-each-victory')
     if ($longRun) { $checks+='200-season-reigns' }
+    if ($sortie) {
+        $phases=@('sortie')
+        $checks=@('diplomacy','war','commander','right-click','duel','tactics','inspect-losses','first-summer')
+        if ($SkipDuel) { $checks+='skip-presentation' }
+    }
 }
+if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
     if ($TraceDirectory) { $roaming=Join-Path $dir $phase }
@@ -336,7 +368,7 @@ foreach ($phase in $phases) {
     $summer=Join-Path $profile 'campaigns/auto-2.json'
     $autumn=Join-Path $profile 'campaigns/auto-3.json'
     if ($TraceDirectory) {
-        $seed=if ($phase -eq 'oath') {1223} else {0}
+        $seed=if ($phase -eq 'oath') {1223} elseif ($sortie) {1465} else {0}
         $start=Join-Path $trace "start-$seed"
         foreach ($leaf in 'inputs.json','quick.json') {
             if ((Get-FileHash -LiteralPath (Join-Path $start $leaf)).Hash -cne $tag.files["start-$seed/$leaf"]) {
@@ -369,8 +401,15 @@ foreach ($phase in $phases) {
             Start-Sleep -Milliseconds 150
         }
         if ($window -eq [IntPtr]::Zero) { throw "No isolated game window at $phase" }
-        Start-Sleep -Milliseconds 1250
-        Send-CampaignKey 0x0d 900
+        # A title and a log may exist before the first menu is interactive.
+        # Require a continuous interval of responses instead of assuming a startup time.
+        $ready=0
+        while ([datetime]::UtcNow -lt $until -and !$game.HasExited -and $ready -lt 10) {
+            if ([SteppeFrame]::Ready($window,$game.Id)) { ++$ready } else { $ready=0 }
+            Start-Sleep -Milliseconds 125
+        }
+        if ($ready -lt 10) { throw "Unresponsive game window in $phase" }
+        Send-CampaignKey 0x0d 1100
         if ($TraceDirectory) {
             Invoke-CampaignInputs $case
         } elseif ($WinterTrial) {
