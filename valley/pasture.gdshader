@@ -22,6 +22,9 @@ uniform sampler2D reachable : filter_linear, repeat_disable;
 uniform bool show_march = false;
 uniform bool closed = false;
 uniform int relations = 0;
+uniform bool political = false;
+uniform vec4 courts[16];
+uniform vec4 court_wash[16];
 uniform int control_state = 0;
 uniform vec4 districts[5];
 uniform vec4 allegiances[5];
@@ -367,6 +370,19 @@ void fragment(){
 	if(commerce>0.) {
 		vec3 chart=gold_path(ground,p,gap,scale_px);
 		ground=mix(ground,chart,commerce);
+	}
+	if(political) {
+		float weight=0.;
+		vec3 pigment=vec3(0.);
+		for (int i=0;i<16;i++){
+			float ratio=length(p-courts[i].xy)/max(courts[i].z,.01);
+			float weight_here=1.-smoothstep(.12,1.,ratio);
+			if(weight_here>weight){
+				weight=weight_here;
+				pigment=court_wash[i].rgb;
+			}
+		}
+		ground=mix(ground,pigment*(ground.g*.72+.57),.76*weight);
 	}
 	float trees=texture(canopy,p/1024.+.5).r;
 	if (encampment.w>.5 && all(lessThan(abs(p-encampment.xy),vec2(5.8,3.9)))) trees=0.;

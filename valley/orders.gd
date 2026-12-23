@@ -68,13 +68,14 @@ func setup(root: Node, state: March, models: Columns) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func layout(w: float,h: float) -> void:
-	top=game.panel(game.hud,w-513,18,401,68,Color("102526f5"),game.LINE,6)
-	diplomacy_button=game.button(top,"Дипломатия",6,9,164,50,game.diplomacy.open,"dip","flat","Обзор отношений между фракциями · F2")
-	game.button(top,"",174,9,43,50,book,"book","flat","Летопись · B")
-	game.mode_button=game.button(top,"Авто",221,9,80,50,game.cycle_layer,"","flat","Авто → Рельеф → Атлас   ·   M")
-	game.button(top,"",305,9,43,50,game.toggle_help,"help","flat","Управление   ·   F1")
-	game.button(top,"",352,9,43,50,game.menu,"menu","flat","Меню   ·   Esc")
-	end_turn=game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Обновить очки движения · T")
+	top=game.panel(game.hud,w-358,17,247,68,Color("102526f5"),game.LINE,6)
+	diplomacy_button=game.button(top,"",6,8,55,52,game.diplomacy.open,"dip","active","Дипломатия   ·   F2")
+	diplomacy_button.name="Diplomacy"
+	lands_button=game.button(top,"",66,8,55,52,game.land_window.open,"city","flat","Мои земли   ·   F6")
+	lands_button.name="Holdings"
+	game.button(top,"",126,8,55,52,book,"book","flat","Летопись   ·   B")
+	game.button(top,"",186,8,55,52,game.menu,"menu","flat","Меню   ·   Esc")
+	end_turn=game.button(game.hud,"Завершить сезон",w-268,h-75,248,56,next_season,"next","gold","Завершить сезон   ·   T для выбора, Enter для подтверждения")
 	alert=game.button(game.hud,"",w-268,h-122,248,40,open_alert,"","active")
 	alert.hide()
 	food_aid=game.button(game.hud,"Снабжение",w-268,h-169,248,40,open_food,"herd","active")
@@ -119,7 +120,7 @@ func conclusion() -> void:
 
 func refresh_text() -> void:
 	refresh_alert(game.resources.refresh())
-	for control: Button in [end_turn,game.month_button,diplomacy_button,lands_button]:
+	for control: Button in [end_turn,diplomacy_button,lands_button]:
 		if not is_instance_valid(control) or control.disabled==sim.realm.defeated: continue
 		control.disabled=sim.realm.defeated
 		control.mouse_default_cursor_shape=Control.CURSOR_ARROW if control.disabled else Control.CURSOR_POINTING_HAND
@@ -129,7 +130,9 @@ func refresh_text() -> void:
 		else:
 			control.tooltip_text=control.get_meta("order_hint","")
 	game.month_button.text=sim.date()
-	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
+	game.season_icon.texture=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
+	game.banner.refresh()
+	game.map_tools.refresh()
 
 func open_alert() -> void:
 	if city_alert>=0:
@@ -323,11 +326,12 @@ func cycle() -> void:
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
-	if game.hidden_ui or game.land_window.visible or game.court_window.visible: return
+	if game.hidden_ui or game.land_window.visible or game.court_window.visible or game.session.visible or game.diplomacy.visible or game.banner.active or game.map_tools.opened: return
 	if sim.court.pending:
 		game.court_window.open()
 		return
 	if sim.ending or game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
+	end_turn.release_focus()
 	figures.finish()
 	play_motions(sim.end_season(not game.preferences.data.fast_turns))
 
@@ -634,6 +638,7 @@ func click(pos: Vector2) -> void:
 	if warning:
 		updated()
 		return
+	if game.map_tools.pick(pos): return
 	var id:=pick(pos)
 	if id!=-1: choose(id)
 	else: game.select(game.map_text.locate(pos))
@@ -863,7 +868,7 @@ func draw_watch(canvas: Control,leg: Dictionary) -> void:
 		canvas.draw_circle(circle[i],2.,tone,true,-1,true)
 
 func draw_commerce(canvas: Control) -> void:
-	if game.route_mode!=1 or game.diplomacy.visible or (aiming and contract<0): return
+	if (game.route_mode!=1 and game.theme_layer!=game.map_tools.TRADE) or game.diplomacy.visible or (aiming and contract<0): return
 	for leg: Dictionary in market_lines:
 		if contract>=0 and contract!=leg.id: continue
 		if leg.line.size()<2: continue

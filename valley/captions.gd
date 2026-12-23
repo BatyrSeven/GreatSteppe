@@ -147,7 +147,8 @@ func pasture_plate(id: int) -> void:
 	if fade<.01: return
 	var anchor: Vector2=game.view.unproject_position(world(id)).round()
 	if not Rect2(Vector2.ZERO,size).has_point(anchor): return
-	var rect:=Rect2(0,0,152,51)
+	var field_layer: bool=game.theme_layer==game.map_tools.FIELDS
+	var rect:=Rect2(0,0,172,69) if field_layer else Rect2(0,0,152,51)
 	var x:=clampf(anchor.x-rect.size.x*.5,12.,size.x-rect.size.x-12.)
 	# Keep the point itself free for the destination ring and the convoy.
 	var placed:=false
@@ -172,6 +173,19 @@ func pasture_plate(id: int) -> void:
 	draw_style_box(plaque,rect)
 	draw_string(game.bold,rect.position+Vector2(0,20),meadow.title,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,16,Color(game.MILK,fade))
 	var baseline:=rect.position+Vector2(0,41)
+	if field_layer:
+		var index:=Grazing.index(id)
+		var owner: int=Grazing.owners[index]
+		var r: Homes=game.march.realm
+		var expiry: int=r.grazing_until if owner==6 else r.lands.seats[owner].lease if owner in r.lands.seats else -1
+		var rights: String="Свободно" if meadow.allowed else "Закрыто"
+		if expiry>game.march.season: rights="До "+game.march.calendar(expiry).to_lower()
+		if Grazing.shelter(index):
+			draw_texture_rect(Icons.get_icon("winter"),Rect2(rect.position+Vector2(5,5),Vector2(17,17)),false,edge)
+		var text: String="Корм %s   /   %s"%[game.num(meadow.stock),game.num(meadow.demand)]
+		draw_string(game.strong,baseline,text,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,15,Color(game.TEXT,fade))
+		draw_string(game.strong,baseline+Vector2(0,20),rights,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,14,Color(tint,fade))
+		return
 	if not meadow.allowed or game.march.realm.lost_camp:
 		var status: String="Нет права выпаса" if not meadow.allowed else "Корм  "+game.num(meadow.stock)
 		draw_string(game.strong,baseline,status,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,14,Color(tint,fade))
@@ -208,6 +222,14 @@ func pasture_detail(host: Panel,id: int) -> void:
 	game.label(host,game.num(meadow.next),218,188,125,26,16,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var hint: String="Перед зимой трава не отрастает." if sim.season%4==2 else "Пополнение   ·   "+game.num(meadow.next-meadow.left)+" ед. корма"
 	game.label(host,hint,16,215,327,26,15,game.MUTED)
+	if sim.politics.local:
+		host.size.y=313
+		if sim.politics.tribe(sim.politics.office) and meadow.allowed:
+			game.button(host,"Перекочёвка",15,254,329,41,game.banner.open_ground.bind(index),"tent","active")
+		elif lord>=0:
+			game.button(host,"Переговоры   ·   "+sim.politics.title(lord),15,254,329,41,game.foreign_affairs.bind(lord),"dip","active")
+		else: host.size.y=259
+		return
 	if sim.realm.lost_camp or sim.realm.livestock[Homes.CAMP]==0:
 		host.size.y=288
 		game.label(host,"Для выпаса нужна свободная Орда." if sim.realm.lost_camp else "У Орды нет скота.",16,248,327,28,15,game.GOLD)
@@ -390,6 +412,7 @@ func _draw() -> void:
 	reserve_notice()
 	targets.clear()
 	badges.clear()
+	if game.banner.news.visible: shapes.append(game.banner.news.get_rect())
 	if game.detail.visible: shapes.append(game.detail.get_rect())
 	if game.guide.box.visible: shapes.append(game.guide.box.get_rect())
 	# Keep nearby village labels off the tents after pitching close to Kumdal.
@@ -408,6 +431,8 @@ func _draw() -> void:
 		game.orders.reserve(shapes)
 		game.orders.draw_stems(self)
 		for icon in pinned: shapes.erase(icon)
+	game.map_tools.draw(self)
+	if game.theme_layer==game.map_tools.POLITICS: return
 	var comparing: bool=game.pastures_visible()
 	if comparing:
 		refresh_pastures()

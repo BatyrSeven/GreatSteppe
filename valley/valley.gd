@@ -25,6 +25,9 @@ var columns:=preload("res://valley/columns.gd").new()
 var orders:=preload("res://valley/orders.gd").new()
 const ResourcesBar=preload("res://valley/resources.gd")
 var resources: ResourcesBar
+var banner:=preload("res://valley/banner.gd").new()
+var map_tools:=preload("res://valley/cartography.gd").new()
+var theme_layer:=0
 var follow:=false
 var field:=Surface.new()
 @onready var view: Orbit=$View
@@ -133,7 +136,7 @@ func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not land_window.visible and not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not orders.warning and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not banner.active and not land_window.visible and not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not orders.warning and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -159,8 +162,8 @@ func _process(dt: float) -> void:
 		var region:=Places.World.atlas_title(view.focus,view.size)
 		if region_label.text!=region:
 			region_label.text=region
-			var width:=bold.get_string_size(region,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x
-			region_label.add_theme_font_size_override("font_size",18 if width>160 else 19)
+			var width:=strong.get_string_size(region,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
+			region_label.add_theme_font_size_override("font_size",13 if width>132 else 16)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)
@@ -197,8 +200,8 @@ var curtain: Panel
 var mask: Panel
 var question: Panel
 var map_focus: Control
-var mode_button: Button
-var month_button: Button
+var month_button: Label
+var season_icon: TextureRect
 var region_label: Label
 var hidden_ui:=false
 var edges:=0
@@ -248,37 +251,22 @@ func layout() -> void:
 	var rect:=get_viewport().get_visible_rect().size
 	var w:=rect.x
 	var h:=rect.y
-	var plaque:=panel(hud,20,18,235,68,Color("0d2525f7"),GOLD,6)
-	art(plaque,BADGE,11,9,50,50)
-	region_label=label(plaque,"Долина Шу",69,3,161,34,19,MILK,bold)
-	month_button=button(plaque,"",64,34,161,30,toggle_season,"spring","bare","Завершить сезон   ·   T")
-	month_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
-	month_button.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
-	month_button.add_theme_constant_override("h_separation",8)
+	banner.setup(self,w,h)
 	resources=ResourcesBar.new()
-	resources.setup(self,march,hud,267,w-525,18)
+	resources.setup(self,march,hud,536,w-367,17)
 	compass=button(hud,"",w-98,12,78,78,north,"","bare","Север вверх   ·   N")
 	compass.draw.connect(map_text.compass.bind(compass))
-	var tabs:=panel(hud,(w-530)/2,h-75,530,56,Color("102526f5"),LINE,7)
-	for i in 4:
-		var btn:=button(tabs,"",6+130*i,6,128,44,go.bind(i),"","bare")
-		var title: String=["Вблизи","Долина","Регион","Обзор"][i]
-		btn.text=preferences.key_for(["near","valley","region","overview"][i])+"   "+title
-		btn.set_meta("title",title)
-		if strong.get_string_size(btn.text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x>119:
-			btn.add_theme_font_size_override("font_size",14)
-		buttons.append(btn)
-	var layers:=panel(hud,20,h-73,308,52,Color("102526f5"),LINE,6)
-	for i in 3:
-		options.append(button(layers,["Границы","Путь","Подписи"][i],[6,113,193][i],6,[104,77,109][i],40,option.bind(i),"","flat",["Границы владений   ·   G","Шёлковый путь   ·   P","Названия на карте   ·   L"][i]))
-	orders.lands_button=button(hud,"Земли",335,h-73,111,52,land_window.open,"city","flat","Совет земель   ·   F6")
-	var nav:=panel(hud,w-444,h-73,164,52,Color("102526f5"),LINE,6)
-	button(nav,"",6,6,47,40,zoom_view.bind(1.25),"minus","flat","Отдалить")
-	button(nav,"",58,6,48,40,home_view,"center","flat","Общий вид   ·   Home")
-	button(nav,"",111,6,47,40,zoom_view.bind(.8),"plus","flat","Приблизить")
+	var plaque:=panel(hud,w-458,h-75,180,56,Color("0d2525f7"),LINE,6)
+	plaque.name="Calendar"
+	month_button=label(plaque,"",45,4,133,26,18,MILK,bold)
+	season_icon=icon(plaque,"spring",10,13,29)
+	region_label=label(plaque,"Долина Шу",43,28,133,23,16,GOLD,strong)
+	map_tools.setup(self,w,h)
 	detail=panel(hud,20,102,359,88,Color("0e2325f4"),LINE,5)
 	orders.layout(w,h)
 	guide.layout(self)
+	hud.move_child(map_tools.shade,-1)
+	hud.move_child(banner.sheet,-1)
 	mask=panel(hud,0,0,w,h,Color("06151591"))
 	mask.hide()
 	question=panel(mask,0,0,532,223,DEEP,GOLD,6)
@@ -320,7 +308,7 @@ func sync_camera() -> void:
 	mark(options[0],borders_visible())
 	mark(options[1],route_visible())
 	mark(options[2],map_text.show_names)
-	mode_button.text=["Авто","Рельеф","Атлас"][layer]
+	map_tools.sync()
 
 func overview_center() -> Vector2:
 	if not detail.visible: return Vector2.ZERO
@@ -341,7 +329,7 @@ func go(level: int) -> void:
 	sync_camera()
 
 func pastures_visible() -> bool:
-	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or march.Homes.Grazing.index(map_text.selected)>=0)
+	return not session.visible and not diplomacy.visible and (theme_layer==map_tools.FIELDS or (theme_layer==0 and ((march.selected==0 and not march.dispatching()) or march.Homes.Grazing.index(map_text.selected)>=0)))
 
 func window_focus(sheet: Control,opened: bool) -> void:
 	# Help, the chronicle and confirmation dialogs are children of the
@@ -504,10 +492,7 @@ func select(id: int) -> void:
 		go(0)
 
 func home_view() -> void:
-	select(-1)
-	edges=0
-	route_mode=0
-	layer=0
+	follow=false
 	view.home()
 	var center:=march.realm.support()
 	if center>=0 and (center!=march.Homes.CAMP or march.realm.camp!=march.Homes.START):
@@ -537,7 +522,12 @@ func cycle_layer() -> void:
 	sync_camera()
 
 func toggle_season() -> void:
-	orders.next_season()
+	if not orders.end_turn.disabled: orders.end_turn.grab_focus()
+
+func foreign_affairs(actor: int=-1,category: int=-1,letters:=false) -> void:
+	if march.politics.active:
+		diplomacy.open_actor(actor,category,letters)
+	else: diplomacy.open()
 
 func toggle_help(keep_page:=false) -> void:
 	view.drag=0
@@ -568,6 +558,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key=preferences.command(event)
+		if banner.active:
+			if key in [KEY_ESCAPE,KEY_F4]: banner.close()
+			return
+		if key==KEY_ESCAPE and map_tools.roster:
+			map_tools.details()
+			return
+		if map_tools.opened:
+			if key==KEY_ESCAPE:
+				map_tools.toggle()
+				return
+			if key not in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_L,KEY_P,KEY_M,KEY_HOME]: return
 		if orders.aiming and key not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
 			orders.cancel_aim()
 			if key==KEY_ESCAPE: return
@@ -675,7 +676,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_G: option(0)
 			KEY_P: option(1)
 			KEY_L: option(2)
-	if land_window.visible or court_window.visible or march.encounter or command_window.visible or budget_window.visible: return
+	if banner.active or map_tools.opened or land_window.visible or court_window.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if diplomacy.visible:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			diplomacy.pick(event.position)
@@ -703,6 +704,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync_camera()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.double_click and orders.end_turn.is_visible_in_tree() and orders.end_turn.get_global_rect().has_point(event.position):
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER] and orders.end_turn.has_focus():
+		get_viewport().set_input_as_handled()
+		return
 	# Space is a bindable campaign command and also part of Godot's ui_accept.
 	# Route it once before a focused button can submit an order or a purchase.
 	# Enter remains available for keyboard navigation, as does Space in menus.

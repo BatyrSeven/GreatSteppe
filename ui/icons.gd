@@ -3,6 +3,8 @@ extends RefCounted
 
 # Drawn on a 32-unit grid, rasterized once at high resolution.
 const GLYPHS := {
+	"war":'<path d="M5 4l5 2 14 17m-6 1 7-7m-3 5 5 6m0-24-5 2-14 17m6 1-7-7m3 5-5 6M4 4l1 6 14 12M28 4l-1 6-8 7M13 16l-6 6" stroke-width="2.4"/>',
+	"shield":'<path d="M16 3Q21 7 27 7l-1 10q-1 6-10 12Q7 23 6 17L5 7q6 0 11-4zM10 15l5 5 8-10" stroke-width="2.7"/>',
 	"horse":'<path fill="#ffffff" stroke="none" d="M6 29l3-7 6-5 1-4-7 5-6-2 1-4 8-6-1-5 5 3 5-2-1 4q9 5 9 23z"/><path stroke="#173634" d="M12 10l1 0m5-2q6 6 6 14"/>',
 	"foot":'<circle cx="17" cy="5" r="3" fill="white"/><path d="M14 10l-5 7-5 2m11-8 1 8-5 10m7-18 5 5 5-1M16 18l7 5 2 6" stroke-width="4"/>',
 	"mixed":'<path d="M2 26l9-13-6 3-3-3 9-9 5 4v18z" fill="white"/><circle cx="24" cy="7" r="3" fill="white"/><path d="M20 16l4-4 5 4m-5-4v8l-4 8m4-8 5 8" stroke-width="3"/>',

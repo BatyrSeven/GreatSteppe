@@ -35,6 +35,11 @@ func setup(root: Node,state: March) -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hide()
 
+func open_actor(actor: int=-1,_category: int=-1,_letters:=false) -> void:
+	open()
+	if actor==10: choose(TRIBE)
+	if actor==6: choose(CITY)
+
 func open() -> void:
 	if sim.encounter or sim.realm.defeated or visible or game.help.visible or game.orders.open_book or game.orders.warning: return
 	game.orders.cancel_aim()

@@ -93,7 +93,7 @@ func view_state() -> Dictionary:
 	var cam: Camera3D=game.view
 	return {"goal":cam.goal,"zoom":cam.zoom_goal,"tilt":cam.tilt_goal,"yaw":cam.yaw_goal,
 		"site":game.map_text.selected,"layer":game.layer,"borders":game.edges,
-		"trade":game.route_mode,"labels":game.map_text.show_names,"advice":game.guide.step}
+		"trade":game.route_mode,"labels":game.map_text.show_names,"advice":game.guide.step,"theme":game.theme_layer}
 
 func refresh_slots() -> void:
 	list=saves.catalogue()
@@ -247,6 +247,7 @@ func restore_scene(v: Dictionary) -> void:
 	game.winter=sim.season%4==3
 	game.frost=float(game.winter)
 	game.layer=v.get("layer",0)
+	game.theme_layer=v.get("theme",0)
 	game.edges=v.get("borders",0)
 	game.route_mode=v.get("trade",0)
 	game.map_text.show_names=v.get("labels",true)

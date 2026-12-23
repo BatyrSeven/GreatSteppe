@@ -35,7 +35,7 @@ const COMMANDS:={
 	"layers":[KEY_M,"Вид карты"],"borders":[KEY_G,"Границы"],
 	"road":[KEY_P,"Шёлковый путь"],"names":[KEY_L,"Названия мест"],
 	"hud":[KEY_H,"Скрыть панели"],"screen":[KEY_F11,"Полный экран"],
-	"army":[KEY_Q,"Следующее войско"],"season":[KEY_T,"Завершить сезон"],
+	"army":[KEY_Q,"Следующее войско"],"season":[KEY_T,"Выбрать завершение сезона"],
 	"skip":[KEY_SPACE,"Пропуск показа и караван"],"book":[KEY_B,"Летопись"],
 	"goals":[KEY_J,"Цели похода"],"pasture":[KEY_V,"Земли для выпаса"],
 	"help":[KEY_F1,"Справка"],"diplomacy":[KEY_F2,"Дипломатия"],

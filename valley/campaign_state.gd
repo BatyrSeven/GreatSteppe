@@ -314,6 +314,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 
 static func view_ok(v: Dictionary) -> bool:
 	if not v: return true
+	if v.has("theme") and (not v.theme is int or v.theme not in [0,1,2,3,4]): return false
 	if not structure(v,{"goal":Vector2.ZERO,"zoom":0.,"yaw":0.,"tilt":0.,"site":-1,"layer":0,"borders":0,"trade":0,"labels":true}): return false
 	if not v.goal.is_finite() or v.goal.length()>520. or v.zoom<13. or v.zoom>510. or v.tilt<34. or v.tilt>78. or absf(v.yaw)>100000.: return false
 	return v.site>=-1 and v.site<=Homes.Grazing.LAST and v.layer in [0,1,2] and v.borders in [0,1,2] and v.trade in [0,1,2]

@@ -47,6 +47,7 @@ func run() -> void:
 	await process_frame
 	if not verify(menu.visible and menu.front,"Title not visible"): return
 	if not await compare_roles(): return
+	if not await map_and_office(): return
 	print("Campaign views: %d checks, %s"%[checks,"failed" if failed else "ok"])
 	quit(1 if failed else 0)
 
@@ -92,14 +93,14 @@ func compare_roles() -> bool:
 	var old:=sim.realm
 	if not tap("Новый поход",menu): return false
 	if not verify(menu.mode==menu.REALMS,"First choose a state"): return false
-	await shot("courts")
+	if not "--fast" in args: await shot("courts")
 	for id: int in P.STATES:
 		if not tap("Pin%d"%id,menu) or not verify(menu.choice.nation==id,"Choose state from survey"): return false
 		if not tap("ConfirmRealm",menu): return false
 		for role: int in P.offices(id):
 			if not tap("Seat%d"%role,menu) or not verify(menu.choice.role==role,"Choose subject"): return false
-			if role==27: await shot("clan")
-			if role==15: await shot("city")
+			if role==27 and not "--fast" in args: await shot("clan")
+			if role==15 and not "--fast" in args: await shot("city")
 		key(KEY_ESCAPE)
 		if not verify(menu.mode==menu.REALMS and sim.realm==old and not sim.politics.active,"Comparison is reversible"): return false
 	if not tap("Seat101",menu) or not tap("ConfirmRealm",menu) or not tap("Pin27",menu): return false
@@ -107,3 +108,65 @@ func compare_roles() -> bool:
 	if not verify(not menu.visible and sim.politics.state==101 and sim.politics.office==27,"Commit chosen role"): return false
 	await shot("local")
 	return true
+
+func map_and_office() -> bool:
+	var flag: RefCounted=game.banner
+	if not verify(not game.resources.cells[3].visible and game.resources.cells[0].tooltip_text.contains("Шынар"),"Local resources"): return false
+	if not tap("Standard") or not verify(flag.active,"Open banner"): return false
+	await shot("state")
+	if not tap("Перекочёвка",flag.sheet): return false
+	await shot("journey")
+	key(KEY_ESCAPE)
+	key(KEY_F4)
+	if not verify(flag.active and not game.court_window.visible,"Only local powers"): return false
+	key(KEY_ESCAPE)
+	click(game.month_button.get_global_rect().get_center())
+	click(game.region_label.get_global_rect().get_center())
+	if not verify(not sim.season and not game.turn_show.visible,"Date is inert"): return false
+	key(KEY_Q)
+	var force:=sim.selected
+	if not verify(force>0 and sim.own(),"Player controls a local force"): return false
+	var goal: Vector2=game.view.goal
+	var plan: Dictionary=sim.forces[force].plan.duplicate(true)
+	for i in [1,2,3,4,0]:
+		if not tap("MapMenu") or not verify(game.map_tools.opened,"Open tools"): return false
+		if not tap("Layer%d"%i) or not verify(game.theme_layer==i,"Switch layer %d"%i): return false
+		if i==1:
+			await shot("tools")
+			click(game.get_viewport().get_visible_rect().size*.66,MOUSE_BUTTON_RIGHT)
+		elif i==2: click(game.get_viewport().get_visible_rect().size*.5)
+		else: key(KEY_ESCAPE)
+		if not verify(not game.map_tools.opened and sim.selected==force and sim.forces[force].plan==plan and game.view.goal==goal and not game.orders.aiming,"Do not change selection, route or camera"): return false
+		if i==1:
+			if not tap("MapLegend") or not verify(game.map_tools.roster,"Army list"): return false
+			await shot("armies")
+			key(KEY_ESCAPE)
+		elif i==2:
+			if not verify(game.map_tools.marks.size()>=1,"Always show the Shu route, including when no regional markets have signed"): return false
+			await shot("trade")
+		elif i==3: await shot("pastures")
+		elif i==4:
+			await shot("relations")
+			key(KEY_F5)
+			if not verify(menu.saves.find(0).get("state",{}).get("view",{}).get("theme",-1)==4,"Quick save stores theme"): return false
+	if not tap("MapMenu") or not tap("Zoom3") or not tap("Relief2") or not tap("Подписи"): return false
+	key(KEY_ESCAPE)
+	if not verify(game.view.zoom_goal>=305. and game.layer==2 and not game.map_text.show_names and sim.selected==force,"Independent settings"): return false
+	key(KEY_L)
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if not verify(game.orders.end_turn.has_focus() and sim.season==0 and not game.turn_show.visible,"Season shortcut only focuses"): return false
+	key(KEY_ENTER)
+	for i in 60:
+		if game.turn_show.visible: key(KEY_SPACE)
+		if sim.season>0: break
+		await process_frame
+	if not verify(sim.season==1,"Explicit Enter completes one season"): return false
+	key(KEY_ENTER)
+	if not verify(sim.season==1,"No delayed repeat"): return false
+	if not tap("Завершить сезон"): return false
+	for i in 60:
+		if game.turn_show.visible: key(KEY_SPACE)
+		if sim.season>1: break
+		await process_frame
+	return verify(sim.season==2,"Season button advances once")

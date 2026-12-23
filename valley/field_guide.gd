@@ -83,7 +83,7 @@ func tick() -> void:
 	box.position.x=game.hud.size.x-WIDTH-20 if right else 20.
 	box.position.y=102.
 	if right:
-		for b: Button in [game.orders.visitor,game.orders.goal]:
+		for b: Button in [game.orders.visitor,game.orders.goal,game.banner.news]:
 			if b.visible: box.position.y=maxf(box.position.y,b.position.y+b.size.y+11.)
 	var key: Array=[step,m.generation,m.season,m.selected,game.map_text.selected,m.realm.lock_turn,m.realm.camp,m.realm.packed,game.orders.center_card.page]
 	if key==printed: return
@@ -158,7 +158,7 @@ func draw_step() -> void:
 		GOALS:
 			lesson("Какой будет степь","В летописи (J) есть два пути. Можно объединять роды или держать торговую дорогу через города. Обе цели учитываются и без выбора.","Цели похода   ·   J",game.orders.book.bind(2))
 		SEASON:
-			lesson("Смена сезона","Проверьте прогноз наверху. Клавиша T завершит сезон. Соседи ходят по очереди, Пробел пропускает показ. Записи останутся в летописи.","Летопись   ·   B",game.orders.book)
+			lesson("Смена сезона","Нажмите «Завершить сезон» или выберите кнопку клавишей T и нажмите Enter. Соседи ходят по очереди. Пробел пропускает показ.","Летопись   ·   B",game.orders.book)
 		FINISH:
 			lesson("Перед морозами","Перед морозами проверьте корм на выпасе. Укрытие снижает потери. В хозяйстве можно купить скот. Справка (F1) всегда под рукой.","Справка   ·   F1",game.toggle_help)
 

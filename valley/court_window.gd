@@ -33,6 +33,9 @@ func open(member: int=-1) -> void:
 	if sim.accords.busy(sim) or game.session.visible or game.diplomacy.visible or game.budget_window.visible: return
 	if game.orders.open_book or game.orders.warning or game.help.visible: return
 	if game.command_window.visible: game.command_window.close()
+	if sim.politics.local:
+		game.banner.open()
+		return
 	game.hidden_ui=false
 	game.get_node("HUD").show()
 	game.orders.cancel_aim()
