@@ -3,7 +3,7 @@
 .SYNOPSIS
 Exercise an unmodified exported Windows campaign across two local sessions.
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.8.exe
 .EXAMPLE
 pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
 .EXAMPLE
@@ -11,7 +11,10 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe
 .NOTES
 -ReviewDirectory verifies the eight optional manual saves and plays through
 both endings from isolated copies, including the election and continuation.
--Upgrade replays a V8 winter, a V9.4 levy and a V9.5 city with and without a governor.
+-Upgrade checks the V9.7 checkpoint, a V8 winter, a V9.4 levy and a V9.5 governor.
+In V9.8 the default run starts all eleven offices, cancels and negotiates
+one trade agreement and tests cold restart, backup, load and replay.
+The review directory made by verify_finales.ps1 covers all twelve victories.
 -ReplayFps sets the frame cap of a replay. Replays record input times and window responses. Battles include FPS.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
@@ -217,8 +220,90 @@ function Compare-CampaignProof {
     throw "Changed state $Name ($($changed -join ', '))"
 }
 
+function Send-RealmClick {
+    param([int] $X,[int] $Y,[int] $Pause=235)
+    if ($game.HasExited) {throw "Unexpected exit during $phase"}
+    [SteppeFrame]::Click($window,$game.Id,$X,$Y)
+    $script:lastResponse=[SteppeFrame]::ResponseTime($window,$game.Id)
+    Start-Sleep -Milliseconds $Pause
+}
+
+function Open-RealmGame {
+    param([int] $Nation,[int] $Office)
+    $nationX=@{100=200;101=420;102=630}
+    $officeX=@{100=200;12=420;29=630;101=165;24=340;27=505;28=670;102=165;15=340;31=505;32=670}
+    Send-RealmClick $nationX[$Nation] 595
+    Send-RealmClick 1040 640 355
+    Send-RealmClick $officeX[$Office] 595
+    Send-RealmClick 1040 640 1450
+    Send-CampaignKey 0x74 300
+    $record=Read-CampaignProof "office-$Office" $quick 0
+    $state=$record.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $p=$state.politics
+    if ($record.version -ne 17 -or !$p.active -or $p.state -ne $Nation -or $p.office -ne $Office) {
+        throw "Wrong sovereign or office. Expected $Nation/$Office, got $($p.state)/$($p.office)"
+    }
+    if ($Office -ne $Nation) {
+        if ($p.owners["~$Office"] -ne $Nation -or $state.centres.gold -ne $p.mandate.opening -or
+            $state.centres.gold -ge $p.purses["~$Nation"] -or !$state.lands.seats["~$Office"].attached) {
+            throw "Missing separate household for $Office"
+        }
+    } elseif ($state.centres.gold -ne 145) {throw "Unexpected opening treasury $Office"}
+    $timeline[-1].nation=$Nation
+    $timeline[-1].office=$Office
+    $timeline[-1].campaign=$state.ambitions.chosen
+    return $record
+}
+
+function Invoke-RealmExchange {
+    param([switch] $Sign)
+    # Select Akkala on the connections map. Trade alone is acceptable to its
+    # council, so include a cash offer to exercise the negotiated price.
+    Send-CampaignKey 0x71 420
+    Send-RealmClick 640 390
+    Send-RealmClick 1060 645
+    Send-RealmClick 568 164
+    Send-RealmClick 720 180
+    Send-RealmClick 828 651
+    Send-RealmClick 900 378
+    Send-RealmClick 380 223
+    Send-RealmClick 728 180
+    Send-RealmClick 828 651
+    Send-RealmClick 394 651
+    Send-RealmClick 815 650
+    Send-RealmClick 830 652
+    if ($Sign) { Send-RealmClick 820 651 420 }
+    else { Send-RealmClick 512 651 420 }
+    Send-CampaignKey 0x71 400
+    Send-CampaignKey 0x74 400
+}
+
+function Test-RealmExchange {
+    param($Opening)
+    Invoke-RealmExchange
+    $cancel=Read-CampaignProof 'cancelled' $quick 0 $Opening.time
+    $a=$Opening.body|ConvertFrom-Json -AsHashtable -Depth 100
+    $b=$cancel.body|ConvertFrom-Json -AsHashtable -Depth 100
+    # Returning from diplomacy can advance a hint. Compare every simulation field.
+    [void]$a.Remove('view')
+    [void]$b.Remove('view')
+    Compare-CampaignProof 'cancel without effects' @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
+    Invoke-RealmExchange -Sign
+    $agreed=Read-CampaignProof 'signed' $quick 0 $cancel.time
+    $s=$agreed.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $treaties=@($s.politics.ledger|Where-Object {$_.kind -eq 'trade' -and $_.giver -eq 100 -and $_.taker -eq 6})
+    $price=$a.centres.gold-$s.centres.gold
+    if ($treaties.Count -ne 1 -or !$s.accords.trade -or $price -le 8 -or $s.centres.city_treasury-$a.centres.city_treasury -ne $price) {
+        throw "Expected one trade deal at a negotiated price, observed $($treaties.Count) treaties, $price gold"
+    }
+    $timeline[-1].price=$price
+    $timeline[-1].treaty=$treaties[0].id
+    return $agreed
+}
+
 function Advance-Campaign {
     Send-CampaignKey 0x54 450
+    if ($realms) {Send-CampaignKey 0x0D 330}
     Send-CampaignKey 0x20 300
 }
 
@@ -453,14 +538,76 @@ function Compare-V13WinterHarvest {
         })
         $SpringV8.centres.livestock[$key]=$expected
     }
+    if ($realms) {
+        # After the winter settlement both neighbouring courts get six
+        # coins for their three districts, pay for one lease each and
+        # exchange eight coins in the new agreement between the two.
+        $p=$SpringCurrent.politics
+        if ($p.ledger.Count -ne 3 -or $p.purses['~101'] -ne 152 -or $p.purses['~102'] -ne 168) {throw 'Unexpected foreign budget'}
+        foreach ($entry in @(@(30,101,27,26),@(21,102,31,12))) {
+            $hostId,$nation,$herd,$land=$entry
+            $key="~$hostId"
+            $lease=@($p.ledger|Where-Object { $_.kind -eq 'pasture' -and $_.giver -eq $hostId -and $_.taker -eq $nation })
+            if ($lease.Count -ne 1 -or $lease[0].drive -ne $herd -or $lease[0].site -ne $land -or
+                $lease[0].since -ne 16 -or $lease[0].until -ne 20 -or
+                $SpringCurrent.lands.seats[$key].treasury -ne $SpringV8.lands.seats[$key].treasury+6) {
+                throw "Missing payment for foreign herd $herd"
+            }
+            $SpringV8.lands.seats[$key].treasury+=6
+            $timeline.Add([ordered]@{event="winter-rights-$herd"; host=$hostId; realm=$nation; pasture=$land; gold=6})
+        }
+        $news='Могулистан и Ханство Абулхаира · торговый договор.'
+        $trade=@($p.ledger|Where-Object { $_.kind -eq 'trade' -and $_.giver -eq 101 -and $_.taker -eq 102 -and $_.since -eq 16 })
+        if ($trade.Count -ne 1 -or $p.journal.Count -ne 1 -or $p.journal[0].text -cne $news) {throw 'Missing AI market agreement'}
+        $SpringV8.chronicle=@($SpringV8.chronicle | Select-Object -Skip 1)+("Весна 1469   ·   "+$news)
+    }
+}
+
+function Test-UpgradedOffice {
+    param([string] $Name,$State,[switch] $Settled)
+    if (!$realms) {return}
+    $p=$State.politics
+    if (!$p.active -or $p.state -ne 100 -or $p.office -ne 100 -or
+        $p.goods['~100'].grain -ne 0 -or $p.goods['~100'].gear -ne 0 -or
+        $State.view.theme -ne 0 -or (!$Settled -and ($p.ledger.Count -or $p.wars.Count))) {
+        throw "Unexpected opening office, contracts, goods or overlay at $Name"
+    }
+    $timeline.Add([ordered]@{event="realm-$Name"; office=$p.office; active=$p.active; grain=$p.goods['~100'].grain; gear=$p.goods['~100'].gear})
+    [void]$State.Remove('politics')
+    [void]$State.view.Remove('theme')
+}
+
+function Invoke-LatestUpgrade {
+    $old=Read-CampaignProof 'legacy-v16' $quick 1
+    Send-CampaignKey 0x74 400
+    $new=Read-CampaignProof 'summer-v17' $quick 1 $old.time
+    if ($new.version -ne 17 -or $old.version -ne 16 -or (Get-FileHash -LiteralPath "$quick.bak").Hash -cne $latestHash) {
+        throw 'The V9.7 checkpoint must be preserved'
+    }
+    $a=$old.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $b=$new.body | ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UpgradedOffice 'summer-9.7' $b
+    Compare-CampaignProof 'summer-9.7' @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
+    Advance-Campaign
+    $after=Read-CampaignProof 'autumn-v17' $autumn 2 $new.time
+    $now=$after.body | ConvertFrom-Json -AsHashtable -Depth 100
+    if (!$now.politics.active -or $now.politics.office -ne 100 -or $now.centres.gold -ne 141) {throw 'Unexpected receipts after V9.7'}
+    Send-CampaignKey 0x78 400
+    Send-CampaignKey 0x09
+    Send-CampaignKey 0x0d 550
+    Advance-Campaign
+    $repeat=Read-CampaignProof 'repeated-v17' $autumn 2 $after.time
+    Compare-CampaignProof 'repeat V9.7 upgrade' $after $repeat
+    if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $latestHash) {throw 'Reload replaced V9.7 original'}
 }
 
 function Compare-UpgradedCampaign {
     param([string] $Name,$Old,$New,$WinterSnapshot=$null)
-    if ($Old.version -ne 13 -or $New.version -ne 16) { throw "Unexpected schema at $Name" }
+    if ($Old.version -ne 13 -or $New.version -ne $schema) { throw "Unexpected schema at $Name" }
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
     if ($null -ne $WinterSnapshot) { Compare-V13WinterHarvest $WinterSnapshot $a $b }
+    Test-UpgradedOffice $Name $b -Settled:($null -ne $WinterSnapshot)
     Test-UnassignedCouncil $Name $b
     $ledger=$b.centres.accounts
     $posted=$ledger.taxes+$ledger.dues+$ledger.crafts+$ledger.market+$ledger.trade+$ledger.tribute-$ledger.upkeep-$ledger.purchases+$ledger.unpaid
@@ -506,9 +653,10 @@ function Invoke-CampaignUpgrade {
 
 function Compare-CouncilUpgrade {
     param([string] $Name,$Old,$New,[switch] $Levy)
-    if ($Old.version -ne 14 -or $New.version -ne 16) {throw "Unexpected council migration at $Name"}
+    if ($Old.version -ne 14 -or $New.version -ne $schema) {throw "Unexpected council migration at $Name"}
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UpgradedOffice $Name $b
     Test-UnassignedCouncil $Name $b
     $orders=$b.centres.tax_orders
     if ($b.centres.city_loyalty -ne 60 -or $orders -isnot [System.Collections.IDictionary] -or
@@ -539,11 +687,12 @@ function Invoke-OfficeUpgrade {
     Set-AkkalaOfficer
     Send-CampaignKey 0x74 400
     $saved=Read-CampaignProof 'governor-ordered' $quick 15 $old.time
-    if ($old.version -ne 15 -or $saved.version -ne 16 -or (Get-FileHash -LiteralPath "$quick.bak").Hash -cne $levyHash) {
+    if ($old.version -ne 15 -or $saved.version -ne $schema -or (Get-FileHash -LiteralPath "$quick.bak").Hash -cne $levyHash) {
         throw "Original V9.5 checkpoint was not preserved in $dir"
     }
     $a=$old.body|ConvertFrom-Json -AsHashtable -Depth 100
     $b=$saved.body|ConvertFrom-Json -AsHashtable -Depth 100
+    Test-UpgradedOffice 'governor' $b
     $posts=$b.leaders.posts
     if ($posts -isnot [System.Collections.IDictionary] -or $posts.Count -ne 1 -or $posts['~6'] -ne 2 -or
         $b.centres.tax_orders['~6'] -ne 1 -or $b.centres.city_loyalty -ne 60 -or $a.chronicle.Count -ne 80) {
@@ -568,7 +717,7 @@ function Invoke-OfficeUpgrade {
         $state=$spring.body|ConvertFrom-Json -AsHashtable -Depth 100
         $city=$state.centres
         $support=if ($recall) {50} else {53}
-        if ($spring.version -ne 16 -or $city.gold -ne 352 -or $city.city_loyalty -ne $support -or
+        if ($spring.version -ne $schema -or $city.gold -ne 352 -or $city.city_loyalty -ne $support -or
             $city.tax_orders.Count -or $city.accounts.taxes -ne 123 -or $state.core.previous_budget.taxes -ne 15 -or
             $state.leaders.posts.Count -ne [int](!$recall) -or (!$recall -and $state.leaders.posts['~6'] -ne 2)) {
             throw "Unexpected governor result $case at $dir"
@@ -601,7 +750,7 @@ function Invoke-CouncilUpgrade {
     $state=$new.body | ConvertFrom-Json -AsHashtable -Depth 100
     Test-UnassignedCouncil 'collected' $state
     $city=$state.centres
-    if ($new.version -ne 16 -or $city.tax_orders.Count -or $city.city_loyalty -ne 50 -or
+    if ($new.version -ne $schema -or $city.tax_orders.Count -or $city.city_loyalty -ne 50 -or
         $city.gold -ne 352 -or $state.core.previous_budget.taxes -ne 15 -or $city.accounts.taxes -ne 123) {
         throw "Unexpected receipts after the tax order in $dir"
     }
@@ -683,8 +832,8 @@ function Invoke-ReviewSave {
         if ($current -cne $Sample.campaign) {throw "Different review state $phase"}
         $timeline[-1].campaign=$current
     }
-    if ($phase -in @('05-election','06-union','07-trade')) {
-        $goal=if ($phase -eq '07-trade') {14} else {24}
+    if ($phase -like 'ending-*' -or $phase -in @('05-election','06-union','07-trade')) {
+        $goal=if ($phase -like 'ending-*') {$turn+1} elseif ($phase -eq '07-trade') {14} else {24}
         if ($Sample.following.Count -ne ($goal-$turn+1)) {throw "Incorrect replay length at $phase"}
         foreach ($expected in $Sample.following) {
             if ($turn -eq $goal) {
@@ -702,7 +851,7 @@ function Invoke-ReviewSave {
             $timeline[-1].campaign=$current
             if ($turn -eq $goal) {
                 $score=($next.body|ConvertFrom-Json -AsHashtable -Depth 100).ambitions
-                $route=if ($goal -eq 14) {2} else {1}
+                $route=if ($phase -like 'ending-*') {$Sample.route} elseif ($goal -eq 14) {2} else {1}
                 if ($score.pending -ne $route -or $score.earned["~$route"].season -ne $goal) {throw "Missing ending $phase"}
                 $timeline[-1].victory=$route
             }
@@ -712,6 +861,8 @@ function Invoke-ReviewSave {
     $timeline.Add([ordered]@{event="$phase-checked"; season=$turn; original=$Sample.sha256})
 }
 
+$realms=($exe.Name -eq 'GreatSteppe-Valley-9.8.exe' -or ($isDepot -and $depot.package['version'] -eq '9.8'))
+$schema=if ($realms) {17} else {16}
 $longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
@@ -720,10 +871,20 @@ if ($ReviewDirectory) {
     $samples=(Get-Item -LiteralPath $ReviewDirectory).FullName
     if (!$samples.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) {throw 'Expected a local review folder'}
     $manifest=Get-Content -LiteralPath (Join-Path $samples 'review.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
-    if ($manifest.sha256 -cne $binary -or (Get-FileHash -LiteralPath (Join-Path $samples 'REVIEW.en.txt')).Hash -ne $manifest.instructions) {throw 'Instructions or binary mismatch'}
-    $phases=@('01-duel','02-caravan','03-clans','04-markets','05-election','06-union','07-trade','08-family')
+    if ($manifest.sha256 -cne $binary) {throw 'Review binary mismatch'}
+    if ($manifest['suite'] -eq 'role-outcomes') {
+        $phases=@('ending-100-1','ending-100-2')+@(foreach ($seat in 101,102,12,29,24,27,28,15,31,32) { "ending-$seat-3" })
+        $checks=@('isolated-manual-slot','load-and-compare-except-view','all-twelve-victories','continue-every-mandate','preserve-manual')
+        foreach ($tag in $phases) {
+            $entry=$manifest.samples[$tag]
+            if (!$entry -or $tag -ne "ending-$($entry.office)-$($entry.route)" -or $entry.following.Count -ne 2) {throw "Incomplete $tag"}
+        }
+    } else {
+        if ((Get-FileHash -LiteralPath (Join-Path $samples 'REVIEW.en.txt')).Hash -ne $manifest.instructions) {throw 'Review instructions mismatch'}
+        $phases=@('01-duel','02-caravan','03-clans','04-markets','05-election','06-union','07-trade','08-family')
+        $checks=@('isolated-manual-slot','load-and-compare-except-view','election','oath-victory','trade-victory','continue-both','preserve-manual')
+    }
     if ($manifest.samples.Count -ne $phases.Count) {throw 'Incomplete collection'}
-    $checks=@('isolated-manual-slot','load-and-compare-except-view','election','oath-victory','trade-victory','continue-both','preserve-manual')
 }
 if ($PaceSeconds -and !$TraceDirectory) { throw 'Pacing needs campaign inputs' }
 if ($AutumnTrial) {
@@ -744,6 +905,16 @@ if ($Upgrade) {
     $phases=@('upgrade','councils','governors')
     $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring','load-v14','levy','quickload-levy','ordinary-rate',
         'load-v15','governor','governor-quickload','recall','preserve-v15-backup')
+    if ($realms) {
+        $phases=@('latest')+$phases
+        $checks+=@('load-v16','verify-office','preserve-v16-backup','replay-v17')
+        $latestSave=Join-Path $project 'tests/fixtures/valley-v16.json'
+        $latestTrace=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v980-origin-v97.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+        $latestHash=($latestTrace.timeline | Where-Object { $_.event -eq 'summer' }).hash
+        if ($latestTrace.sha256 -cne 'EE9E1E7D14707833B9934F1A150C8BB3414A871234A14DFC24576EC88E8614C7' -or
+            $latestHash -cne (Get-FileHash -LiteralPath $latestSave).Hash) {throw 'Changed V9.7 checkpoint'}
+        $timeline.Add([ordered]@{event='origin-v16'; build=$latestTrace.build; sha256=$latestTrace.sha256; quick=$latestHash})
+    }
     $levySave=Join-Path $project 'tests/fixtures/valley-v15.json'
     $levyTrace=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v950-upgrade.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     $levyHash=($levyTrace.timeline | Where-Object { $_.event -eq 'levy-ordered' }).hash
@@ -798,12 +969,17 @@ if ($TraceDirectory) {
         if ($SkipDuel) { $checks+='skip-presentation' }
     }
 }
+if ($realms -and $phases[0] -eq 'start') {
+    $offices=@{12=100;29=100;101=101;24=101;27=101;28=101;102=102;15=102;31=102;32=102}
+    $phases+=@(foreach ($role in 12,29,101,24,27,28,102,15,31,32) { "office-$role" })
+    $checks+=@('all-eleven-starts','separate-accounts','cancel-before-signature','trade-counter-price','one-payment')
+}
 if ($TraceDirectory) { $checks+='compare-every-autosave-except-view' }
 if ($ReplayFps -ne 30 -and !$TraceDirectory) {throw 'Use -ReplayFps with a replay directory'}
 if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
-    if ($TraceDirectory -or $ReviewDirectory -or $Upgrade) { $roaming=Join-Path $dir $phase }
+    if ($TraceDirectory -or $ReviewDirectory -or $Upgrade -or $phase -like 'office-*') { $roaming=Join-Path $dir $phase }
     $sandbox=@{ APPDATA=$roaming; LOCALAPPDATA=$roaming }
     $profile=Join-Path $roaming 'GreatSteppe'
     $log=Join-Path $profile 'logs/godot.log'
@@ -836,7 +1012,7 @@ foreach ($phase in $phases) {
     }
     if ($Upgrade) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
-        $source=if ($phase -eq 'governors') {$levySave} elseif ($phase -eq 'councils') {$priorSave} else {$olderSave}
+        $source=if ($phase -eq 'latest') {$latestSave} elseif ($phase -eq 'governors') {$levySave} elseif ($phase -eq 'councils') {$priorSave} else {$olderSave}
         Copy-Item -LiteralPath $source -Destination $quick
     }
     if ($WinterTrial) {
@@ -883,7 +1059,8 @@ foreach ($phase in $phases) {
         } elseif ($WinterTrial) {
             Invoke-WinterTrial
         } elseif ($Upgrade) {
-            if ($phase -eq 'governors') {Invoke-OfficeUpgrade}
+            if ($phase -eq 'latest') {Invoke-LatestUpgrade}
+            elseif ($phase -eq 'governors') {Invoke-OfficeUpgrade}
             elseif ($phase -eq 'councils') {Invoke-CouncilUpgrade}
             else {Invoke-CampaignUpgrade}
         } elseif ($AutumnTrial) {
@@ -901,9 +1078,21 @@ foreach ($phase in $phases) {
             Advance-Campaign
             $then=Read-CampaignProof 'continued' (Join-Path $profile 'campaigns/auto-1.json') 123 $next.time
             if (($then.body|ConvertFrom-Json -AsHashtable).centres.gold -ne 227) { throw 'Unexpected treasury' }
+        } elseif ($phase -like 'office-*') {
+            $role=[int]$phase.Substring(7)
+            $opening=Open-RealmGame $offices[$role] $role
+            Advance-Campaign
+            $second=Read-CampaignProof "summer-$role" $summer 1 $opening.time
+            $effective=($second.body | ConvertFrom-Json -AsHashtable -Depth 100).politics
+            if ($effective.office -ne $role -or $effective.state -ne $offices[$role]) {throw "Wrong seat after first season $role"}
         } elseif ($phase -eq 'start') {
-            Send-CampaignKey 0x74 300
-            $first=Read-CampaignProof 'spring' $quick 0
+            if ($realms) {
+                $opening=Open-RealmGame 100 100
+                $first=Test-RealmExchange $opening
+            } else {
+                Send-CampaignKey 0x74 300
+                $first=Read-CampaignProof 'spring' $quick 0
+            }
             Advance-Campaign
             $auto=Read-CampaignProof 'summer' $summer 1
             if ($first.time -ge $auto.time) {throw 'No progress'}

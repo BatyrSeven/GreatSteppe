@@ -7,7 +7,7 @@ pwsh -File tools/build_valley.ps1
 .NOTES
 The verified EXE and ZIP are copied out of an isolated staging folder last.
 Python 3.10+ (stdlib only) checks the asset inventory. Use -Masters to recheck the authoring libraries too.
--Native includes cold resume, upgrades from V8 and V9.4, and both Windows campaign victories (PowerShell 7.4+).
+-Native includes all eleven starts, cold resume, four upgrade checkpoints and twelve Windows campaign victories (PowerShell 7.4+).
 Old milestones are never deleted. A repeated build uses the same versioned names.
 #>
 [CmdletBinding()]
@@ -166,7 +166,7 @@ try {
     $paths=@()
     if ($Native) {
         $result=Join-Path $stage 'campaigns.txt'
-        & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine -Pack (Join-Path $inspect "$name.exe") -View ambitions -Resolution 1280x720 -Native | Tee-Object -FilePath $result
+        & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine -Pack (Join-Path $inspect "$name.exe") -View campaign -Resolution 1280x720 -TimeoutSeconds 420 -Native | Tee-Object -FilePath $result
         & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable (Join-Path $inspect "$name.exe") -Upgrade | Tee-Object -FilePath $result -Append
         $paths=@(Get-Content -LiteralPath $result|Where-Object {$_ -like 'Native session proof *'}|ForEach-Object {$_.Substring('Native session proof '.Length)})
         if ($paths.Count -ne 3) {throw 'Expected three native reports'}

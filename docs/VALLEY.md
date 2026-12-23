@@ -151,12 +151,17 @@ python -B -X utf8 tests/test_campaign_text.py
 pwsh -File tools/verify_valley.ps1
 pwsh -File tools/verify_valley.ps1 -View guide -Resolution 1280x720
 pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-9.8.exe
-pwsh -File tools/verify_valley.ps1 -View campaign -Pack builds/GreatSteppe-Valley-9.8.exe -Resolution 1280x720 -TimeoutSeconds 330
+pwsh -File tools/verify_valley.ps1 -View campaign -Pack builds/GreatSteppe-Valley-9.8.exe -Resolution 1280x720 -TimeoutSeconds 420 -Native
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.8.exe -Upgrade
 pwsh -File tools/verify_checkpoint.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe
 pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-9.8.exe
 pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe -Directory builds/inventory
 ```
 
-Собирайте ZIP через `build_valley.ps1`. Он включает руководство, титры, уведомления Godot и обе лицензии шрифтов. Вызов `-Pack` читает данные EXE через редактор, запуск самого EXE проверяется при упаковке. [Подготовка переводов](localization/README.md) описывает проверку PO и обновление каталога.
+Для полной проверки Windows используйте PowerShell 7.4 или новее и `pwsh -File tools/build_valley.ps1 -Native`. В режиме `-Pack` редактор читает ресурсы выбранной сборки. С ключом `-Native` для `campaign` дополнительно запускаются отдельные процессы самой игры. Временные профили в `builds` изолированы. Проверяются одиннадцать стартов из меню, отмена и заключение договора с Аккалой, перезапуск, восстановление и повтор сезона. Для проверки звука нужен отдельный запуск с аудиоустройством.
+
+[Проверка финалов](../tools/verify_finales.ps1) проходит все двенадцать маршрутов с начала кампании средствами симуляции. Из последнего сезона до цели создаётся ручное сохранение. Запущенная Windows-игра загружает этот слот, получает победу и проводит следующий сезон после нажатия «Продолжить». Для каждой из трёх точек проверяются все данные симуляции без настроек вида. Источник сохранения остаётся неизменным.
+
+Собирайте ZIP через `build_valley.ps1`. Он включает руководство, титры, уведомления Godot и обе лицензии шрифтов. [Подготовка переводов](localization/README.md) описывает проверку PO и обновление каталога.
 
 [Проверки ролей](../tests/sovereignty.gd), [кампаний](../tests/mandates.gd), [переговоров](../tests/embassy.gd) и [условий договоров](../tests/clauses.gd) дополняют [основные проверки](../tests/valley.gd). [Прогон интерфейса](../tests/campaign_views.gd) использует изолированный профиль и отправляет события клавиатуры и мыши в запущенную сцену. Для проверки переноса в каталоге builds должен остаться исходный EXE из контрольной точки V9.7. Результаты автоматизации, испытания на других компьютерах и внешние плейтесты фиксируются раздельно.

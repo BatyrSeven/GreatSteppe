@@ -39,3 +39,5 @@ docs/qa/*-media.json text eol=lf
 docs/qa/*-kit.json text eol=lf
 docs/qa/*-repro.json text eol=lf
 docs/qa/*-checkout.json text eol=lf
+tests/fixtures/valley-v16.json -text
+docs/qa/v980-origin-v97.json text eol=crlf

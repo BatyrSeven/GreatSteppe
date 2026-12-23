@@ -12,6 +12,12 @@ var m:=M.new()
 var checks:=0
 var errors:=0
 var route: String
+# Optionally export only the final season and exact non-view outcomes of a
+# fully played campaign. Native Windows checks then load the manual slot
+# and play both the winning turn and the first turn of continued rule.
+var endings: String
+var last_playable: Dictionary
+var samples: Dictionary={}
 
 func expect(ok: bool,why: String) -> bool:
 	checks+=1
@@ -21,6 +27,14 @@ func expect(ok: bool,why: String) -> bool:
 	return ok
 
 func _initialize() -> void:
+	if "--collect-finales" in OS.get_cmdline_user_args():
+		endings=OS.get_environment("GREAT_STEPPE_QA_ENDINGS")
+		if not expect(endings.is_absolute_path() and endings.get_file().begins_with("finales-") and not DirAccess.dir_exists_absolute(endings),"new isolated folder"):
+			quit(1)
+			return
+		if not expect(DirAccess.make_dir_recursive_absolute(endings)==OK,"create folder"):
+			quit(1)
+			return
 	var field:=M.Surface.new()
 	if not field.load_fields():
 		quit(1)
@@ -41,6 +55,8 @@ func _initialize() -> void:
 	expect(road(),"Silk Road")
 	route="Потеря владения"
 	expect(loss(),"loss")
+	if endings:
+		expect(samples.size()==12 and Archive.write_file(endings.path_join("samples.json"),JSON.stringify(samples,"  ")),"all twelve outcomes")
 	print("Mandates: %d checks, %d failed"%[checks,errors])
 	quit(int(errors>0))
 
@@ -54,6 +70,7 @@ func settle() -> bool:
 	var start:=m.season
 	if m.court.pending:
 		if not expect(m.court.elect(m,m.court.ranking(m)[0].id),"election"): return false
+	if endings and m.ambitions.chosen and not m.ambitions.earned: last_playable=State.capture(m)
 	m.end_season()
 	if not expect(not m.ending and not m.encounter and m.season==start+1,"one complete season "+m.message): return false
 	if not expect(not m.realm.defeated,"survive"): return false
@@ -69,8 +86,21 @@ func goal(tag: int) -> bool:
 	if not expect(m.ambitions.pending==tag and tag in m.ambitions.earned,"earned goal "+str([m.ambitions.pending,m.politics.progress,m.ambitions.issue])): return false
 	if not reload(): return false
 	var saved: Dictionary=m.ambitions.earned[tag].duplicate(true)
+	var label:=""
+	if endings:
+		if not expect(last_playable and last_playable.core.season+1==m.season and not m.court.pending and not last_playable.court.pending,"final season"): return false
+		label="ending-%d-%d"%[m.politics.office,tag]
+		var folder:=endings.path_join(label)
+		var file:=folder.path_join("campaign-1.json")
+		if not expect(DirAccess.make_dir_recursive_absolute(folder)==OK and Archive.write_file(file,Archive.document(last_playable)),"save final season"): return false
+		last_playable=Archive.read_one(file).get("state",{})
+		if not expect(not last_playable.is_empty(),"read final season"): return false
+		samples[label]={"season":last_playable.core.season,"route":tag,"office":m.politics.office,"sha256":FileAccess.get_sha256(file).to_upper(),
+			"campaign":Archive.Codec.new().write(last_playable).sha256_text().to_upper(),
+			"following":[Archive.Codec.new().write(State.capture(m)).sha256_text().to_upper()]}
 	m.ambitions.continue_reign()
 	if not settle(): return false
+	if endings: samples[label].following.append(Archive.Codec.new().write(State.capture(m)).sha256_text().to_upper())
 	print("Victory ",route," S",saved.season," troops ",saved.troops," people ",saved.people," gold ",saved.gold)
 	return expect(m.ambitions.earned[tag]==saved and not m.ambitions.pending and not m.ambitions.chosen,"continue once")
 

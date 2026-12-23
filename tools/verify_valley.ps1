@@ -9,7 +9,8 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 .NOTES
 -Godot overrides GODOT_BIN, the sibling Godot 4.7.2 install and PATH, in that order.
 -TimeoutSeconds applies to each suite. By default the game executable is read as data.
--Native with a local -Pack -View ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720 also launches the game in isolated profiles on Windows.
+-Native with -Pack -View campaign -Resolution 1280x720 exercises the V9.8 executable.
+The older ambitions, reign, farmtrial, sortie and defeattrial replays use their original campaign rules.
 -View opens an actual window and checks render dimensions, new captures, errors and completion.
 #>
 [CmdletBinding()]
@@ -42,8 +43,8 @@ if ($Pack) {
     $Pack = (Get-Item -LiteralPath $Pack).FullName
     $mode = 'pack'
 }
-if ($Native -and (!$Pack -or $View -notin @('ambitions','reign','sortie','farmtrial','defeattrial') -or $Resolution -ne '1280x720')) {
-    throw '-Native requires -Pack -View ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720'
+if ($Native -and (!$Pack -or $View -notin @('campaign','ambitions','reign','sortie','farmtrial','defeattrial') -or $Resolution -ne '1280x720')) {
+    throw '-Native requires -Pack -View campaign, ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720'
 }
 if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
     $packHash=(Get-FileHash -LiteralPath $Pack).Hash
@@ -182,6 +183,11 @@ foreach ($suite in $suites.Keys) {
 }
 }
 if ($failed) { throw "Failed suites $($failed -join ', '). See $builds\$run-*.log" }
+if ($Native -and $View -eq 'campaign') {
+    if ($packHash -cne (Get-FileHash -LiteralPath $Pack).Hash) {throw 'Pack changed during UI validation'}
+    & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack
+    & (Join-Path $PSScriptRoot 'verify_finales.ps1') -Pack $Pack -Godot $editor
+}
 if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
     $recordings=[ordered]@{}
     $seeds=if ($View -eq 'farmtrial') {301,302,303} elseif ($View -eq 'sortie') {1465} elseif ($View -eq 'defeattrial') {192} else {1223,0}
