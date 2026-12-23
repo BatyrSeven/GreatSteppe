@@ -106,13 +106,13 @@ func provisions() -> bool:
 	m.campaign(1114)
 	var city:=m.realm.livestock[6] as int
 	var treasury:=m.realm.city_treasury
-	m.rivals.settle(m)
+	m.rivals.settle(m,m.forecast().pastures)
 	var after:=m.realm.livestock[6] as int
 	var paid:=m.realm.city_treasury
 	m.campaign(1114)
 	post(12,m.realm.lands.gate(12),500)
 	expect(m.realm.livestock[6]==city and m.realm.city_treasury==treasury,"Identical city accounts")
-	m.rivals.settle(m)
+	m.rivals.settle(m,m.forecast().pastures)
 	expect(m.realm.livestock[6]==after and m.realm.city_treasury==paid,"Only Akkala's troops draw on its purse")
 	return true
 

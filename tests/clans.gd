@@ -17,7 +17,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,revocation,halt,saved_rights,last,leave_gate]
+	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,revocation,arrival_budget,shared_yield,halt,saved_rights,last,leave_gate]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -237,6 +237,54 @@ func revocation() -> bool:
 	m.accords.annex(m,true)
 	m.sync_access()
 	expect(c.zone==2 and c.winter_until==-1 and m.realm.can_graze(2),"City accession clears the charge and keeps both camps open")
+	return true
+
+func shared_yield() -> bool:
+	m.campaign(1465)
+	var r:=m.realm
+	var c:=r.clan
+	c.contact=true
+	c.protection=3
+	expect(m.migration.set_out(m,0),"Independent clan reaches a shared meadow")
+	m.forage[0]=4500
+	var before: int=r.livestock[KIN]
+	var report:=m.forecast()
+	var expected:=March.Economy.graze(before,8,9000,4500)
+	m.end_season()
+	expect(report.pastures[0].demand==9000 and r.livestock[KIN]==before+expected-54-36,"Independent herd feeds from the same half-covered field and pays its own upkeep")
+	expect(m.forage[0]==3000 and m.previous_budget.pastures[0].demand==9000,"Field consumed once")
+	return true
+
+func arrival_budget() -> bool:
+	var c:=m.realm.clan
+	c.contact=true
+	c.joined=true
+	c.loyalty=90
+	m.treaty(false)
+	expect(m.migration.set_out(m,2),"Set out for a paid camp")
+	m.end_season()
+	m.end_season()
+	var before:=State.capture(m)
+	var plan:=m.forecast()
+	var r:=m.realm
+	expect(plan.get("lease_due",0)==8 and plan.gold_delta==-11 and plan.council.dues==2,"Charge eight and restore two in dues only on arrival")
+	expect(plan.pastures[2].clan==r.livestock[KIN] and plan.sites[1].pasture==2 and plan.sites[1].taxes==2,"Herd and site use the same camp")
+	expect(m.forecast()==plan and State.capture(m)==before and r.rent_paid==0,"Read-only repeated quote")
+	var money:=r.gold
+	r.gold=13
+	expect(not m.forecast(CAMP,true).has("lease_due"),"Buying cattle first may put a paid camp out of reach")
+	r.gold=0
+	expect(m.forecast(CAMP,false).get("lease_due",0)==8,"Sale before march may cover the fee")
+	r.gold=money
+	m.end_season()
+	expect(plan.gold==r.gold and r.gold==money-11 and r.rent_paid==8 and Homes.Treasury.recorded(m)==r.gold,"Season ends at the displayed balance")
+	expect(plan.sites==m.previous_budget.sites and plan.council==m.previous_budget.council and plan.pastures==m.previous_budget.pastures,"Arrival forecast matches the actual meadow and council")
+	expect(not m.previous_budget.has("lease_due") and m.previous_budget.gold_delta==-3 and not m.forecast().has("lease_due"),"Only immediate ledger carries the actual fee")
+	expect(State.valid(State.capture(m)),"Settlement valid for saving")
+	expect(State.restore(m,before) and m.forecast()==plan,"Reload keeps the projected order")
+	expect(March.Migration.halt(m) and m.forecast().gold_delta==-5 and not m.forecast().has("lease_due"),"Stopping removes both fee and payments")
+	m.end_season()
+	expect(m.realm.gold==money-5 and m.realm.rent_paid==0,"No residual charge after stopping")
 	return true
 
 func halt() -> bool:

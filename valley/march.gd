@@ -209,8 +209,12 @@ func at_road() -> bool:
 	if realm.packed or realm.lost_camp or not road: return false
 	return realm.camp.distance_to(road.get_closest_point(realm.camp))<=Economy.TRADE_DISTANCE or Homes.Grazing.at_road(realm.camp,Economy.TRADE_DISTANCE)
 
-func forecast() -> Dictionary:
-	return Economy.forecast(self)
+# Display only. At settlement the caravan has already moved and its fee is
+# in rent_paid. Never pass this projected fee back into the posting routine.
+func forecast(fair_site: int=-1,buy:=true) -> Dictionary:
+	var change:=0 if fair_site<0 else (-Homes.BUY_PRICE if buy else Homes.SELL_PRICE)
+	var arrival:=migration.arrival(self,change)
+	return Economy.forecast(self,fair_site,buy,arrival.get("zone",-2),arrival.get("fee",0))
 
 func exchange_error(site: int,buy: bool) -> String:
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"

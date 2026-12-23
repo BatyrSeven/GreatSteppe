@@ -237,7 +237,7 @@ func refresh_alert(q: Dictionary) -> void:
 	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
-	winter_due=not r.clan.leaving(sim) and sim.migration.payment_due(sim)
+	winter_due=q.has("lease_due")
 	if winter_due:
 		council_warning=true
 		risks.insert(0,"Выпас Бозтау −%d · F2"%March.Homes.GRAZING_FEE)

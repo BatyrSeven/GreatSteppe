@@ -52,6 +52,13 @@ static func recorded(m: RefCounted) -> int:
 	for change: int in direct(m).values(): amount+=change
 	return amount
 
+static func lease_account(q: Dictionary) -> int:
+	if q.has("lease_due"):
+		for site: Dictionary in q.sites:
+			if site.id==BOZTAU: return BOZTAU
+		return -1
+	return -2
+
 static func destination(hub: int,accounts: Dictionary) -> int:
 	if hub==CITY and not accounts.has(CITY) and accounts.has(CAMP): return CAMP
 	return hub if accounts.has(hub) else -1

@@ -10,12 +10,12 @@ static func needs_exit(m: RefCounted) -> bool:
 	var c: Clan=r.clan
 	return not r.owned and (not m.passage or m.war) and (m.nav.terrain[Routes.cell(c.p)]&Routes.FOREIGN)!=0
 
-static func lease_error(m: RefCounted) -> String:
+static func lease_error(m: RefCounted,cash_change:=0) -> String:
 	if m.realm.owned: return ""
 	if m.war or not m.passage: return "Нужен проход через округ Аккалы"
 	if m.accords.standing<10: return "Для выпаса нужны отношения с Аккалой +10"
 	if m.accords.status!=m.accords.VASSAL and m.accords.remaining(m.season)<2: return "Продлите проход ещё на два сезона"
-	if m.realm.gold<m.realm.GRAZING_FEE: return "Для второго стада нужно %d золота"%m.realm.GRAZING_FEE
+	if m.realm.gold+cash_change<m.realm.GRAZING_FEE: return "Для второго стада нужно %d золота"%m.realm.GRAZING_FEE
 	return ""
 
 static func lease(m: RefCounted) -> void:
@@ -30,7 +30,7 @@ func prepare(m: RefCounted) -> void:
 	mesh.allowed=(m.passage and not m.war) or r.owned or needs_exit(m)
 	mesh.camp_at(r.camp,not r.packed and not r.lost_camp,r.camp.distance_to(r.START)<.01)
 
-func order(m: RefCounted,index: int,automatic:=false) -> Dictionary:
+func order(m: RefCounted,index: int,automatic:=false,cash_change:=0) -> Dictionary:
 	var r: RefCounted=m.realm
 	var c: Clan=r.clan
 	if not automatic and m.accords.busy(m): return {"error":"Завершите действие"}
@@ -55,7 +55,7 @@ func order(m: RefCounted,index: int,automatic:=false) -> Dictionary:
 	if route.has("error"): return route
 	route.camp=route.future.is_empty() and route.cost+Clan.CAMP_COST<=Clan.BUDGET*c.share+.0001
 	if route.camp and index==2 and not r.owned and c.winter_until<=m.season:
-		var denial:=lease_error(m)
+		var denial:=lease_error(m,cash_change)
 		if denial: return {"error":denial}
 		route.fee=r.GRAZING_FEE
 	return route
@@ -84,12 +84,15 @@ static func halt(m: RefCounted) -> bool:
 	m.note("Переезд Бозтау остановлен. До новой стоянки стадо остаётся без выпаса.")
 	return true
 
-func payment_due(m: RefCounted) -> bool:
+func arrival(m: RefCounted,cash_change:=0) -> Dictionary:
 	var c: Clan=m.realm.clan
-	if c.goal!=2 or c.motion_turn==m.season or c.winter_until>m.season or m.realm.owned or not may_halt(m): return false
-	# Even the fastest road costs 0.75 per unit, before the pitching cost.
-	if c.p.distance_to(Clan.PITCHES[2])>(Clan.BUDGET-Clan.CAMP_COST)/.75+.1: return false
-	return order(m,2).has("fee")
+	if c.goal<0 or c.motion_turn==m.season or not may_halt(m) or c.leaving(m): return {}
+	var route:=order(m,c.goal,false,cash_change)
+	if route.has("error") or not route.camp: return {}
+	return {"zone":c.goal,"fee":route.get("fee",0)}
+
+func payment_due(m: RefCounted) -> bool:
+	return arrival(m).get("fee",0)>0
 
 func set_out(m: RefCounted,index: int,automatic:=false) -> bool:
 	var c: Clan=m.realm.clan

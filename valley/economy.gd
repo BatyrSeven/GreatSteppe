@@ -97,12 +97,13 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 	elif id==Homes.TRIBE:
 		var clan:=r.clan
 		if clan_zone==-2: clan_zone=clan.zone
-		var estimate:=proposal(m,clan_zone)
 		s.title="Бозтау"
 		s.pasture=clan_zone if clan_zone!=Homes.Clan.FOOTHILLS else -1
 		s.rate=rate_at(m.season,clan_zone,false)
-		s.growth=estimate.growth
-		s.taxes=clan.dues
+		if clan_zone>=0 and clan_zone<Homes.Clan.FOOTHILLS:
+			s.growth=graze(herd,s.rate,fields[clan_zone].demand,fields[clan_zone].stock)
+		else: s.growth=proposal(m,clan_zone).growth
+		s.taxes=clan.dues_at(clan_zone)
 	elif town:
 		if r.deserted(id): return s
 		s.taxes=1+floori(people/600.)+r.level
@@ -220,6 +221,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 	var fields:=pastures(m,zone,0 if r.lost_camp else stocks[Homes.CAMP],clan_zone)
 	var q:={"date":m.date(),"season":m.season,"income":0,"upkeep":0,"taxes":0,"crafts":0,"market":0,
 		"trade":0,"herd":0,"people":0,"troops":m.total(),"troops_delta":0,"pastures":fields}
+	if fee: q.lease_due=fee
 	q.freight=m.freight.quote(m)
 	var sites: Dictionary={}
 	for id: int in r.centres():
@@ -285,7 +287,7 @@ static func settle(m: RefCounted) -> Dictionary:
 	var report:=forecast(m)
 	r.gold=report.gold
 	r.city_treasury+=report.freight.city-report.tribute
-	m.rivals.settle(m)
+	m.rivals.settle(m,report.pastures)
 	r.seasonal_gold+=report.gold_delta
 	Homes.Treasury.settle(r.accounts,report)
 	if report.has("purchase_cost"):

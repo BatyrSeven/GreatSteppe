@@ -249,12 +249,12 @@ func clan_turn(m: RefCounted) -> void:
 	if not c.p.is_equal_approx(before) and c.travel.has("path"):
 		scene.path=c.travel.path
 
-func settle(m: RefCounted) -> void:
+func settle(m: RefCounted,fields: Array) -> void:
 	if not active: return
 	var r: Homes=m.realm
 	for id: int in [CITY,TRIBE]:
 		if r.controls(id) or (id==CITY and r.occupied) or (id==TRIBE and r.population[id]<=0): continue
-		var site:=Economy.household(m,id,-1,[],r.livestock[id])
+		var site:=Economy.household(m,id,-1,fields,r.livestock[id])
 		var rows: Array=r.kin if id==TRIBE else r.garrison
 		var forces: Array=[]
 		var army:=Economy.formation("",id,[],rows)

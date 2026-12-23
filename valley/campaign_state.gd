@@ -246,6 +246,7 @@ static func assets(d: Dictionary) -> bool:
 
 static func report(q: Dictionary,sample: March) -> bool:
 	if not q: return true
+	if q.has("lease_due"): return false
 	var example:=sample.forecast()
 	if not structure(q,example) or not structure(q.freight,example.freight) or not structure(q.council,example.council): return false
 	if not q.get("regional_trade",0) is int or q.get("regional_trade",0)<0: return false

@@ -166,6 +166,7 @@ func refresh() -> Dictionary:
 	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
 	var balance:=r.gold-Homes.Treasury.recorded(sim)
 	if balance: cells[0].tooltip_text+="\nБез разбивки   "+game.signed_num(balance)
+	if plan.has("lease_due"): cells[0].tooltip_text+="\nСтоянка Бозтау в конце сезона   −"+game.num(plan.lease_due)
 	if plan.has("purchase_cost"): cells[0].tooltip_text+="\nЗакупки в конце сезона   −"+game.num(plan.purchase_cost)
 	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)
 	cells[1].tooltip_text=by_site(r.population,"Мирные жители")

@@ -1,0 +1,29 @@
+11 captures, 109 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type book-entry checked 131 issues 0
+book-entry (1280, 720) labels 0 time 6351
+Type first-coins checked 105 issues 0
+first-coins (1280, 720) labels 0 time 6781
+Type last-receipts checked 107 issues 0
+last-receipts (1280, 720) labels 0 time 7291
+Type last-market checked 63 issues 0
+last-market (1280, 720) labels 0 time 7885
+Type new-market checked 71 issues 0
+new-market (1280, 720) labels 0 time 8397
+Type v13-transfer checked 106 issues 0
+v13-transfer (1280, 720) labels 0 time 8925
+Type first-winter checked 104 issues 0
+first-winter (1280, 720) labels 0 time 9390
+Type many-states checked 246 issues 0
+many-states (1280, 720) labels 0 time 9828
+Type realm checked 164 issues 0
+realm (1280, 720) labels 0 time 10275
+Type unpaid checked 110 issues 0
+unpaid (1280, 720) labels 0 time 10743
+Type gap checked 63 issues 0
+gap (1280, 720) labels 0 time 11276
+Options 109 checks, process 11880
+Options captures complete, failed false

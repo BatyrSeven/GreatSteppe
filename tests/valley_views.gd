@@ -1102,7 +1102,19 @@ func winter_lease_check() -> void:
 	if not verify(m.season==1 and not demo.orders.winter_due,"No charge on the middle leg"): return
 	key(KEY_T)
 	if not verify(m.season==2 and demo.orders.winter_due and c.goal==2,"Visible payment warning before the last leg"): return
+	var budget: Control=demo.budget_window
+	if not verify(demo.resources.changes[0].text=="−11" and m.forecast().gold==124,"Project resumed dues and pending lease on the HUD"): return
 	await shot("second-payment")
+	key(KEY_F3)
+	if not verify(budget.visible and budget.panel.find_child("GoldNet",true,false).text=="−11","Total includes the pending fee"): return
+	await shot("arrival-estimate")
+	click(budget.panel.find_child("OpenBooks",true,false).get_global_rect().get_center())
+	if not verify(budget.books.active and budget.panel.find_child("SeasonNet",true,false).text=="−11" and budget.panel.find_child("SeasonLease",true,false).text=="−8","Preview in treasury"): return
+	await shot("arrival-book")
+	button_in(budget.panel,"По владениям")
+	if not verify(budget.panel.find_child("Sum6",true,false).text=="−11" and budget.panel.find_child("Line10_5",true,false).text=="−8","Projected fee belongs to Bostau"): return
+	await shot("arrival-charges")
+	key(KEY_F3)
 	# The protected clan may petition for admission on the payment turn.
 	c.joined=false
 	c.protection=4
@@ -1111,6 +1123,7 @@ func winter_lease_check() -> void:
 	if not verify(c.offers(m) and demo.orders.winter_due and demo.orders.alert.tooltip_text.contains("Присяга рода"),"Keep the invitation with the lease warning"): return
 	click(demo.orders.alert.get_global_rect().get_center())
 	if not verify(dip.council.tab=="move","The winter decision is still reachable"): return
+	if not verify(m.forecast().get("lease_due",0)==8 and m.Homes.Treasury.lease_account(m.forecast())==-1,"For protected outsiders the khan pays from common funds"): return
 	button_in(dip.panel,"Назад")
 	await shot("oath-and-payment")
 	button_in(dip.panel,"Отложить решение")
@@ -1125,6 +1138,7 @@ func winter_lease_check() -> void:
 	await shot("halt")
 	button_in(dip.panel,"Остановить обоз")
 	if not verify(c.goal<0 and c.p==point and c.zone<0 and m.realm.rent_paid==0,"Cancel without a charge or teleporting"): return
+	if not verify(m.forecast().gold==130 and m.forecast().gold_delta==-5,"Revised forecast after halt"): return
 	click(dip.panel.get_global_rect().position+Vector2(172,210))
 	button_in(dip.panel,"Зимовка   ·   8 золота")
 	if not verify(m.realm.grazing_until==4 and m.realm.rent_paid==8,"Single herd fits, direct lease"): return

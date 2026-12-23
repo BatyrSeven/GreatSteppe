@@ -53,7 +53,10 @@ var gate: Vector2:
 var service: bool:
 	get: return joined and loyalty>=SERVICE and zone>=0
 var dues: int:
-	get: return DUES if loyalty>=PAY and joined and zone>=0 else 0
+	get: return dues_at(zone)
+
+func dues_at(index: int) -> int:
+	return DUES if loyalty>=PAY and joined and index>=0 else 0
 
 func site_name() -> String:
 	return GROUNDS[zone] if zone>=0 else "Обоз в пути"
@@ -261,7 +264,7 @@ func outlook(m: RefCounted,q: Dictionary,index: int=-2) -> Dictionary:
 			reason="Хан не выполнил обещание защиты"
 	var value:=clampi(loyalty+shift,0,100)
 	if not reason and value<BREAK: reason="Совет не доверяет хану"
-	return {"value":value,"change":value-loyalty,"reason":reason,"stock":local,"dues":dues,
+	return {"value":value,"change":value-loyalty,"reason":reason,"stock":local,"dues":dues_at(index),
 		"warning":joined and value<BREAK and m.realm.support(ID)>=0}
 
 func settle(m: RefCounted,q: Dictionary) -> void:

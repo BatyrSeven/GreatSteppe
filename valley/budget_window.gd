@@ -323,7 +323,7 @@ func offer(box: Panel,site: int,buy: bool,x: int) -> void:
 	if why:
 		game.label(box,why,x,72,322,44,15,game.MUTED,game.sans,HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var plan:=March.Economy.forecast(sim,site,buy)
+	var plan:=sim.forecast(site,buy)
 	for home: Dictionary in plan.sites:
 		if home.id!=site: continue
 		game.label(box,"После сделки к концу сезона",x,69,322,26,15,game.MUTED,game.sans,HORIZONTAL_ALIGNMENT_CENTER)
@@ -393,11 +393,14 @@ func column(box: Panel,index: int,entries: Array,tag: String="") -> void:
 		if tag and i==entries.size()-1: value.name=tag
 
 func gold_account() -> void:
-	var total: int=report.upkeep+report.get("purchase_cost",0)
+	var lease: int=report.get("lease_due",0)
+	var payer:=March.Homes.Treasury.lease_account(report)
+	var total: int=report.upkeep+report.get("purchase_cost",0)+lease
 	var receipts:=March.Homes.Treasury.trade_at(report)
 	var commerce: String="Торг · общие +%d"%receipts[-1] if receipts[-1] else "Торговля"
 	var lines:=["Налоги и сборы" if March.Homes.Treasury.season(report).dues else "Налоги с провинций","Ремесло","Рынок",commerce,"Содержание войск"]
 	if report.has("purchase_cost"): lines.append("Закупка скота")
+	if lease: lines.append("Выпас Бозтау" if payer>=0 else "Выпас Бозтау   −%d"%lease)
 	var box:=account(24,LEFT,"Золото",lines)
 	for i in shown.size():
 		var site: Dictionary=shown[i]
@@ -406,6 +409,7 @@ func gold_account() -> void:
 			if army.source==site.id: cost+=army.gold
 		var entries:=[site.taxes,site.crafts,site.market,receipts[site.id],-cost]
 		if report.has("purchase_cost"): entries.append(-March.Homes.BUY_PRICE if site.has("purchase") else 0)
+		if lease: entries.append(-lease if site.id==payer else 0)
 		column(box,i,entries)
 	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total-report.gold_gap),16,196,278,37,16,game.MILK,game.strong)
 	var balance: int=report.income-total+report.gold_gap
