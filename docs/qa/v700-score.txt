@@ -1,0 +1,27 @@
+Mix music 60 fps limit | 0DA623E80035B1C825F88D10722F7F2FDCB1B20A825A913DAB7E6F6B1A777E5B
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Track shu frame 8192
+AUDIO curtain frames 695808 peak 0.22539 RMS (0.030726, 0.030387) contacts 705 played { &"shu": 1 }
+AUDIO Track grassland frame 313344
+AUDIO start frames 773120 peak 0.11882 RMS (0.016358, 0.017732) contacts 0 played { "accord": 1, &"grassland": 1 }
+AUDIO camp_music frames 396800 peak 0.15753 RMS (0.028298, 0.024052) contacts 0 played { &"sandal": 6, &"flock": 1, "page": 1, "save": 1, &"banner": 1 }
+AUDIO rally frames 158720 peak 0.18282 RMS (0.028679, 0.02925) contacts 30 played { "tap": 1, "accord": 1, &"sandal": 1, "horse": 1, &"rider_grass": 3, &"bridle": 2, &"rider_road": 3, &"rider_timber": 1, "danger": 1 }
+AUDIO Joust rush 0.0 Master frame 2048
+AUDIO Joust swing 1.2833 Master frame 67072
+AUDIO Joust clash 1.5333 Master frame 78848
+AUDIO River under duel 0.19625082612038
+AUDIO Joust drop 2.6999 Master frame 135168
+AUDIO steel frames 272896 peak 0.29552 RMS (0.032298, 0.032187) contacts 0 played { "rush": 1, &"rider_road": 21, "swing": 1, "clash": 1, "drop": 1, "accord": 1 }
+AUDIO won frames 124928 peak 0.18792 RMS (0.022063, 0.021775) contacts 0 played { "victory": 1 }
+AUDIO Return grassland power 0.28157826904043
+AUDIO quiet frames 216576 peak 0.08213 RMS (0.016405, 0.015584) contacts 0 played { &"sandal": 4, &"song": 1 }
+AUDIO Rest 18.7415629069011
+Mixer 43 checks, 0 failed, 7 clips
+FD351A1862A5ACDD93EB276C1D693DB4716900404EFA12250478596EB634CDA4 camp_music.wav
+E3FC37B7B4B745CAD883CA797E78EB8CBF3BEC537BC44F0841DE022DAB656E42 curtain.wav
+3E75F571AB4687288CD9BF3BF77055A08F8E2618F9BC06B11B6192E5FE818A56 quiet.wav
+0F06897F527FD023259E1443949784A3D09BCE336682D7FFEF8DEDED07FFF5A1 rally.wav
+EBC021F5A0190EA6A12AD32C9E95CEA22507010B429BEE15BFDFACE3C4DDF32C start.wav
+AA37B98D3F2F8A3E40F8176C741E01FC113A5E172053590A889F6372C53652CD steel.wav
+817C59F9C2B8B5D979428BB97BFBCF319240D8713C61882D9F43637AAB9420CB won.wav

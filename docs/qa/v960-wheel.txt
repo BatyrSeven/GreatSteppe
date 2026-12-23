@@ -1,0 +1,11 @@
+Control, V9.5 unpacked game loaded in Godot, 735a92d.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V9.5 3072 intervals
+Zoom burst CPU, 4 contracts, 60 x 12 ticks, us {"gold":156,"height":270.504055168315,"p50":26652,"p95":28519,"peak":31608}
+
+Updated source, identical commands, before the version change.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V9.5 3072 intervals
+Zoom burst CPU, 4 contracts, 60 x 12 ticks, us {"gold":156,"height":270.504055168315,"p50":2941,"p95":3029,"peak":3047}

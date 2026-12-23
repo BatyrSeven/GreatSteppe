@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type home-0 checked 57 issues 0
+home-0 (3840, 2160) labels [9, 11] draws 300
+Returns 8 nodes 4730.0 objects 11187.0 resources 648.0
+Type home-15 checked 42 issues 0
+home-15 (3840, 2160) labels [6] draws 285
+Returns 16 nodes 4730.0 objects 11191.0 resources 648.0
+Returns 24 nodes 4730.0 objects 11191.0 resources 648.0
+Type home-24 checked 57 issues 0
+home-24 (3840, 2160) labels [9, 11] draws 300
+Type home-31 checked 42 issues 0
+home-31 (3840, 2160) labels [6] draws 285
+Returns 32 nodes 4730.0 objects 11191.0 resources 648.0
+Diplomacy and Home 32 returns, 1762 frames, mean 661.625 ms, worst 889 ms, at least 1100 ms 0
+Refocus captures complete, failed false

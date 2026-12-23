@@ -1,0 +1,44 @@
+Mix commands 60 fps limit | source
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO paper frames 157184 peak 0.16802 RMS (0.016257, 0.016102) contacts 0 played { "tap": 6, "page": 1, "save": 1 }
+AUDIO camp frames 220160 peak 0.17945 RMS (0.011769, 0.012035) contacts 0 played { "tap": 1, "pack": 1, "pitch": 1 }
+AUDIO recruit frames 215552 peak 0.14494 RMS (0.011887, 0.012236) contacts 0 played { "build": 1, "muster": 1 }
+AUDIO deal frames 197120 peak 0.12141 RMS (0.008436, 0.008404) contacts 0 played { "coin": 1, "accord": 1 }
+AUDIO escort frames 106496 peak 0.15874 RMS (0.023481, 0.021318) contacts 18 played { "tap": 1, "accord": 1, &"rider_grass": 4 }
+AUDIO turn frames 271360 peak 0.17506 RMS (0.021026, 0.020815) contacts 723 played { "season": 1, &"camel_road": 10, &"rider_road": 4, &"rider_grass": 5, &"rider_timber": 4, &"camel_timber": 4, &"rider_rock": 1, "trade": 1 }
+AUDIO rally frames 160256 peak 0.15149 RMS (0.021968, 0.020891) contacts 30 played { "tap": 1, "accord": 1, "horse": 1, &"rider_grass": 2, &"rider_road": 2, &"rider_timber": 2, "danger": 1 }
+AUDIO Joust rush 0.0 Master frame 0
+AUDIO Joust swing 1.2833 Master frame 61440
+AUDIO Joust clash 1.5333 Master frame 73216
+AUDIO River under duel 0.19625081121922
+AUDIO Joust drop 2.6999 Master frame 129024
+AUDIO steel frames 266752 peak 0.34184 RMS (0.032463, 0.032093) contacts 0 played { "rush": 1, &"rider_road": 23, "swing": 1, "clash": 1, "drop": 1, "accord": 1 }
+AUDIO won frames 124928 peak 0.18022 RMS (0.022083, 0.021808) contacts 0 played { "victory": 1 }
+AUDIO snow_rally frames 159232 peak 0.18604 RMS (0.024583, 0.024509) contacts 30 played { "tap": 1, "accord": 1, "horse": 1, &"rider_snow": 6, &"rider_timber": 1, "danger": 1 }
+AUDIO Joust rush 0.0 Master frame 0
+AUDIO Joust swing 1.2833 Master frame 61440
+AUDIO Joust clash 1.5333 Master frame 73216
+AUDIO River under duel 0.06868778169155
+AUDIO snow_duel frames 266752 peak 0.41345 RMS (0.031303, 0.031578) contacts 0 played { "rush": 1, &"rider_snow": 23, "swing": 1, "clash": 1, "low": 1 }
+AUDIO lost frames 125952 peak 0.14007 RMS (0.018857, 0.02044) contacts 0 played { "defeat": 1 }
+AUDIO last_rally frames 159232 peak 0.1447 RMS (0.023547, 0.02256) contacts 30 played { "tap": 1, "accord": 1, "horse": 1, &"rider_grass": 2, &"rider_timber": 2, &"rider_road": 3, "danger": 1 }
+AUDIO Joust rush 0.0 Master frame 0
+AUDIO skip frames 164864 peak 0.24711 RMS (0.019917, 0.019203) contacts 0 played { "rush": 1, &"rider_road": 7, "low": 1 }
+AUDIO skipped_result frames 126976 peak 0.15251 RMS (0.019582, 0.019159) contacts 0 played { "defeat": 1 }
+Mixer 89 checks, 0 failed, 15 clips
+F076F99F1B61263DDC96053A8F40379F48E521F4BBA62B89AE2C0071C45803F0 camp.wav
+8D6CCC70AE6574644080E08F48EBC0ABB1C5324ACB9D5D96697ABD63C1E532E1 deal.wav
+B7BDEBB5680B54DD5A98F1FD99FC0198137F2B1A9F317503DCB6A5C8C1699FA6 escort.wav
+ED4C7E63B1091EA6850B388061E0D6CB7B4949E3EFBA3C048D3689C9E848D526 last_rally.wav
+2E14DDD45131F9BD38789DB03522625410A9241479B28F72C8A774346A44DB6E lost.wav
+2AB94007E0E41F671EC87AFECCB288854B4E50F8BB418E25F9E4A40144A095A8 paper.wav
+04071D5228E18DE3D813F326D72B0BD2319DFEA159A71CC7B9D938C7A6E2B854 rally.wav
+DD57665C1E15D12547647AEC714CD155E6C98F9A7EF38CBC0BABB551A238BA1F recruit.wav
+492B8FE12FCF2EB683F58F5060422EE021F30564569C3EFCB3B4C1A4DFB93F53 skip.wav
+AE1F1A9CF1B47A5F49D6074234497F3C01F4E4956A0F22502F9A2B5E2D78B7DD skipped_result.wav
+5F712B33A2C6F5FD91B4D5C28268067A2D6FF4DFEF0633E93F219BB2E7E26D2B snow_duel.wav
+59A06CE5031EC493D131F330C013CE954E185EF9629B77E26340CB218BFBA06A snow_rally.wav
+D1FAEC1FC6D921BF05D2EC376DB88A5FB555F7972E95588166947E421E81EF04 steel.wav
+DBCD8511C1DA68231A55DC23CED2A5E1FD8B30BFB438A7572E7AF0725B5662F8 turn.wav
+4C9468ED81F710DD8CF65DB8D909C5B07FB837A5677B418A19D08AF7C0552E6B won.wav

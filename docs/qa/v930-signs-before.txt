@@ -1,0 +1,45 @@
+Before Steppe Marks 1.001. Both of these diagnostics should fail.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Typeface SteppeMarks.ttf 1308 bytes 555d9bb45293c43855d1038f91c3446229ad4acfbd1b86363c12de70bdcc6c22
+ERROR: Missing sign ✓
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] expect (res://tests/settings.gd:13)
+       [1] faces (res://tests/settings.gd:51)
+       [2] _initialize (res://tests/settings.gd:24)
+Typeface PT_Serif-Web-Regular.ttf 359048 bytes a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+Typeface PT_Serif-Web-Bold.ttf 339996 bytes 038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e
+Typeface PT_Sans-Web-Regular.ttf 442960 bytes 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+Typeface PT_Sans-Web-Bold.ttf 470240 bytes 3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05
+Settings: 1293 checks, 1 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Type partners checked 66 issues 0
+partners (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 646
+Type ambush checked 69 issues 0
+ambush (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 719
+Type eastern-trade checked 68 issues 0
+eastern-trade (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 713
+Type cut-road checked 30 issues 0
+cut-road (1280, 720) labels [9, 11, 10, 12, 13, 14] draws 538
+Type escort-plan checked 46 issues 0
+escort-plan (1280, 720) labels [9, 11, 10] draws 649
+Type escort-outside checked 46 issues 0
+escort-outside (1280, 720) labels [9, 11, 10] draws 643
+Type escort-contact checked 46 issues 0
+escort-contact (1280, 720) labels [9, 11, 10] draws 649
+Type escort-arrived checked 44 issues 0
+escort-arrived (1280, 720) labels [9, 11, 10] draws 567
+TYPE! escort missing sign [●   Партнёр       ■   Рынок       ✓   Охрана] U+2713 in PT_Sans-Web-Bold.ttf /root/ShuValley/HUD/@Control@3689/@Panel@5421/@Panel@5481/@ColorRect@5482/@Label@5485
+Type escort checked 82 issues 1
+escort (1280, 720) labels [9, 11, 10] draws 719
+Type contracts checked 69 issues 1
+contracts (1280, 720) labels [9, 11, 10] draws 660
+Protected the Talas road and reopened three of five treaties worth seven gold
+Type blockade checked 49 issues 0
+blockade (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 635
+Autonomous regional interdiction and recovery by treaty
+Markets captures complete, failed false

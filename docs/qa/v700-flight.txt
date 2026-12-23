@@ -1,0 +1,99 @@
+23.12.2026. Posed wing extremities sampled on six thermal paths and three seasonal flyways. Studio stills use fixed times.
+A1695D2E04E7779E0C8EACD0C09DC7975D6D9C3AC7F05536D7D28A1B42D72105 flight.glb
+Flight eagle span 1.7294970813339499 2.0881827054675015 heights -0.39128655195236206 0.5423258543014526
+Mesh EagleNear vertices 3046 triangles 5576 closed pieces 129
+Mesh EagleVillage vertices 510 triangles 896 closed pieces 31
+Flight crane span 1.3899041354102424 1.7912313982363048 heights -0.38877105712890625 0.559410810470581
+Mesh CraneNear vertices 2995 triangles 5474 closed pieces 129
+Mesh CraneVillage vertices 558 triangles 980 closed pieces 34
+Action Passage 147 intervals 10 joints, closed loop
+Action Soar 270 intervals 10 joints, closed loop
+
+flight 1058968 bytes 4 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Flight eagle span 1.7294970813339499 2.0881827054675015 heights -0.39128655195236206 0.5423258543014526
+Mesh EagleNear vertices 3046 triangles 5576 closed pieces 129
+Mesh EagleVillage vertices 510 triangles 896 closed pieces 31
+Flight crane span 1.3899041354102424 1.7912313982363048 heights -0.38877105712890625 0.559410810470581
+Mesh CraneNear vertices 2995 triangles 5474 closed pieces 129
+Mesh CraneVillage vertices 558 triangles 980 closed pieces 34
+Action Passage 147 intervals 10 joints, closed loop
+Action Soar 270 intervals 10 joints, closed loop
+
+flight 1058968 bytes 4 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Rush anchors 34956 exposed 0 max delta -0.12619331730304
+Vegetation and stones 219300, occupied forest zones 36, max elevation error 0.00010521215941, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Basket grip 0.00133065390401. Clay gap error 0.00152824207211. Foot slip, walk 0.00099960400257 and turn 0.00055155903101
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 0: 89, 1: 54, 4: 25, 3: 67, 2: 5 }
+Duel win false unfit false ms 28.639 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 23.792 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.135 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.648 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Passage spread (0.966912, 1.241024), vertical motion (-0.26613, 0.38685), asymmetry 0.0000008382529
+Soar spread (1.406761, 1.692434), vertical motion (-0.317781, 0.433114), asymmetry 0.00117861572653
+Flight poses 50172, min wing clearance 5.4729473081096, flock spacing 1.5639979839325, highest body 34.5040893554688, heading delta 24.2671703474351
+Workshop: 3028 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK cranes (3840, 2160) draws 131 primitives 3062430
+LOOK low-cranes (3840, 2160) draws 115 primitives 3869120
+LOOK autumn-cranes (3840, 2160) draws 141 primitives 3727094
+LOOK autumn-talas (3840, 2160) draws 102 primitives 3028144
+LOOK flyway (3840, 2160) draws 284 primitives 6783498
+LOOK eagle (3840, 2160) draws 50 primitives 1584206
+LOOK soaring (3840, 2160) draws 47 primitives 1620148
+LOOK winter-eagle (3840, 2160) draws 57 primitives 1746834
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK cranes (1920, 1080) draws 131 primitives 3062430
+LOOK low-cranes (1920, 1080) draws 115 primitives 3869120
+LOOK autumn-cranes (1920, 1080) draws 141 primitives 3727094
+LOOK autumn-talas (1920, 1080) draws 102 primitives 3028144
+LOOK flyway (1920, 1080) draws 269 primitives 3979938
+LOOK eagle (1920, 1080) draws 50 primitives 1584206
+LOOK soaring (1920, 1080) draws 47 primitives 1620148
+LOOK winter-eagle (1920, 1080) draws 57 primitives 1746834
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK cranes (1280, 720) draws 131 primitives 3062430
+LOOK flyway (1280, 720) draws 260 primitives 3506138
+LOOK eagle (1280, 720) draws 50 primitives 1584206
+LOOK autumn-talas (1280, 720) draws 102 primitives 2965228
+STUDIO COMPLETE

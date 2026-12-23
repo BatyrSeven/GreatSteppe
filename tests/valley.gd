@@ -46,7 +46,7 @@ func settlements() -> void:
 	var group: Node=demo.places
 	expect(group.models.size()==5 and group.caravan.animals.size()==5,"Missing settlement or pack animal")
 	expect(demo.field.half>=300.,"Far view extent")
-	expect(demo.scenery.timber!=null and demo.get_node("Scenery/Pine").multimesh.mesh.get_faces().size()>1024,"Tree detail")
+	expect(demo.places.art.planks[0].material_override==demo.places.art.fabric and demo.scenery.counts.Pine>1000 and group.art.library.PineNear.get_faces().size()>1024,"Tree detail")
 	key(KEY_L)
 	await process_frame
 	for yaw in [0.,.84]:
@@ -166,7 +166,7 @@ func movement() -> void:
 			else:
 				total+=nav.line_cost(a,b)
 		expect(absf(total-order.cost)<.001,"Water or cost shortcut")
-	for dest in [Vector2(0,0),Vector2(13,-7),Vector2(-24,6),Vector2(185,0)]:
+	for dest in [Vector2(0,0),Vector2(13,-7),Vector2(-24,6),Vector2(Routes.HALF+1,0)]:
 		expect(m.commit(dest).has("error") and m.forces[1].p==initial and March.left(m.forces[1])==100,"Blocked order moved")
 	expect(m.commit(Vector2.ZERO,2).has("error") and not m.war,"Neutral contact")
 	for p in [Vector2(-11.27,12.16),Vector2(-11.17,12.27)]:
@@ -369,7 +369,7 @@ func army_input() -> void:
 	key(KEY_T)
 	expect(m.season==0,"Cannot end season under journal")
 	press_action(ui.journal,"Заново")
-	press_action(demo.detail,"Подтвердить")
+	press_action(demo.question,"Подтвердить")
 	expect(not m.war and m.total()==800 and m.guard==600 and not ui.open_book,"Reset exercise")
 	key(KEY_Q)
 	expect(m.selected==1,"Hotkey selection")
@@ -386,8 +386,8 @@ func continuing_orders() -> void:
 	m.start(demo.field.navigation)
 	var start: Vector2=m.forces[1].p
 	var pass_goal:=Vector2(40.64,-47)
-	m.treaty(false)
 	m.season=3
+	m.treaty(false) # Winter order needs passage through the following spring.
 	m.choose(1)
 	var full:=m.preview(pass_goal)
 	var order:=m.commit(pass_goal)
@@ -483,6 +483,10 @@ func continuing_orders() -> void:
 	m.choose(1)
 	m.commit(Vector2(-142,125))
 	m.end_season()
+	# A clear route back can now fit into 100 points. Use a partly spent
+	# army so the replacement order necessarily spans the next season.
+	m.forces[1].share=.5
+	m.measure()
 	var redirected:=m.commit(start)
 	expect(not redirected.future.is_empty(),"Replacement has its own deadline")
 	expect(m.end_season().is_empty() and m.forces[1].p==redirected.goal,"Old command ran after changing the route")
@@ -799,6 +803,88 @@ func economy_ui() -> bool:
 	settle()
 	return true
 
+func trade_ui() -> bool:
+	var m: March=demo.march
+	var dip: Control=demo.diplomacy
+	var ledger: Control=demo.budget_window
+	var orders: Control=demo.orders
+	key(KEY_F2)
+	press_action(dip.panel,"Торговля  +3")
+	expect(m.accords.trade and m.forecast().gold==146,"Trade without passage")
+	check_labels(dip.panel)
+	press_action(dip.panel,"Посольство")
+	check_labels(dip.panel)
+	press_action(dip.panel,"Договоры")
+	press_action(dip.panel,"Разрыв торговли")
+	check_labels(dip.panel)
+	key(KEY_ESCAPE)
+	expect(m.accords.trade and dip.visible,"Cancel treaty termination")
+	key(KEY_ESCAPE)
+	orders.choose(1)
+	check_panel_layout()
+	press_action(demo.detail,"Сопроводить караван Шу   ·   +5")
+	expect(m.freight.guard==1 and m.forces[1].share==0. and m.forecast().gold==151,"Book from roster")
+	check_panel_layout()
+	press_action(demo.detail,"Отменить сопровождение")
+	expect(m.freight.guard==-1 and m.forces[1].share>0.9 and m.forces[1].share<1.,"Cancel from roster")
+	press_action(demo.detail,"Сопроводить караван Шу   ·   +5")
+	key(KEY_F3)
+	press_action(ledger.panel,"Путь")
+	check_labels(ledger.panel)
+	expect(ledger.road and not ledger.previous and ledger.report.freight.fee==5,"Shipment forecast")
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	expect(orders.delivering and m.realm.gold==151 and m.realm.city_treasury==102,"Paid only on completing the season")
+	var nearest:=INF
+	for i in 250:
+		orders._process(1./60.)
+		if demo.columns.active==1:
+			var banner: Node3D=demo.columns.columns[1]
+			for k in 3:
+				var rider: Vector3=banner.get_child(k).global_position
+				var camel: Vector3=demo.places.caravan.animals[0].global_position
+				nearest=minf(nearest,rider.distance_to(camel))
+	expect(is_finite(nearest) and nearest>2.1,"Escort intersects the lead camel · %.2f"%nearest)
+	expect(not orders.delivering and demo.detail.visible and m.exit_only(1),"Restore escort selection after arrival")
+	check_panel_layout()
+	key(KEY_F3)
+	press_action(ledger.panel,"Итоги сезона")
+	press_action(ledger.panel,"Путь")
+	expect(ledger.previous and ledger.road and ledger.report.freight.city==7,"Immutable record of the delivery")
+	check_labels(ledger.panel)
+	key(KEY_ESCAPE)
+	press_action(demo.detail,"Выйти из округа")
+	expect(m.forces[1].p==m.SilkRoad.MUSTER and not m.exit_only(1),"Return button")
+	demo.columns.finish()
+	demo.select(11)
+	check_panel_layout()
+	press_action(demo.detail,"Сводка по рейсу   ·   F3")
+	expect(ledger.road and not ledger.previous and ledger.report.freight.fee==0,"Next caravan has no inherited guard")
+	key(KEY_ESCAPE)
+	orders.confirm("reset")
+	orders.accept()
+	m.treaty(true)
+	m.realm.occupied=true
+	m.realm.garrison.clear()
+	key(KEY_F2)
+	check_labels(dip.panel)
+	for title in ["Дань   ·   до 5 за сезон","Присоединить","Белый мир","Вассалитет   ·   до 3 и ополчение"]:
+		press_action(dip.panel,title)
+		check_labels(dip.panel)
+		if dip.peace_choice!=March.Treaties.VASSAL: key(KEY_ESCAPE)
+	press_action(dip.panel,"Подписать мир")
+	expect(m.accords.status==March.Treaties.VASSAL and not m.war,"Sign vassal agreement")
+	press_action(dip.panel,"Посольство")
+	press_action(dip.panel,"Ополчение   ·   200 пеших")
+	expect(m.total()==1000 and m.realm.population[6]==1800,"Call city levy from F2")
+	check_labels(dip.panel)
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	orders.confirm("reset")
+	orders.accept()
+	settle()
+	return true
+
 func management_ui() -> bool:
 	var m: March=demo.march
 	var r:=m.realm
@@ -920,7 +1006,7 @@ func household_ui() -> void:
 	expect(m.dispatching() and m.station==6 and m.movers().foot==200,"City list dispatch")
 	ui.join(1)
 	expect(ui.warning=="source","Mixed supply confirmation")
-	press_action(demo.detail,"Аккала")
+	press_action(demo.question,"Аккала")
 	expect(m.forces[m.selected].source==6 and demo.columns.columns[m.selected].get_child_count()==6,"Combined contingent model")
 	ui.confirm("reset")
 	ui.accept()
@@ -1364,6 +1450,28 @@ func duel_input() -> void:
 	expect(not m.encounter and not m.ending and m.season==2,"Resume once after report")
 	ui.confirm("reset")
 	ui.accept()
+	m.season=1
+	m.forces[1].p=Vector2(-122.,-14.)
+	m.forces[2].source=12
+	m.forces[2].p=Vector2(-123.,-15.)
+	m.defend(1,m.forces[2])
+	demo.columns.refresh()
+	win.begin()
+	press_action(win.panel,"Ответить на вызов")
+	var role:=false
+	for line: Label in win.panel.find_children("*","Label",true,false):
+		if line.text==m.patrol_title(m.forces[2]): role=true
+	expect(role,"Challenge shows the patrol of Taraz")
+	press_action(win.panel,"Принять вызов")
+	expect(view.subtitle.text.ends_with("Талас"),"Duel uses the true region")
+	var once:=m.duel_rng.state
+	key(KEY_ESCAPE)
+	expect(once==m.duel_rng.state and view.mode==view.CLOSED,"Regional challenge can be skipped")
+	press_action(win.panel,"Вступить в бой")
+	press_action(win.panel,"К карте")
+	expect(not m.encounter and not win.visible,"Regional encounter returns to the map")
+	ui.confirm("reset")
+	ui.accept()
 	settle()
 
 func test() -> void:
@@ -1375,7 +1483,7 @@ func test() -> void:
 	var rect:=root.get_visible_rect()
 	var center:=rect.get_center()
 	expect(cam.current,"No 3D camera")
-	expect(demo.field.height.size()==2049*2049,"Terrain size")
+	expect(demo.field.height.size()==3073*3073,"Terrain size")
 	expect(demo.field.altitude(0,0)<-.5,"Bridge is not over the river")
 	expect(absf(demo.field.altitude(-3.7,26))<.2,"Ford is not shallow")
 	expect(demo.field.routes[demo.field.index(40.64,-47.)*4+2]<90,"Pass marker off road")
@@ -1395,12 +1503,22 @@ func test() -> void:
 	duel_input()
 	await household_ui()
 	expect(await economy_ui(),"Economy controls and warnings ran to completion")
+	expect(trade_ui(),"Shipment UI completed")
 	expect(management_ui(),"Management checks ran to completion")
+	# A camera transition must not reconstruct the treasury buttons or
+	# request a new projection during the middle of an animation.
+	var purse: Button=demo.resources.cells[0]
+	var tooltip:=purse.tooltip_text
+	purse.tooltip_text="zoom probe"
 	for i in 4:
 		click(demo.buttons[i].get_global_rect().get_center())
 		settle()
 		expect(absf(cam.size-cam.HEIGHTS[i])<.03,"Toolbar does not set height %d"%i)
 		expect(demo.atlas==(1.0 if i>=2 else 0.0),"Automatic atlas")
+		expect(purse.tooltip_text=="zoom probe","Camera preset triggered a budget calculation")
+		expect(demo.options[0].get_meta("lit")==demo.borders_visible(),"Border switch reflects atlas transition")
+		expect(demo.options[1].get_meta("lit")==demo.route_visible(),"Road switch reflects atlas transition")
+	purse.tooltip_text=tooltip
 	key(KEY_HOME)
 	settle()
 	# At a rotated bearing, the point under the mouse stays stationary while zooming.
@@ -1411,9 +1529,13 @@ func test() -> void:
 	expect(cam.bearing<-.4 and cam.tilt<44,"Orbit input")
 	var cursor:=center+Vector2(160,90)
 	var spot: Vector3=cam.at(cursor)
+	purse.tooltip_text="wheel probe"
 	mouse(cursor,MOUSE_BUTTON_WHEEL_UP,true)
 	mouse(cursor,MOUSE_BUTTON_WHEEL_UP,false)
 	settle()
+	expect(purse.tooltip_text=="wheel probe","A wheel event must leave the current projection alone")
+	demo.sync()
+	expect(purse.tooltip_text==tooltip,"Explicit refresh restores the original projection")
 	expect(cam.size<70 and cam.unproject_position(spot).distance_to(cursor)<1.,"Zoom lost target")
 	var initial: Vector2=cam.focus
 	mouse(center,MOUSE_BUTTON_LEFT,true)
@@ -1460,6 +1582,9 @@ func test() -> void:
 				cam.focus=Vector2(1000 if j%2==0 else -1000,1000 if j<4 else -1000)
 				cam.aim()
 				for corner in [Vector2.ZERO,Vector2(rect.end.x,0),rect.end,Vector2(0,rect.end.y)]:
+					var origin: Vector3=cam.project_ray_origin(corner)
+					var end: Vector3=origin+cam.project_ray_normal(corner)*(cam.far-cam.near)
+					expect(origin.y>=38.9 and end.y<=-2.9,"Visible relief between clip planes")
 					var at: Vector3=cam.at(corner)
 					expect(absf(at.x)<demo.field.half and absf(at.z)<demo.field.half and at.y>=-.05,"Viewport leaves the map")
 	var samples: Array[Vector2]=[]

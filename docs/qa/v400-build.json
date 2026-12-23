@@ -1,0 +1,29 @@
+{
+  "version": "4.0",
+  "commit": "6d6b6fe154fb223ed3d91a875874b12db5c1d64c",
+  "dirty": false,
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "files": {
+    "GreatSteppe-Valley-4.0.exe": "66709360A030B91EB7514FF03A46C2A910E304DEC22E3E5B3D588C7204469081",
+    "VALLEY.txt": "EB7AF7C940892A79E2CA3FDA397642D23463C7ABAD1BE3D6EC9B1987BFD2EE9F",
+    "Godot-licenses.txt": "5F7C276423076DE531081152D50FB596FF1888D9DA7675CAD386F0C169CBA8A2"
+  },
+  "archive_sha256": "3436571E82B5AF47DFC0DEA111DAE65F50815CBB7EEA7C41D44A78B81BB31C15",
+  "tests": [
+    "Clans: 110 checks, 0 failed",
+    "Saves: 151 checks, 0 failed",
+    "Rivals: 193 checks, 0 failed",
+    "Court: 472 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 591 checks, 0 failed",
+    "Valley checks 2707, failed 0",
+    "Clans: 110 checks, 0 failed",
+    "Saves: 151 checks, 0 failed",
+    "Rivals: 193 checks, 0 failed",
+    "Court: 472 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 591 checks, 0 failed",
+    "Valley checks 2707, failed 0"
+  ],
+  "smoke": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V4.0 2048 intervals"
+}

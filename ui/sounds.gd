@@ -13,11 +13,18 @@ const EVENTS := {
 }
 var players: Dictionary={}
 var enabled:=true
+var closing:=false
+var quiet:=false
+signal stopping
+signal drained
 var rng:=RandomNumberGenerator.new()
 
 func _ready() -> void:
 	var config:=ConfigFile.new()
 	if config.load("user://sound.cfg")==OK: enabled=config.get_value("audio","enabled",true)
+	build_players()
+
+func build_players() -> void:
 	rng.seed=9887
 	for key: String in EVENTS:
 		var player:=AudioStreamPlayer.new()
@@ -52,14 +59,37 @@ func synthesize(notes: Array) -> AudioStreamWAV:
 	return stream
 
 func play(key: String) -> void:
-	if not enabled: return
+	if closing or not enabled: return
 	var player: AudioStreamPlayer=players[key]
 	player.pitch_scale=rng.randf_range(0.96,1.04)
 	player.play()
 
+func cut_march() -> void:
+	for key in ["horse","foot"]: players[key].stop()
+
+func drain() -> void:
+	if quiet: return
+	if closing:
+		await drained
+		return
+	closing=true
+	stopping.emit()
+	for p: AudioStreamPlayer in players.values(): p.stop()
+	# Stop reaches the audio thread at a mix boundary. Leave time for old
+	# voices to retire and the main thread to release their playback objects.
+	var latency:=clampf(AudioServer.get_output_latency(),.0,.15)
+	var until:=Time.get_ticks_msec()+120+ceili(latency*1000.)
+	var tree:=get_tree()
+	while Time.get_ticks_msec()<until: await tree.process_frame
+	await tree.process_frame
+	quiet=true
+	drained.emit()
+
 func toggle() -> void:
+	if closing: return
 	enabled=not enabled
 	if not enabled:
+		stopping.emit()
 		for p: AudioStreamPlayer in players.values(): p.stop()
 	else: play("accord")
 	var config:=ConfigFile.new()

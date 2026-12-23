@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+TYPE! long-keys width [Пробел] 51 > 22 at 14 /root/ShuValley/HUD/@Control@3687/@Panel@3807/@HBoxContainer@3808/gold/@Label@3811
+TYPE! long-keys width [Home] 36 > 22 at 13 /root/ShuValley/HUD/@Control@3687/@Panel@3807/@HBoxContainer@3808/authority/@Label@3830
+Type long-keys checked 29 issues 2
+long-keys (1280, 720) labels 0 time 5792
+Type long-budget checked 131 issues 2
+long-budget (1280, 720) labels 0 time 6507
+Type long-court checked 70 issues 2
+long-court (1280, 720) labels 0 time 6935
+Type long-envoys checked 45 issues 0
+long-envoys (1280, 720) labels 0 time 7495
+Type long-goals checked 56 issues 2
+long-goals (1280, 720) labels 0 time 7936
+Type long-help checked 108 issues 2
+long-help (1280, 720) labels 0 time 8509
+Type help-1 checked 53 issues 2
+Type help-2 checked 53 issues 2
+Type help-3 checked 53 issues 2
+Type help-4 checked 53 issues 2
+Type help-5 checked 53 issues 2
+Type help-6 checked 53 issues 2
+Type help-7 checked 53 issues 2
+Type help-8 checked 53 issues 2
+Type help-9 checked 53 issues 2
+TYPE! long-zoom width [Пробел / Ins / Home / End] 148 > 135 at 12 /root/ShuValley/HUD/@Control@3687/@Panel@4635/@Panel@4636/@Label@4672
+Type long-zoom checked 108 issues 1
+long-zoom (1280, 720) labels 0 time 10591
+TYPE! wealth overlap [−352 060] with 3 456 789 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/herd/@Label@4599
+Type wealth checked 29 issues 1
+wealth (1280, 720) labels 0 time 11191
+TYPE! funds-1000000000 width [1 000 000 000] 109 > 87 at 18 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/gold/@Label@4588
+TYPE! funds-1000000000 overlap [+1 999 992] with 1 000 000 000 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/gold/@Label@4589
+TYPE! funds-1000000000 width [+48 469 505] 79 > 69 at 14 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/herd/@Label@4599
+TYPE! funds-1000000000 overlap [+48 469 505] with 1 000 000 000 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/herd/@Label@4599
+Type funds-1000000000 checked 29 issues 6
+TYPE! funds-99999999 overlap [+199 991] with 99 999 999 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/gold/@Label@4589
+TYPE! funds-99999999 width [99 999 999] 107 > 87 at 22 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/people/@Label@4593
+TYPE! funds-99999999 width [−13 597 936] 76 > 69 at 14 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/herd/@Label@4599
+TYPE! funds-99999999 overlap [−13 597 936] with 99 999 999 /root/ShuValley/HUD/@Control@3687/@Panel@4583/@HBoxContainer@4584/herd/@Label@4599
+Type funds-99999999 checked 29 issues 4
+Type funds-95000 checked 29 issues 0
+Type funds-10001 checked 28 issues 0
+Type funds-9000 checked 28 issues 0
+Type funds-670 checked 29 issues 0
+Checked 1225 labels and actions
+Options 50 checks, process 16292
+Options captures complete, failed false
+TYPE! winter-feed width [Выпас  ·  зима 1465] 153 > 137 at 17 /root/ShuValley/HUD/@Control@3689/@Panel@5429/@Panel@5485/Action
+Grazing captures complete, failed false
+TYPE! delta width [Отрарский путь] 163 > 161 at 19 /root/ShuValley/HUD/@Control@3687/@Panel@3696/@Label@3698
+World captures complete, failed false

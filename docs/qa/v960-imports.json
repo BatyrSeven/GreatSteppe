@@ -1,0 +1,122 @@
+[
+  {
+    "after": "bc3af420d5a409c199e93c29460f979d1a184c2eb54c743cb6c7b56fd3b2386c",
+    "before": "821d5f0a91f0988ef9616f329a472373a0607e8bd2fe61106f6527a9a4f070ff",
+    "name": "arms.glb-65cbbbbf6f4b73f7d336b1312af561b7.scn",
+    "nodes": 18,
+    "source": "res://valley/art/workshop/arms.glb",
+    "text": "4c83bac1432cbe7aec9b1e275fc7876e350f2b2157b7ebd7dd2785985a10b59a"
+  },
+  {
+    "after": "4f80dc24ea0ee1056c45b3c144b679b24770e50eec6a99ee3865ff91fe081f96",
+    "before": "5d084bc4260e00a78975da33cbd2a3dc4f733a5b5a730143fa73f2cec1b59bda",
+    "name": "bazaar.glb-513903b97df81ca207a80913ea19b4e5.scn",
+    "nodes": 10,
+    "source": "res://valley/art/workshop/bazaar.glb",
+    "text": "2238036cc69cda611b06b55ba92e44612b428c0cf7e017dfd4935722430a04f6"
+  },
+  {
+    "after": "60aef3f592054e4efe19fa5adcee5322dd9b9040b1e6b80302dfc80a8b4c109c",
+    "before": "3f25d1362b6f5dc65b6711dc475d2d687fefe17f84360159717c4eedd04d5b96",
+    "name": "caravan.glb-54d265682fbddf69b0dec499b10ddb64.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/caravan.glb",
+    "text": "5244ed1d089a6c924fb1bf7e3866340965fdda796759cc4e82ee6b1ade912b98"
+  },
+  {
+    "after": "dcc0c0d22d64e8c6e62c3e8c52c05edf83832b03669700166aa12b76b0a54a03",
+    "before": "ba9d269d82a890bd734863c0d7f63c296db8d67c81173adff22222449248dd7f",
+    "name": "champion.glb-a5af09fbd9022f3c87fc3df30bd34b23.scn",
+    "nodes": 5,
+    "source": "res://valley/art/workshop/champion.glb",
+    "text": "0b015eb77b48a06d20f63f12e18b2483da802fe704ff4541375099f9cedbe203"
+  },
+  {
+    "after": "1b1f088a6f06e98a7236d67b098f6cafc22b87d4640c6fbdd7448881e68ba286",
+    "before": "7b9a50f29584044b48798e0948876c97796ed260da37498d1cc3e32dc91a55d5",
+    "name": "draught.glb-9b5aa57646d77079aa4149e44746f9bb.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/draught.glb",
+    "text": "d20eda492f89c6e32c7ed50d3e65303d8d557bba067f855e7f2594f5795cf9a4"
+  },
+  {
+    "after": "e0a236b0bd401dc0fb0876238d77a191295bf44864f037c9fd392410b8b65761",
+    "before": "cd2a22e378341e4bdb6d0a6d25f9adb0048d6b12f6ebcf359fbc3f47f1b078fe",
+    "name": "flight.glb-0830b40057cfcd03debabd3a26a02a52.scn",
+    "nodes": 8,
+    "source": "res://valley/art/workshop/flight.glb",
+    "text": "119bcff69ada1e6aa6a37881ad5890ac27f6b2d17959deeb2de55890da8833b2"
+  },
+  {
+    "after": "5c121360de49725642f134bacb3d31ef5575115885a2cec2189afceea61f9ad4",
+    "before": "af4ae3f3888f9c65098d1e99f9021569a62caa5560cc5c62b4220fe1f2078219",
+    "name": "grazing.glb-f9a04c397f64aefa3bb39e9d4969d195.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/grazing.glb",
+    "text": "586e26ef828e5d6534af4480ff6c09eb235658353efe860289dc87a40d81883c"
+  },
+  {
+    "after": "12d43e2041afebf5ae1344d9f38ebeccde75f2f6605d525de506639a3e9f34da",
+    "before": "3f55aabec8215fd6e005a0c0be268338daa23cde1ae85c007877af7980dbe9fb",
+    "name": "infantry.glb-212e72236c3dfc4310ffc11f21e0b0ea.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/infantry.glb",
+    "text": "c3db3cc3fc919e9f361b941e11190d4a55b34313b6e3ff9927b667de07c37d47"
+  },
+  {
+    "after": "d7d215e602e565085ebd4b25c5b25295072b14490c6597bf4848c202c3e256d5",
+    "before": "26681480270a9eda99dff7fd0a622bfcd4f325fcadf0294d34ba0977f8696292",
+    "name": "ordas.glb-8099ff7be800afc44da347f059e6c52b.scn",
+    "nodes": 13,
+    "source": "res://valley/art/workshop/ordas.glb",
+    "text": "4b7534bac9ad95aab22e9a4df0fba9221a707e2b9946df2740348fccb867ce11"
+  },
+  {
+    "after": "2c21eae8d63f787befd0707a50fdfdd2475ff1389e6e21d7c98244e535d577da",
+    "before": "6d41761a2b22a2d6c6714e5badc15c12a66fd072e14a6e32fe2ac2db71f283b9",
+    "name": "outcrops.glb-9088b0c3c2d26f5b47474469857334f7.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/outcrops.glb",
+    "text": "ee2d7758845e87ae5866b985fc5f1cf922a57b2017dbc9efcc6c7d7e2f05a84d"
+  },
+  {
+    "after": "f50b084f0ed02e3e949d764e3c7daecab160230f225374ed4ccbdf2b1bd0cfa4",
+    "before": "fdb4d688e5fddd1557533c4651ce8d6bfbbb23757a30a943f7600c224ef32d40",
+    "name": "riders.glb-9f40f9851bd13de5621e498fb4663ad8.scn",
+    "nodes": 7,
+    "source": "res://valley/art/workshop/riders.glb",
+    "text": "5b4a6856d965db20285830bc77121f7752defdf75104d7b851e6ed231bcfed01"
+  },
+  {
+    "after": "24cea73c97c6fdc7407c328886e96a66723802fb1543bd97aa472263512b3ec3",
+    "before": "d00df89217c91b05b6e0d528a2b0184cc4751907867119180ba95ee2aae0f8c7",
+    "name": "towns.glb-1ab2d71085c0c65512b836ded20499c9.scn",
+    "nodes": 37,
+    "source": "res://valley/art/workshop/towns.glb",
+    "text": "a5ad50defd82695110ad7f5e2462fed28be37ad1efd1134d3b1306a853c698d1"
+  },
+  {
+    "after": "d1a8e5df942b272b541924efb5b938fdcf9c76c1e42a4003a0b0e5cd9c877e5d",
+    "before": "8a72c34b75006c6bbb12f19d5260952d68ca92f92c366b8dba12f6e4d4fa7c78",
+    "name": "villages.glb-d73b5198e5beba31261753fe86afa19f.scn",
+    "nodes": 16,
+    "source": "res://valley/art/workshop/villages.glb",
+    "text": "d3be09aeeccc4a6a4863d37c9d5896344b47c56ca5076f7f07ba5559b1b462f8"
+  },
+  {
+    "after": "3317ee7bb85821d480d3d335324618ebcd8438786f34b8670e91eb088ae51e7b",
+    "before": "d87a26e313912935c2896308c7236db59cb0abe6668a235d0ea2b589e1c23773",
+    "name": "wagons.glb-08b7b84b94d4e789d4bd9cf2f900d19a.scn",
+    "nodes": 13,
+    "source": "res://valley/art/workshop/wagons.glb",
+    "text": "aeec77b9dda8867fd67d74ae1274d6bfc3387d35c6c4ee9e38b6c3e2b8e58b61"
+  },
+  {
+    "after": "64c906509f325718be281e6afb112c073abd6515c2dddd8fe57d6e079d7f1a14",
+    "before": "5dd1b3d177242b83ae422e119affb3c2f89553baa1efafde9e306f2b19a57d61",
+    "name": "woods.glb-ca8c1c2ea2879e7a4921f71401383eb0.scn",
+    "nodes": 25,
+    "source": "res://valley/art/workshop/woods.glb",
+    "text": "472acc1aacea795e276d3962bc1cb42cc1900c3273596426f42cac3299a3f430"
+  }
+]

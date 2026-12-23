@@ -1,0 +1,23 @@
+{
+  "version": "3.6",
+  "commit": "944f48ec02c2d2bc41a5cf3b3803ee7e26915778",
+  "dirty": false,
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "files": {
+    "GreatSteppe-Valley-3.6.exe": "FA5FC7436D9A651BB42E9E58036941CE389D491B6174904D219E7C3318D7B1BA",
+    "VALLEY.txt": "C290186115AC3684790E8A0DAC49602589A487FFD471DECE4B666CA1D6F85AB7",
+    "Godot-licenses.txt": "5F7C276423076DE531081152D50FB596FF1888D9DA7675CAD386F0C169CBA8A2"
+  },
+  "archive_sha256": "A58318085E58FD4760AA77D660EC864BC92E4804CA1FCB5285F0C0C1321468E2",
+  "tests": [
+    "Clans: 110 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 591 checks, 0 failed",
+    "Valley checks 2697, failed 0",
+    "Clans: 110 checks, 0 failed",
+    "Trade: 142 checks, 0 failed",
+    "Economy: 591 checks, 0 failed",
+    "Valley checks 2697, failed 0"
+  ],
+  "smoke": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V3.6 2048 intervals"
+}

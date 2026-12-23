@@ -1,0 +1,71 @@
+3 captures, 642 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type regular-0 checked 34 issues 0
+regular-0 (1920, 1080) labels 0 time 5919
+Exit 0 texture bytes 324932119 buffers 124778900 nodes 4496.0 orphans 0.0
+Roster frames 5 cancelled true state true
+Exit 1 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Roster frames 5 cancelled false state true
+Exit 2 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Roster frames 17 cancelled true state true
+Exit 3 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Exit 4 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Settled 4 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Exit 5 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Exit 6 texture bytes 326223400 buffers 124778900 nodes 4496.0 orphans 0.0
+Roster frames 17 cancelled false state true
+Type after-impact checked 33 issues 0
+after-impact (1920, 1080) labels 0 time 8642
+Resize after hit (1920, 1080) to (1280, 720) to (1920, 1080), sound triggers ["rush", "swing", "clash"]
+Exit 7 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 8 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 9 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 10 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 11 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 12 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 13 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 14 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 15 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 16 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 17 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 18 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 19 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 20 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 21 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 22 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 23 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 24 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Settled 24 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 25 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 26 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 27 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 28 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 29 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 30 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 31 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 32 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 33 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 34 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 35 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 36 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 37 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 38 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 39 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 40 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 41 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 42 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 43 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 44 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 45 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 46 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 47 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Exit 48 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Type regular-49 checked 34 issues 0
+regular-49 (1920, 1080) labels 0 time 15685
+Exit 49 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Settled 49 texture bytes 324257320 buffers 124676260 nodes 4490.0 orphans 0.0
+Options 642 checks, process 440
+Options captures complete, failed false

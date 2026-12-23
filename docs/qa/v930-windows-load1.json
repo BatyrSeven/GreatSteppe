@@ -1,0 +1,277 @@
+{
+  "build": "GreatSteppe-Valley-9.3.exe",
+  "sha256": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "diplomacy",
+    "war",
+    "commander",
+    "right-click",
+    "duel",
+    "tactics",
+    "inspect-losses",
+    "first-summer",
+    "compare-every-autosave-except-view"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "sortie-input",
+      "ms": 7059,
+      "command": {
+        "key": "F2"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7253,
+      "command": {
+        "button": 1,
+        "x": 259,
+        "y": 634
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7601,
+      "command": {
+        "button": 1,
+        "x": 243,
+        "y": 634
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7981,
+      "command": {
+        "key": "Escape"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 8172,
+      "command": {
+        "key": "Home"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 9434,
+      "command": {
+        "button": 1,
+        "x": 541,
+        "y": 469
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 9767,
+      "command": {
+        "button": 1,
+        "x": 252,
+        "y": 149
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 10100,
+      "command": {
+        "button": 1,
+        "x": 888,
+        "y": 559
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 10431,
+      "command": {
+        "button": 2,
+        "x": 757,
+        "y": 357
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 10778,
+      "command": {
+        "wait": 2500
+      }
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 2500,
+      "elapsed_ms": 3315,
+      "missed": 0
+    },
+    {
+      "event": "sortie-input",
+      "ms": 14099,
+      "command": {
+        "button": 1,
+        "x": 629,
+        "y": 589
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 14428,
+      "command": {
+        "button": 1,
+        "x": 892,
+        "y": 598
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 14779,
+      "command": {
+        "duel": true,
+        "wait": 6200
+      }
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 6200,
+      "elapsed_ms": 8274,
+      "missed": 0
+    },
+    {
+      "event": "sortie-input",
+      "ms": 23054,
+      "command": {
+        "button": 1,
+        "x": 640,
+        "y": 446
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 23389,
+      "command": {
+        "button": 1,
+        "x": 895,
+        "y": 598
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 23731,
+      "command": {
+        "button": 1,
+        "x": 358,
+        "y": 507
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 24091,
+      "command": {
+        "button": 1,
+        "x": 358,
+        "y": 619
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 24454,
+      "command": {
+        "button": 1,
+        "x": 895,
+        "y": 507
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 24785,
+      "command": {
+        "wait": 1000
+      }
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 1000,
+      "elapsed_ms": 1302,
+      "missed": 0
+    },
+    {
+      "event": "sortie-input",
+      "ms": 26087,
+      "command": {
+        "key": "T"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 26444,
+      "command": {
+        "key": "Space"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 26681,
+      "command": {
+        "campaign": "78a7cb1280eba20658dd4228e20bb6cdf5e2b7b35723d56e48c5255a6b99a36d",
+        "gold": 149,
+        "turn": 1
+      }
+    },
+    {
+      "event": "sortie-1",
+      "process": 5856,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 26718,
+      "working_bytes": 790872064,
+      "committed_bytes": 1279586304,
+      "handles": 541,
+      "threads": 32,
+      "retries": 0,
+      "hash": "F68C0D5022579D1C453660EB60FBB2E1C05A2FE83AB2D3206EE34557DCE13038",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D"
+    },
+    {
+      "event": "sortie-result",
+      "process": 5856,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 27079,
+      "working_bytes": 790933504,
+      "committed_bytes": 1279586304,
+      "handles": 541,
+      "threads": 32,
+      "retries": 0,
+      "hash": "A5D89A654FBB1C4274CC1E92B66006823379E371A9287C601F5B2800DA9C5576"
+    },
+    {
+      "event": "sortie-end",
+      "inputs": 18,
+      "autosaves": 1,
+      "earned": {
+        "battles": 1,
+        "wins": 1,
+        "killed": 80,
+        "losses": 96,
+        "authority": 64
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "sortie-exit",
+      "process": 5856,
+      "code": 0,
+      "ms": 27632,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nRequested V-Sync mode: Disabled\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.3 3072 intervals\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 29 (34.48 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nProject FPS: 30 (33.33 mspf)\nShutdown complete window"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+Ink plate and gilded dots on trade routes. Windows, Godot 4.7.2 GL, RTX 3060.
+Roads 15 Markers 1812
+Largest sampled road distance 0.3451
+Mapped cells 14679 entries 85267 longest list 23
+Line samples 93291 max 0.011037147327730142 p99 0.008290392725274976 outside ink 0
+Marker error 0.010885792661701333
+Shoulders 33924 worst width error 0.009320700881547517
+dots-8.bin 359441 78c5cf1b5fa61249d65c076f0d0f84ff6daa3d590a499fea4502e50af0001bd0
+Roads 15 Markers 1812
+Largest sampled road distance 0.3451
+Mapped cells 14679 entries 85267 longest list 23
+Line samples 93291 max 0.011037147327730142 p99 0.008290392725274976 outside ink 0
+Marker error 0.010885792661701333
+Shoulders 33924 worst width error 0.009320700881547517
+dots-9.bin 359441 78c5cf1b5fa61249d65c076f0d0f84ff6daa3d590a499fea4502e50af0001bd0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK junction (1440, 810) draws 45 primitives 1261322
+LOOK silk-road (1440, 810) draws 144 primitives 2061700
+LOOK ink-pass (1440, 810) draws 114 primitives 3537798
+LOOK ink-ford (1440, 810) draws 107 primitives 3764204
+LOOK ink-syr (1440, 810) draws 84 primitives 3044894
+LOOK vellum (1440, 810) draws 317 primitives 4595166
+LOOK atlas (1440, 810) draws 271 primitives 5117530
+LOOK taraz-road (1440, 810) draws 72 primitives 1571690
+LOOK range (1440, 810) draws 314 primitives 7272774
+LOOK valley (1440, 810) draws 317 primitives 4595166
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Ink 1812 gold markers, 14679 cells, max 23 records, 1877 caravan points, worst 0.01103714760393
+Rush anchors 37836 exposed 0 max delta -0.12656367258987
+Vegetation and stones 217460, occupied forest zones 36, max elevation error 0.00009059242061, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Basket grip 0.00133065390401. Clay gap error 0.00152824207211. Foot slip, walk 0.00099960400257 and turn 0.00055155903101
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 4: 37, 1: 78, 0: 79, 3: 42, 2: 4 }
+Duel win false unfit false ms 27.531 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 23.536 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 25.249 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 26.089 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Passage spread (0.966912, 1.241024), vertical motion (-0.26613, 0.38685), asymmetry 0.0000008382529
+Soar spread (1.406761, 1.692434), vertical motion (-0.317781, 0.433114), asymmetry 0.00117861572653
+Flight poses 50172, min wing clearance 5.4729473081096, flock spacing 1.5639979839325, highest body 34.5040893554688, heading delta 24.2671703474351
+Workshop: 3028 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 529
+range (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 559
+planned (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 700
+talas (1920, 1080) labels [33] draws 186
+syr (1920, 1080) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 220
+steppe (1920, 1080) labels [34] draws 272
+east (1920, 1080) labels [24, 26] draws 328
+town (1920, 1080) labels [15, 16] draws 193
+delta (1920, 1080) labels [22, 38] draws 182
+valley (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 529
+World captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+whole (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 529
+range (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 559
+planned (3840, 2160) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 700
+talas (3840, 2160) labels [33] draws 186
+syr (3840, 2160) labels [15, 18, 21, 16, 17, 19, 22, 23] draws 226
+steppe (3840, 2160) labels [34] draws 272
+east (3840, 2160) labels [24, 26] draws 328
+town (3840, 2160) labels [15, 16] draws 193
+delta (3840, 2160) labels [22, 38] draws 182
+valley (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 529
+World captures complete, failed false

@@ -1,0 +1,20 @@
+Before, 87fc2f8
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Preserve access 214913
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] expect (res://tests/saves.gd:31)
+       [1] legacy_terrain (res://tests/saves.gd:257)
+       [2] _initialize (res://tests/saves.gd:22)
+Terrain migration 111 exits, 2 former bank cells
+Saves: 421 checks, 1 failed
+
+Rebuilt from 48af112 through working tree, then checked
+V6 48af112 d4cb269c3f9550f4e4e36e42f75aa5eb2b8bc35c640da3e8e61042d21c141fbd accessible 213613
+Current 841141486d59e3fc14d65bec1dd7abbc90962dcc203578311bf1b114cc2f1a48 accessible 235257
+Former trail cells 110 unchanged access 213503
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Terrain migration 110 exits, 2 former bank cells
+Saves: 424 checks, 0 failed

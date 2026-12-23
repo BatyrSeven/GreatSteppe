@@ -1,0 +1,72 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.7 2048 intervals
+watch (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 358
+wagon (1280, 720) labels [9, 11, 10] draws 294
+record (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 507
+envoys (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 615
+Observed and skipped seasons agree Лето 1465
+intercept (1280, 720) labels [6, 9, 11, 7, 0, 2] draws 364
+defend (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 570
+repel (1280, 720) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 545
+threat (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 484
+warning (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 599
+last-camp (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 549
+loss (1280, 720) labels [6, 11, 7, 8, 10, 0, 1, 2] draws 484
+Raid defeated last Horde, stopped at Весна 1466
+Rivals captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.7 2048 intervals
+watch (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 358
+wagon (1920, 1080) labels [9, 11, 10] draws 294
+record (1920, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 507
+envoys (1920, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 615
+Observed and skipped seasons agree Лето 1465
+intercept (1920, 1080) labels [6, 9, 11, 7, 0, 2] draws 364
+defend (1920, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 570
+repel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 545
+threat (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 484
+warning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 599
+last-camp (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 549
+loss (1920, 1080) labels [6, 11, 7, 8, 10, 0, 1, 2] draws 484
+Raid defeated last Horde, stopped at Весна 1466
+Rivals captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.7 2048 intervals
+watch (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 391
+wagon (2560, 1080) labels [9, 11, 10, 0] draws 334
+record (2560, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 540
+envoys (2560, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 649
+Observed and skipped seasons agree Лето 1465
+intercept (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 396
+defend (2560, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 603
+repel (2560, 1080) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 578
+threat (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 517
+warning (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 633
+last-camp (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 582
+loss (2560, 1080) labels [6, 11, 7, 8, 10, 0, 1, 2] draws 517
+Raid defeated last Horde, stopped at Весна 1466
+Rivals captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.7 2048 intervals
+watch (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 358
+wagon (3840, 2160) labels [9, 11, 10] draws 294
+record (3840, 2160) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 507
+envoys (3840, 2160) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 615
+Observed and skipped seasons agree Лето 1465
+intercept (3840, 2160) labels [6, 9, 11, 7, 0, 2] draws 364
+defend (3840, 2160) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 570
+repel (3840, 2160) labels [6, 9, 11, 7, 8, 10, 1, 2] draws 545
+threat (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 484
+warning (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 599
+last-camp (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 549
+loss (3840, 2160) labels [6, 11, 7, 8, 10, 0, 1, 2] draws 484
+Raid defeated last Horde, stopped at Весна 1466
+Rivals captures complete, failed false

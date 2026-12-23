@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (1280, 720) labels 0 time 11765
+Type last-legend checked 53 issues 0
+last-legend (1280, 720) labels 0 time 12225
+Defeat Лето 1497 season 129 residents 0
+Type last-map checked 29 issues 0
+last-map (1280, 720) labels 0 time 12770
+Defeat Лето 1497 season 129 residents 0
+Type last-question checked 30 issues 0
+last-question (1280, 720) labels 3 time 14491
+Type last-restart checked 30 issues 0
+last-restart (1280, 720) labels 3 time 15195
+Type last-aid checked 77 issues 0
+last-aid (1280, 720) labels 3 time 16146
+Type last-rescue checked 29 issues 0
+last-rescue (1280, 720) labels 3 time 16769
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 28 recovery steps
+Options 180 checks, process 15196
+Options captures complete, failed false

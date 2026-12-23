@@ -1,0 +1,48 @@
+{
+  "run": "Mix album 60 fps limit | source",
+  "clips": {
+    "gallery": {
+      "frames": 609792,
+      "seconds": 12.704,
+      "lufs": -28.11,
+      "peak_dbfs": -14.848,
+      "oversampled_db": -14.848,
+      "rms_dbfs": [
+        -31.048,
+        -30.737
+      ]
+    },
+    "campaign": {
+      "frames": 653312,
+      "seconds": 13.6107,
+      "lufs": -33.2,
+      "peak_dbfs": -15.951,
+      "oversampled_db": -15.951,
+      "rms_dbfs": [
+        -37.336,
+        -34.137
+      ]
+    },
+    "reprise": {
+      "frames": 368128,
+      "seconds": 7.6693,
+      "lufs": -29.6,
+      "peak_dbfs": -19.356,
+      "oversampled_db": -19.354,
+      "rms_dbfs": [
+        -32.866,
+        -33.568
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "gallery",
+      "campaign",
+      "reprise"
+    ],
+    "sha256": "20e9aae06e9a26c02a297d7eed5a2f4588abb452201c2abaa7772fd6431bd3c5"
+  }
+}

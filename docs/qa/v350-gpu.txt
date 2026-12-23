@@ -1,0 +1,60 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.5 2048 intervals
+treaty (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+embassy (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+commission (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 537
+escort (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 699
+route (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 803
+journey (1280, 720) labels [11, 7, 0] draws 382
+exit (1280, 720) labels [0] draws 776
+delivery (1280, 720) labels [0] draws 879
+settlement (1280, 720) labels [6, 0] draws 605
+support (1280, 720) labels [6, 0] draws 603
+Silk Road captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.5 2048 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+commission (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 537
+escort (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 699
+route (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 803
+journey (1920, 1080) labels [11, 7, 0] draws 382
+exit (1920, 1080) labels [0] draws 776
+delivery (1920, 1080) labels [0] draws 879
+settlement (1920, 1080) labels [6, 0] draws 605
+support (1920, 1080) labels [6, 0] draws 603
+Silk Road captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.5 2048 intervals
+treaty (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 647
+embassy (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 644
+commission (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 573
+escort (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 735
+route (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 839
+journey (2560, 1080) labels [6, 9, 11, 7, 0] draws 396
+exit (2560, 1080) labels [0] draws 819
+delivery (2560, 1080) labels [0] draws 922
+settlement (2560, 1080) labels [6, 0] draws 639
+support (2560, 1080) labels [6, 0] draws 637
+Silk Road captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V3.5 2048 intervals
+treaty (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+embassy (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+commission (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 537
+escort (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 699
+route (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 803
+journey (3840, 2160) labels [11, 7, 0] draws 382
+exit (3840, 2160) labels [0] draws 776
+delivery (3840, 2160) labels [0] draws 879
+settlement (3840, 2160) labels [6, 0] draws 605
+support (3840, 2160) labels [6, 0] draws 603
+Silk Road captures complete, failed false

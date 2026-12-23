@@ -1,0 +1,2004 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/ART_DIRECTION.md",
+  "assets": [
+    {
+      "id": "pigment-png",
+      "path": "valley/art/workshop/pigment.png",
+      "role": "Base colour for clothing and construction",
+      "status": "tested in Godot",
+      "sha256": "EAECE046C053C7C542AFB0812DCFE7018EFAAEB2240016A28EC59F02FA558892",
+      "bytes": 7010151,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "sRGB"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    },
+    {
+      "id": "normal-png",
+      "path": "valley/art/workshop/normal.png",
+      "role": "Tangent-space relief",
+      "status": "tested in Godot",
+      "sha256": "58BEE9F5819A44816ACBB54017650644A537E743918658FCA524BA961A2B1767",
+      "bytes": 8516972,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "linear"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    },
+    {
+      "id": "orm-png",
+      "path": "valley/art/workshop/orm.png",
+      "role": "Occlusion, roughness and metallic response",
+      "status": "tested in Godot",
+      "sha256": "316A541798D8D9C78F3800A0CA09A74D1DC8547767F7DD303521A57FC1F39929",
+      "bytes": 2501339,
+      "technical": {
+        "dimensions": "2048x2048",
+        "alpha": false,
+        "tile": 512,
+        "padding": 16,
+        "filtering": "trilinear anisotropic",
+        "space": "linear"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-22",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-workshop.txt"
+      }
+    },
+    {
+      "id": "ordas-glb",
+      "path": "valley/art/workshop/ordas.glb",
+      "role": "Felt lodges, banners on poles, trading stall and enclosure",
+      "status": "tested in Godot",
+      "sha256": "12EA8DD8D87B2A35419B758065EA46A0237EF63572473F5CCA10DFAE21C60C2D",
+      "bytes": 5896260,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "ClanFar": 1856,
+          "ClanNear": 26340,
+          "ClanVillage": 7872,
+          "FoldFar": 496,
+          "FoldNear": 1992,
+          "FoldVillage": 712,
+          "RoyalFar": 2400,
+          "RoyalNear": 32852,
+          "RoyalVillage": 9584,
+          "StallFar": 884,
+          "StallNear": 3052,
+          "StallVillage": 2132
+        }
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/steppe.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-flocks.txt"
+      }
+    },
+    {
+      "id": "towns-glb",
+      "path": "valley/art/workshop/towns.glb",
+      "role": "Walls, gate leaves, six distinct town centres, six visible city expansions",
+      "status": "tested in Godot",
+      "sha256": "A2EC5850AA3EE0B53BB116756A03533917E1EFCF809D8F0E7034B11AB881BEAB",
+      "bytes": 28323180,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "At ground, gate leaves at hinge",
+        "triangles": {
+          "AkkalaFar": 1388,
+          "AkkalaNear": 29844,
+          "AkkalaVillage": 8780,
+          "Annex5": 2560,
+          "Annex6": 504,
+          "Annex7": 2180,
+          "Annex8": 120,
+          "Annex9": 1928,
+          "Annex10": 2244,
+          "GateLeftFar": 48,
+          "GateLeftNear": 572,
+          "GateLeftVillage": 248,
+          "GateRightFar": 48,
+          "GateRightNear": 572,
+          "GateRightVillage": 248,
+          "KoksuFar": 1100,
+          "KoksuNear": 21256,
+          "KoksuVillage": 6704,
+          "OtyrarFar": 1044,
+          "OtyrarNear": 26128,
+          "OtyrarVillage": 8028,
+          "SauranFar": 1304,
+          "SauranNear": 19392,
+          "SauranVillage": 5696,
+          "ShuWallFar": 2552,
+          "ShuWallNear": 48888,
+          "ShuWallVillage": 13120,
+          "SygnakFar": 1140,
+          "SygnakNear": 20832,
+          "SygnakVillage": 6584,
+          "TarazFar": 736,
+          "TarazNear": 26208,
+          "TarazVillage": 8744,
+          "TradeWallFar": 2472,
+          "TradeWallNear": 46068,
+          "TradeWallVillage": 11712
+        }
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/towns.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-cities.txt"
+      }
+    },
+    {
+      "id": "villages-glb",
+      "path": "valley/art/workshop/villages.glb",
+      "role": "Farms, wheat, kilns and wooden bridges",
+      "status": "tested in Godot",
+      "sha256": "D03E1F574E13567862722BBC78906994F86EB493F1BFE891E063FD0BCC6AF20A",
+      "bytes": 13060276,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "BridgeFar": 2192,
+          "BridgeNear": 18008,
+          "BridgeVillage": 6304,
+          "FarmFar": 1278,
+          "FarmNear": 13768,
+          "FarmVillage": 9708,
+          "PotteryFar": 1568,
+          "PotteryNear": 21300,
+          "PotteryVillage": 10740,
+          "WheatFar": 4992,
+          "WheatNear": 43680,
+          "WheatVillage": 14040,
+          "WheelFar": 266,
+          "WheelNear": 1404,
+          "WheelVillage": 600
+        },
+        "fields": "Two-sided stems, ear and leaf ribbons. Vertex colours store offsets from the neck for seasonal growth. Water in two channels between check boards."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/rural.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v920-harvest.txt"
+      }
+    },
+    {
+      "id": "caravan-glb",
+      "path": "valley/art/workshop/caravan.glb",
+      "role": "Bactrian with moving load, embroidered panniers and halter",
+      "status": "tested in Godot",
+      "sha256": "540A6839BF5CF04B79B2B0770FABE2E045FFD8F90786F33E30A6B67DDD7D8CA8",
+      "bytes": 1889620,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "CamelFar": 2046,
+          "CamelNear": 13676,
+          "CamelVillage": 6538
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, 22 deform bones, 30 fps",
+        "units_per_stride": 1.48
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/caravan.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-caravan.txt"
+      }
+    },
+    {
+      "id": "wagons-glb",
+      "path": "valley/art/workshop/wagons.glb",
+      "role": "Royal and clan carts, supply cart and shared axle",
+      "status": "tested in Godot",
+      "sha256": "E62DB9F36BDB9736DD5833FB62C626BA7EC9F2A062D994E42B96209D33850EA9",
+      "bytes": 3751080,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "AxleFar": 676,
+          "AxleNear": 4144,
+          "AxleVillage": 1352,
+          "ClanCartFar": 752,
+          "ClanCartNear": 12224,
+          "ClanCartVillage": 4060,
+          "RoyalCartFar": 752,
+          "RoyalCartNear": 12224,
+          "RoyalCartVillage": 4060,
+          "SupplyFar": 820,
+          "SupplyNear": 5472,
+          "SupplyVillage": 3160
+        },
+        "axle_pivot": [
+          0,
+          0.57,
+          0
+        ],
+        "tire_radius": 0.57,
+        "half_track": 0.854
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/wagons.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-wagons.txt"
+      }
+    },
+    {
+      "id": "draught-glb",
+      "path": "valley/art/workshop/draught.glb",
+      "role": "Draught camel in a fitted leather harness",
+      "status": "tested in Godot",
+      "sha256": "5E87E96DC00D86B0B9CBF18CEFCAE4CA074F1F713D3B062E5F07DAC7926FA5A3",
+      "bytes": 1502336,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "DraughtFar": 1814,
+          "DraughtNear": 11982,
+          "DraughtVillage": 5400
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py and tools/art/caravan.py, 22 bones, 30 fps",
+        "units_per_stride": 1.48
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/wagons.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-wagons.txt"
+      }
+    },
+    {
+      "id": "riders-glb",
+      "path": "valley/art/workshop/riders.glb",
+      "role": "Steppe horse, warrior, quiver and reins",
+      "status": "tested in Godot",
+      "sha256": "E371572EB1CF040363633C8F853F82B747CC76E7D64DDEE75CE93442A6BDD0B0",
+      "bytes": 2495588,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "RiderFar": 3620,
+          "RiderNear": 18928,
+          "RiderVillage": 8854
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, tools/art/warrior.py and tools/art/horse.py, 28 joints",
+        "units_per_stride": 2.08
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riders.py, tools/art/warrior.py, tools/art/horse.py, tools/art/rig.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v930-riding.txt"
+      }
+    },
+    {
+      "id": "infantry-glb",
+      "path": "valley/art/workshop/infantry.glb",
+      "role": "Foot guards with armour and boots",
+      "status": "tested in Godot",
+      "sha256": "FE459C2D3E97992338773B6068301A4CCEF3B9DB215C4B37A50120EB16B58F03",
+      "bytes": 981112,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "GuardFar": 1512,
+          "GuardNear": 7108,
+          "GuardVillage": 3248
+        },
+        "clips": [
+          "Pace",
+          "Rest"
+        ],
+        "rig": "tools/art/rig.py, tools/art/warrior.py, 14 joints",
+        "units_per_stride": 1.364
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/infantry.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-troops.txt"
+      }
+    },
+    {
+      "id": "arms-glb",
+      "path": "valley/art/workshop/arms.glb",
+      "role": "Equipment and standards for the map and the duel",
+      "status": "tested in Godot",
+      "sha256": "71332DED80A00111F8648187FBC4B0B83CD6AD99CA526EE70D7FBCC1FFC08F97",
+      "bytes": 490980,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "Hand socket",
+        "triangles": {
+          "BowFar": 180,
+          "BowNear": 548,
+          "BowVillage": 356,
+          "DuelLance": 620,
+          "DuelShield": 2920,
+          "PikeFar": 70,
+          "PikeNear": 376,
+          "PikeVillage": 300,
+          "SaberFar": 130,
+          "SaberNear": 248,
+          "SaberVillage": 196,
+          "ShieldFar": 156,
+          "ShieldNear": 652,
+          "ShieldVillage": 260,
+          "StandardFar": 80,
+          "StandardNear": 320,
+          "StandardVillage": 240
+        },
+        "duel_parts": "DuelLance, DuelShield. Combat replay in docs/qa/v700-duels.txt."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/arms.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-troops.txt"
+      }
+    },
+    {
+      "id": "champion-glb",
+      "path": "valley/art/workshop/champion.glb",
+      "role": "Duel champion, high guard and galloping horse",
+      "status": "tested in Godot",
+      "sha256": "F938FF0C6A8657FD8138D7AF6B14029FBC5A33987306FD5956D57478296FD7B6",
+      "bytes": 4094584,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "RiderClose": 51718
+        },
+        "clips": [
+          "Gallop"
+        ],
+        "rig": "tools/art/rig.py, tools/art/warrior.py, tools/art/horse.py. 33 joints",
+        "units_per_stride": 3.52
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riders.py, tools/art/warrior.py, tools/art/horse.py, tools/art/rig.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v930-riding.txt"
+      }
+    },
+    {
+      "id": "woods-glb",
+      "path": "valley/art/workshop/woods.glb",
+      "role": "Schrenk-like spruce, poplar, willow, apple, bulrush and steppe herbs",
+      "status": "tested in Godot",
+      "sha256": "E229F506831229BE054C598B6AB3F9C61F1EFCC82784F9C970549286E316CC6D",
+      "bytes": 931228,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "AppleFar": 14,
+          "AppleNear": 3212,
+          "AppleVillage": 606,
+          "FlowersFar": 4,
+          "FlowersNear": 8,
+          "FlowersVillage": 6,
+          "GrassFar": 4,
+          "GrassNear": 8,
+          "GrassVillage": 6,
+          "PineFar": 14,
+          "PineNear": 2950,
+          "PineVillage": 358,
+          "PoplarFar": 14,
+          "PoplarNear": 2558,
+          "PoplarVillage": 208,
+          "RushFar": 4,
+          "RushNear": 96,
+          "RushVillage": 24,
+          "ShrubFar": 6,
+          "ShrubNear": 104,
+          "ShrubVillage": 16,
+          "WillowFar": 14,
+          "WillowNear": 3248,
+          "WillowVillage": 550
+        },
+        "cutouts": "Two-sided leaf clusters with winter branch masks. Closed trunks and five roots. Tapered bulrush roots. Apple blossoms marked by vertex alpha, 54 close, ten midrange, baked into foliage at distance."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/woods.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v920-orchard.txt"
+      }
+    },
+    {
+      "id": "outcrops-glb",
+      "path": "valley/art/workshop/outcrops.glb",
+      "role": "Broken talus and waterworn stones",
+      "status": "tested in Godot",
+      "sha256": "7EC21BCB5809A80F976C81930797FDE97AE4FAB727D1A974BDEAD1A71D3DD6DE",
+      "bytes": 121636,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "CragFar": 30,
+          "CragNear": 1008,
+          "CragVillage": 256,
+          "PebbleFar": 30,
+          "PebbleNear": 308,
+          "PebbleVillage": 112
+        }
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/outcrops.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-groves.txt"
+      }
+    },
+    {
+      "id": "thicket-png",
+      "path": "valley/art/workshop/thicket.png",
+      "role": "Bark and foliage cutouts, albedo with coverage in A",
+      "status": "tested in Godot",
+      "sha256": "A26F920E0E801F57297D6A2A1DB57E5D384573B9251DC05AB121DB7EE4F14DAB",
+      "bytes": 3462339,
+      "technical": {
+        "format": "RGBA8",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "tiles": 16,
+        "padding": 16,
+        "mipmaps": true
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grove_maps.py, tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-bulrush.txt"
+      }
+    },
+    {
+      "id": "veins-png",
+      "path": "valley/art/workshop/veins.png",
+      "role": "Leaf relief. RG tangent slopes, B roughness, A winter branches",
+      "status": "tested in Godot",
+      "sha256": "2F9096F09DFFA3B0C51D7F7121C1E24082BB2F26F2582591B24EBFF6411C5FB2",
+      "bytes": 5368376,
+      "technical": {
+        "format": "RGBA8",
+        "pixels": [
+          2048,
+          2048
+        ],
+        "tiles": 16,
+        "padding": 16,
+        "mipmaps": true
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grove_maps.py, tools/art/materials.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-bulrush.txt"
+      }
+    },
+    {
+      "id": "groves-bin",
+      "path": "valley/groves.bin",
+      "role": "World planting, loose rock and ambient contact map",
+      "status": "tested in Godot",
+      "sha256": "FB8571A9448CE283A9355ED7443D59B8E69297CB3E441D81A452EDA69A0A3568",
+      "bytes": 6689190,
+      "technical": {
+        "format": "GSF1",
+        "seed": 701465,
+        "instances": 217457,
+        "groups": 1364
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/groves.py, tools/art/roots.py, tools/art/valley_data.py, woods.glb, outcrops.glb"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v920-orchard.txt"
+      }
+    },
+    {
+      "id": "shu-bin",
+      "path": "valley/shu.bin",
+      "role": "Terrain grid, route and passability fields",
+      "status": "tested in Godot",
+      "sha256": "841141486D59E3FC14D65BEC1DD7ABBC90962DCC203578311BF1B114CC2F1A48",
+      "bytes": 67026576,
+      "technical": {
+        "format": "SHU5",
+        "seed": 1465,
+        "steps": 3072
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/shu.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-taraz.txt"
+      }
+    },
+    {
+      "id": "landmarks-bin",
+      "path": "valley/landmarks.bin",
+      "role": "Precalculated shortest-path acceleration",
+      "status": "tested in Godot",
+      "sha256": "855B15B5392C2384F2A64AB91EEB821C73FB0B6ABCE912E915BBA9CFB5F86C70",
+      "bytes": 20435710,
+      "technical": {
+        "format": "ALT2",
+        "passages": 25,
+        "closed": 23
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python and NumPy, SciPy 1.16.3",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/landmarks.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-taraz.txt"
+      }
+    },
+    {
+      "id": "strata-png",
+      "path": "valley/art/workshop/strata.png",
+      "role": "Folded rock and quartz",
+      "status": "tested in Godot",
+      "sha256": "E0A231FCF162BDC008F9A4C0ECF758332091CA02B767D011CB06152041484020",
+      "bytes": 3661504,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "cleavage-png",
+      "path": "valley/art/workshop/cleavage.png",
+      "role": "Rock relief",
+      "status": "tested in Godot",
+      "sha256": "F650D8CEEAEAEDE98D67DF1E9FBB017649BC1F2F24A6938AB838F2ABA6C852BE",
+      "bytes": 3966008,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "sward-png",
+      "path": "valley/art/workshop/sward.png",
+      "role": "Tufted grass and dry stalks",
+      "status": "tested in Godot",
+      "sha256": "29773943326EA151AE63EC4A8284DF47FC14A882280F5D6289C3BBAB2E44D82A",
+      "bytes": 3688061,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "litter-png",
+      "path": "valley/art/workshop/litter.png",
+      "role": "Grass relief",
+      "status": "tested in Godot",
+      "sha256": "D3467BDCF68A2B1DA06C645028D2CE2960CBB7EF9AA570DD3540EE84770F845E",
+      "bytes": 3787701,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "shingle-png",
+      "path": "valley/art/workshop/shingle.png",
+      "role": "Shore gravel and worn track",
+      "status": "tested in Godot",
+      "sha256": "61998B08A8F1A2C78DD231C2CCCF87E6467C318AE485859CBA2D4408B5441E82",
+      "bytes": 3396556,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "sRGB base, linear occlusion in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "gravel-png",
+      "path": "valley/art/workshop/gravel.png",
+      "role": "Gravel relief",
+      "status": "tested in Godot",
+      "sha256": "2D66A30220735669ED06689FA12D8FC289BF44ED87EC3F730FE3CA616D206AB1",
+      "bytes": 3714590,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "tangent normal along increasing UV, linear roughness in alpha",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/strata.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-strata.txt",
+        "relief_checked_via": "Generator unit vectors and edge ratios, imported material at 2160p"
+      }
+    },
+    {
+      "id": "riffles-png",
+      "path": "valley/art/workshop/riffles.png",
+      "role": "Wave relief and foam",
+      "status": "tested in Godot",
+      "sha256": "4B8769A734B5F7FC4323419834AA7FD5D4926702C7464C0E4762D9F989CD8D23",
+      "bytes": 3823445,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "RG slope, B foam, A height",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riffles.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-water.txt",
+        "relief_checked_via": "Live river material at 1920x1080 near camera and atlas, with and without frost"
+      }
+    },
+    {
+      "id": "frazil-png",
+      "path": "valley/art/workshop/frazil.png",
+      "role": "River ice and cracks",
+      "status": "tested in Godot",
+      "sha256": "50FC44460AEF0D8C9DA149483736B1EDE70F6625ED0ACC9D03C1C3A7E2C282AB",
+      "bytes": 3597177,
+      "technical": {
+        "width": 1024,
+        "height": 1024,
+        "channels": "R edge, G mass, B inclusions, A fissures",
+        "mipmaps": true,
+        "format": "S3TC"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/riffles.py"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-water.txt",
+        "relief_checked_via": "Live river material at 1920x1080 near camera and atlas, with and without frost"
+      }
+    },
+    {
+      "id": "grazing-glb",
+      "path": "valley/art/workshop/grazing.glb",
+      "role": "Animated ewes, ram and lambs around the lodges",
+      "status": "tested in Godot",
+      "sha256": "709521E3E3B8EDF5F77326FF0B75B7CDC56B1DBC9C66BA6EFB0BF098925F68B8",
+      "bytes": 2086404,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "FlockFar": 1140,
+          "FlockNear": 14304,
+          "FlockVillage": 5600
+        },
+        "clips": [
+          "Graze"
+        ],
+        "rig": "tools/art/rig.py",
+        "joints": 61,
+        "seconds": 15,
+        "count_mask": "Vertex colour A. Visible below the stock threshold."
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/grazing.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-flocks.txt"
+      }
+    },
+    {
+      "id": "bazaar-glb",
+      "path": "valley/art/workshop/bazaar.glb",
+      "role": "People at the market, farms, gates and pottery wheel",
+      "status": "tested in Godot",
+      "sha256": "CBEEAB2BD0B0E36E88C3FAC5FD5EC56A3C9CE1254D2065B744171F071837CC81",
+      "bytes": 1989088,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "at ground unless otherwise specified",
+        "triangles": {
+          "BakerNear": 6718,
+          "BakerVillage": 3452,
+          "PotterNear": 4794,
+          "PotterVillage": 2498,
+          "TraderNear": 5526,
+          "TraderVillage": 2866
+        },
+        "clips": [
+          "Carry",
+          "Pivot",
+          "Shape",
+          "Wait"
+        ],
+        "rig": "tools/art/rig.py",
+        "joints": 17
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/bazaar.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-bazaar.txt"
+      }
+    },
+    {
+      "id": "flight-glb",
+      "path": "valley/art/workshop/flight.glb",
+      "role": "Golden eagle and demoiselle crane, two levels per bird",
+      "status": "tested in Godot",
+      "sha256": "A1695D2E04E7779E0C8EACD0C09DC7975D6D9C3AC7F05536D7D28A1B42D72105",
+      "bytes": 1058968,
+      "technical": {
+        "format": "glTF 2.0 binary",
+        "anchor": "origin at trunk, +X forward, +Y up in game",
+        "triangles": {
+          "CraneNear": 5474,
+          "CraneVillage": 980,
+          "EagleNear": 5576,
+          "EagleVillage": 896
+        },
+        "clips": [
+          "Passage",
+          "Soar"
+        ],
+        "animation": "ten joints in tools/art/rig.py, two loops, path banking in valley/flight.gd"
+      },
+      "visual_locks": [
+        "scale",
+        "palette",
+        "sunlight",
+        "seasonal detail"
+      ],
+      "source": {
+        "kind": "Original procedural material or model, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, NumPy 2.3.4",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/flight.py, tools/art/atelier.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-flight.txt"
+      }
+    },
+    {
+      "id": "road_marks-bin",
+      "path": "valley/road_marks.bin",
+      "role": "World-space geometry index for the engraved Silk Road",
+      "status": "tested in Godot",
+      "sha256": "78C5CF1B5FA61249D65C076F0D0F84FF6DAA3D590A499FEA4502E50AF0001BD0",
+      "bytes": 359441,
+      "technical": {
+        "format": "DOT3",
+        "texture": [
+          1024,
+          768,
+          "RGBA8"
+        ],
+        "roads": 15,
+        "markers": 1812,
+        "cells": 14679,
+        "entries": 85267
+      },
+      "visual_locks": [
+        "road registration",
+        "forks",
+        "gilt",
+        "per-zoom legibility"
+      ],
+      "source": {
+        "kind": "Original procedural project data, AI-assisted authoring",
+        "url_or_tool": "Python 3.12.16 and NumPy 2.3.5",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/road_marks.py, tools/art/valley_data.py, valley/regions.json, valley/shu.bin"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v700-ink.txt"
+      }
+    },
+    {
+      "id": "logotype-png",
+      "path": "valley/art/logotype.png",
+      "role": "Embossed Cyrillic opening title and date",
+      "status": "tested in Godot",
+      "sha256": "D70BB14ED3626C7CF143FD2946C7A4612C3317AD4A724F741FBC5ED9E8FDA0B6",
+      "bytes": 2262091,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          2240,
+          1472
+        ],
+        "alpha": true,
+        "mipmaps": true,
+        "pass": "48 samples"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/letters.py, tools/art/mint.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
+    },
+    {
+      "id": "seal-png",
+      "path": "valley/art/seal.png",
+      "role": "Enamel game emblem, window and native executable badge",
+      "status": "tested in Godot",
+      "sha256": "2DD4A4613374C7935EBCEF7C5A4C8465413B4D692CFCFEFADB43D586CB5044A6",
+      "bytes": 533543,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          576,
+          576
+        ],
+        "alpha": true,
+        "mipmaps": true,
+        "pass": "64 samples"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/letters.py, tools/art/mint.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
+    },
+    {
+      "id": "opening-png",
+      "path": "valley/art/opening.png",
+      "role": "Boot plate rendered in-engine from the opening title and woven shader",
+      "status": "tested in Godot",
+      "sha256": "EE65C395200A4EB634E1B05D97071C0AD1400E7E4A8CEFA84AAA582E0094C06C",
+      "bytes": 2238077,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "alpha": false,
+        "mipmaps": false,
+        "pass": "1080p GL Compatibility"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Godot 4.7.2",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/cover.gd, valley/frontispiece.gd, valley/art/logotype.png, valley/art/loom.gdshader, valley/art/glint.gdshader"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
+    },
+    {
+      "id": "insignia-png",
+      "path": "valley/art/insignia.png",
+      "role": "24 original enamel reliefs for cities, map markers, field units and the treasury",
+      "status": "tested in Godot",
+      "sha256": "2AF917B4EA26574C183417FB04B53F3C9F3C431FE4CB185A07EEB8B6B69BA6E0",
+      "bytes": 1011125,
+      "technical": {
+        "size": [
+          1440,
+          960
+        ],
+        "grid": [
+          6,
+          4
+        ],
+        "tile": 240,
+        "alpha": true,
+        "mipmaps": true,
+        "color_space": "sRGB",
+        "samples": 64
+      },
+      "visual_locks": [
+        "six distinct silhouettes matching the city courtyards",
+        "one set for map, resource bar and roster",
+        "gold with lapis, malachite and madder"
+      ],
+      "source": {
+        "kind": "Project geometry and materials made with OpenAI Codex",
+        "url_or_tool": "Blender 5.3.0 Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/insignia.py, tools/art/mint.py, tools/art/letters.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-map.txt"
+      }
+    },
+    {
+      "id": "batyrs-png",
+      "path": "valley/art/batyrs.png",
+      "role": "9 portraits of the named generals, champions, Bekzat and first field officers",
+      "status": "tested in Godot",
+      "sha256": "9D5642481FB4CDBC29EB2B01636314DC2AB3149F702397A215B6A8405D1A14B5",
+      "bytes": 2907848,
+      "technical": {
+        "size": [
+          1254,
+          1254
+        ],
+        "columns": 3,
+        "rows": 3,
+        "mipmaps": true,
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "legibility of eyes on a 54-unit army card",
+        "dark teal ground and angled warm light",
+        "stable character identity across menus"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#batyrs",
+        "generation": "81192bc3-8b48-465c-9a18-1c7bb35e0cee"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-people.txt"
+      }
+    },
+    {
+      "id": "estates-png",
+      "path": "valley/art/estates.png",
+      "role": "16 portraits of district governors, clan leaders, camp guard and marriage partners",
+      "status": "tested in Godot",
+      "sha256": "2C73555D02C2D59CD14EF01A93F5A69B27A36102C243F8C643356ADACFEDDA4F",
+      "bytes": 3187616,
+      "technical": {
+        "size": [
+          1254,
+          1254
+        ],
+        "columns": 4,
+        "rows": 4,
+        "mipmaps": true,
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "legibility of eyes on a 54-unit army card",
+        "dark teal ground and angled warm light",
+        "stable character identity across menus"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#estates",
+        "generation": "533dccad-94ee-49f9-b03f-723c9cccec01"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-people.txt"
+      }
+    },
+    {
+      "id": "captains-png",
+      "path": "valley/art/captains.png",
+      "role": "16 portraits from the duty officer roster",
+      "status": "tested in Godot",
+      "sha256": "2CD521B85C4194C7F3085BC0DC4F3583EB4C7C63C3FBD3C8C900C002F31BD58E",
+      "bytes": 3257561,
+      "technical": {
+        "size": [
+          1254,
+          1254
+        ],
+        "columns": 4,
+        "rows": 4,
+        "mipmaps": true,
+        "shader": "valley/medallion.gdshader"
+      },
+      "visual_locks": [
+        "legibility of eyes on a 54-unit army card",
+        "dark teal ground and angled warm light",
+        "stable character identity across menus"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#captains",
+        "generation": "93a2067b-3c2e-43f0-b002-f64251e3240a"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-people.txt"
+      }
+    },
+    {
+      "id": "horizons-png",
+      "path": "valley/art/horizons.png",
+      "role": "Victory objectives and campaign epilogues",
+      "status": "tested in Godot",
+      "sha256": "287BB6BBA0FA7ABF08E27B22B4FEEB6BC1C887F686FBC546E13B5D422A185DB0",
+      "bytes": 3280589,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 1,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "trading city at dusk",
+        "oath at the summer camp",
+        "single rider retreating over a pass"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#horizons",
+        "generation": "dff7ce37-f779-46a4-80b0-26d673b2a987"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
+    },
+    {
+      "id": "fronts-png",
+      "path": "valley/art/fronts.png",
+      "role": "Prebattle and report terrain headers",
+      "status": "tested in Godot",
+      "sha256": "08C83484A410A3943893434CC54BED468A5A7F3637DA881580816D6B927B9B3F",
+      "bytes": 2999072,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 1,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "right-aligned salient subjects",
+        "ambient dust at the left",
+        "strong contrast between the open field, siege and ambush"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#fronts",
+        "generation": "3bd8bf71-a60f-46ed-9fe2-398e5a94de2c"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
+    },
+    {
+      "id": "dispatches-png",
+      "path": "valley/art/dispatches.png",
+      "role": "Six settings for 28 stories and their decisions",
+      "status": "tested in Godot",
+      "sha256": "CEF7CEE637817F181240E277338BC21E961A6081FDAEBDF9AD9255AAE6098C2E",
+      "bytes": 3364767,
+      "technical": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "mipmaps": true,
+        "columns": 2,
+        "rows": 3,
+        "cut": "valley/paintings.gd"
+      },
+      "visual_locks": [
+        "warm hearth and cold mountain night",
+        "woven and leather goods in the daylit marketplace",
+        "visual continuity in the chronicle"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original text-to-image request",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI work disclosed in credits and proposed Steam Content Survey. No external input imagery.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#dispatches",
+        "generation": "75b50a9c-b29a-4853-8eb7-58fe9789c73c"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-paintings.txt"
+      }
+    },
+    {
+      "id": "pt-serif-web-bold",
+      "path": "valley/fonts/PT_Serif-Web-Bold.ttf",
+      "role": "PT Serif for map landmarks and narrative headings, bold",
+      "status": "tested in Godot",
+      "sha256": "038BA7336BD7EA14F12AD155BED51A4345CAC5153275D521DEC3BA04021C526E",
+      "bytes": 339996,
+      "technical": {
+        "format": "TrueType",
+        "version": "1.000W OFL",
+        "style": "Bold",
+        "cmap_entries": 723
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/PT_Serif-Web-Bold.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptserif-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/OFL.txt",
+        "git_blob": "0483e59fa9d9669c5e98a2b2a1b7cd059db98888",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2010 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptserif-OFL.txt",
+        "license_sha256": "DDF311C28DDF5A5AD9747649837346B67BED9D356789C3072BB27DBCE49E514D",
+        "copyright_year": "2010",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-serif-web-regular",
+      "path": "valley/fonts/PT_Serif-Web-Regular.ttf",
+      "role": "PT Serif for map landmarks and narrative headings, regular",
+      "status": "tested in Godot",
+      "sha256": "A4951FADE06FF8F09B7673AA81FFB65A8CD409E24D3289A6DC670BC4DDA2557A",
+      "bytes": 359048,
+      "technical": {
+        "format": "TrueType",
+        "version": "1.000W OFL",
+        "style": "Regular",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/PT_Serif-Web-Regular.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptserif-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/4a52c01bf7e368a6348a753bf7204f0a001708d0/ofl/ptserif/OFL.txt",
+        "git_blob": "5310691a999658437d6db608b9447d606598753e",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2010 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptserif-OFL.txt",
+        "license_sha256": "DDF311C28DDF5A5AD9747649837346B67BED9D356789C3072BB27DBCE49E514D",
+        "copyright_year": "2010",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-sans-web-bold",
+      "path": "valley/fonts/PT_Sans-Web-Bold.ttf",
+      "role": "PT Sans for actions and reports, bold",
+      "status": "tested in Godot",
+      "sha256": "3128BD5ECF01816E59A23D54C57A7A6B14615B07DB53FF277C77376010265B05",
+      "bytes": 470240,
+      "technical": {
+        "format": "TrueType",
+        "version": "2.003W OFL",
+        "style": "Bold",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/PT_Sans-Web-Bold.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptsans-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/OFL.txt",
+        "git_blob": "3d4e6fe2f9f5282806cda0553d3ab321605ae37c",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2009 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptsans-OFL.txt",
+        "license_sha256": "2758CF7A872827F39661CF8CC24188113C030447AEFB5CA7145993650076CA8C",
+        "copyright_year": "2009",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "pt-sans-web-regular",
+      "path": "valley/fonts/PT_Sans-Web-Regular.ttf",
+      "role": "PT Sans for actions and reports, regular",
+      "status": "tested in Godot",
+      "sha256": "9CC831490532009BAE2B3CE0D39C62ADFC889060BEB421593BFD9D2396D0F10A",
+      "bytes": 442960,
+      "technical": {
+        "format": "TrueType",
+        "version": "2.003W OFL",
+        "style": "Regular",
+        "cmap_entries": 717
+      },
+      "visual_locks": [
+        "unchanged source file",
+        "Cyrillic and Kazakh glyphs",
+        "no use of operating system fallbacks"
+      ],
+      "source": {
+        "kind": "Unmodified Google Fonts repository distribution",
+        "url_or_tool": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/PT_Sans-Web-Regular.ttf",
+        "creator": "ParaType Ltd. • A. Korolkova, O. Umpeleva, V. Yefimov",
+        "created_at": "2026-12-23",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "Retain copyright and license. Ship the attached upstream OFL.txt as ptsans-OFL.txt. No standalone resale. Reserved font names retained for unchanged files.",
+        "prompt_or_source_record": "https://raw.githubusercontent.com/google/fonts/8b3f056a2e9e6099dbc5d2dbb6c8209662178525/ofl/ptsans/OFL.txt",
+        "git_blob": "83a21b724c47127a95e725b5c6bdfa30fcc1a7be",
+        "accessed": "2026-12-23",
+        "copyright": "Copyright © 2009 ParaType Ltd. All rights reserved.",
+        "license_file": "docs/licenses/ptsans-OFL.txt",
+        "license_sha256": "2758CF7A872827F39661CF8CC24188113C030447AEFB5CA7145993650076CA8C",
+        "copyright_year": "2009",
+        "created_at_kind": "Project import date. See copyright_year for the original design."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-fonts.txt"
+      }
+    },
+    {
+      "id": "SteppeMarks-ttf",
+      "path": "valley/fonts/SteppeMarks.ttf",
+      "role": "Fallback glyphs for thin spaces, forecast arrow, market markers and guarded route check",
+      "status": "tested in Godot",
+      "sha256": "70B14509043EF3F6BEDB59C31B967CB0489510601AF219E445294E9D3EDA8723",
+      "bytes": 1372,
+      "technical": {
+        "format": "TrueType",
+        "style": "Regular",
+        "version": "1.001",
+        "cmap_entries": 6
+      },
+      "visual_locks": [
+        "unambiguous direction of forecast arrow",
+        "thin digit groups",
+        "solid marker shapes",
+        "open check matching the guard on the route"
+      ],
+      "source": {
+        "kind": "Original project typeface with AI-assisted authoring",
+        "url_or_tool": "Python 3.12, fonttools 4.69.1",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "Drawn for this game. No third party outlines or font data used.",
+        "prompt_or_source_record": "tools/art/symbols.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v930-signs.txt"
+      }
+    }
+  ]
+}

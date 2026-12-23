@@ -1,0 +1,174 @@
+23.12.2026. Строй конницы, пехоты и смешанного войска. Два экспорта каждого из трёх GLB. Champion проверяется отдельно на следующем этапе.
+508A60587B24261FC77330827C9FF727B8E29D18BC97E2D7AD7907537612D49E riders.glb
+71332DED80A00111F8648187FBC4B0B83CD6AD99CA526EE70D7FBCC1FFC08F97 arms.glb
+FE459C2D3E97992338773B6068301A4CCEF3B9DB215C4B37A50120EB16B58F03 infantry.glb
+Mesh RiderNear vertices 10192 triangles 19332 closed pieces 265
+Mesh RiderVillage vertices 4707 triangles 8834 closed pieces 147
+Mesh RiderFar vertices 1970 triangles 3640 closed pieces 75
+Action Rest 126 intervals 28 joints, closed loop
+Action Pace 30 intervals 28 joints, closed loop
+
+riders 2509420 bytes 3 meshes verified
+Mesh RiderClose vertices 25089 triangles 47670 closed pieces 629
+Action Gallop 42 intervals 28 joints, closed loop
+
+champion 3886140 bytes 1 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh StandardNear vertices 178 triangles 320 closed pieces 9
+Mesh PikeNear vertices 210 triangles 376 closed pieces 11
+Mesh BowNear vertices 294 triangles 548 closed pieces 12
+Mesh SaberNear vertices 134 triangles 248 closed pieces 5
+Mesh ShieldNear vertices 346 triangles 652 closed pieces 11
+Mesh StandardVillage vertices 138 triangles 240 closed pieces 9
+Mesh PikeVillage vertices 172 triangles 300 closed pieces 11
+Mesh BowVillage vertices 198 triangles 356 closed pieces 10
+Mesh SaberVillage vertices 108 triangles 196 closed pieces 5
+Mesh ShieldVillage vertices 134 triangles 260 closed pieces 3
+Mesh StandardFar vertices 46 triangles 80 closed pieces 3
+Mesh PikeFar vertices 41 triangles 70 closed pieces 3
+Mesh BowFar vertices 98 triangles 180 closed pieces 4
+Mesh SaberFar vertices 73 triangles 130 closed pieces 4
+Mesh ShieldFar vertices 82 triangles 156 closed pieces 3
+Mesh DuelShield vertices 1518 triangles 2920 closed pieces 33
+Mesh DuelLance vertices 334 triangles 620 closed pieces 12
+
+arms 490980 bytes 17 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh GuardNear vertices 3754 triangles 7108 closed pieces 100
+Mesh GuardVillage vertices 1736 triangles 3248 closed pieces 56
+Mesh GuardFar vertices 820 triangles 1512 closed pieces 32
+Action Rest 123 intervals 14 joints, closed loop
+Action Pace 30 intervals 14 joints, closed loop
+
+infantry 981112 bytes 3 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Wagon samples 65 flag offset 0.00000135395726 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731319189072
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125362873077
+Workshop: 1252 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK marching (1920, 1080) draws 101 primitives 3329312
+LOOK crossed (1920, 1080) draws 71 primitives 3262766
+LOOK infantry (1920, 1080) draws 97 primitives 3358418
+LOOK patrol (1920, 1080) draws 106 primitives 3431866
+LOOK riders (1920, 1080) draws 77 primitives 3397154
+LOOK guards (1920, 1080) draws 98 primitives 3358778
+LOOK knights (1920, 1080) draws 72 primitives 3284814
+LOOK mixed (1920, 1080) draws 93 primitives 3433394
+LOOK leader (1920, 1080) draws 72 primitives 3284814
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK marching (3840, 2160) draws 101 primitives 3329312
+LOOK mixed (3840, 2160) draws 93 primitives 3433394
+LOOK infantry (3840, 2160) draws 97 primitives 3358418
+LOOK leader (3840, 2160) draws 72 primitives 3284814
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+start (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 400
+before (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 475
+challenge (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 456
+approach (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 554
+duel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 530
+winner (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 560
+morale (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 472
+reckoning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 452
+condition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 496
+company (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 436
+leaders (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 491
+appointed (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 438
+leader (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 475
+leader-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 451
+leader-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 478
+experienced (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 496
+guard (1920, 1080) labels [9, 11] draws 256
+recruit (1920, 1080) labels [9, 11] draws 235
+build (1920, 1080) labels [9, 11] draws 234
+built (1920, 1080) labels [9, 11] draws 236
+pastures (1920, 1080) labels [3, 4, 5, 6, 11, 7, 8, 0, 1, 2] draws 498
+wagon (1920, 1080) labels [] draws 265
+arrival (1920, 1080) labels [3, 39, 40, 6, 11, 7, 10, 0, 2] draws 491
+pasture-camp (1920, 1080) labels [9] draws 243
+composition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 436
+march (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 487
+diplomacy (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1] draws 930
+riders (1920, 1080) labels [6] draws 265
+journal (1920, 1080) labels [6] draws 291
+long (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 18, 13, 19, 1] draws 749
+planned (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 18, 13, 19, 20, 1] draws 685
+war (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 922
+battle (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 481
+aggressive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 481
+defensive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 481
+battle-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 450
+battle-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 493
+survivors (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 453
+siege (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 478
+siege-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 498
+siege-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 541
+occupied (1920, 1080) labels [6] draws 304
+terms (1920, 1080) labels [6] draws 959
+annex (1920, 1080) labels [6] draws 954
+city-upgrade (1920, 1080) labels [6] draws 217
+city-recruit (1920, 1080) labels [6] draws 218
+city-training (1920, 1080) labels [6] draws 220
+recruits (1920, 1080) labels [6] draws 217
+owned (1920, 1080) labels [6] draws 222
+city (1920, 1080) labels [6] draws 230
+horde (1920, 1080) labels [9, 11] draws 256
+grain (1920, 1080) labels [7] draws 218
+craft (1920, 1080) labels [8] draws 190
+tribe (1920, 1080) labels [10] draws 188
+silk (1920, 1080) labels [11, 9] draws 214
+crossing (1920, 1080) labels [11, 9, 0] draws 228
+far (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32] draws 1087
+bridge (1920, 1080) labels [0] draws 216
+atlas (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 530
+pass (1920, 1080) labels [1] draws 167
+winter (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 532
+help (1920, 1080) labels [6, 9, 11, 7, 8, 10, 12, 13, 14, 25, 1] draws 569
+Valley captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 541
+embassy (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 530
+enemy-town (1920, 1080) labels [12, 13, 14] draws 172
+talas-battle (1920, 1080) labels [12, 13] draws 240
+accept (1920, 1080) labels [12, 13, 14] draws 324
+own-town (1920, 1080) labels [12, 13, 14] draws 206
+five (1920, 1080) labels [27] draws 350
+ledger (1920, 1080) labels [27] draws 337
+fairs (1920, 1080) labels [27] draws 268
+journey (1920, 1080) labels [27] draws 48
+highland (1920, 1080) labels [27] draws 163
+Regional contracts, siege, separate garrisons, ledger, migration and clan alert checked
+Lands captures complete, failed false

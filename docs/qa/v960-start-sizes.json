@@ -1,0 +1,125 @@
+{
+  "mode": "Source, Godot 4.7.2, isolated APPDATA, Dummy audio. Includes PNG capture costs. Oversize desktop limit at 4K, resized after first menu. No native 4K monitor.",
+  "layouts": [
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "effects_restored": true,
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 1022,
+      "focus": "Новый поход",
+      "frames": 9,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 720,
+      "initial_menu": [
+        1280,
+        720
+      ],
+      "long_frame_ms": 3186,
+      "menu_ms": 4634,
+      "progress": [
+        0,
+        3,
+        14
+      ],
+      "width": 1280,
+      "sha256_plate": "1E7C4C356FD9BB62A598A5F2306978EE58A3589E23A543FEC0436D356ADABE2E",
+      "sha256_first": "7BDAEEB180328E1D6EB990A26FB3310773D1ADEE4BC16FFE5E6D98DDD7DE7D18"
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "effects_restored": true,
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 1060,
+      "focus": "Новый поход",
+      "frames": 9,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "initial_menu": [
+        1920,
+        1080
+      ],
+      "long_frame_ms": 3151,
+      "menu_ms": 5060,
+      "progress": [
+        0,
+        3,
+        14
+      ],
+      "width": 1920,
+      "sha256_plate": "D11604FC9812C47FC7D44CB7E19895B5F3CD3EA33D73CF9484EBF3C5C3189912",
+      "sha256_first": "278F9A4E144E35039755C61B3693CFA2A5C14B8D7B62730D325E6485F57AB417"
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "effects_restored": true,
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 997,
+      "focus": "Новый поход",
+      "frames": 9,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "initial_menu": [
+        2560,
+        1080
+      ],
+      "long_frame_ms": 3196,
+      "menu_ms": 5044,
+      "progress": [
+        0,
+        3,
+        14
+      ],
+      "width": 2560,
+      "sha256_plate": "3E9B595F0575B623EF639466127BA810027988305D1EFBD31E380ED4433C90E4",
+      "sha256_first": "102BDE87EB892859CEDAEEACD5FE2FB84F4923762E9CB63BB168631511E9402F"
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "effects_restored": true,
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 1082,
+      "focus": "Новый поход",
+      "frames": 8,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 2160,
+      "initial_menu": [
+        3440,
+        1369
+      ],
+      "long_frame_ms": 3254,
+      "menu_ms": 6907,
+      "progress": [
+        0,
+        1,
+        14
+      ],
+      "width": 3840,
+      "sha256_plate": "BA466AD55F1189CECF66A9CF37F92AE9D0837F0C9949D1FFD65465D97465E57C",
+      "sha256_first": "4D1B4C6D0338F4E9F02AB34088D270E8AF2BD38A76DF00B76FB502784D0A5165"
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "effects_restored": true,
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 1006,
+      "focus": "Новый поход",
+      "frames": 9,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 768,
+      "initial_menu": [
+        1024,
+        768
+      ],
+      "long_frame_ms": 3127,
+      "menu_ms": 4456,
+      "progress": [
+        0,
+        3,
+        14
+      ],
+      "width": 1024,
+      "sha256_plate": "10E485907E7A1D6DE0519209176B8BABDEC3E9B26FE8FC230315A7C1B9AA3E25",
+      "sha256_first": "9324C684A012C04244A1D765E35157FA7047216EE89BB437B9FDE45C261E491D"
+    }
+  ]
+}

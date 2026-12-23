@@ -1,0 +1,116 @@
+23.12.2026. Контакты, пыль, снег и вода. Две редакции в 1440×810 и 1920×1080. Пять поверхностей в восьми переходах.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 219723, occupied forest zones 36, max elevation error 0.00002035230136, in road 0
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 0: 89, 1: 54, 4: 25, 3: 67, 2: 5 }
+Duel win false unfit false ms 28.733 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 24.108 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.29 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.711 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1948 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+STEP wading instances 54
+LOOK wading (1440, 810) draws 87 primitives 2681778
+STEP winter-ford instances 52
+LOOK winter-ford (1440, 810) draws 92 primitives 2807426
+STEP wake instances 52
+LOOK wake (1440, 810) draws 87 primitives 2728046
+STEP river-foot instances 40
+LOOK river-foot (1440, 810) draws 121 primitives 2796744
+STEP canter instances 22
+LOOK canter (1440, 810) draws 116 primitives 3232516
+STEP winter-ride instances 22
+LOOK winter-ride (1440, 810) draws 120 primitives 3479536
+STEP on-foot instances 17
+LOOK on-foot (1440, 810) draws 132 primitives 3094366
+STEP camels-dust instances 40
+LOOK camels-dust (1440, 810) draws 112 primitives 3064618
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+STEP wading instances 74
+LOOK wading (1920, 1080) draws 87 primitives 2681818
+STEP winter-ford instances 72
+LOOK winter-ford (1920, 1080) draws 92 primitives 2807466
+STEP wake instances 72
+LOOK wake (1920, 1080) draws 87 primitives 2728086
+STEP river-foot instances 49
+LOOK river-foot (1920, 1080) draws 121 primitives 2796762
+STEP canter instances 22
+LOOK canter (1920, 1080) draws 116 primitives 3232516
+STEP winter-ride instances 22
+LOOK winter-ride (1920, 1080) draws 120 primitives 3479536
+STEP on-foot instances 17
+LOOK on-foot (1920, 1080) draws 132 primitives 3094366
+STEP camels-dust instances 40
+LOOK camels-dust (1920, 1080) draws 112 primitives 3064618
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+risk (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 437
+threat (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 583
+taraz-patrol (1920, 1080) labels [9, 12, 13, 14, 33] draws 414
+pursuit (1920, 1080) labels [9, 12, 13] draws 237
+raid (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 502
+raid-report (1920, 1080) labels [11, 10, 12, 13, 33] draws 468
+raid-details (1920, 1080) labels [11, 10, 12, 13, 33] draws 487
+fallen (1920, 1080) labels [11, 10, 13, 33] draws 478
+Evasion by gift and defeat after ignoring a warning from the same save
+Patrol captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+treaty (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 369
+embassy (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 366
+commission (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 558
+escort (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 721
+route (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 827
+journey (1280, 720) labels [11, 7, 0] draws 318
+exit (1280, 720) labels [6, 0] draws 833
+delivery (1280, 720) labels [6, 0] draws 939
+settlement (1280, 720) labels [6, 0] draws 361
+support (1280, 720) labels [6, 0] draws 359
+Silk Road captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+fields (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 658
+lease (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 707
+pasture-order (2560, 1080) labels [40, 3, 39, 41, 11, 10, 12, 13, 0, 2] draws 624
+shelter (2560, 1080) labels [3, 39, 40, 41, 11, 10, 12, 13, 0, 2] draws 635
+wintering (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 520
+regional-herd (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 672
+winter-feed (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 618
+eastern-hollow (2560, 1080) labels [51, 5, 52, 53, 57, 8, 25] draws 502
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false

@@ -1,0 +1,89 @@
+32 captures, 1376 labels and buttons inspected
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type autumn-road checked 45 issues 0
+autumn-road (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 399
+Type second-payment checked 31 issues 0
+second-payment (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 551
+Type oath-and-payment checked 42 issues 0
+oath-and-payment (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 382
+Type halt checked 43 issues 0
+halt (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 385
+Type two-herds checked 45 issues 0
+two-herds (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 401
+Type kin-lease checked 48 issues 0
+kin-lease (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 387
+Type winter-risk checked 43 issues 0
+winter-risk (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Type herd-lease checked 47 issues 0
+herd-lease (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Two herds, both sales orders, cancellation at the bridge, renewed consent on a changed quote
+Winter lease captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type autumn-road checked 45 issues 0
+autumn-road (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 399
+Type second-payment checked 31 issues 0
+second-payment (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 551
+Type oath-and-payment checked 42 issues 0
+oath-and-payment (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 382
+Type halt checked 43 issues 0
+halt (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 385
+Type two-herds checked 45 issues 0
+two-herds (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 401
+Type kin-lease checked 48 issues 0
+kin-lease (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 387
+Type winter-risk checked 43 issues 0
+winter-risk (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Type herd-lease checked 47 issues 0
+herd-lease (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Two herds, both sales orders, cancellation at the bridge, renewed consent on a changed quote
+Winter lease captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type autumn-road checked 45 issues 0
+autumn-road (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 399
+Type second-payment checked 31 issues 0
+second-payment (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 590
+Type oath-and-payment checked 42 issues 0
+oath-and-payment (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 382
+Type halt checked 43 issues 0
+halt (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 385
+Type two-herds checked 45 issues 0
+two-herds (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 401
+Type kin-lease checked 48 issues 0
+kin-lease (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 387
+Type winter-risk checked 43 issues 0
+winter-risk (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Type herd-lease checked 47 issues 0
+herd-lease (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Two herds, both sales orders, cancellation at the bridge, renewed consent on a changed quote
+Winter lease captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type autumn-road checked 45 issues 0
+autumn-road (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 399
+Type second-payment checked 31 issues 0
+second-payment (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 551
+Type oath-and-payment checked 42 issues 0
+oath-and-payment (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 382
+Type halt checked 43 issues 0
+halt (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 385
+Type two-herds checked 45 issues 0
+two-herds (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 401
+Type kin-lease checked 48 issues 0
+kin-lease (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 387
+Type winter-risk checked 43 issues 0
+winter-risk (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Type herd-lease checked 47 issues 0
+herd-lease (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 383
+Two herds, both sales orders, cancellation at the bridge, renewed consent on a changed quote
+Winter lease captures complete, failed false

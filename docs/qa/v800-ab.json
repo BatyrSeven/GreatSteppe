@@ -1,0 +1,414 @@
+[
+  {
+    "version": "7.0",
+    "started": "2026-12-23T09:36:50.6368444+05:00",
+    "ended": "2026-12-23T09:37:11.5002791+05:00",
+    "code": 0,
+    "result": {
+      "budget_ms": 16.67,
+      "sha256": "F71146BA2BA2881400B114DE0A27A4BFA17F620522C3A1B3935B184840682AB7",
+      "name": "GreatSteppe-Valley-7.0.exe",
+      "trials": [
+        {
+          "samples": [
+            {
+              "avg": 9.783,
+              "draws": 529,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.325,
+              "p99": 10.814,
+              "primitives": 6171378,
+              "render_scale": 1.0,
+              "video_bytes": 383817150,
+              "view": "valley",
+              "width": 1920,
+              "worst": 11.428
+            },
+            {
+              "avg": 7.698,
+              "draws": 322,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.335,
+              "p99": 8.61,
+              "primitives": 5509069,
+              "render_scale": 1.0,
+              "video_bytes": 383690850,
+              "view": "near",
+              "width": 1920,
+              "worst": 9.232
+            },
+            {
+              "avg": 7.8,
+              "draws": 348,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.922,
+              "p99": 9.256,
+              "primitives": 5271832,
+              "render_scale": 1.0,
+              "video_bytes": 384624702,
+              "view": "atlas",
+              "width": 1920,
+              "worst": 9.53
+            },
+            {
+              "avg": 9.309,
+              "draws": 529,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.028,
+              "p99": 11.144,
+              "primitives": 5138286,
+              "render_scale": 1.0,
+              "video_bytes": 385421902,
+              "view": "region",
+              "width": 1920,
+              "worst": 11.484
+            }
+          ],
+          "device": {
+            "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+            "debug": false,
+            "device": "NVIDIA GeForce RTX 3060",
+            "first_frame_ms": 3492,
+            "fps_limit": 0,
+            "height": 1080,
+            "initial_height": 1080,
+            "initial_width": 1920,
+            "msaa": 1,
+            "render_scale": 1.0,
+            "version": "4.7.2-stable (official)",
+            "vsync": 0,
+            "width": 1920,
+            "winter": false
+          },
+          "run": 1,
+          "peak_working_set": 823418880
+        }
+      ]
+    }
+  },
+  {
+    "version": "8.0",
+    "started": "2026-12-23T09:37:11.5095697+05:00",
+    "ended": "2026-12-23T09:37:33.4444236+05:00",
+    "code": 0,
+    "result": {
+      "budget_ms": 16.67,
+      "trials": [
+        {
+          "run": 1,
+          "device": {
+            "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+            "debug": false,
+            "device": "NVIDIA GeForce RTX 3060",
+            "first_frame_ms": 4039,
+            "fps_limit": 0,
+            "height": 1080,
+            "initial_height": 1080,
+            "initial_width": 1920,
+            "msaa": 1,
+            "render_scale": 1.0,
+            "version": "4.7.2-stable (official)",
+            "vsync": 0,
+            "width": 1920,
+            "winter": false
+          },
+          "peak_working_set": 740585472,
+          "samples": [
+            {
+              "avg": 10.012,
+              "draws": 538,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.855,
+              "p99": 11.309,
+              "primitives": 6171454,
+              "render_scale": 1.0,
+              "video_bytes": 437413731,
+              "view": "valley",
+              "width": 1920,
+              "worst": 11.603
+            },
+            {
+              "avg": 7.92,
+              "draws": 324,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.721,
+              "p99": 9.632,
+              "primitives": 5509117,
+              "render_scale": 1.0,
+              "video_bytes": 437287431,
+              "view": "near",
+              "width": 1920,
+              "worst": 10.311
+            },
+            {
+              "avg": 7.485,
+              "draws": 341,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.168,
+              "p99": 8.92,
+              "primitives": 5270273,
+              "render_scale": 1.0,
+              "video_bytes": 438149943,
+              "view": "atlas",
+              "width": 1920,
+              "worst": 8.958
+            },
+            {
+              "avg": 10.033,
+              "draws": 565,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.643,
+              "p99": 11.204,
+              "primitives": 5147030,
+              "render_scale": 1.0,
+              "video_bytes": 439233475,
+              "view": "region",
+              "width": 1920,
+              "worst": 11.661
+            }
+          ]
+        }
+      ],
+      "name": "GreatSteppe-Valley-8.0.exe",
+      "sha256": "1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F"
+    }
+  },
+  {
+    "version": "8.0",
+    "started": "2026-12-23T09:37:33.4450021+05:00",
+    "ended": "2026-12-23T09:37:54.6850164+05:00",
+    "code": 0,
+    "result": {
+      "sha256": "1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F",
+      "name": "GreatSteppe-Valley-8.0.exe",
+      "trials": [
+        {
+          "peak_working_set": 749879296,
+          "run": 1,
+          "device": {
+            "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+            "debug": false,
+            "device": "NVIDIA GeForce RTX 3060",
+            "first_frame_ms": 3748,
+            "fps_limit": 0,
+            "height": 1080,
+            "initial_height": 1080,
+            "initial_width": 1920,
+            "msaa": 1,
+            "render_scale": 1.0,
+            "version": "4.7.2-stable (official)",
+            "vsync": 0,
+            "width": 1920,
+            "winter": false
+          },
+          "samples": [
+            {
+              "avg": 9.953,
+              "draws": 538,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.529,
+              "p99": 10.937,
+              "primitives": 6171454,
+              "render_scale": 1.0,
+              "video_bytes": 437413731,
+              "view": "valley",
+              "width": 1920,
+              "worst": 15.638
+            },
+            {
+              "avg": 8.034,
+              "draws": 324,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.94,
+              "p99": 9.495,
+              "primitives": 5509117,
+              "render_scale": 1.0,
+              "video_bytes": 437287431,
+              "view": "near",
+              "width": 1920,
+              "worst": 9.954
+            },
+            {
+              "avg": 7.467,
+              "draws": 341,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.034,
+              "p99": 8.65,
+              "primitives": 5270273,
+              "render_scale": 1.0,
+              "video_bytes": 438149943,
+              "view": "atlas",
+              "width": 1920,
+              "worst": 8.706
+            },
+            {
+              "avg": 9.895,
+              "draws": 565,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.428,
+              "p99": 10.691,
+              "primitives": 5147030,
+              "render_scale": 1.0,
+              "video_bytes": 439233475,
+              "view": "region",
+              "width": 1920,
+              "worst": 10.796
+            }
+          ]
+        }
+      ],
+      "budget_ms": 16.67
+    }
+  },
+  {
+    "version": "7.0",
+    "started": "2026-12-23T09:37:54.6852493+05:00",
+    "ended": "2026-12-23T09:38:15.1675299+05:00",
+    "code": 0,
+    "result": {
+      "budget_ms": 16.67,
+      "name": "GreatSteppe-Valley-7.0.exe",
+      "trials": [
+        {
+          "run": 1,
+          "peak_working_set": 818012160,
+          "samples": [
+            {
+              "avg": 9.894,
+              "draws": 529,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 10.58,
+              "p99": 11.221,
+              "primitives": 6171378,
+              "render_scale": 1.0,
+              "video_bytes": 383817150,
+              "view": "valley",
+              "width": 1920,
+              "worst": 13.623
+            },
+            {
+              "avg": 7.748,
+              "draws": 322,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.452,
+              "p99": 8.657,
+              "primitives": 5509069,
+              "render_scale": 1.0,
+              "video_bytes": 383690850,
+              "view": "near",
+              "width": 1920,
+              "worst": 8.922
+            },
+            {
+              "avg": 7.662,
+              "draws": 348,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 0,
+              "p95": 8.219,
+              "p99": 8.467,
+              "primitives": 5271832,
+              "render_scale": 1.0,
+              "video_bytes": 384624702,
+              "view": "atlas",
+              "width": 1920,
+              "worst": 8.641
+            },
+            {
+              "avg": 9.46,
+              "draws": 529,
+              "frames": 240,
+              "frost": 0.0,
+              "height": 1080,
+              "over_30": 0,
+              "over_60": 1,
+              "p95": 10.056,
+              "p99": 11.321,
+              "primitives": 5138286,
+              "render_scale": 1.0,
+              "video_bytes": 385421902,
+              "view": "region",
+              "width": 1920,
+              "worst": 21.638
+            }
+          ],
+          "device": {
+            "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+            "debug": false,
+            "device": "NVIDIA GeForce RTX 3060",
+            "first_frame_ms": 3335,
+            "fps_limit": 0,
+            "height": 1080,
+            "initial_height": 1080,
+            "initial_width": 1920,
+            "msaa": 1,
+            "render_scale": 1.0,
+            "version": "4.7.2-stable (official)",
+            "vsync": 0,
+            "width": 1920,
+            "winter": false
+          }
+        }
+      ],
+      "sha256": "F71146BA2BA2881400B114DE0A27A4BFA17F620522C3A1B3935B184840682AB7"
+    }
+  }
+]

@@ -1,0 +1,118 @@
+{
+  "copy": {
+    "about.en.txt": {
+      "characters": 2087,
+      "sha256": "fda059da583cc089c379eb2143606bf453fcd460b378196709d62e0a6b8210fb"
+    },
+    "about.ru.txt": {
+      "characters": 1944,
+      "sha256": "8422591f3cdd79eea943af85c5ca304a0f47b2122530cfd77f81a5343d513c09"
+    },
+    "content.en.txt": {
+      "characters": 278,
+      "sha256": "1a6b34d8cf68264267955828307ca7ac7a773439bf40b7f2f50412937871548b"
+    },
+    "content.ru.txt": {
+      "characters": 282,
+      "sha256": "a7c65de787a0ecef6601da1dfcf39f41413d4995dcd160b315795acd28b0e721"
+    },
+    "disclosure.en.txt": {
+      "characters": 316,
+      "sha256": "91e73bed3630cb68fb309bb39f32b502ab94aa6ae9c5720e87f12ba7c84296a9"
+    },
+    "disclosure.ru.txt": {
+      "characters": 344,
+      "sha256": "400273873674cb8e896cdb52617c7d4dc7aa3ba32c9bce098ba1b3def1df561b"
+    },
+    "short.en.txt": {
+      "characters": 239,
+      "sha256": "d0dceca199f07473fc244c4f7f76753b161d83cb699d61dd64c9db6059506389"
+    },
+    "short.ru.txt": {
+      "characters": 246,
+      "sha256": "db04840b80436e2fd6d2a2943838e6355c507202710cbc9049ab4315e51874ae"
+    }
+  },
+  "graphics": {
+    "app.jpg": {
+      "alpha": 0,
+      "sha256": "AAA8841016CF6888749D70EC827AF4AE107EEE37B9D8E46BC44754B9846A1390",
+      "size": [
+        184,
+        184
+      ]
+    },
+    "header.png": {
+      "alpha": 0,
+      "sha256": "F61C3F598B50FE9839057134BEC0AF0D698858A5337CEFBBE16E089B31FFEF21",
+      "size": [
+        920,
+        430
+      ]
+    },
+    "library.png": {
+      "alpha": 0,
+      "sha256": "B4CFE293AC4A6E4D0F7AF77B48915B18415576587E1162A1E444972311764923",
+      "size": [
+        600,
+        900
+      ]
+    },
+    "library_header.png": {
+      "alpha": 0,
+      "sha256": "F61C3F598B50FE9839057134BEC0AF0D698858A5337CEFBBE16E089B31FFEF21",
+      "size": [
+        920,
+        430
+      ]
+    },
+    "library_hero.png": {
+      "alpha": 0,
+      "sha256": "00840FC140F87202E0A3E9E51A56862EBED9F06F43F3587F9BB8FA65AF4BF229",
+      "size": [
+        3840,
+        1240
+      ]
+    },
+    "library_logo.png": {
+      "alpha": 2,
+      "sha256": "ACA077863519366CCBCD9DCDC354DC1178F7F2919527ECC8A2E2FAA4705E2CF2",
+      "size": [
+        1096,
+        720
+      ]
+    },
+    "main.png": {
+      "alpha": 0,
+      "sha256": "F36721F188EC5E71E62FFE571B9389D227B1736E47DBF44E5345A23F80810EBC",
+      "size": [
+        1232,
+        706
+      ]
+    },
+    "shortcut.png": {
+      "alpha": 2,
+      "sha256": "1A2C2ED79CC2F893D935CFAC113A0E6AF1D9EB3E994C552638928DBC8B9EB792",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "small.png": {
+      "alpha": 0,
+      "sha256": "3213710241AA3EF1B018130721CE40BC0C1F4D1759063791547801C8F7CF4834",
+      "size": [
+        462,
+        174
+      ]
+    },
+    "vertical.png": {
+      "alpha": 0,
+      "sha256": "3924626173EB68CF5F571808549F657E0C064077622B6C1F25072AE60EF0AB00",
+      "size": [
+        748,
+        896
+      ]
+    }
+  }
+}

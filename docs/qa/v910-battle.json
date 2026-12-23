@@ -1,0 +1,71 @@
+{
+  "build": "GreatSteppe.exe",
+  "sha256": "7E3B93BA4E6F5D17EDC818EC19BF8C12DE4BAB39FEFF3F9B04F18CBD09186BAD",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "diplomacy",
+    "war",
+    "commander",
+    "right-click",
+    "duel",
+    "tactics",
+    "inspect-losses",
+    "first-summer"
+  ],
+  "pace_seconds": 0,
+  "timeline": [
+    {
+      "event": "sortie-1",
+      "process": 17072,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 21271,
+      "working_bytes": 774496256,
+      "committed_bytes": 1270198272,
+      "handles": 540,
+      "threads": 32,
+      "hash": "3ABBDE990B22E8E2EAC1C7929155276899EF379F5E913AA2684DBA940E53928F"
+    },
+    {
+      "event": "sortie-result",
+      "process": 17072,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 21607,
+      "working_bytes": 774500352,
+      "committed_bytes": 1270198272,
+      "handles": 540,
+      "threads": 32,
+      "hash": "264764B234E0FA822FEA89169C5F663767565BEAA61A2F307E0493D7957B78D1"
+    },
+    {
+      "event": "sortie-end",
+      "inputs": 18,
+      "autosaves": 1,
+      "earned": {
+        "battles": 1,
+        "wins": 1,
+        "killed": 80,
+        "losses": 96,
+        "authority": 64
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "sortie-exit",
+      "process": 17072,
+      "code": 0,
+      "ms": 22178,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.1 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

@@ -1,0 +1,586 @@
+{
+  "task": "Selection of a field army (microseconds of CPU, not frametimes)",
+  "engine": "Godot 4.7.2 stable mono ed1daf0bf, headless on i5-10400F, RTX 3060 and 16 GB RAM",
+  "conditions": "The isolated Windows campaign V9.1 ran concurrently in 18 s turns. Alternating processes. Not a minimum spec measurement.",
+  "script": "tests/selection_profile.gd",
+  "before": "653f4df",
+  "after": "Source V9.2",
+  "procedure": "One warmup, 13 fresh searches each followed by a repeat with the same origin and access. Nine cases. Three launches per version, order A B B A A B.",
+  "field_columns": [
+    "reachable_count",
+    "reachable_hash",
+    "parent_hash",
+    "price_hash",
+    "bins_hash",
+    "next_bin"
+  ],
+  "cases": [
+    {
+      "scenario": "home",
+      "field": [
+        8648,
+        1930468670,
+        611538988,
+        2362163322,
+        83240243,
+        205
+      ],
+      "medians": {
+        "a": 21003,
+        "b": 12843
+      },
+      "repeat": {
+        "a": 20973,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 22022,
+          "median": 21003,
+          "min": 20850,
+          "p90": 21969,
+          "repeat_median": 20973
+        },
+        "b1": {
+          "max": 18022,
+          "median": 13022,
+          "min": 12598,
+          "p90": 18010,
+          "repeat_median": 4
+        },
+        "b2": {
+          "max": 16264,
+          "median": 12843,
+          "min": 12510,
+          "p90": 15131,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 26505,
+          "median": 20902,
+          "min": 20767,
+          "p90": 21418,
+          "repeat_median": 20878
+        },
+        "a3": {
+          "max": 21812,
+          "median": 21101,
+          "min": 21006,
+          "p90": 21737,
+          "repeat_median": 21150
+        },
+        "b3": {
+          "max": 13730,
+          "median": 12700,
+          "min": 12497,
+          "p90": 13665,
+          "repeat_median": 4
+        }
+      }
+    },
+    {
+      "scenario": "treaty",
+      "field": [
+        14397,
+        3916703580,
+        2721414460,
+        353606206,
+        1897547951,
+        205
+      ],
+      "medians": {
+        "a": 34521,
+        "b": 20427
+      },
+      "repeat": {
+        "a": 34263,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 45579,
+          "median": 34237,
+          "min": 34129,
+          "p90": 35159,
+          "repeat_median": 34263
+        },
+        "b1": {
+          "max": 23646,
+          "median": 20694,
+          "min": 20250,
+          "p90": 22540,
+          "repeat_median": 5
+        },
+        "b2": {
+          "max": 34950,
+          "median": 20427,
+          "min": 20075,
+          "p90": 21396,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 39368,
+          "median": 34909,
+          "min": 34073,
+          "p90": 35363,
+          "repeat_median": 34178
+        },
+        "a3": {
+          "max": 40580,
+          "median": 34521,
+          "min": 34263,
+          "p90": 38250,
+          "repeat_median": 34465
+        },
+        "b3": {
+          "max": 26845,
+          "median": 20412,
+          "min": 20238,
+          "p90": 23202,
+          "repeat_median": 4
+        }
+      }
+    },
+    {
+      "scenario": "overwinter",
+      "field": [
+        11031,
+        647374342,
+        2926376604,
+        3977081892,
+        3194434704,
+        165
+      ],
+      "medians": {
+        "a": 27069,
+        "b": 16261
+      },
+      "repeat": {
+        "a": 27109,
+        "b": 5
+      },
+      "raw": {
+        "a1": {
+          "max": 28863,
+          "median": 27069,
+          "min": 26957,
+          "p90": 28020,
+          "repeat_median": 27109
+        },
+        "b1": {
+          "max": 19246,
+          "median": 16325,
+          "min": 15833,
+          "p90": 18722,
+          "repeat_median": 5
+        },
+        "b2": {
+          "max": 27386,
+          "median": 15875,
+          "min": 15811,
+          "p90": 17033,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 29321,
+          "median": 26968,
+          "min": 26659,
+          "p90": 28609,
+          "repeat_median": 26981
+        },
+        "a3": {
+          "max": 30458,
+          "median": 27389,
+          "min": 27142,
+          "p90": 30272,
+          "repeat_median": 27303
+        },
+        "b3": {
+          "max": 23148,
+          "median": 16261,
+          "min": 15789,
+          "p90": 17156,
+          "repeat_median": 5
+        }
+      }
+    },
+    {
+      "scenario": "low",
+      "field": [
+        669,
+        1243051809,
+        959418003,
+        3538840513,
+        2863614814,
+        43
+      ],
+      "medians": {
+        "a": 2581,
+        "b": 1761
+      },
+      "repeat": {
+        "a": 2570,
+        "b": 2
+      },
+      "raw": {
+        "a1": {
+          "max": 2927,
+          "median": 2581,
+          "min": 2554,
+          "p90": 2682,
+          "repeat_median": 2579
+        },
+        "b1": {
+          "max": 1943,
+          "median": 1772,
+          "min": 1728,
+          "p90": 1870,
+          "repeat_median": 2
+        },
+        "b2": {
+          "max": 3036,
+          "median": 1740,
+          "min": 1713,
+          "p90": 1820,
+          "repeat_median": 2
+        },
+        "a2": {
+          "max": 2791,
+          "median": 2572,
+          "min": 2542,
+          "p90": 2748,
+          "repeat_median": 2559
+        },
+        "a3": {
+          "max": 2681,
+          "median": 2600,
+          "min": 2550,
+          "p90": 2662,
+          "repeat_median": 2570
+        },
+        "b3": {
+          "max": 2083,
+          "median": 1761,
+          "min": 1726,
+          "p90": 1928,
+          "repeat_median": 2
+        }
+      }
+    },
+    {
+      "scenario": "foot",
+      "field": [
+        6950,
+        1270756492,
+        3364744655,
+        2884971289,
+        3902885412,
+        125
+      ],
+      "medians": {
+        "a": 17848,
+        "b": 10556
+      },
+      "repeat": {
+        "a": 17901,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 18276,
+          "median": 17848,
+          "min": 17789,
+          "p90": 18266,
+          "repeat_median": 17901
+        },
+        "b1": {
+          "max": 11709,
+          "median": 10562,
+          "min": 10406,
+          "p90": 11053,
+          "repeat_median": 4
+        },
+        "b2": {
+          "max": 19572,
+          "median": 10443,
+          "min": 10332,
+          "p90": 12776,
+          "repeat_median": 3
+        },
+        "a2": {
+          "max": 21429,
+          "median": 17828,
+          "min": 17626,
+          "p90": 18731,
+          "repeat_median": 17795
+        },
+        "a3": {
+          "max": 29505,
+          "median": 17968,
+          "min": 17846,
+          "p90": 20870,
+          "repeat_median": 18026
+        },
+        "b3": {
+          "max": 12078,
+          "median": 10556,
+          "min": 10396,
+          "p90": 11334,
+          "repeat_median": 4
+        }
+      }
+    },
+    {
+      "scenario": "market",
+      "field": [
+        13476,
+        920593691,
+        3488038118,
+        3470517778,
+        602036327,
+        205
+      ],
+      "medians": {
+        "a": 31982,
+        "b": 19246
+      },
+      "repeat": {
+        "a": 32055,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 35629,
+          "median": 31982,
+          "min": 31692,
+          "p90": 35281,
+          "repeat_median": 32055
+        },
+        "b1": {
+          "max": 20587,
+          "median": 19246,
+          "min": 18964,
+          "p90": 19610,
+          "repeat_median": 5
+        },
+        "b2": {
+          "max": 21818,
+          "median": 19101,
+          "min": 18867,
+          "p90": 20300,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 34416,
+          "median": 31878,
+          "min": 31730,
+          "p90": 32597,
+          "repeat_median": 31996
+        },
+        "a3": {
+          "max": 42733,
+          "median": 32465,
+          "min": 32116,
+          "p90": 35734,
+          "repeat_median": 32782
+        },
+        "b3": {
+          "max": 19950,
+          "median": 19432,
+          "min": 18931,
+          "p90": 19882,
+          "repeat_median": 4
+        }
+      }
+    },
+    {
+      "scenario": "taraz",
+      "field": [
+        23047,
+        2650434325,
+        1253854029,
+        4285003374,
+        1245697409,
+        205
+      ],
+      "medians": {
+        "a": 57927,
+        "b": 34085
+      },
+      "repeat": {
+        "a": 58228,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 62511,
+          "median": 57927,
+          "min": 57561,
+          "p90": 59745,
+          "repeat_median": 58228
+        },
+        "b1": {
+          "max": 40484,
+          "median": 33905,
+          "min": 33179,
+          "p90": 36936,
+          "repeat_median": 4
+        },
+        "b2": {
+          "max": 41239,
+          "median": 34085,
+          "min": 33137,
+          "p90": 37951,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 61884,
+          "median": 57760,
+          "min": 57163,
+          "p90": 59536,
+          "repeat_median": 57585
+        },
+        "a3": {
+          "max": 62894,
+          "median": 58357,
+          "min": 57924,
+          "p90": 59465,
+          "repeat_median": 58306
+        },
+        "b3": {
+          "max": 38539,
+          "median": 34300,
+          "min": 33149,
+          "p90": 37410,
+          "repeat_median": 4
+        }
+      }
+    },
+    {
+      "scenario": "eastern",
+      "field": [
+        21535,
+        2573252132,
+        3850127375,
+        3486369721,
+        4095690857,
+        205
+      ],
+      "medians": {
+        "a": 55035,
+        "b": 32794
+      },
+      "repeat": {
+        "a": 55116,
+        "b": 5
+      },
+      "raw": {
+        "a1": {
+          "max": 57799,
+          "median": 55035,
+          "min": 54543,
+          "p90": 56082,
+          "repeat_median": 54744
+        },
+        "b1": {
+          "max": 39007,
+          "median": 32878,
+          "min": 31959,
+          "p90": 37827,
+          "repeat_median": 5
+        },
+        "b2": {
+          "max": 37008,
+          "median": 32794,
+          "min": 31886,
+          "p90": 35222,
+          "repeat_median": 5
+        },
+        "a2": {
+          "max": 61488,
+          "median": 54574,
+          "min": 54152,
+          "p90": 58169,
+          "repeat_median": 55116
+        },
+        "a3": {
+          "max": 57910,
+          "median": 55304,
+          "min": 55025,
+          "p90": 57821,
+          "repeat_median": 55122
+        },
+        "b3": {
+          "max": 38548,
+          "median": 32690,
+          "min": 31926,
+          "p90": 35194,
+          "repeat_median": 5
+        }
+      }
+    },
+    {
+      "scenario": "clan",
+      "field": [
+        20719,
+        920126480,
+        684714670,
+        2947603561,
+        2342607237,
+        205
+      ],
+      "medians": {
+        "a": 51136,
+        "b": 29488
+      },
+      "repeat": {
+        "a": 50916,
+        "b": 4
+      },
+      "raw": {
+        "a1": {
+          "max": 54781,
+          "median": 50956,
+          "min": 50695,
+          "p90": 51974,
+          "repeat_median": 50916
+        },
+        "b1": {
+          "max": 33520,
+          "median": 29478,
+          "min": 29054,
+          "p90": 30540,
+          "repeat_median": 5
+        },
+        "b2": {
+          "max": 36790,
+          "median": 29561,
+          "min": 28902,
+          "p90": 31711,
+          "repeat_median": 4
+        },
+        "a2": {
+          "max": 59223,
+          "median": 51136,
+          "min": 50579,
+          "p90": 52084,
+          "repeat_median": 50822
+        },
+        "a3": {
+          "max": 53840,
+          "median": 51310,
+          "min": 51059,
+          "p90": 53133,
+          "repeat_median": 51987
+        },
+        "b3": {
+          "max": 30506,
+          "median": 29488,
+          "min": 29051,
+          "p90": 30431,
+          "repeat_median": 4
+        }
+      }
+    }
+  ]
+}

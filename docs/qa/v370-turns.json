@@ -1,0 +1,25 @@
+{
+  "script": "godot --headless --path . --script res://tests/turn_profile.gd",
+  "date": "2026-12-22",
+  "cpu": "Intel i5-10400F",
+  "version": "4.7.2.stable.mono",
+  "baseline": "9f16791",
+  "before": {
+    "max": 64684,
+    "median": 18699,
+    "min": 13050,
+    "outcome": 3390933001,
+    "p95": 61249,
+    "samples": 96,
+    "unit": "us"
+  },
+  "after": {
+    "max": 3823,
+    "median": 984,
+    "min": 944,
+    "outcome": 3390933001,
+    "p95": 3761,
+    "samples": 96,
+    "unit": "us"
+  }
+}

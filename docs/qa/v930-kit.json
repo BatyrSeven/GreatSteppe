@@ -1,0 +1,193 @@
+{
+  "version": "9.3",
+  "commit": "3ffab690ff542447c31f2f651c8c64395ca751cc",
+  "game": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "comparison": "b6a55f71c80894a8addd1454ae282fade4c6049a59121c7a7e5b3560eed415c7",
+  "media": "fe83b6485161ff5dd46426da2b5eac0471e4bf5827316d05eaa5eb10a8add468",
+  "review": "23c79152e3e5828e02d7b33dc90e3ff0cb48de62139e50e054941e5c6d29b833",
+  "playthrough": "41aedc889689bd3e7c9e3978632221292b300ab892b2b25db9429eae66aea62a",
+  "archives": {
+    "GreatSteppe-9.3-store.zip": {
+      "sha256": "bce0d78dd5c17c06cccfcce1ad4f9f7ca3d830394d631e63b933c17f68f7f7bc",
+      "bytes": 247854529,
+      "files": {
+        "copy/about.en.txt": {
+          "sha256": "fda059da583cc089c379eb2143606bf453fcd460b378196709d62e0a6b8210fb",
+          "bytes": 2124
+        },
+        "copy/about.ru.txt": {
+          "sha256": "8422591f3cdd79eea943af85c5ca304a0f47b2122530cfd77f81a5343d513c09",
+          "bytes": 3571
+        },
+        "copy/short.en.txt": {
+          "sha256": "d0dceca199f07473fc244c4f7f76753b161d83cb699d61dd64c9db6059506389",
+          "bytes": 240
+        },
+        "copy/short.ru.txt": {
+          "sha256": "db04840b80436e2fd6d2a2943838e6355c507202710cbc9049ab4315e51874ae",
+          "bytes": 449
+        },
+        "graphics/app.jpg": {
+          "sha256": "aaa8841016cf6888749d70ec827af4ae107eee37b9d8e46bc44754b9846a1390",
+          "bytes": 21532
+        },
+        "graphics/header.png": {
+          "sha256": "f61c3f598b50fe9839057134bec0af0d698858a5337cefbbe16e089b31ffef21",
+          "bytes": 678693
+        },
+        "graphics/library.png": {
+          "sha256": "b4cfe293ac4a6e4d0f7af77b48915b18415576587e1162a1e444972311764923",
+          "bytes": 868512
+        },
+        "graphics/library_header.png": {
+          "sha256": "f61c3f598b50fe9839057134bec0af0d698858a5337cefbbe16e089b31ffef21",
+          "bytes": 678693
+        },
+        "graphics/library_hero.png": {
+          "sha256": "00840fc140f87202e0a3e9e51a56862ebed9f06f43f3587f9bb8fa65af4bf229",
+          "bytes": 6117532
+        },
+        "graphics/library_logo.png": {
+          "sha256": "aca077863519366ccbcd9dcdc354dc1178f7f2919527ecc8a2e2faa4705e2cf2",
+          "bytes": 607111
+        },
+        "graphics/main.png": {
+          "sha256": "f36721f188ec5e71e62ffe571b9389d227b1736e47dbf44e5345a23f80810ebc",
+          "bytes": 1461123
+        },
+        "graphics/shortcut.png": {
+          "sha256": "1a2c2ed79cc2f893d935cfac113a0e6af1d9eb3e994c552638928dbc8b9eb792",
+          "bytes": 116586
+        },
+        "graphics/small.png": {
+          "sha256": "3213710241aa3ef1b018130721ce40bc0c1f4d1759063791547801c8f7cf4834",
+          "bytes": 130800
+        },
+        "graphics/vertical.png": {
+          "sha256": "3924626173eb68cf5f571808549f657e0c064077622b6c1f25072ae60ef0ab00",
+          "bytes": 1116055
+        },
+        "screens/01-yurts.png": {
+          "sha256": "32f69b511e18e55a86da4e7d14c84aca5a082238d4516b8fc0f4f58472393736",
+          "bytes": 4356244
+        },
+        "screens/02-summer-road.png": {
+          "sha256": "2091089882f71f792a97e3fa98d28afd211947895403853a8323c66b063e84f4",
+          "bytes": 3540856
+        },
+        "screens/03-lances.png": {
+          "sha256": "24ba9c378c21ba4b16c069854df04bcd711309ed52b2a6ce0bcb9fffc349baa6",
+          "bytes": 2377471
+        },
+        "screens/04-town.png": {
+          "sha256": "4a8557c827b35a3743be6ff27a1b650a6ce0d79ef088c9b000cb207bd6a351bb",
+          "bytes": 3700947
+        },
+        "screens/05-winter-hills.png": {
+          "sha256": "c9140a8897a25a25043b9077de25366c71ed59aa77c495e8dcaaec212b149455",
+          "bytes": 4394128
+        },
+        "screens/06-joined.png": {
+          "sha256": "9e8b04ab33886c2849525ee388852a303efd1e5d8e7c2f97a60344ede48c0cb4",
+          "bytes": 1324417
+        },
+        "screens/07-great-city.png": {
+          "sha256": "5a90d616b1f8b9ce1bd3230e4f52f35a61809c8066236f44a6b85e7d4d4f34d5",
+          "bytes": 4391833
+        },
+        "screens/08-market.png": {
+          "sha256": "cb917c76da84a3871b238bb277f836968635c2eacc2bf9cb12c1dcdf5cbd59b1",
+          "bytes": 1943245
+        },
+        "screens/09-battle.png": {
+          "sha256": "5267f791548ed2dc3d91b3d290f7af4662288bdc5bc46ea4c62462aabbd9b5e3",
+          "bytes": 1794527
+        },
+        "screens/10-paths.png": {
+          "sha256": "78b64b726dea899cfa4f3636b417871e73a8ad94697feb0dc2a30ce24c03be12",
+          "bytes": 3729137
+        },
+        "screens/11-election.png": {
+          "sha256": "9610639e644259714c98a55cc8d3cbf994d06d9ea5b4e6e434c3faf4c634e90f",
+          "bytes": 1131830
+        },
+        "screens/12-winter.png": {
+          "sha256": "33a254c20e53d43a6018cb8b09ca540df48015c1b59f88b2dce053fb2bd49d98",
+          "bytes": 3696120
+        },
+        "trailer/GreatSteppe-gameplay-ru.mp4": {
+          "sha256": "fc3bf5ab37c6b5edc403fccdef8ecb5dcdda3b9434d269467b229af9a70cd24d",
+          "bytes": 195925311
+        },
+        "trailer/poster.png": {
+          "sha256": "440bba2aca6f58f871d049dc50ddabfaa76ac2263aae6ed17c610062b3ef3375",
+          "bytes": 3742102
+        }
+      }
+    },
+    "GreatSteppe-9.3-private-review.zip": {
+      "sha256": "d566f52237d7d94bc66a0754e466b95a1f6dea32d56acff5d20259ea95e9175f",
+      "bytes": 253782,
+      "files": {
+        "01-duel/campaign-1.json": {
+          "sha256": "5ca5860bcb28048ee3c4507fb87a9813d32f25be81175cfe0eba392067d09770",
+          "bytes": 14998
+        },
+        "02-caravan/campaign-1.json": {
+          "sha256": "764f344eba7af6cb3526cd7440e07774119b9f4c046de0cbbf35d9a080f8e3a2",
+          "bytes": 27205
+        },
+        "03-clans/campaign-1.json": {
+          "sha256": "a290446b710b7de112b8678361bdf45999fe295f33587b8ea18999f87907cc1a",
+          "bytes": 30051
+        },
+        "04-markets/campaign-1.json": {
+          "sha256": "a47b854087052fe1db82ff71815d714e56be93e18cc42eb9c3d1c10e401cc491",
+          "bytes": 34411
+        },
+        "05-election/campaign-1.json": {
+          "sha256": "921f88a42df454f76352d359d203f284ff0d16bf0341be4fc8fa61e5c45b57ef",
+          "bytes": 35489
+        },
+        "06-union/campaign-1.json": {
+          "sha256": "998ab5f8bfc47df6042e58639c638fad8037157858970809315dc3ed36d28776",
+          "bytes": 35518
+        },
+        "07-trade/campaign-1.json": {
+          "sha256": "d6a3fcffbf1daee90388aa8c004b32523941f81e828693a5c43d7627b4a98947",
+          "bytes": 36269
+        },
+        "08-family/campaign-1.json": {
+          "sha256": "edcd6a071f8d9c2eea8b4db3184c0d0d6d7b820996480d9d71929491b347a83d",
+          "bytes": 33968
+        },
+        "REVIEW.en.txt": {
+          "sha256": "fe1c7bcb07d9ca21bbf057c5b4b1d13ea48a979fe9060f0e8b3ca1c2919ddd9f",
+          "bytes": 4743
+        }
+      }
+    },
+    "GreatSteppe-9.3-survey-drafts.zip": {
+      "sha256": "5964a231f8ece861a4ba9d7aa44f14f87ff337a95181c82d49b0ac95284acc22",
+      "bytes": 2182,
+      "files": {
+        "content.en.txt": {
+          "sha256": "1a6b34d8cf68264267955828307ca7ac7a773439bf40b7f2f50412937871548b",
+          "bytes": 279
+        },
+        "content.ru.txt": {
+          "sha256": "a7c65de787a0ecef6601da1dfcf39f41413d4995dcd160b315795acd28b0e721",
+          "bytes": 520
+        },
+        "disclosure.en.txt": {
+          "sha256": "91e73bed3630cb68fb309bb39f32b502ab94aa6ae9c5720e87f12ba7c84296a9",
+          "bytes": 317
+        },
+        "disclosure.ru.txt": {
+          "sha256": "400273873674cb8e896cdb52617c7d4dc7aa3ba32c9bce098ba1b3def1df561b",
+          "bytes": 616
+        }
+      }
+    }
+  }
+}

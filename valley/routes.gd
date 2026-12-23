@@ -1,8 +1,10 @@
 extends RefCounted
 ## Hidden routing mesh, continuous start and destination. The masks are baked
 ## with the rendered valley by tools/shu.py. A bank-to-bank link is indivisible.
-const N:=289
-const HALF:=144
+const Guide=preload("res://valley/route_guide.gd")
+const World=preload("res://valley/geography.gd")
+const HALF:=336
+const N:=2*HALF+1
 const COUNT:=N*N
 const WATER:=1
 const SITE:=2
@@ -12,32 +14,58 @@ const BRIDGE:=[Vector2(-5,0),Vector2(5,0)]
 const FORD:=[Vector2(-12,26),Vector2(4,26)]
 const STEPS:=[1,-1,N,-N,N+1,N-1,1-N,-1-N]
 
+var guide:=Guide.new()
+var accelerated:=false
+var point_query:=false
+var itineraries: Array[Dictionary]=[]
 var terrain: PackedByteArray
 var fixed: PackedByteArray
 var weights:=PackedByteArray()
+var open_weights:=PackedByteArray()
+var closed_weights:=PackedByteArray()
+var occupied:=PackedInt32Array()
 var parent:=PackedInt32Array()
 var price:=PackedFloat64Array()
 var reachable:=PackedByteArray()
 var links: Dictionary={}
+var fords: Dictionary={}
 var source:=Vector2.ZERO
 var allowed:=false
 var limit:=0.
 var bins: Array[Array]=[]
 var next_bin:=0
+var season_frontier:=-1
 var season:=1.
 
+func add_link(a: Vector2,b: Vector2,ford: bool) -> void:
+	season_frontier=-1
+	links[cell(a)]=cell(b)
+	links[cell(b)]=cell(a)
+	if ford:
+		fords[cell(a)]=true
+		fords[cell(b)]=true
+
 func prepare(data: PackedByteArray) -> void:
+	itineraries.clear()
+	accelerated=Guide.load_tables(data,N)
 	terrain=data.duplicate()
 	for i in N:
 		for idx: int in [i,COUNT-i-1,i*N,(i+1)*N-1]:
 			terrain[idx]=0
 	fixed=terrain.duplicate()
-	for a: Array in [BRIDGE,FORD]:
-		links[cell(a[0])]=cell(a[1])
-		links[cell(a[1])]=cell(a[0])
+	add_link(BRIDGE[0],BRIDGE[1],false)
+	add_link(FORD[0],FORD[1],true)
+	for span: Dictionary in World.crossings: add_link(span.a,span.b,span.ford)
 	price.resize(COUNT)
 	parent.resize(COUNT)
-	weights.resize(COUNT)
+	open_weights.resize(COUNT)
+	closed_weights.resize(COUNT)
+	occupied.clear()
+	for i in COUNT:
+		var raw:=fixed[i]
+		var weight:=raw&15
+		open_weights[i]=weight if weight>=3 else 0
+		closed_weights[i]=open_weights[i] if not (raw&FOREIGN) else 0
 	reachable.resize(COUNT)
 	access(false)
 
@@ -51,26 +79,32 @@ static func center(i: int) -> Vector2:
 	@warning_ignore("integer_division")
 	return Vector2(i%N-HALF,i/N-HALF)
 
-func camp_at(p: Vector2,standing: bool,initial: bool) -> void:
+func reserve_site(p: Vector2,size: Vector2) -> void:
+	for z in range(ceili(p.y-size.y),floori(p.y+size.y)+1):
+		for x in range(ceili(p.x-size.x),floori(p.x+size.x)+1):
+			var i:=cell(Vector2(x,z))
+			terrain[i]=(terrain[i]&0xf0)|SITE
+			occupied.append(i)
+
+func camp_at(p: Vector2,standing: bool,initial: bool,other:=Vector2.INF,home:=false) -> void:
 	terrain=fixed.duplicate()
+	occupied.clear()
 	if standing:
-		var size:=Vector2(8.05,5.117) if initial else Vector2(5.65,3.6)
-		for z in range(ceili(p.y-size.y),floori(p.y+size.y)+1):
-			for x in range(ceili(p.x-size.x),floori(p.x+size.x)+1):
-				var i:=cell(Vector2(x,z))
-				terrain[i]=(terrain[i]&0xf0)|SITE
+		reserve_site(p,Vector2(8.05,5.117) if initial else Vector2(5.65,3.6))
+	if other!=Vector2.INF:
+		reserve_site(other,Vector2(5.41,3.84) if home else Vector2(4.1,3.))
 	access(allowed)
 
 func access(open: bool) -> void:
+	season_frontier=-1
 	allowed=open
-	for i in COUNT:
-		var raw:=terrain[i]
-		var weight:=raw&15
-		weights[i]=weight if weight>=3 and (open or not (raw&FOREIGN)) else 0
+	# Fixed terrain never moves. Only the two footprints change between seasons.
+	weights=(open_weights if open else closed_weights).duplicate()
+	for i in occupied: weights[i]=0
 
 func reason(p: Vector2) -> String:
 	var i:=cell(p)
-	if i==0: return "За пределами долины"
+	if i==0 or not World.inside(p): return "За пределами карты"
 	match terrain[i]&15:
 		0: return "Непроходимый склон"
 		WATER: return "Река · выберите мост или брод"
@@ -82,13 +116,29 @@ static func cost(road: float, plain: float, slope: float, pass_length: float, fo
 	return (.75*road+plain+1.5*slope+2.*pass_length+8.*fords)*(1.25 if winter else 1.)
 
 func crossing_cost(a: int,b: int) -> float:
-	var is_ford:=center(a).y>20
-	var length:=float(absi(b-a))
+	var is_ford:=fords.has(a)
+	var length:=center(a).distance_to(center(b))
 	return cost(0. if is_ford else length,length if is_ford else 0.,0.,0.,int(is_ford),false)
 
-func spread(start: Vector2, points: float, winter: bool) -> void:
+var exit_cell:=-1
+
+func escape(start: Vector2,points: float,winter: bool) -> Dictionary:
+	spread(start,points,winter,true)
+	if exit_cell<0: return {"error":"Нет выхода из округа"}
+	return plan(center(exit_cell))
+
+func spread(start: Vector2, points: float, winter: bool,escaping:=false,target_only:=false) -> void:
+	# Reselecting the same force after closing a card can reuse a complete
+	# seasonal search. Access or settlement changes reset the frontier.
+	# Inspecting a distant destination may advance next_bin beyond it.
+	var factor:=1.25 if winter else 1.
+	if not escaping and not target_only and season_frontier==next_bin:
+		if start==source and season==factor and limit==points/factor: return
+	season_frontier=-1
+	exit_cell=-1
+	point_query=target_only
 	source=start
-	season=1.25 if winter else 1.
+	season=factor
 	limit=points/season
 	var root:=cell(start)
 	bins.clear()
@@ -102,32 +152,47 @@ func spread(start: Vector2, points: float, winter: bool) -> void:
 	# Dijkstra buckets are narrower than the cheapest edge (0.75).
 	# Bucket indices are quantized, movement costs are kept at full precision.
 	bins.append([root])
-	expand_to(-1)
+	if not target_only:
+		expand_to(-2 if escaping else -1)
+		if not escaping: season_frontier=next_bin
 
 # Retain the frontier. A distant order extends the same shortest-path search
 # only as far as needed; inspecting a nearby point still costs just one season.
 func expand_to(target: int) -> void:
 	while next_bin<bins.size():
-		if target<0 and next_bin>(limit+2.)*2.: break
+		if target==-2 and exit_cell>=0: break
+		if target==-1 and next_bin>(limit+2.)*2.: break
 		if target>=0 and price[target]*2.<next_bin: break
 		var k:=next_bin
 		next_bin+=1
 		for i: int in bins[k]:
 			if price[i]*2.<k: continue
-			if price[i]<=limit: reachable[i]=255
+			if target==-2 and not (terrain[i]&FOREIGN):
+				if exit_cell<0 or price[i]<price[exit_cell]: exit_cell=i
+				continue
+			var effort:=price[i]
+			if effort<=limit: reachable[i]=255
+			var from_weight:=weights[i]
+			# A road has the minimum weight of 3. Skip already cheaper paths
+			# before testing the two neighbours of each diagonal.
+			var threshold:=effort+.125*(from_weight+3)
 			for offset: int in STEPS:
 				var j:=i+offset
-				if weights[j]==0: continue
+				var alt:=price[j]
+				if alt<=threshold: continue
+				var to_weight:=weights[j]
+				if not to_weight: continue
 				var diagonal:=absi(offset)!=1 and absi(offset)!=N
+				var d:=effort+(.1767766952966369 if diagonal else .125)*(from_weight+to_weight)
+				if d>=alt: continue
 				if diagonal:
 					var side:=offset-signi(offset)*N
 					if weights[i+side]==0 or weights[j-side]==0: continue
-				var d:=price[i]+(.1767766952966369 if diagonal else .125)*(weights[i]+weights[j])
-				if d<price[j]:
-					price[j]=d
-					parent[j]=i
-					while bins.size()<=int(d*2.): bins.append([])
-					bins[int(d*2.)].append(j)
+				price[j]=d
+				parent[j]=i
+				var slot:=int(d*2.)
+				while bins.size()<=slot: bins.append([])
+				bins[slot].append(j)
 			if links.has(i):
 				var j: int=links[i]
 				if not weights[j]: continue
@@ -143,6 +208,10 @@ func expand_to(target: int) -> void:
 func crossing_target(bank_pair: Array) -> Vector2:
 	var a: Vector2=bank_pair[0]
 	var b: Vector2=bank_pair[1]
+	if accelerated and source.distance_to(a)>45.:
+		var near:=plan(a)
+		var far:=plan(b)
+		return b if near.get("full_cost",INF)<=far.get("full_cost",INF) else a
 	expand_to(cell(a))
 	expand_to(cell(b))
 	return b if price[cell(a)]<=price[cell(b)] else a
@@ -183,16 +252,40 @@ func line_cost(a: Vector2,b: Vector2) -> float:
 	if not weights[i]: return INF
 	return (sum+(1.-previous)*weights[i])*span*.25
 
+# Seasonal households and their escorts revisit the same ground. Cache only
+# completed point-to-point orders. Combat is checked afresh on each leg and
+# the player's live reachability map never reads these snapshots.
+func travel(a: Vector2,b: Vector2,points: float,winter: bool) -> Dictionary:
+	season_frontier=-1
+	season=1.25 if winter else 1.
+	for i in itineraries.size():
+		var q: Dictionary=itineraries[i]
+		if q.a!=a or q.b!=b or q.limit!=points or q.winter!=winter or q.open!=allowed or q.blocks!=occupied: continue
+		if i>0: itineraries.push_front(itineraries.pop_at(i))
+		return q.order.duplicate(true)
+	spread(a,points,winter,false,true)
+	var result:=plan(b)
+	if not result.has("error") and not result.future:
+		itineraries.push_front({"a":a,"b":b,"limit":points,"winter":winter,"open":allowed,
+			"blocks":occupied.duplicate(),"order":result.duplicate(true)})
+		if itineraries.size()>96: itineraries.pop_back()
+	return result
+
 func plan(target: Vector2) -> Dictionary:
 	var explanation:=reason(target)
 	if not explanation.is_empty(): return {"error":explanation}
 	var cursor:=cell(target)
-	expand_to(cursor)
-	if price[cursor]==INF: return {"error":"Нет пути к этой точке"}
+	var root:=cell(source)
+	var directed:=accelerated and price[root]!=INF and price[cursor]*2.>=next_bin and source.distance_squared_to(target)>(14.*14. if point_query else 45.*45.)
+	if directed: guide.search(self,root,cursor,price[root])
+	else: expand_to(cursor)
+	var prices:=guide.price if directed else price
+	var parents:=guide.parent if directed else parent
+	if prices[cursor]==INF: return {"error":"Нет пути к этой точке"}
 	var nodes: Array[int]=[]
 	while cursor!=-1:
 		nodes.append(cursor)
-		cursor=parent[cursor]
+		cursor=parents[cursor]
 	nodes.reverse()
 	var raw:=PackedVector2Array([source])
 	var costs:=PackedFloat64Array([0.])
@@ -201,11 +294,11 @@ func plan(target: Vector2) -> Dictionary:
 	for i in nodes:
 		var p:=center(i)
 		if raw[-1].is_equal_approx(p): continue
-		if parent[i]>=0 and links.get(parent[i],-1)==i:
-			kind="Брод  +8 ОД" if p.y>20 else "Мост"
+		if parents[i]>=0 and links.get(parents[i],-1)==i:
+			kind="Брод  +8 ОД" if fords.has(i) else "Мост"
 			portals[raw.size()-1]=kind
 		raw.append(p)
-		costs.append(price[i])
+		costs.append(prices[i])
 	if not raw[-1].is_equal_approx(target):
 		costs.append(costs[-1]+raw[-1].distance_to(target)*weights[cell(target)]*.25)
 		raw.append(target)
@@ -220,7 +313,7 @@ func plan(target: Vector2) -> Dictionary:
 			while last<raw.size()-1 and not portals.has(last): last+=1
 			# Prefer long straight stretches. Always retain the cheaper road if
 			# cutting across a slope would cost more than the graph route.
-			for j in range(last,i+1,-1):
+			for j in range(mini(last,i+32),i+1,-1):
 				var direct:=line_cost(raw[i],raw[j])
 				if direct<=costs[j]-costs[i]+.00002:
 					next=j

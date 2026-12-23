@@ -1,0 +1,251 @@
+23.12.2026. Initial GLB and GSF1 before fitting, then two independent Blender and placement runs, rerun of the same support check, terrain audit and Godot. Diagonal of the finest LOD and the bilinear height, root tips joined along edges only.
+CA7A4D245CA5BA01EE64D8575B7A0290E4D4439958974FA563A74B187C3E823E woods.glb
+7EC21BCB5809A80F976C81930797FDE97AE4FAB727D1A974BDEAD1A71D3DD6DE outcrops.glb
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods eee732481d35c96c2265986d894fc56af638350843ac8bd73ad0f161fd3d738b
+PineNear bases 32370 clear 668 whole 0 max 0.2859 @ [  39.636 -252.812] part 4
+PineVillage bases 5395 clear 0 whole 0 max -0.1966 @ [ 110.181 -228.257] part 0
+PoplarNear bases 5166 clear 21 whole 0 max 0.0308 @ [-13.761 142.31 ] part 1
+PoplarVillage bases 861 clear 0 whole 0 max -0.1386 @ [-125.147  -22.346] part 0
+WillowNear bases 5820 clear 88 whole 0 max 0.0748 @ [-157.895  176.997] part 1
+WillowVillage bases 970 clear 0 whole 0 max -0.1966 @ [ 4.417 -8.405] part 0
+AppleNear bases 1632 clear 19 whole 0 max 0.0382 @ [-284.883   39.983] part 1
+AppleVillage bases 272 clear 0 whole 0 max -0.1315 @ [-124.876  -23.013] part 0
+RushNear bases 11946 clear 0 whole 0 max -0.1281 @ [-146.622 -147.905] part 4
+RushVillage bases 7964 clear 0 whole 0 max -0.1314 @ [-146.622 -147.905] part 0
+CragNear bases 36424 clear 1060 whole 0 max 0.5406 @ [217.878 -75.182] part 3
+CragVillage bases 36424 clear 1082 whole 0 max 0.5722 @ [217.878 -75.182] part 3
+CragFar bases 9106 clear 0 whole 0 max -0.088 @ [-138.447  -17.115] part 0
+PebbleNear bases 13630 clear 395 whole 0 max 0.2834 @ [-23.47   94.064] part 1
+PebbleVillage bases 13630 clear 422 whole 0 max 0.3865 @ [-23.47   94.064] part 1
+Unsupported bases 3755
+Mesh PineNear vertices 2554 triangles 2950 closed pieces 59
+Mesh PoplarNear vertices 1846 triangles 2558 closed pieces 43
+Mesh WillowNear vertices 2391 triangles 3248 closed pieces 36
+Mesh AppleNear vertices 1833 triangles 2672 closed pieces 36
+Mesh ShrubNear vertices 117 triangles 104 closed pieces 0
+Mesh RushNear vertices 90 triangles 96 closed pieces 0
+Mesh FlowersNear vertices 16 triangles 8 closed pieces 0
+Mesh GrassNear vertices 16 triangles 8 closed pieces 0
+Mesh PineVillage vertices 628 triangles 358 closed pieces 1
+Mesh PoplarVillage vertices 328 triangles 208 closed pieces 1
+Mesh WillowVillage vertices 654 triangles 550 closed pieces 11
+Mesh AppleVillage vertices 566 triangles 506 closed pieces 11
+Mesh ShrubVillage vertices 32 triangles 16 closed pieces 0
+Mesh RushVillage vertices 32 triangles 24 closed pieces 0
+Mesh FlowersVillage vertices 12 triangles 6 closed pieces 0
+Mesh GrassVillage vertices 12 triangles 6 closed pieces 0
+Mesh PineFar vertices 28 triangles 14 closed pieces 0
+Mesh PoplarFar vertices 28 triangles 14 closed pieces 0
+Mesh WillowFar vertices 28 triangles 14 closed pieces 0
+Mesh AppleFar vertices 28 triangles 14 closed pieces 0
+Mesh ShrubFar vertices 12 triangles 6 closed pieces 0
+Mesh RushFar vertices 8 triangles 4 closed pieces 0
+Mesh FlowersFar vertices 8 triangles 4 closed pieces 0
+Mesh GrassFar vertices 8 triangles 4 closed pieces 0
+
+woods 888356 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Mesh PineNear vertices 2554 triangles 2950 closed pieces 59
+Mesh PoplarNear vertices 1846 triangles 2558 closed pieces 43
+Mesh WillowNear vertices 2391 triangles 3248 closed pieces 36
+Mesh AppleNear vertices 1833 triangles 2672 closed pieces 36
+Mesh ShrubNear vertices 117 triangles 104 closed pieces 0
+Mesh RushNear vertices 90 triangles 96 closed pieces 0
+Mesh FlowersNear vertices 16 triangles 8 closed pieces 0
+Mesh GrassNear vertices 16 triangles 8 closed pieces 0
+Mesh PineVillage vertices 628 triangles 358 closed pieces 1
+Mesh PoplarVillage vertices 328 triangles 208 closed pieces 1
+Mesh WillowVillage vertices 654 triangles 550 closed pieces 11
+Mesh AppleVillage vertices 566 triangles 506 closed pieces 11
+Mesh ShrubVillage vertices 32 triangles 16 closed pieces 0
+Mesh RushVillage vertices 32 triangles 24 closed pieces 0
+Mesh FlowersVillage vertices 12 triangles 6 closed pieces 0
+Mesh GrassVillage vertices 12 triangles 6 closed pieces 0
+Mesh PineFar vertices 28 triangles 14 closed pieces 0
+Mesh PoplarFar vertices 28 triangles 14 closed pieces 0
+Mesh WillowFar vertices 28 triangles 14 closed pieces 0
+Mesh AppleFar vertices 28 triangles 14 closed pieces 0
+Mesh ShrubFar vertices 12 triangles 6 closed pieces 0
+Mesh RushFar vertices 8 triangles 4 closed pieces 0
+Mesh FlowersFar vertices 8 triangles 4 closed pieces 0
+Mesh GrassFar vertices 8 triangles 4 closed pieces 0
+
+woods 888356 bytes 24 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods ca7a4d245ca5ba01ee64d8575b7a0290e4d4439958974fa563a74b187c3e823e
+Pine candidates 8 adjusted 8 moved 0 remaining 0 max -0.011
+Poplar candidates 0 adjusted 0 moved 0 remaining 0 max -0.0752
+Willow candidates 0 adjusted 0 moved 0 remaining 0 max -0.043
+Apple candidates 0 adjusted 0 moved 0 remaining 0 max -0.091
+Rush candidates 0 adjusted 0 moved 0 remaining 0 max -0.1281
+Crag candidates 1431 adjusted 1431 moved 11 remaining 0 max -0.0091
+Pebble candidates 528 adjusted 528 moved 0 remaining 0 max -0.0092
+Excluded from steep banks 423
+Instances 219300 cells 1367
+Pine 5395 batches 187
+Poplar 861 batches 129
+Willow 970 batches 125
+Apple 272 batches 95
+Shrub 8217 batches 139
+Rush 1942 batches 38
+Flowers 17443 batches 126
+Grass 168653 batches 280
+Crag 9106 batches 190
+Pebble 6441 batches 58
+groves.bin 6742557 0193a09dd4cd389628cd100a45596b0a24a6948b0eaa05347c5ba240fbaeb980
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods ca7a4d245ca5ba01ee64d8575b7a0290e4d4439958974fa563a74b187c3e823e
+Pine candidates 8 adjusted 8 moved 0 remaining 0 max -0.011
+Poplar candidates 0 adjusted 0 moved 0 remaining 0 max -0.0752
+Willow candidates 0 adjusted 0 moved 0 remaining 0 max -0.043
+Apple candidates 0 adjusted 0 moved 0 remaining 0 max -0.091
+Rush candidates 0 adjusted 0 moved 0 remaining 0 max -0.1281
+Crag candidates 1431 adjusted 1431 moved 11 remaining 0 max -0.0091
+Pebble candidates 528 adjusted 528 moved 0 remaining 0 max -0.0092
+Excluded from steep banks 423
+Instances 219300 cells 1367
+Pine 5395 batches 187
+Poplar 861 batches 129
+Willow 970 batches 125
+Apple 272 batches 95
+Shrub 8217 batches 139
+Rush 1942 batches 38
+Flowers 17443 batches 126
+Grass 168653 batches 280
+Crag 9106 batches 190
+Pebble 6441 batches 58
+bank-5.bin 6742557 0193a09dd4cd389628cd100a45596b0a24a6948b0eaa05347c5ba240fbaeb980
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods ca7a4d245ca5ba01ee64d8575b7a0290e4d4439958974fa563a74b187c3e823e
+PineNear bases 32370 clear 0 whole 0 max -0.011 @ [328.744 216.168] part 3
+PineVillage bases 5395 clear 0 whole 0 max -0.1966 @ [ 110.181 -228.257] part 0
+PoplarNear bases 5166 clear 0 whole 0 max -0.0752 @ [-265.401  116.368] part 4
+PoplarVillage bases 861 clear 0 whole 0 max -0.1386 @ [-125.147  -22.346] part 0
+WillowNear bases 5820 clear 0 whole 0 max -0.043 @ [-134.492   46.519] part 3
+WillowVillage bases 970 clear 0 whole 0 max -0.1966 @ [ 4.417 -8.405] part 0
+AppleNear bases 1632 clear 0 whole 0 max -0.091 @ [ -28.637 -204.369] part 4
+AppleVillage bases 272 clear 0 whole 0 max -0.1315 @ [-124.876  -23.013] part 0
+RushNear bases 11652 clear 0 whole 0 max -0.1281 @ [-146.622 -147.905] part 4
+RushVillage bases 7768 clear 0 whole 0 max -0.1314 @ [-146.622 -147.905] part 0
+CragNear bases 36424 clear 0 whole 0 max -0.0091 @ [-229.585 -150.614] part 3
+CragVillage bases 36424 clear 0 whole 0 max -0.0091 @ [  52.105 -172.041] part 2
+CragFar bases 9106 clear 0 whole 0 max -0.085 @ [115.008  42.   ] part 0
+PebbleNear bases 12882 clear 0 whole 0 max -0.0099 @ [-15.5    30.658] part 1
+PebbleVillage bases 12882 clear 0 whole 0 max -0.0092 @ [-132.132  -74.486] part 1
+Unsupported bases 0
+Terrain dc254fed0b39c7ee35c48a51d736d43b0687a7a48291ff0917ddc22d69ec76b2
+Regions 9827c9dcd4dd8fbf0749510a45fc99fdf7b2deb57ff6fa58db42cf0293c4e886
+Sites, inner trail samples, minimum distance to through road, steepest adjacent slope, approach grade
+Аккала                  0  4.000  1.367  0.069
+Сарыбулак               0  4.000  0.822  0.422
+Кумдал                  0  4.000  1.215  0.407
+Ханская ставка          0  1.898  0.496  0.481
+Родовая ставка          0  4.000  0.725  0.492
+Тараз                   0  3.153  0.945  0.435
+Аксу                    0  2.243  1.027  0.393
+Карабулак               0  4.000  0.631  0.400
+Сыгнак                  0  2.871  1.410  0.567
+Бозарык                 0  4.000  0.730  0.313
+Кырган                  0  4.000  1.135  0.433
+Сауран                  0  2.620  1.333  0.480
+Терис                   0  4.000  0.402  0.243
+Кумкент                 0  4.000  1.160  0.398
+Отрар                   0  2.996  0.602  0.244
+Акжар                   0  4.000  0.576  0.216
+Узынсу                  0  3.420  0.399  0.204
+Коксу                   0  2.996  0.714  0.321
+Камыс                   0  4.000  0.681  0.303
+Карасай                 0  4.000  0.490  0.302
+Шынар                   0  3.027  0.725  0.143
+Шынар                   0  4.000  0.545  0.000
+Карагай                 0  3.467  0.331  0.157
+Карагай                 0  4.000  0.710  0.000
+Буркит                  0  3.184  0.481  0.175
+Буркит                  0  4.000  0.599  0.000
+Тулпар                  0  2.494  0.408  0.090
+Тулпар                  0  4.000  0.491  0.000
+Акбура                  0  2.839  0.571  0.209
+Акбура                  0  4.000  0.366  0.000
+Кулан                   0  3.341  0.565  0.240
+Кулан                   0  4.000  0.640  0.000
+Inner trails 0 Max terrain rise 1.41 nearby lane 0.567
+Route, samples, closest wall, max sustained grade away from crossings, coordinates, below water
+ 0  1401    1.50  0.205  (-260.79,   57.42)    0
+ 1  1001    1.18  0.271  (-262.58,   60.88)    0
+ 2  2301    2.02  0.298  ( 291.12,   86.35)    0
+ 3   201    2.04  0.257  (-138.46,   -6.94)    0
+ 4   101    2.04  0.219  (-113.25,  -14.61)    0
+ 5   901    1.56  0.208  (-102.74,   47.50)    0
+ 6  3501    1.14  0.336  ( 211.48,  -90.93)    0
+ 7   301    2.16  0.166  (-212.02,  -50.48)    0
+ 8  1001    1.74  0.162  ( 169.66,  -76.14)    0
+ 9  1101   22.54  0.146  ( 119.76,  -77.31)    0
+10   901   13.04  0.267  (-253.44,  130.75)    0
+11   701   10.48  0.290  (-170.41,  172.72)    0
+12   301   46.29  0.149  (-325.55,  137.59)    0
+13   601    2.04  0.219  (-114.29,  -79.46)    0
+14   101    2.16  0.051  (-276.28,    1.00)    0
+Closest 1.141 Steepest 0.336 wet samples 0
+Camp clearings 27 conflicts []
+Survey complete
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Rush anchors 34956 exposed 0 max delta -0.12619331730304
+Vegetation and stones 219300, occupied forest zones 36, max elevation error 0.00010521215941, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Basket grip 0.00133065390401. Clay gap error 0.00152824207211. Foot slip, walk 0.00099960400257 and turn 0.00055155903101
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 0: 89, 1: 54, 4: 25, 3: 67, 2: 5 }
+Duel win false unfit false ms 30.79 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 25.044 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 25.365 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 24.831 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 2980 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+Branch mask 3 winter to spring 0.11437395104374 roughness 0.75148966622849
+Branch mask 4 winter to spring 0.07349523376264 roughness 0.75064979699337
+Branch mask 5 winter to spring 0.04495801033618 roughness 0.74975001490985
+Branch mask 6 winter to spring 0.11308188054295 roughness 0.74808470997959
+Branch mask 7 winter to spring 0.10671415501106 roughness 0.75893928450843
+Branch mask 8 winter to spring 0.120432669459 roughness 0.74925518923129
+LOOK ledge (1920, 1080) draws 32 primitives 808722
+LOOK hillside (1920, 1080) draws 50 primitives 1763710
+LOOK pebbles (1920, 1080) draws 66 primitives 2482170
+LOOK winter-bank (1920, 1080) draws 62 primitives 1937284
+LOOK winter-willow (1920, 1080) draws 131 primitives 4405890
+LOOK winter-city (1920, 1080) draws 137 primitives 3279870
+LOOK reeds (1920, 1080) draws 58 primitives 1851682
+LOOK winter-reeds (1920, 1080) draws 62 primitives 2093426
+STEP winter-ford instances 72
+LOOK winter-ford (1920, 1080) draws 101 primitives 3307588
+LOOK valley (1920, 1080) draws 319 primitives 4613588
+STUDIO COMPLETE

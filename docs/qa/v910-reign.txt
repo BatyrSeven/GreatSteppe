@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type goals checked 56 issues 0
+goals (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 596
+Seek 9 | (0.0, -15.0) -> (0.0, -15.0) size 80.0 label [P: (395.0, 469.0), S: (213.0, 38.0)] HUD true trade true diplomacy false names true
+Type horde-victory checked 54 issues 0
+horde-victory (1280, 720) labels [9, 10] draws 281
+Unmodified start 1223 via UI. Oath { "season": 24, "ruler": 2, "people": 8351, "gold": 161, "herd": 17103, "troops": 1700, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 141, "hunger": 0, "winters": 6, "peak": 8351, "elections": 1, "clans": [27, 28, 29], "city": -1 } continued at Лето 1471
+Type season-1223-50 checked 30 issues 0
+season-1223-50 (1280, 720) labels [9] draws 237
+Year Осень 1477 seed 1223 elections 1 nodes 4870.0 objects 11630.0 resources 650.0 texture bytes 298781771
+Type season-1223-100 checked 30 issues 0
+season-1223-100 (1280, 720) labels [9, 10] draws 241
+Year Весна 1490 seed 1223 elections 2 nodes 4870.0 objects 11628.0 resources 650.0 texture bytes 298781771
+Type season-1223-150 checked 31 issues 0
+season-1223-150 (1280, 720) labels [9] draws 240
+Year Осень 1502 seed 1223 elections 4 nodes 4870.0 objects 11630.0 resources 650.0 texture bytes 298781771
+Type season-1223-200 checked 28 issues 0
+season-1223-200 (1280, 720) labels [9] draws 230
+Year Весна 1515 seed 1223 elections 5 nodes 4870.0 objects 11628.0 resources 650.0 texture bytes 298781771
+Recorded 656 inputs for 200 seasons
+Seek 6 | (0.0, -15.0) -> (0.0, -15.0) size 80.0 label [P: (967.0, 358.0), S: (131.0, 38.0)] HUD true trade false diplomacy false names true
+Seek 6 | (0.000083, -14.99999) -> (0.0, -15.0) size 79.9998245239258 label [P: (967.0, 358.0), S: (131.0, 38.0)] HUD true trade false diplomacy false names true
+Type goals-progress checked 57 issues 0
+goals-progress (1280, 720) labels [6] draws 321
+Type cities-victory checked 56 issues 0
+cities-victory (1280, 720) labels [6] draws 312
+Unmodified start 0 via UI. Trade { "season": 14, "ruler": 0, "people": 5683, "gold": 281, "herd": 4433, "troops": 1200, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 160, "hunger": 0, "winters": 3, "peak": 5683, "elections": 0, "clans": [], "city": 6 } continued at Зима 1468
+Type season-0-50 checked 31 issues 0
+season-0-50 (1280, 720) labels [6] draws 270
+Year Осень 1477 seed 0 elections 1 nodes 5088.0 objects 11882.0 resources 650.0 texture bytes 299127175
+Type season-0-100 checked 29 issues 0
+season-0-100 (1280, 720) labels [6] draws 261
+Year Весна 1490 seed 0 elections 2 nodes 5086.0 objects 11870.0 resources 650.0 texture bytes 299127175
+Type season-0-150 checked 31 issues 0
+season-0-150 (1280, 720) labels [6] draws 270
+Year Осень 1502 seed 0 elections 4 nodes 5086.0 objects 11872.0 resources 650.0 texture bytes 299127175
+Type season-0-200 checked 29 issues 0
+season-0-200 (1280, 720) labels [6] draws 263
+Year Весна 1515 seed 0 elections 5 nodes 5086.0 objects 11870.0 resources 650.0 texture bytes 299127175
+Recorded 673 inputs for 200 seasons
+Ambitions captures complete, failed false

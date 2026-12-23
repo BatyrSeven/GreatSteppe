@@ -1,0 +1,23 @@
+The game interface and written stories are in Russian.
+
+Autumn, 1465. A sheltered winter pasture lies across the Shu River, one march away. The city of Akkala has already sold grazing rights to another clan. If you take your herds across, there won't be enough grass for everyone. Do you share the pasture or spend winter out on the open steppe?
+
+Great Steppe is a single-player, turn-based strategy game about the Kazakh Khanate. Your campaign begins in spring 1465 with a mobile camp, six thousand head of livestock and eight hundred riders. Each turn lasts one season.
+
+[h2]Where will your capital be tomorrow?[/h2]
+Pack up the yurts and lead your people to summer pastures. Your trading tent and livestock pen travel with you. Choose a crossing and leave enough time to pitch camp. The same road that takes your riders a summer can keep the wagons moving well into autumn.
+
+[h2]What is a khan's word worth?[/h2]
+Offer a clan protection. Its families, herds and warriors may join your khanate. Lose the clan's trust and its warriors can leave even if they serve alongside your own troops.
+
+Escort a caravan to the gates of Akkala. Trade with the merchants of Taraz and Otrar. When a city swears allegiance, its markets bring you income. Its villages need defending and its garrison needs feeding.
+
+[h2]Who will fight the duel?[/h2]
+Detach a hundred riders to guard a caravan or bring cavalry and infantry together under one banner. Before a field battle you can issue a challenge. Will you risk the commander or send a champion?
+
+Weigh the odds and choose one of three tactics. The game resolves the battle automatically. Open the detailed report to see what happened to each company.
+
+[h2]Who will inherit the khanate?[/h2]
+Arrange marriages and gather support before the election. Keep three clans loyal through a change of ruler, or build up a trading city and secure deliveries from three partners for eight consecutive seasons. Switch objectives or play on after victory.
+
+Historical cities share the 3D map with fictional domains. Your decisions and the actions of your neighbours shape the course of the campaign.

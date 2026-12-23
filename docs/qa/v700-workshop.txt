@@ -1,0 +1,66 @@
+22.12.2026. Blender 5.3.0 --threads 1. Materials x2, ordas.glb x4. SHA-256 matched across calls on this host.
+58BEE9F5819A44816ACBB54017650644A537E743918658FCA524BA961A2B1767 normal.png
+9BC0672F55F60D3392E6FC798AF2843315ED670DA68E421ABAFAE1E73210AC1B ordas.glb
+316A541798D8D9C78F3800A0CA09A74D1DC8547767F7DD303521A57FC1F39929 orm.png
+EAECE046C053C7C542AFB0812DCFE7018EFAAEB2240016A28EC59F02FA558892 pigment.png
+Mesh RoyalNear vertices 16930 triangles 32852 closed pieces 297
+Mesh ClanNear vertices 21180 triangles 40644 closed pieces 464
+Mesh StallNear vertices 1602 triangles 3052 closed pieces 43
+Mesh FoldNear vertices 1052 triangles 1992 closed pieces 48
+Mesh FlockNear vertices 7596 triangles 14304 closed pieces 222
+Mesh RoyalVillage vertices 5054 triangles 9584 closed pieces 154
+Mesh ClanVillage vertices 7184 triangles 13472 closed pieces 243
+Mesh StallVillage vertices 1138 triangles 2132 closed pieces 36
+Mesh FoldVillage vertices 412 triangles 712 closed pieces 28
+Mesh FlockVillage vertices 3040 triangles 5600 closed pieces 120
+Mesh RoyalFar vertices 1270 triangles 2400 closed pieces 43
+Mesh ClanFar vertices 1636 triangles 2996 closed pieces 75
+Mesh StallFar vertices 476 triangles 884 closed pieces 17
+Mesh FoldFar vertices 286 triangles 496 closed pieces 19
+Mesh FlockFar vertices 654 triangles 1140 closed pieces 42
+
+ordas 8227868 bytes 15 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Workshop: 147 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.21474410295651
+Valley checks 2972, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK camp (1920, 1080) draws 185 primitives 3131762
+LOOK clan (1920, 1080) draws 43 primitives 2884454
+LOOK valley (1920, 1080) draws 301 primitives 5530998
+LOOK winter (1920, 1080) draws 215 primitives 3576990
+LOOK market (1920, 1080) draws 205 primitives 3287126
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK camp (3840, 2160) draws 185 primitives 3131762
+LOOK winter (3840, 2160) draws 215 primitives 3576990
+LOOK market (3840, 2160) draws 205 primitives 3287126
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+fields (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 583
+lease (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 632
+pasture-order (1280, 720) labels [40, 3, 39, 11, 10, 13] draws 478
+shelter (1280, 720) labels [3, 39, 40, 11, 10, 13] draws 478
+wintering (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 373
+regional-herd (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 522
+winter-feed (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 468
+eastern-hollow (1280, 720) labels [51, 52, 53, 57, 25] draws 260
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false

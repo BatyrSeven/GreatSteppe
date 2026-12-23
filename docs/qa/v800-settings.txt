@@ -1,0 +1,113 @@
+45 captures, 385 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+initial (1280, 720) labels 0 time 5107
+video (1280, 720) labels 4 time 5556
+sound (1280, 720) labels 4 time 5997
+Preview { "bindings": { "left": 65, "right": 68, "up": 87, "down": 83, "near": 49, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 84, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 4194334, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": true, "fps": 0, "shadows": 2, "antialias": 1, "Mix": 100, "Music": 30, "Ambience": 100, "SFX": 50, "UI": 0, "background": true, "pan": 100, "turn": 100, "zoom": 100, "invert_zoom": false, "invert_tilt": false, "calm": false, "fast_turns": false } music -20.9151496887207
+Trial (1280, 720) window 0
+timer (1280, 720) labels 4 time 7187
+camera (1280, 720) labels 4 time 8226
+keys (1280, 720) labels 4 time 8669
+listen (1280, 720) labels 4 time 9257
+conflict (1280, 720) labels 4 time 9847
+keybook (1280, 720) labels 4 time 10328
+Saved options { "bindings": { "left": 84, "right": 68, "up": 87, "down": 83, "near": 88, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 65, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 90, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": false, "fps": 1, "shadows": 1, "antialias": 0, "Mix": 100, "Music": 46, "Ambience": 71, "SFX": 100, "UI": 84, "background": false, "pan": 140, "turn": 100, "zoom": 100, "invert_zoom": true, "invert_tilt": true, "calm": true, "fast_turns": true }
+Options 57 checks, process 14020
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+custom (1280, 720) labels 0 time 5043
+custom-help (1280, 720) labels 0 time 5622
+pause-options (1280, 720) labels 0 time 6726
+Reloaded and resumed at Осень 1465
+Options 37 checks, process 17872
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+initial (1920, 1080) labels 0 time 5463
+video (1920, 1080) labels 4 time 6137
+sound (1920, 1080) labels 4 time 6822
+Preview { "bindings": { "left": 65, "right": 68, "up": 87, "down": 83, "near": 49, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 84, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 4194334, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": true, "fps": 0, "shadows": 2, "antialias": 1, "Mix": 100, "Music": 30, "Ambience": 100, "SFX": 50, "UI": 0, "background": true, "pan": 100, "turn": 100, "zoom": 100, "invert_zoom": false, "invert_tilt": false, "calm": false, "fast_turns": false } music -20.9151496887207
+Trial (1280, 720) window 0
+Maximized trial (3440, 1369) at (0, 23)
+Timer 15786 ms, restored (1920, 1080) at (760, 156)
+Fullscreen trial (3440, 1440) at (0, 0)
+camera (1920, 1080) labels 4 time 26154
+keys (1920, 1080) labels 4 time 26834
+listen (1920, 1080) labels 4 time 27861
+conflict (1920, 1080) labels 4 time 28911
+keybook (1920, 1080) labels 4 time 29624
+Saved options { "bindings": { "left": 84, "right": 68, "up": 87, "down": 83, "near": 88, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 65, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 90, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": false, "fps": 1, "shadows": 1, "antialias": 0, "Mix": 100, "Music": 46, "Ambience": 71, "SFX": 100, "UI": 84, "background": false, "pan": 140, "turn": 100, "zoom": 100, "invert_zoom": true, "invert_tilt": true, "calm": true, "fast_turns": true }
+Options 68 checks, process 17056
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+custom (1920, 1080) labels 0 time 5482
+custom-help (1920, 1080) labels 0 time 6385
+pause-options (1920, 1080) labels 0 time 7910
+Reloaded and resumed at Осень 1465
+Options 37 checks, process 372
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+initial (2560, 1080) labels 0 time 6040
+video (2560, 1080) labels 4 time 7173
+sound (2560, 1080) labels 4 time 8179
+Preview { "bindings": { "left": 65, "right": 68, "up": 87, "down": 83, "near": 49, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 84, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 4194334, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": true, "fps": 0, "shadows": 2, "antialias": 1, "Mix": 100, "Music": 30, "Ambience": 100, "SFX": 50, "UI": 0, "background": true, "pan": 100, "turn": 100, "zoom": 100, "invert_zoom": false, "invert_tilt": false, "calm": false, "fast_turns": false } music -20.9151496887207
+Trial (1280, 720) window 0
+camera (2560, 1080) labels 4 time 10222
+keys (2560, 1080) labels 4 time 11239
+listen (2560, 1080) labels 4 time 12645
+conflict (2560, 1080) labels 4 time 14089
+keybook (2560, 1080) labels 4 time 15177
+Saved options { "bindings": { "left": 84, "right": 68, "up": 87, "down": 83, "near": 88, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 65, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 90, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": false, "fps": 1, "shadows": 1, "antialias": 0, "Mix": 100, "Music": 46, "Ambience": 71, "SFX": 100, "UI": 84, "background": false, "pan": 140, "turn": 100, "zoom": 100, "invert_zoom": true, "invert_tilt": true, "calm": true, "fast_turns": true }
+Options 56 checks, process 9712
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+custom (2560, 1080) labels 0 time 6259
+custom-help (2560, 1080) labels 0 time 7652
+pause-options (2560, 1080) labels 0 time 9640
+Reloaded and resumed at Осень 1465
+Options 37 checks, process 10796
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+initial (3840, 2160) labels 0 time 8357
+video (3840, 2160) labels 4 time 10326
+sound (3840, 2160) labels 4 time 12285
+Preview { "bindings": { "left": 65, "right": 68, "up": 87, "down": 83, "near": 49, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 84, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 4194334, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": true, "fps": 0, "shadows": 2, "antialias": 1, "Mix": 100, "Music": 30, "Ambience": 100, "SFX": 50, "UI": 0, "background": true, "pan": 100, "turn": 100, "zoom": 100, "invert_zoom": false, "invert_tilt": false, "calm": false, "fast_turns": false } music -20.9151496887207
+Trial (1280, 720) window 0
+camera (3840, 2160) labels 4 time 15324
+keys (3840, 2160) labels 4 time 17360
+listen (3840, 2160) labels 4 time 20920
+conflict (3840, 2160) labels 4 time 24438
+keybook (3840, 2160) labels 4 time 26543
+Saved options { "bindings": { "left": 84, "right": 68, "up": 87, "down": 83, "near": 88, "valley": 50, "region": 51, "overview": 52, "home": 4194317, "north": 78, "layers": 77, "borders": 71, "road": 80, "names": 76, "hud": 72, "screen": 4194342, "army": 81, "season": 65, "skip": 32, "book": 66, "goals": 74, "pasture": 86, "help": 4194332, "diplomacy": 4194333, "income": 90, "court": 4194335, "lands": 4194337, "trade": 4194338, "stories": 4194339, "save": 4194336, "load": 4194340 }, "mode": 0, "resolution": 0, "vsync": false, "fps": 1, "shadows": 1, "antialias": 0, "Mix": 100, "Music": 46, "Ambience": 71, "SFX": 100, "UI": 84, "background": false, "pan": 140, "turn": 100, "zoom": 100, "invert_zoom": true, "invert_tilt": true, "calm": true, "fast_turns": true }
+Options 56 checks, process 132
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+custom (3840, 2160) labels 0 time 8127
+custom-help (3840, 2160) labels 0 time 11107
+pause-options (3840, 2160) labels 0 time 15014
+Reloaded and resumed at Осень 1465
+Options 37 checks, process 3600
+Options captures complete, failed false

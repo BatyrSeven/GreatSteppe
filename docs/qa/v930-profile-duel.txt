@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 49.995
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.239,"over_60":0,"p95":8.164,"p99":9.054,"run":1,"worst":9.467}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.208,"over_60":0,"p95":7.731,"p99":9.099,"run":2,"worst":12.716}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.228,"over_60":0,"p95":7.918,"p99":8.954,"run":3,"worst":10.102}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.297,"over_60":0,"p95":9.449,"p99":11.052,"run":4,"worst":11.315}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.193,"over_60":0,"p95":8.968,"p99":10.359,"run":5,"worst":10.842}
+DUEL COMPLETE

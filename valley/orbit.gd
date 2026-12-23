@@ -1,10 +1,12 @@
 extends Camera3D
 
-const HEIGHTS := [25.0,80.0,124.0,222.0]
+const HEIGHTS := [25.0,80.0,183.0,476.0]
 const TILTS := [38.0,47.0,68.0,72.0]
 const Surface=preload("res://valley/surface.gd")
 const KEY_SPEED:=660.0
 const BOOST:=2.15
+var speed:=1.
+var calm:=false
 var velocity:=Vector2.ZERO
 var ground: Surface
 var focus:=Vector2.ZERO
@@ -41,7 +43,7 @@ func limit_center(v: Vector2) -> Vector2:
 	# The near edge intersects elevated terrain sooner than a flat plane.
 	diagonal.y+=30.0/tan(deg_to_rad(tilt))
 	var bounds:=Vector2(ground.half-2,ground.half-2)-Vector2(ext.dot(diagonal),ext.dot(Vector2(diagonal.y,diagonal.x)))
-	bounds=bounds.max(Vector2.ZERO).min(Vector2(145,122))
+	bounds=bounds.max(Vector2.ZERO).min(Vector2(335,220))
 	return v.clamp(-bounds,bounds)
 
 func aim() -> void:
@@ -54,7 +56,16 @@ func aim() -> void:
 	focus=limit_center(focus)
 	if lock_zoom: goal=focus
 	rotation=Vector3(-deg_to_rad(tilt),bearing,0)
-	var distance:=maxf(243.,(39.+size*.5*cos(deg_to_rad(tilt)))/sin(deg_to_rad(tilt)))
+	# Only the slab between the highest crest and the bed of the river can be seen.
+	# Tightening both planes also keeps the sun's orthogonal shadow map local.
+	var slope:=deg_to_rad(tilt)
+	var half_depth:=size*.5/tan(slope)
+	var front:=half_depth+39./sin(slope)
+	var distance:=maxf(243.,front+1.)
+	var next_far:=distance+half_depth+3./sin(slope)
+	var next_near:=distance-front
+	if not is_equal_approx(far,next_far): far=next_far
+	if not is_equal_approx(near,next_near): near=next_near
 	position=Vector3(focus.x,0,focus.y)+basis.z*distance
 
 func preset(level: int, instant:=false) -> void:
@@ -69,13 +80,26 @@ func preset(level: int, instant:=false) -> void:
 		focus=goal
 		aim()
 
+# A call to arms starts with two distant standards. Frame the actual route,
+# leaving room for the roster and badges even after rotating the map.
+func frame_march(line: PackedVector2Array,sidebar: float) -> void:
+	if line.is_empty(): return
+	preset(2)
+	var viewport:=get_viewport().get_visible_rect().size
+	var bounds:=Rect2(line[0].rotated(yaw_goal),Vector2.ZERO)
+	for point in line: bounds=bounds.expand(point.rotated(yaw_goal))
+	var horizontal:=bounds.size.x*viewport.y/maxf(1.,viewport.x-sidebar-250.)
+	var vertical:=(bounds.size.y+16.)*viewport.y/maxf(1.,viewport.y-325.)
+	zoom_goal=clampf(maxf(horizontal,vertical),95.,476.)
+	goal=(bounds.get_center()-Vector2(zoom_goal*sidebar*.5/viewport.y,3.)).rotated(-yaw_goal)
+
 func home() -> void:
 	goal=Vector2(0,-15)
 	yaw_goal=0
 	preset(1)
 
 func zoom(k: float, pos: Vector2) -> void:
-	var next:=clampf(zoom_goal*k,13.,240.)
+	var next:=clampf(zoom_goal*k,13.,510.)
 	if next==zoom_goal: return
 	velocity=Vector2.ZERO
 	anchor=at(pos)
@@ -87,7 +111,7 @@ func zoom(k: float, pos: Vector2) -> void:
 func keyboard(dir: Vector2, boost: bool, dt: float) -> void:
 	if drag==MOUSE_BUTTON_LEFT or (velocity==Vector2.ZERO and dir==Vector2.ZERO): return
 	# Integrate the exponential exactly, including the ramp up/down between frames.
-	var target:=dir.normalized()*KEY_SPEED*(BOOST if boost else 1.)
+	var target:=dir.normalized()*KEY_SPEED*speed*(BOOST if boost else 1.)
 	var rate:=12. if dir!=Vector2.ZERO else 16.
 	var change:=(target-velocity)*(1.-exp(-rate*dt))
 	var shift:=target*dt-change/rate
@@ -102,7 +126,7 @@ func slide(delta_px: Vector2) -> void:
 	aim()
 
 func step(dt: float) -> void:
-	var w:=1.-exp(-dt*11.)
+	var w:=1. if calm else 1.-exp(-dt*11.)
 	bearing=lerp_angle(bearing,yaw_goal,w)
 	tilt=lerpf(tilt,tilt_goal,w)
 	scale_height=lerpf(scale_height,zoom_goal,w)

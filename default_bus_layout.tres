@@ -1,15 +1,59 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://mncd82wyq77l"]
+
+[sub_resource type="AudioEffectHardLimiter" id="Guard"]
+ceiling_db = -1.9
+release = 0.115
+
+[sub_resource type="AudioEffectPanner" id="River"]
+
+[sub_resource type="AudioEffectPanner" id="Hearth"]
 
 [resource]
-bus/1/name = &"UI"
+bus/0/effect/0/effect = SubResource("Guard")
+bus/0/effect/0/enabled = true
+bus/1/name = &"Mix"
 bus/1/solo = false
 bus/1/mute = false
 bus/1/bypass_fx = false
-bus/1/volume_db = -5.0
+bus/1/volume_db = 0.0
 bus/1/send = &"Master"
-bus/2/name = &"SFX"
+bus/2/name = &"UI"
 bus/2/solo = false
 bus/2/mute = false
 bus/2/bypass_fx = false
-bus/2/volume_db = -3.0
-bus/2/send = &"Master"
+bus/2/volume_db = -5.0
+bus/2/send = &"Mix"
+bus/3/name = &"SFX"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = -3.0
+bus/3/send = &"Mix"
+bus/4/name = &"Ambience"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Mix"
+bus/5/name = &"Music"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Mix"
+bus/6/name = &"Water"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"Ambience"
+bus/6/effect/0/effect = SubResource("River")
+bus/6/effect/0/enabled = true
+bus/7/name = &"Hearth"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Ambience"
+bus/7/effect/0/effect = SubResource("Hearth")
+bus/7/effect/0/enabled = true

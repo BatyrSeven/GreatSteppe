@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V7.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2976, failed 0

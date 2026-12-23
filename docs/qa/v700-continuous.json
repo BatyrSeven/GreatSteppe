@@ -1,0 +1,84 @@
+{
+  "run": "Mix continuous 45 fps limit | 81E67F48B980BF49A7000E450F27143A8DFECD8AC93C1EE15252DA66BAD606BC",
+  "clips": {
+    "field_grassland": {
+      "frames": 489472,
+      "seconds": 10.1973,
+      "lufs": -29.08,
+      "peak_dbfs": -15.33,
+      "oversampled_db": -15.31,
+      "rms_dbfs": [
+        -31.655,
+        -31.482
+      ]
+    },
+    "field_high_summer": {
+      "frames": 491008,
+      "seconds": 10.2293,
+      "lufs": -26.15,
+      "peak_dbfs": -13.941,
+      "oversampled_db": -13.938,
+      "rms_dbfs": [
+        -29.425,
+        -27.605
+      ]
+    },
+    "field_willows": {
+      "frames": 489472,
+      "seconds": 10.1973,
+      "lufs": -25.83,
+      "peak_dbfs": -13.937,
+      "oversampled_db": -13.936,
+      "rms_dbfs": [
+        -28.159,
+        -28.535
+      ]
+    },
+    "field_winter_star": {
+      "frames": 489472,
+      "seconds": 10.1973,
+      "lufs": -31.32,
+      "peak_dbfs": -17.938,
+      "oversampled_db": -17.938,
+      "rms_dbfs": [
+        -33.443,
+        -33.746
+      ]
+    },
+    "field_spice": {
+      "frames": 489472,
+      "seconds": 10.1973,
+      "lufs": -27.61,
+      "peak_dbfs": -14.657,
+      "oversampled_db": -14.645,
+      "rms_dbfs": [
+        -30.569,
+        -29.276
+      ]
+    },
+    "field_watch": {
+      "frames": 489984,
+      "seconds": 10.208,
+      "lufs": -26.36,
+      "peak_dbfs": -13.063,
+      "oversampled_db": -13.063,
+      "rms_dbfs": [
+        -28.223,
+        -28.921
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "field_grassland",
+      "field_high_summer",
+      "field_willows",
+      "field_winter_star",
+      "field_spice",
+      "field_watch"
+    ],
+    "sha256": "7ada169812d98a7c27904843461a512cc5227050057bb0e411b2a0d9e80ef975"
+  }
+}

@@ -1,0 +1,185 @@
+80 captures, 1032 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (1280, 720) labels 0 time 5260
+Type voices checked 80 issues 0
+voices (1280, 720) labels 0 time 5675
+Type levy checked 82 issues 0
+levy (1280, 720) labels 0 time 6080
+Type city-council checked 46 issues 0
+city-council (1280, 720) labels 0 time 7210
+Type governor checked 69 issues 0
+governor (1280, 720) labels 0 time 7768
+Type town-command checked 83 issues 0
+town-command (1280, 720) labels 0 time 8173
+Type town-embassy checked 38 issues 0
+town-embassy (1280, 720) labels 0 time 8724
+Type governor-duty checked 78 issues 0
+governor-duty (1280, 720) labels 0 time 9306
+Type all-towns checked 84 issues 0
+all-towns (1280, 720) labels 3 time 9849
+Type several-governors checked 73 issues 0
+several-governors (1280, 720) labels 3 time 10335
+Type governor-injury checked 73 issues 0
+governor-injury (1280, 720) labels 3 time 10735
+Type distant-card checked 47 issues 0
+distant-card (1280, 720) labels 3 time 11292
+Type governor-seat checked 99 issues 0
+governor-seat (1280, 720) labels 3 time 11748
+Type suspended checked 80 issues 0
+suspended (1280, 720) labels 3 time 12192
+Type council-warning checked 32 issues 0
+council-warning (1280, 720) labels 3 time 13647
+Type about-to-leave checked 83 issues 0
+about-to-leave (1280, 720) labels 3 time 14060
+Type concession checked 85 issues 0
+concession (1280, 720) labels 3 time 14455
+Type council-kept checked 32 issues 0
+council-kept (1280, 720) labels 3 time 15026
+Type council-left checked 32 issues 0
+council-left (1280, 720) labels 3 time 15758
+Type council-history checked 150 issues 0
+council-history (1280, 720) labels 3 time 16315
+Options 258 checks, process 11200
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (1920, 1080) labels 0 time 5302
+Type voices checked 80 issues 0
+voices (1920, 1080) labels 0 time 5881
+Type levy checked 82 issues 0
+levy (1920, 1080) labels 0 time 6474
+Type city-council checked 46 issues 0
+city-council (1920, 1080) labels 0 time 7507
+Type governor checked 69 issues 0
+governor (1920, 1080) labels 0 time 8268
+Type town-command checked 83 issues 0
+town-command (1920, 1080) labels 0 time 8855
+Type town-embassy checked 38 issues 0
+town-embassy (1920, 1080) labels 0 time 9799
+Type governor-duty checked 78 issues 0
+governor-duty (1920, 1080) labels 0 time 10608
+Type all-towns checked 84 issues 0
+all-towns (1920, 1080) labels 3 time 11379
+Type several-governors checked 73 issues 0
+several-governors (1920, 1080) labels 3 time 12076
+Type governor-injury checked 73 issues 0
+governor-injury (1920, 1080) labels 3 time 12684
+Type distant-card checked 47 issues 0
+distant-card (1920, 1080) labels 3 time 13681
+Type governor-seat checked 99 issues 0
+governor-seat (1920, 1080) labels 3 time 14296
+Type suspended checked 80 issues 0
+suspended (1920, 1080) labels 3 time 14937
+Type council-warning checked 32 issues 0
+council-warning (1920, 1080) labels 3 time 16794
+Type about-to-leave checked 83 issues 0
+about-to-leave (1920, 1080) labels 3 time 17401
+Type concession checked 85 issues 0
+concession (1920, 1080) labels 3 time 17982
+Type council-kept checked 32 issues 0
+council-kept (1920, 1080) labels 3 time 18939
+Type council-left checked 32 issues 0
+council-left (1920, 1080) labels 3 time 20075
+Type council-history checked 150 issues 0
+council-history (1920, 1080) labels 3 time 20788
+Options 258 checks, process 18044
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (2560, 1080) labels 0 time 5676
+Type voices checked 80 issues 0
+voices (2560, 1080) labels 0 time 6569
+Type levy checked 82 issues 0
+levy (2560, 1080) labels 0 time 7469
+Type city-council checked 46 issues 0
+city-council (2560, 1080) labels 0 time 8763
+Type governor checked 69 issues 0
+governor (2560, 1080) labels 0 time 9798
+Type town-command checked 83 issues 0
+town-command (2560, 1080) labels 0 time 10691
+Type town-embassy checked 38 issues 0
+town-embassy (2560, 1080) labels 0 time 11891
+Type governor-duty checked 78 issues 0
+governor-duty (2560, 1080) labels 0 time 12997
+Type all-towns checked 84 issues 0
+all-towns (2560, 1080) labels 3 time 14036
+Type several-governors checked 73 issues 0
+several-governors (2560, 1080) labels 3 time 14996
+Type governor-injury checked 73 issues 0
+governor-injury (2560, 1080) labels 3 time 15936
+Type distant-card checked 47 issues 0
+distant-card (2560, 1080) labels 3 time 17218
+Type governor-seat checked 99 issues 0
+governor-seat (2560, 1080) labels 3 time 18099
+Type suspended checked 80 issues 0
+suspended (2560, 1080) labels 3 time 19054
+Type council-warning checked 32 issues 0
+council-warning (2560, 1080) labels 3 time 21303
+Type about-to-leave checked 83 issues 0
+about-to-leave (2560, 1080) labels 3 time 22173
+Type concession checked 85 issues 0
+concession (2560, 1080) labels 3 time 23041
+Type council-kept checked 32 issues 0
+council-kept (2560, 1080) labels 3 time 24275
+Type council-left checked 32 issues 0
+council-left (2560, 1080) labels 3 time 25653
+Type council-history checked 150 issues 0
+council-history (2560, 1080) labels 3 time 26670
+Options 258 checks, process 8636
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (3840, 2160) labels 0 time 6320
+Type voices checked 80 issues 0
+voices (3840, 2160) labels 0 time 7970
+Type levy checked 82 issues 0
+levy (3840, 2160) labels 0 time 9700
+Type city-council checked 46 issues 0
+city-council (3840, 2160) labels 0 time 12962
+Type governor checked 69 issues 0
+governor (3840, 2160) labels 0 time 14742
+Type town-command checked 83 issues 0
+town-command (3840, 2160) labels 0 time 16278
+Type town-embassy checked 38 issues 0
+town-embassy (3840, 2160) labels 0 time 19199
+Type governor-duty checked 78 issues 0
+governor-duty (3840, 2160) labels 0 time 21150
+Type all-towns checked 84 issues 0
+all-towns (3840, 2160) labels 3 time 22817
+Type several-governors checked 73 issues 0
+several-governors (3840, 2160) labels 3 time 24476
+Type governor-injury checked 73 issues 0
+governor-injury (3840, 2160) labels 3 time 26117
+Type distant-card checked 47 issues 0
+distant-card (3840, 2160) labels 3 time 29483
+Type governor-seat checked 99 issues 0
+governor-seat (3840, 2160) labels 3 time 30978
+Type suspended checked 80 issues 0
+suspended (3840, 2160) labels 3 time 32536
+Type council-warning checked 32 issues 0
+council-warning (3840, 2160) labels 3 time 36493
+Type about-to-leave checked 83 issues 0
+about-to-leave (3840, 2160) labels 3 time 38074
+Type concession checked 85 issues 0
+concession (3840, 2160) labels 3 time 39565
+Type council-kept checked 32 issues 0
+council-kept (3840, 2160) labels 3 time 42617
+Type council-left checked 32 issues 0
+council-left (3840, 2160) labels 3 time 45873
+Type council-history checked 150 issues 0
+council-history (3840, 2160) labels 3 time 47453
+Options 258 checks, process 3404
+Options captures complete, failed false

@@ -1,0 +1,201 @@
+{
+  "run": "Mix commands 30 fps limit | 6F6BE3F9AD49928929047C2A08FB91E2A44116CFE6DC95EAC3A4EAF3D0B5C6C9",
+  "clips": {
+    "paper": {
+      "frames": 161280,
+      "seconds": 3.36,
+      "lufs": -32.88,
+      "peak_dbfs": -15.716,
+      "oversampled_db": -15.716,
+      "rms_dbfs": [
+        -35.966,
+        -36.028
+      ]
+    },
+    "camp": {
+      "frames": 221184,
+      "seconds": 4.608,
+      "lufs": -35.65,
+      "peak_dbfs": -15.909,
+      "oversampled_db": -15.909,
+      "rms_dbfs": [
+        -38.459,
+        -38.305
+      ]
+    },
+    "recruit": {
+      "frames": 217088,
+      "seconds": 4.5227,
+      "lufs": -35.64,
+      "peak_dbfs": -15.758,
+      "oversampled_db": -15.757,
+      "rms_dbfs": [
+        -38.072,
+        -37.846
+      ]
+    },
+    "deal": {
+      "frames": 197632,
+      "seconds": 4.1173,
+      "lufs": -36.04,
+      "peak_dbfs": -18.043,
+      "oversampled_db": -18.03,
+      "rms_dbfs": [
+        -41.506,
+        -41.488
+      ]
+    },
+    "escort": {
+      "frames": 108032,
+      "seconds": 2.2507,
+      "lufs": -30.85,
+      "peak_dbfs": -15.425,
+      "oversampled_db": -15.412,
+      "rms_dbfs": [
+        -32.905,
+        -34.053
+      ]
+    },
+    "turn": {
+      "frames": 270336,
+      "seconds": 5.632,
+      "lufs": -30.77,
+      "peak_dbfs": -15.734,
+      "oversampled_db": -15.698,
+      "rms_dbfs": [
+        -33.64,
+        -33.656
+      ]
+    },
+    "rally": {
+      "frames": 160768,
+      "seconds": 3.3493,
+      "lufs": -29.99,
+      "peak_dbfs": -15.279,
+      "oversampled_db": -15.279,
+      "rms_dbfs": [
+        -32.453,
+        -32.623
+      ]
+    },
+    "steel": {
+      "frames": 267264,
+      "seconds": 5.568,
+      "lufs": -25.66,
+      "peak_dbfs": -10.496,
+      "oversampled_db": -10.496,
+      "rms_dbfs": [
+        -29.794,
+        -29.883
+      ],
+      "clash": {
+        "event_seconds": 1.55,
+        "event_master_frame": 73728,
+        "waveform": {
+          "cosine": 0.977,
+          "shift_ms": 3.417,
+          "shift_frames": 164,
+          "take": 0,
+          "pitch": 0.9765
+        },
+        "transient_frame": 74102,
+        "mix_delay_ms": 7.79,
+        "peak_100ms_dbfs": -10.496,
+        "previous_47ms_rms_dbfs": -23.562
+      }
+    },
+    "won": {
+      "frames": 125440,
+      "seconds": 2.6133,
+      "lufs": -32.27,
+      "peak_dbfs": -17.208,
+      "oversampled_db": -17.207,
+      "rms_dbfs": [
+        -33.963,
+        -34.148
+      ]
+    },
+    "snow_rally": {
+      "frames": 160768,
+      "seconds": 3.3493,
+      "lufs": -30.24,
+      "peak_dbfs": -15.672,
+      "oversampled_db": -15.672,
+      "rms_dbfs": [
+        -32.568,
+        -32.526
+      ]
+    },
+    "snow_duel": {
+      "frames": 267264,
+      "seconds": 5.568,
+      "lufs": -25.58,
+      "peak_dbfs": -10.01,
+      "oversampled_db": -10.0,
+      "rms_dbfs": [
+        -30.167,
+        -30.065
+      ],
+      "clash": {
+        "event_seconds": 1.5333,
+        "event_master_frame": 73216,
+        "waveform": {
+          "cosine": 0.9562,
+          "shift_ms": 3.417,
+          "shift_frames": 164,
+          "take": 1,
+          "pitch": 1.024
+        },
+        "transient_frame": 73426,
+        "mix_delay_ms": 4.38,
+        "peak_100ms_dbfs": -10.01,
+        "previous_47ms_rms_dbfs": -34.479
+      }
+    },
+    "lost": {
+      "frames": 125952,
+      "seconds": 2.624,
+      "lufs": -32.88,
+      "peak_dbfs": -14.882,
+      "oversampled_db": -14.879,
+      "rms_dbfs": [
+        -34.401,
+        -33.86
+      ]
+    },
+    "last_rally": {
+      "frames": 159744,
+      "seconds": 3.328,
+      "lufs": -29.93,
+      "peak_dbfs": -14.945,
+      "oversampled_db": -14.932,
+      "rms_dbfs": [
+        -32.379,
+        -32.566
+      ]
+    },
+    "skip": {
+      "frames": 164864,
+      "seconds": 3.4347,
+      "lufs": -31.58,
+      "peak_dbfs": -11.697,
+      "oversampled_db": -11.697,
+      "rms_dbfs": [
+        -34.105,
+        -34.493
+      ]
+    },
+    "skipped_result": {
+      "frames": 127488,
+      "seconds": 2.656,
+      "lufs": -32.3,
+      "peak_dbfs": -16.344,
+      "oversampled_db": -16.308,
+      "rms_dbfs": [
+        -33.766,
+        -33.924
+      ]
+    }
+  },
+  "sample_rate": 48000
+}

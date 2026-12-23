@@ -1,0 +1,189 @@
+40 captures, 4472 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type river checked 30 issues 0
+river (1280, 720) labels 0 time 6060
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type city-gate checked 30 issues 0
+city-gate (1280, 720) labels 0 time 6656
+City label (1280, 720) density 1.25 plate [P: (691.0, 548.0), S: (131.0, 38.0)]
+Type flanks checked 29 issues 0
+flanks (1280, 720) labels 0 time 7391
+Picked 63 troops in 14 views including 8 outside the old pivot radius
+Type squadrons checked 44 issues 0
+squadrons (1280, 720) labels 0 time 8289
+Map signs 10 army 2 seats 0 zoom 80.0 angle 0
+Type domains checked 29 issues 0
+domains (1280, 720) labels 0 time 9120
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Map signs 30 army 2 seats 14 zoom 476.0 angle -45
+Map signs 31 army 2 seats 14 zoom 476.0 angle -25
+Map signs 30 army 2 seats 14 zoom 476.0 angle 24
+Map signs 24 army 2 seats 11 zoom 476.0 angle 69
+Map signs 24 army 2 seats 11 zoom 476.0 angle 90
+Map signs 31 army 2 seats 14 zoom 476.0 angle 135
+Map signs 30 army 2 seats 14 zoom 476.0 angle 175
+Map signs 26 army 2 seats 12 zoom 476.0 angle 235
+Map signs 27 army 2 seats 12 zoom 476.0 angle 310
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type campaign checked 44 issues 0
+campaign (1280, 720) labels 0 time 10757
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type to-syganak checked 46 issues 0
+to-syganak (1280, 720) labels 0 time 11463
+Map signs 31 army 2 seats 14 zoom 476.0 angle 0
+At gate (725.2778, 404.5025) foreground -1
+Type in-taraz checked 40 issues 0
+in-taraz (1280, 720) labels 0 time 12026
+Map signs 4 army 1 seats 0 zoom 25.0 angle 0
+Type region checked 29 issues 0
+region (1280, 720) labels 0 time 12605
+Map signs 8 army 2 seats 0 zoom 183.0 angle 0
+Type gathering checked 29 issues 0
+gathering (1280, 720) labels 0 time 13184
+Map signs 35 army 8 seats 14 zoom 476.0 angle 0
+Options 1120 checks, process 2736
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type river checked 30 issues 0
+river (1920, 1080) labels 0 time 6462
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type city-gate checked 30 issues 0
+city-gate (1920, 1080) labels 0 time 7517
+City label (1920, 1080) density 2.0 plate [P: (691.0, 548.0), S: (131.0, 38.0)]
+Type flanks checked 29 issues 0
+flanks (1920, 1080) labels 0 time 8726
+Picked 63 troops in 14 views including 8 outside the old pivot radius
+Type squadrons checked 44 issues 0
+squadrons (1920, 1080) labels 0 time 10003
+Map signs 10 army 2 seats 0 zoom 80.0 angle 0
+Type domains checked 29 issues 0
+domains (1920, 1080) labels 0 time 11232
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Map signs 30 army 2 seats 14 zoom 476.0 angle -45
+Map signs 31 army 2 seats 14 zoom 476.0 angle -25
+Map signs 30 army 2 seats 14 zoom 476.0 angle 24
+Map signs 24 army 2 seats 11 zoom 476.0 angle 69
+Map signs 24 army 2 seats 11 zoom 476.0 angle 90
+Map signs 31 army 2 seats 14 zoom 476.0 angle 135
+Map signs 30 army 2 seats 14 zoom 476.0 angle 175
+Map signs 26 army 2 seats 12 zoom 476.0 angle 235
+Map signs 27 army 2 seats 12 zoom 476.0 angle 310
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type campaign checked 44 issues 0
+campaign (1920, 1080) labels 0 time 13248
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type to-syganak checked 46 issues 0
+to-syganak (1920, 1080) labels 0 time 14301
+Map signs 31 army 2 seats 14 zoom 476.0 angle 0
+At gate (725.2778, 404.5025) foreground -1
+Type in-taraz checked 40 issues 0
+in-taraz (1920, 1080) labels 0 time 15292
+Map signs 4 army 1 seats 0 zoom 25.0 angle 0
+Type region checked 29 issues 0
+region (1920, 1080) labels 0 time 16263
+Map signs 8 army 2 seats 0 zoom 183.0 angle 0
+Type gathering checked 29 issues 0
+gathering (1920, 1080) labels 0 time 17226
+Map signs 35 army 8 seats 14 zoom 476.0 angle 0
+Options 1120 checks, process 12776
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type river checked 30 issues 0
+river (2560, 1080) labels 0 time 6654
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type city-gate checked 30 issues 0
+city-gate (2560, 1080) labels 0 time 7976
+City label (2560, 1080) density 2.0 plate [P: (942.0, 548.0), S: (131.0, 38.0)]
+Type flanks checked 29 issues 0
+flanks (2560, 1080) labels 0 time 9412
+Picked 63 troops in 14 views including 8 outside the old pivot radius
+Type squadrons checked 44 issues 0
+squadrons (2560, 1080) labels 0 time 11035
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type domains checked 29 issues 0
+domains (2560, 1080) labels 0 time 12608
+Map signs 31 army 2 seats 14 zoom 446.9 angle 0
+Map signs 31 army 2 seats 14 zoom 446.9 angle -45
+Map signs 31 army 2 seats 14 zoom 446.9 angle -25
+Map signs 30 army 2 seats 14 zoom 446.9 angle 24
+Map signs 22 army 2 seats 10 zoom 446.9 angle 69
+Map signs 21 army 2 seats 10 zoom 446.9 angle 90
+Map signs 29 army 2 seats 13 zoom 446.9 angle 135
+Map signs 30 army 2 seats 14 zoom 446.9 angle 175
+Map signs 24 army 2 seats 11 zoom 446.9 angle 235
+Map signs 27 army 2 seats 12 zoom 446.9 angle 310
+Map signs 31 army 2 seats 14 zoom 446.9 angle 0
+Type campaign checked 44 issues 0
+campaign (2560, 1080) labels 0 time 15062
+Map signs 31 army 2 seats 14 zoom 446.9 angle 0
+Type to-syganak checked 46 issues 0
+to-syganak (2560, 1080) labels 0 time 16497
+Map signs 31 army 2 seats 14 zoom 446.9 angle 0
+At gate (888.1188, 403.1685) foreground -1
+Type in-taraz checked 40 issues 0
+in-taraz (2560, 1080) labels 0 time 17800
+Map signs 4 army 1 seats 0 zoom 25.0 angle 0
+Type region checked 29 issues 0
+region (2560, 1080) labels 0 time 19106
+Map signs 9 army 2 seats 0 zoom 183.0 angle 0
+Type gathering checked 29 issues 0
+gathering (2560, 1080) labels 0 time 20445
+Map signs 34 army 8 seats 14 zoom 446.9 angle 0
+Options 1112 checks, process 17252
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type river checked 30 issues 0
+river (3840, 2160) labels 0 time 8505
+Map signs 11 army 2 seats 0 zoom 80.0 angle 0
+Type city-gate checked 30 issues 0
+city-gate (3840, 2160) labels 0 time 12031
+City label (3840, 2160) density 3.75 plate [P: (691.0, 548.0), S: (131.0, 38.0)]
+Type flanks checked 29 issues 0
+flanks (3840, 2160) labels 0 time 15613
+Picked 63 troops in 14 views including 8 outside the old pivot radius
+Type squadrons checked 44 issues 0
+squadrons (3840, 2160) labels 0 time 19673
+Map signs 10 army 2 seats 0 zoom 80.0 angle 0
+Type domains checked 29 issues 0
+domains (3840, 2160) labels 0 time 23232
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Map signs 30 army 2 seats 14 zoom 476.0 angle -45
+Map signs 31 army 2 seats 14 zoom 476.0 angle -25
+Map signs 30 army 2 seats 14 zoom 476.0 angle 24
+Map signs 24 army 2 seats 11 zoom 476.0 angle 69
+Map signs 24 army 2 seats 11 zoom 476.0 angle 90
+Map signs 31 army 2 seats 14 zoom 476.0 angle 135
+Map signs 30 army 2 seats 14 zoom 476.0 angle 175
+Map signs 26 army 2 seats 12 zoom 476.0 angle 235
+Map signs 27 army 2 seats 12 zoom 476.0 angle 310
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type campaign checked 44 issues 0
+campaign (3840, 2160) labels 0 time 27552
+Map signs 30 army 2 seats 14 zoom 476.0 angle 0
+Type to-syganak checked 46 issues 0
+to-syganak (3840, 2160) labels 0 time 30605
+Map signs 31 army 2 seats 14 zoom 476.0 angle 0
+At gate (725.2778, 404.5025) foreground -1
+Type in-taraz checked 40 issues 0
+in-taraz (3840, 2160) labels 0 time 33972
+Map signs 4 army 1 seats 0 zoom 25.0 angle 0
+Type region checked 29 issues 0
+region (3840, 2160) labels 0 time 37327
+Map signs 8 army 2 seats 0 zoom 183.0 angle 0
+Type gathering checked 29 issues 0
+gathering (3840, 2160) labels 0 time 40778
+Map signs 35 army 8 seats 14 zoom 476.0 angle 0
+Options 1120 checks, process 17756
+Options captures complete, failed false

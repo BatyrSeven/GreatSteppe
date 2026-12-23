@@ -1,0 +1,10 @@
+Mix supply 60 fps limit | source
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO interrupted frames 235520 peak 0.05993 RMS (0.011915, 0.011972) contacts 0 played { &"whinny": 1 }
+AUDIO lifted frames 143360 peak 0.12946 RMS (0.017263, 0.016874) contacts 0 played { &"wheel": 1 }
+AUDIO resumed frames 295936 peak 0.10284 RMS (0.016084, 0.015234) contacts 0 played {  }
+Mixer 22 checks, 0 failed, 3 clips
+284BA71F440D347C06A8AADD7C94B027B000A857D607B967FECFE1A9F0BD6F8C interrupted.wav
+76D29079F47C1E07E020B8FB37CEB2AC90D4D1C0DB40C8558A050AB95DA78DC4 lifted.wav
+9B3B9C844FCF828924C60011E8E7166B920753ECDA7D02A1CAD98218803BA23A resumed.wav

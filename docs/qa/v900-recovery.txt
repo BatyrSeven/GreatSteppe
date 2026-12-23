@@ -1,0 +1,113 @@
+44 captures, 268 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type silent checked 42 issues 0
+silent (1280, 720) labels 0 time 6206
+Type recover-0 checked 157 issues 0
+recover-0 (1280, 720) labels 0 time 6609
+Type closed-market checked 104 issues 0
+closed-market (1280, 720) labels 0 time 7013
+Type recover-1 checked 159 issues 0
+recover-1 (1280, 720) labels 0 time 7445
+Type recover-2 checked 159 issues 0
+recover-2 (1280, 720) labels 0 time 7998
+Type halfway checked 44 issues 0
+halfway (1280, 720) labels 3 time 8586
+Type recover-3 checked 158 issues 0
+recover-3 (1280, 720) labels 3 time 9006
+Type reopened checked 81 issues 0
+reopened (1280, 720) labels 3 time 9538
+Type previous-closure checked 81 issues 0
+previous-closure (1280, 720) labels 3 time 10023
+Type empty-district checked 81 issues 0
+empty-district (1280, 720) labels 3 time 10435
+Type district-help checked 163 issues 0
+district-help (1280, 720) labels 3 time 10857
+Options 67 checks, process 10564
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type silent checked 42 issues 0
+silent (1920, 1080) labels 0 time 6522
+Type recover-0 checked 157 issues 0
+recover-0 (1920, 1080) labels 0 time 7111
+Type closed-market checked 104 issues 0
+closed-market (1920, 1080) labels 0 time 7699
+Type recover-1 checked 159 issues 0
+recover-1 (1920, 1080) labels 0 time 8338
+Type recover-2 checked 159 issues 0
+recover-2 (1920, 1080) labels 0 time 9047
+Type halfway checked 44 issues 0
+halfway (1920, 1080) labels 3 time 10040
+Type recover-3 checked 158 issues 0
+recover-3 (1920, 1080) labels 3 time 10659
+Type reopened checked 81 issues 0
+reopened (1920, 1080) labels 3 time 11566
+Type previous-closure checked 81 issues 0
+previous-closure (1920, 1080) labels 3 time 12436
+Type empty-district checked 81 issues 0
+empty-district (1920, 1080) labels 3 time 13034
+Type district-help checked 163 issues 0
+district-help (1920, 1080) labels 3 time 13639
+Options 67 checks, process 15420
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type silent checked 42 issues 0
+silent (2560, 1080) labels 0 time 6952
+Type recover-0 checked 157 issues 0
+recover-0 (2560, 1080) labels 0 time 7782
+Type closed-market checked 104 issues 0
+closed-market (2560, 1080) labels 0 time 8589
+Type recover-1 checked 159 issues 0
+recover-1 (2560, 1080) labels 0 time 9441
+Type recover-2 checked 159 issues 0
+recover-2 (2560, 1080) labels 0 time 10418
+Type halfway checked 44 issues 0
+halfway (2560, 1080) labels 3 time 11674
+Type recover-3 checked 158 issues 0
+recover-3 (2560, 1080) labels 3 time 12559
+Type reopened checked 81 issues 0
+reopened (2560, 1080) labels 3 time 13885
+Type previous-closure checked 81 issues 0
+previous-closure (2560, 1080) labels 3 time 15216
+Type empty-district checked 81 issues 0
+empty-district (2560, 1080) labels 3 time 16127
+Type district-help checked 163 issues 0
+district-help (2560, 1080) labels 3 time 17025
+Options 67 checks, process 13520
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type silent checked 42 issues 0
+silent (3840, 2160) labels 0 time 9168
+Type recover-0 checked 157 issues 0
+recover-0 (3840, 2160) labels 0 time 10663
+Type closed-market checked 104 issues 0
+closed-market (3840, 2160) labels 0 time 12036
+Type recover-1 checked 159 issues 0
+recover-1 (3840, 2160) labels 0 time 13447
+Type recover-2 checked 159 issues 0
+recover-2 (3840, 2160) labels 0 time 14971
+Type halfway checked 44 issues 0
+halfway (3840, 2160) labels 3 time 18123
+Type recover-3 checked 158 issues 0
+recover-3 (3840, 2160) labels 3 time 19538
+Type reopened checked 81 issues 0
+reopened (3840, 2160) labels 3 time 21863
+Type previous-closure checked 81 issues 0
+previous-closure (3840, 2160) labels 3 time 24176
+Type empty-district checked 81 issues 0
+empty-district (3840, 2160) labels 3 time 25683
+Type district-help checked 163 issues 0
+district-help (3840, 2160) labels 3 time 27180
+Options 67 checks, process 18340
+Options captures complete, failed false

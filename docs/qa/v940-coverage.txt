@@ -1,0 +1,34 @@
+verify-valley-source-20261223-153141-2112. 18196 checks, 23 suites.
+Ambitions: 632 checks, 0 failed
+Clans: 157 checks, 0 failed
+Court: 472 checks, 0 failed
+Economy: 1702 checks, 0 failed
+Frontier: 219 checks, 0 failed
+Language: 2036 checks, 0 failed
+Listening: 708 checks, 0 failed
+Markets: 219 checks, 0 failed
+Occupation: 44 checks, 0 failed
+Patrols: 154 checks, 0 failed
+Provisions: 466 checks, 0 failed
+Ranges: 424 checks, 0 failed
+Rivals: 194 checks, 0 failed
+Saves: 424 checks, 0 failed
+Settings: 1890 checks, 0 failed
+ExitTest: 28 checks, 0 failed
+Stories: 767 checks, 0 failed
+Trade: 147 checks, 0 failed
+Treasury: 157 checks, 0 failed
+Unions: 71 checks, 0 failed
+Valley checks 2979, failed 0
+Workshop: 3539 checks, 0 failed
+World: 767 checks, 0 failed
+
+language
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Language: 2036 checks, 0 failed
+
+clans
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Clans: 157 checks, 0 failed

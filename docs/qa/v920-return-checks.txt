@@ -1,0 +1,155 @@
+Source, verify-valley-source-20261223-125327-16112. 17297 checks including shutdown, 23 suites.
+Ambitions: 627 checks, 0 failed
+Clans: 110 checks, 0 failed
+Court: 472 checks, 0 failed
+Economy: 1688 checks, 0 failed
+Frontier: 219 checks, 0 failed
+Language: 2034 checks, 0 failed
+Listening: 708 checks, 0 failed
+Markets: 89 checks, 0 failed
+Occupation: 44 checks, 0 failed
+Patrols: 154 checks, 0 failed
+Provisions: 466 checks, 0 failed
+Ranges: 424 checks, 0 failed
+Rivals: 193 checks, 0 failed
+Saves: 424 checks, 0 failed
+Settings: 1292 checks, 0 failed
+ExitTest: 28 checks, 0 failed
+Stories: 767 checks, 0 failed
+Trade: 147 checks, 0 failed
+Treasury: 157 checks, 0 failed
+Unions: 71 checks, 0 failed
+Valley checks 2979, failed 0
+Workshop: 3437 checks, 0 failed
+World: 767 checks, 0 failed
+GPU, verify-valley-source-20261223-125350-15372-full-1920x1080, 62 images.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Type start checked 29 issues 0
+start (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 538
+Type before checked 64 issues 0
+before (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 613
+Type challenge checked 54 issues 0
+challenge (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 594
+Duel render (1728, 704) in (1920, 1080)
+Type approach checked 33 issues 0
+approach (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 811
+Type duel checked 33 issues 0
+duel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 778
+Type winner checked 33 issues 0
+winner (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 815
+Type morale checked 63 issues 0
+morale (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 610
+Type reckoning checked 56 issues 0
+reckoning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 590
+Type condition checked 77 issues 0
+condition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 633
+Type company checked 44 issues 0
+company (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 571
+Type leaders checked 77 issues 0
+leaders (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 626
+Type appointed checked 45 issues 0
+appointed (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 573
+Type leader checked 64 issues 0
+leader (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 611
+Type leader-report checked 55 issues 0
+leader-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 587
+Type leader-details checked 76 issues 0
+leader-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 614
+Type experienced checked 77 issues 0
+experienced (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 631
+Type guard checked 57 issues 0
+guard (1920, 1080) labels [9, 11] draws 300
+Type recruit checked 52 issues 0
+recruit (1920, 1080) labels [9, 11] draws 279
+Type build checked 51 issues 0
+build (1920, 1080) labels [9, 11] draws 278
+Type built checked 52 issues 0
+built (1920, 1080) labels [9] draws 278
+Type pastures checked 59 issues 0
+pastures (1920, 1080) labels [3, 4, 5, 6, 11, 7, 8, 0, 2] draws 647
+Type wagon checked 59 issues 0
+wagon (1920, 1080) labels [] draws 303
+Type arrival checked 59 issues 0
+arrival (1920, 1080) labels [3, 39, 40, 6, 11, 7, 10, 0, 2] draws 617
+Type pasture-camp checked 58 issues 0
+pasture-camp (1920, 1080) labels [9] draws 283
+Type composition checked 44 issues 0
+composition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 587
+Type march checked 45 issues 0
+march (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 638
+Type diplomacy checked 43 issues 0
+diplomacy (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1] draws 383
+Type riders checked 42 issues 0
+riders (1920, 1080) labels [6] draws 335
+Type journal checked 55 issues 0
+journal (1920, 1080) labels [6] draws 362
+Type long checked 49 issues 0
+long (1920, 1080) labels [6, 9, 10, 12, 18] draws 572
+Type planned checked 46 issues 0
+planned (1920, 1080) labels [6, 9, 10, 12, 18] draws 503
+Type war checked 39 issues 0
+war (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 375
+Type battle checked 68 issues 0
+battle (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+Type aggressive checked 68 issues 0
+aggressive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+Type defensive checked 68 issues 0
+defensive (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 619
+Type battle-report checked 54 issues 0
+battle-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 588
+Type battle-details checked 87 issues 0
+battle-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 629
+Type survivors checked 48 issues 0
+survivors (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 588
+Type siege checked 67 issues 0
+siege (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 608
+Type siege-report checked 53 issues 0
+siege-report (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 628
+Type siege-details checked 86 issues 0
+siege-details (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 671
+Type occupied checked 42 issues 0
+occupied (1920, 1080) labels [6] draws 348
+Type terms checked 38 issues 0
+terms (1920, 1080) labels [6] draws 412
+Type annex checked 37 issues 0
+annex (1920, 1080) labels [6] draws 407
+Type city-upgrade checked 45 issues 0
+city-upgrade (1920, 1080) labels [6] draws 268
+Type city-recruit checked 47 issues 0
+city-recruit (1920, 1080) labels [6] draws 267
+Type city-training checked 48 issues 0
+city-training (1920, 1080) labels [6] draws 269
+Type recruits checked 45 issues 0
+recruits (1920, 1080) labels [6] draws 266
+Type owned checked 47 issues 0
+owned (1920, 1080) labels [6] draws 276
+Type city checked 42 issues 0
+city (1920, 1080) labels [6] draws 285
+Type horde checked 57 issues 0
+horde (1920, 1080) labels [9, 11] draws 300
+Type grain checked 34 issues 0
+grain (1920, 1080) labels [7] draws 283
+Type craft checked 34 issues 0
+craft (1920, 1080) labels [8] draws 243
+Type tribe checked 44 issues 0
+tribe (1920, 1080) labels [10] draws 234
+Type silk checked 38 issues 0
+silk (1920, 1080) labels [11, 9] draws 258
+Type crossing checked 38 issues 0
+crossing (1920, 1080) labels [11, 9, 0] draws 297
+Type far checked 29 issues 0
+far (1920, 1080) labels [6, 9, 10, 12, 15, 18, 21, 24, 27, 28, 29, 30, 31, 32, 1] draws 565
+Type bridge checked 29 issues 0
+bridge (1920, 1080) labels [0] draws 272
+Type atlas checked 29 issues 0
+atlas (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 341
+Type pass checked 31 issues 0
+pass (1920, 1080) labels [1] draws 197
+Type winter checked 31 issues 0
+winter (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 342
+Type help checked 110 issues 0
+help (1920, 1080) labels [6, 9, 10, 12, 27, 1] draws 454
+Valley captures complete, failed false

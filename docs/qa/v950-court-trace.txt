@@ -1,0 +1,78 @@
+Seed 771, trade and envoy, peaceful annexation. Baseline from V9.4 package.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+neglect 0 council -1 owned true camp 3000 loyalty unused garrison 200 people 2000 authority 60 gold 125 herd 2000
+neglect 20 council -1 owned true camp 3581 loyalty unused garrison 200 people 2404 authority 50 gold 487 herd 2420
+neglect 40 council -1 owned true camp 1487 loyalty unused garrison 200 people 2887 authority 0 gold 918 herd 2661
+neglect 60 council -1 owned true camp 474 loyalty unused garrison 200 people 3374 authority 0 gold 1378 herd 2581
+neglect 80 council -1 owned true camp 147 loyalty unused garrison 200 people 3680 authority 0 gold 1824 herd 2101
+neglect 100 council -1 owned true camp 42 loyalty unused garrison 200 people 3847 authority 0 gold 2284 herd 1180
+neglect 120 council -1 owned true camp 9 loyalty unused garrison 81 people 3125 authority 0 gold 2742 herd 0
+neglect 124 council -1 owned true camp 5 loyalty unused garrison 32 people 2491 authority 0 gold 2827 herd 0
+neglect 125 council -1 owned true camp 4 loyalty unused garrison 25 people 2353 authority 0 gold 2848 herd 0
+neglect 126 council -1 owned true camp 3 loyalty unused garrison 20 people 2223 authority 0 gold 2868 herd 0
+neglect 127 council -1 owned true camp 2 loyalty unused garrison 16 people 2100 authority 0 gold 2888 herd 0
+neglect 128 council -1 owned true camp 1 loyalty unused garrison 16 people 2119 authority 0 gold 2908 herd 0
+neglect 129 council -1 owned true camp 0 loyalty unused garrison 16 people 2139 authority 0 gold 2928 herd 0
+neglect 130 council -1 owned true camp 0 loyalty unused garrison 16 people 2159 authority 0 gold 2948 herd 0
+neglect 140 council -1 owned true camp 0 loyalty unused garrison 9 people 2075 authority 0 gold 3148 herd 0
+neglect 160 council -1 owned true camp 0 loyalty unused garrison 5 people 2185 authority 0 gold 3548 herd 0
+neglect 180 council -1 owned true camp 0 loyalty unused garrison 2 people 2155 authority 0 gold 3948 herd 0
+DONE neglect reigns 5 seasons 200 lostcity -1 loss false
+
+Under new councils rules, three paths from same starting point.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+neglect 0 council -1 owned true camp 3000 loyalty 65 garrison 200 people 2000 authority 60 gold 125 herd 2000
+neglect 20 council -1 owned true camp 3581 loyalty 100 garrison 200 people 2404 authority 50 gold 487 herd 2420
+neglect 40 council -1 owned true camp 1487 loyalty 58 garrison 200 people 2887 authority 0 gold 918 herd 2661
+neglect 60 council -1 owned true camp 474 loyalty 0 garrison 200 people 3374 authority 0 gold 1378 herd 2581
+neglect 80 council -1 owned true camp 147 loyalty 0 garrison 200 people 3680 authority 0 gold 1824 herd 2101
+neglect 100 council -1 owned true camp 42 loyalty 0 garrison 200 people 3847 authority 0 gold 2284 herd 1180
+neglect 120 council -1 owned true camp 9 loyalty 0 garrison 81 people 3125 authority 0 gold 2742 herd 0
+neglect 123 council 6 owned true camp 6 loyalty 0 garrison 40 people 2636 authority 0 gold 2806 herd 0
+EXIT neglect 124 ["Зима 1495   ·   Род Бозтау · дипломат. Стада перешли на лучший выпас. Жайлау.", "Зима 1495   ·   Караван прибыл. Доход ханства +4 золота.", "Зима 1495   ·   Казна +21, скот +0, жители -146. Кризис. Войска -16, авторитет 0.", "Зима 1495   ·   Аккала. Городской совет вышел из ханства. Гарнизон отошёл за ворота.", "Весна 1496   ·   Новый сезон. Очки движения восстановлены.", "Весна 1496   ·   Зима позади. В ханстве 5 жителей и 0 голов скота.", "Весна 1496   ·   Право прохода истекло. Оставшиеся в округе войска выйдут автоматически."]
+neglect 124 council -1 owned false camp 5 loyalty 60 garrison 0 people 2491 authority 0 gold 2827 herd 0
+neglect 125 council -1 owned false camp 4 loyalty 60 garrison 200 people 2312 authority 0 gold 2825 herd 485
+neglect 126 council -1 owned false camp 3 loyalty 60 garrison 200 people 2333 authority 0 gold 2823 herd 479
+neglect 127 council -1 owned false camp 2 loyalty 60 garrison 200 people 2354 authority 0 gold 2821 herd 473
+neglect 128 council -1 owned false camp 1 loyalty 60 garrison 200 people 2376 authority 0 gold 2819 herd 465
+STOP neglect 129 true ["Весна 1497   ·   Бозтау разбили лагерь. Жайлау.", "Весна 1497   ·   Род Бозтау · дипломат. Стада перешли на лучший выпас. Жайлау.", "Весна 1497   ·   Казна -2, скот +0, жители -1. Кризис. Войска -6, авторитет 0.", "Весна 1497   ·   В Орде не осталось семей. Поход окончен.", "Лето 1497   ·   Новый сезон. Очки движения восстановлены."]
+DONE neglect reigns 3 seasons 129 lostcity 124 loss true
+relief 0 council -1 owned true camp 3000 loyalty 65 garrison 200 people 2000 authority 60 gold 125 herd 2000
+relief 20 council -1 owned true camp 3581 loyalty 100 garrison 200 people 2404 authority 50 gold 487 herd 2420
+relief 40 council -1 owned true camp 1487 loyalty 58 garrison 200 people 2887 authority 0 gold 918 herd 2661
+relief 60 council -1 owned true camp 474 loyalty 0 garrison 200 people 3374 authority 0 gold 1378 herd 2581
+relief 80 council -1 owned true camp 147 loyalty 0 garrison 200 people 3680 authority 0 gold 1824 herd 2101
+relief 100 council -1 owned true camp 42 loyalty 0 garrison 200 people 3847 authority 0 gold 2284 herd 1180
+relief 120 council -1 owned true camp 9 loyalty 0 garrison 81 people 3125 authority 0 gold 2742 herd 0
+relief 123 council 6 owned true camp 6 loyalty 0 garrison 40 people 2636 authority 0 gold 2806 herd 0
+relief 124 council -1 owned true camp 5 loyalty 0 garrison 32 people 2491 authority 0 gold 2822 herd 0
+relief 125 council -1 owned true camp 4 loyalty 0 garrison 25 people 2353 authority 0 gold 2838 herd 0
+relief 126 council -1 owned true camp 3 loyalty 0 garrison 20 people 2223 authority 0 gold 2854 herd 0
+relief 127 council -1 owned true camp 2 loyalty 0 garrison 16 people 2100 authority 0 gold 2870 herd 0
+relief 128 council -1 owned true camp 1 loyalty 5 garrison 16 people 2119 authority 0 gold 2886 herd 0
+relief 129 council -1 owned true camp 0 loyalty 10 garrison 16 people 2139 authority 0 gold 2902 herd 0
+relief 130 council -1 owned true camp 0 loyalty 15 garrison 16 people 2159 authority 0 gold 2918 herd 0
+relief 140 council -1 owned true camp 0 loyalty 45 garrison 9 people 2075 authority 0 gold 3078 herd 0
+relief 160 council -1 owned true camp 0 loyalty 100 garrison 5 people 2185 authority 0 gold 3398 herd 0
+relief 180 council -1 owned true camp 0 loyalty 100 garrison 2 people 2155 authority 0 gold 3718 herd 0
+DONE relief reigns 5 seasons 200 lostcity -1 loss false
+supply 0 council -1 owned true camp 3000 loyalty 65 garrison 200 people 2000 authority 60 gold 125 herd 2000
+supply 20 council -1 owned true camp 3581 loyalty 100 garrison 200 people 2404 authority 50 gold 487 herd 2420
+supply 40 council -1 owned true camp 4014 loyalty 100 garrison 200 people 2887 authority 50 gold 791 herd 2661
+supply 60 council -1 owned true camp 4261 loyalty 100 garrison 200 people 3374 authority 50 gold 1106 herd 2581
+supply 80 council -1 owned true camp 4390 loyalty 100 garrison 200 people 3680 authority 54 gold 1432 herd 2101
+supply 100 council -1 owned true camp 4453 loyalty 100 garrison 200 people 3847 authority 54 gold 1772 herd 1180
+supply 120 council -1 owned true camp 4483 loyalty 100 garrison 200 people 3932 authority 58 gold 2100 herd 228
+supply 124 council -1 owned true camp 4487 loyalty 100 garrison 200 people 3944 authority 58 gold 2156 herd 403
+supply 125 council -1 owned true camp 4488 loyalty 100 garrison 200 people 3946 authority 58 gold 2179 herd 325
+supply 126 council -1 owned true camp 4489 loyalty 100 garrison 200 people 3948 authority 58 gold 2202 herd 245
+supply 127 council -1 owned true camp 4490 loyalty 100 garrison 200 people 3950 authority 58 gold 2213 herd 163
+supply 128 council -1 owned true camp 4491 loyalty 100 garrison 200 people 3952 authority 58 gold 2224 herd 79
+supply 129 council -1 owned true camp 4492 loyalty 100 garrison 200 people 3954 authority 58 gold 2235 herd 494
+supply 130 council -1 owned true camp 4493 loyalty 100 garrison 200 people 3956 authority 58 gold 2258 herd 417
+supply 140 council -1 owned true camp 4500 loyalty 100 garrison 200 people 3975 authority 58 gold 2407 herd 96
+supply 160 council -1 owned true camp 4500 loyalty 100 garrison 200 people 3995 authority 62 gold 2719 herd 415
+supply 180 council -1 owned true camp 4500 loyalty 100 garrison 200 people 4000 authority 62 gold 3043 herd 256
+DONE supply reigns 5 seasons 200 lostcity -1 loss false

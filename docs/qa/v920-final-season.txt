@@ -1,0 +1,58 @@
+Before 54e31ff, intentionally failing regression
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Season 127 lost false deficit true observed 103 chronicle 103 deliveries 0 recorded 0
+Season 128 lost false deficit true observed 104 chronicle 104 deliveries 0 recorded 0
+Season 129 lost true deficit true observed 105 chronicle 104 deliveries 0 recorded 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Nomad path { "season": 24, "ruler": 2, "people": 8351, "gold": 161, "herd": 17103, "troops": 1700, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 141, "hunger": 0, "winters": 6, "peak": 8351, "elections": 1, "clans": [27, 28, 29], "city": -1 }
+Mixed path { "season": 14, "ruler": 0, "people": 5683, "gold": 281, "herd": 4433, "troops": 1200, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 160, "hunger": 0, "winters": 3, "peak": 5683, "elections": 0, "clans": [], "city": 6 }
+Mixed, 50 years. Trade 2578, gold 6154, people 9500, herd 852, troops 1200, rulers 6, shortages 0
+Defeat after settlement 129 seasons, 105 crises, chronicle 104
+ERROR: Show all settled budgets including the last
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] expect (res://tests/ambitions.gd:30)
+       [1] last_household (res://tests/ambitions.gd:183)
+       [2] _initialize (res://tests/ambitions.gd:22)
+Ambitions: 632 checks, 1 failed
+After
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Nomad path { "season": 24, "ruler": 2, "people": 8351, "gold": 161, "herd": 17103, "troops": 1700, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 141, "hunger": 0, "winters": 6, "peak": 8351, "elections": 1, "clans": [27, 28, 29], "city": -1 }
+Mixed path { "season": 14, "ruler": 0, "people": 5683, "gold": 281, "herd": 4433, "troops": 1200, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 160, "hunger": 0, "winters": 3, "peak": 5683, "elections": 0, "clans": [], "city": 6 }
+Mixed, 50 years. Trade 2578, gold 6154, people 9500, herd 852, troops 1200, rulers 6, shortages 0
+Defeat after settlement 129 seasons, 105 crises, chronicle 105
+Ambitions: 632 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Defeat before settlement 0 seasons, 0 crises, 0 trade
+Rivals: 194 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Last family Весна 1497 councils 3 people 1 herd 0 gold 143 loss -1
+Type last-family checked 31 issues 0
+last-family (1280, 720) labels 0 time 13597
+Type last-legend checked 53 issues 0
+last-legend (1280, 720) labels 0 time 14054
+Defeat Лето 1497 season 129 residents 0 crises 105
+Type last-map checked 29 issues 0
+last-map (1280, 720) labels 0 time 14591
+Type last-read checked 26 issues 0
+last-read (1280, 720) labels 2 time 15087
+Defeat Лето 1497 season 129 residents 0 crises 105
+Type last-question checked 28 issues 0
+last-question (1280, 720) labels 3 time 15946
+Type last-restart checked 30 issues 0
+last-restart (1280, 720) labels 3 time 16656
+Type last-aid checked 77 issues 0
+last-aid (1280, 720) labels 3 time 17364
+Type last-rescue checked 29 issues 0
+last-rescue (1280, 720) labels 3 time 18006
+Rescue Лето 1497 residents 2 herd 539 gold 131
+Recorded 387 reaching last family, 33 recovery steps
+Options 304 checks, process 9892
+Options captures complete, failed false

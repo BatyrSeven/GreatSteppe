@@ -1,0 +1,39 @@
+3ffab69, V9.3. Two incomplete input sessions with different failure modes.
+Cap 30 ran concurrently with movie recording and other QA. Cap 4 used --print-fps on the same executable.
+
+Windows 1280x720, nominal limit 30 FPS, exit without proof, native-20261223-144347-10660
+Remaining records quick.json
+Isolated Windows profile C:\Projects\GreatSteppe\builds\native-20261223-144347-10660
+Exception: C:\Projects\GreatSteppe\tools\native_valley.ps1:183
+Line |
+ 183 |      throw "No new save for $Name in $dir after $retries sharing retri …
+     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | No new save for sortie-1 in C:\Projects\GreatSteppe\builds\native-20261223-144347-10660 after 0 sharing retries
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Shutdown complete window
+
+Windows 1280x720, nominal limit 4 FPS, exit without proof, native-20261223-144738-7944
+Remaining records quick.json
+Isolated Windows profile C:\Projects\GreatSteppe\builds\native-20261223-144738-7944
+replay-stress-4.ps1: Exception calling "Click" with "5" argument(s): "Game failed to respond during a click"
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+Requested V-Sync mode: Disabled
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Project FPS: 4 (250.00 mspf)
+Shutdown complete window

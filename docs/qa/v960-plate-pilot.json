@@ -1,0 +1,137 @@
+{
+  "control": "F1958714C5961623B1613EDCCD7C2AFA2A6A2F9171CA7BEC38B4D0E74A1D9575",
+  "trial": "CA67CDFCFEC58319ED5855044119AAF8B3766C399ABD4115EA0B6A5FBD66C2FA",
+  "godot": "4.7.2.stable.mono.official.ed1daf0bf",
+  "audio": "Dummy",
+  "resolution": "1920x1080",
+  "runs": [
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "first_draw_ms": 4281,
+      "focus": "Новый поход",
+      "frames": 1,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 0,
+      "menu_ms": 4281,
+      "progress": [],
+      "width": 1920,
+      "role": "control",
+      "round": 1,
+      "peak_working_set": 863133696
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 949,
+      "focus": "Новый поход",
+      "frames": 11,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 2445,
+      "menu_ms": 3514,
+      "progress": [
+        0,
+        3,
+        4,
+        14
+      ],
+      "width": 1920,
+      "role": "trial",
+      "round": 1,
+      "peak_working_set": 852926464
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 979,
+      "focus": "Новый поход",
+      "frames": 11,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 2450,
+      "menu_ms": 3548,
+      "progress": [
+        0,
+        3,
+        5,
+        14
+      ],
+      "width": 1920,
+      "role": "trial",
+      "round": 2,
+      "peak_working_set": 841003008
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "first_draw_ms": 4240,
+      "focus": "Новый поход",
+      "frames": 1,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 0,
+      "menu_ms": 4240,
+      "progress": [],
+      "width": 1920,
+      "role": "control",
+      "round": 2,
+      "peak_working_set": 848596992
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/valley.tscn",
+      "first_draw_ms": 4308,
+      "focus": "Новый поход",
+      "frames": 1,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 0,
+      "menu_ms": 4308,
+      "progress": [],
+      "width": 1920,
+      "role": "control",
+      "round": 3,
+      "peak_working_set": 863457280
+    },
+    {
+      "device": "NVIDIA GeForce RTX 3060",
+      "entry": "res://valley/first_light.tscn",
+      "first_draw_ms": 948,
+      "focus": "Новый поход",
+      "frames": 11,
+      "grid": "9ba9de06c042fd7d83c236bc4a539a4ec718e693ab5dabb0ea94fc718e7eab73",
+      "height": 1080,
+      "long_frame_ms": 2423,
+      "menu_ms": 3496,
+      "progress": [
+        0,
+        3,
+        14
+      ],
+      "width": 1920,
+      "role": "trial",
+      "round": 3,
+      "peak_working_set": 858189824
+    }
+  ],
+  "interrupted": [
+    {
+      "native": true,
+      "quit_after": 1,
+      "exit": 0,
+      "elapsed_ms": 2641,
+      "warnings": 0
+    },
+    {
+      "native": true,
+      "quit_after": 2,
+      "exit": 0,
+      "elapsed_ms": 1692,
+      "warnings": 0
+    }
+  ],
+  "median_ms_control": 4281,
+  "median_ms_trial": 3514
+}

@@ -4,6 +4,7 @@ extends RefCounted
 const Duel=preload("res://valley/duel.gd")
 const Stage=preload("res://valley/duel_stage.gd")
 const Faces=preload("res://valley/portraits.gd")
+const REVEAL:=Stage.HIT+.43
 enum { CLOSED, PICKS, RIDING }
 var mode:=CLOSED
 var game: Node
@@ -12,15 +13,29 @@ var duel: Duel
 var chosen:=0
 var elapsed:=0.
 var stage: Stage
+var standby: Stage
 var headline: Label
 var subtitle: Label
 
 func reset(host: Control,root: Node,current: Duel) -> void:
+	clear_stage()
 	window=host
 	game=root
 	duel=current
 	mode=CLOSED
+
+func clear_stage() -> void:
+	if stage: stage.queue_free()
+	if standby: standby.queue_free()
 	stage=null
+	standby=null
+
+func new_arena() -> Stage:
+	var scene:=Stage.new(game.get_window().size.y)
+	# The panel is recreated when resizing or choosing a different fighter.
+	# Keep the field under the campaign root until the challenge closes.
+	game.add_child(scene)
+	return scene
 
 func button(host: Panel,hint: String) -> void:
 	var prompt:=hint
@@ -52,8 +67,10 @@ func back() -> void:
 	if mode==CLOSED: return
 	var playing:=mode==RIDING
 	mode=CLOSED
-	stage=null
-	if playing: game.sounds.play("accord" if duel.result.won else "low")
+	clear_stage()
+	if playing:
+		game.soundscape.leave_duel()
+		game.sounds.play("accord" if duel.result.won else "low")
 	window.draw_window()
 
 func decline() -> void:
@@ -68,8 +85,8 @@ func confirm() -> void:
 		return
 	mode=RIDING
 	elapsed=0.
-	game.sounds.play("horse")
 	window.draw_window()
+	game.sounds.play("rush")
 
 func pick_list(panel: Panel) -> void:
 	var side: Color=window.TEAL
@@ -81,7 +98,7 @@ func pick_list(panel: Panel) -> void:
 		var card: Button=game.button(panel,"",24,148+93*i,421,85,select.bind(i),"","active" if i==chosen else "flat",why,not why.is_empty())
 		card.name="Fighter%d"%i
 		card.set_meta("title",person.name)
-		game.art(card,Faces.get_face(person.portrait),11,8,68,68,Color.WHITE if not why else Color("858585"))
+		Faces.show(game,card,person,11,8,68,Color.WHITE if not why else Color("858585"))
 		game.label(card,person.name,92,8,162,33,20,game.MILK,game.bold)
 		var rank: String="Полководец   "+game.march.Commanders.RANK[person.level] if person.id>=0 else "Батыр"
 		game.label(card,rank,231,9,173,32,15,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -93,9 +110,9 @@ func pick_list(panel: Panel) -> void:
 		game.label(panel,"войска до начала сражения.",26,372,420,30,16,game.MUTED)
 	var enemy:=duel.rival
 	var box: Panel=game.panel(panel,465,148,423,271,game.DARK,game.DIM,6)
-	game.art(box,Faces.get_face(enemy.portrait),12,10,105,105)
+	Faces.show(game,box,enemy,12,10,105)
 	game.label(box,enemy.name,130,10,280,35,22,window.OCHRE,game.bold)
-	var role: String="Батыр Аккалы" if enemy==game.march.leaders.rival_champion else "Дозор Аккалы"
+	var role: String="Батыр Аккалы" if enemy==game.march.leaders.rival_champion else game.march.encounter.theirs.title
 	game.label(box,role,130,45,283,27,16,game.MILK)
 	game.label(box,"Мастерство   %d / 5    Победы   %d"%[enemy.skill,enemy.get("duel_wins",0)],130,73,283,28,15,game.MUTED)
 	game.ornament(box,17,122,389)
@@ -118,19 +135,41 @@ func pick_list(panel: Panel) -> void:
 
 func play(panel: Panel) -> void:
 	var r:=duel.result
-	stage=Stage.new()
-	panel.add_child(stage)
-	stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait)
+	if not stage:
+		stage=standby if standby else new_arena()
+		standby=null
+		stage.process_mode=Node.PROCESS_MODE_INHERIT
+		stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait,game.places.art,game.field.detail,
+				game.frost,r.unfit,game.get_window().size.y)
+	else:
+		stage.fit(game.get_window().size.y)
 	stage.pose(elapsed)
 	var view: TextureRect=game.art(panel,stage.get_texture(),24,115,864,352)
 	view.stretch_mode=TextureRect.STRETCH_SCALE
 	game.stripe(panel,24,115,864,1,game.LINE)
 	game.stripe(panel,24,467,864,1,game.LINE)
 	headline=game.label(panel,r.name+"    /    "+duel.rival.name,24,481,864,41,25,game.MILK,game.bold,HORIZONTAL_ALIGNMENT_CENTER)
-	subtitle=game.label(panel,"Жекпе-жек   ·   долина Шу",24,523,864,31,17,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+	var patrol: Dictionary=game.march.forces.get(game.march.encounter.enemy,{})
+	var region:=str(game.march.World.atlas_title(patrol.get("p",Vector2.ZERO),31.))
+	subtitle=game.label(panel,"Жекпе-жек   ·   "+region,24,523,864,31,17,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.button(panel,"Пропустить",334,583,244,54,back,"next","active","Пробел или Esc")
 
+	if elapsed>=REVEAL: show_outcome()
+
+func show_outcome() -> void:
+	headline.text=duel.result.winner+" победил"
+	headline.add_theme_color_override("font_color",game.GREEN if duel.result.won else game.RED)
+	subtitle.text=duel.result.consequence+"   ·   Боевой дух наших войск  %+d %%"%duel.morale
+
 func tick(dt: float) -> void:
+	if mode==PICKS:
+		# No participants, audio or campaign RNG until the call is accepted.
+		if not standby:
+			standby=new_arena()
+			standby.process_mode=Node.PROCESS_MODE_DISABLED
+		elif not standby.prepared:
+			standby.prepare(game.places.art,game.field.detail,game.frost)
+		return
 	if mode!=RIDING or not stage: return
 	var old:=elapsed
 	elapsed+=dt
@@ -138,9 +177,10 @@ func tick(dt: float) -> void:
 		back()
 		return
 	stage.pose(elapsed)
+	game.soundscape.gallop(stage,old,elapsed)
+	var sweep:=Stage.HIT-.259
+	var ground:=Stage.HIT+Stage.Rider.RELEASE+.783
+	if old<sweep and sweep<=elapsed and elapsed<Stage.HIT: game.sounds.play("swing")
 	if old<Stage.HIT and elapsed>=Stage.HIT: game.sounds.play("clash")
-	if old<.68 and elapsed>=.68: game.sounds.play("horse")
-	if elapsed>=Stage.HIT+.43:
-		headline.text=duel.result.winner+" победил"
-		headline.add_theme_color_override("font_color",game.GREEN if duel.result.won else game.RED)
-		subtitle.text=duel.result.consequence+"   ·   Боевой дух наших войск  %+d %%"%duel.morale
+	if duel.result.unfit and old<ground and elapsed>=ground: game.sounds.play("drop")
+	if old<REVEAL and elapsed>=REVEAL: show_outcome()

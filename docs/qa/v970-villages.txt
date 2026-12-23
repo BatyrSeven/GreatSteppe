@@ -1,0 +1,257 @@
+116 captures, 1136 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type grain-shortfall checked 158 issues 0
+grain-shortfall (1280, 720) labels 0 time 5848
+Type raid-council checked 82 issues 0
+raid-council (1280, 720) labels 0 time 6276
+Type farm-cut checked 36 issues 0
+farm-cut (1280, 720) labels 0 time 7549
+Type two-raids checked 83 issues 0
+two-raids (1280, 720) labels 0 time 7992
+Type craft-cut checked 36 issues 0
+craft-cut (1280, 720) labels 0 time 9276
+Type craft-reopened checked 36 issues 0
+craft-reopened (1280, 720) labels 0 time 10325
+Type raid-preview checked 44 issues 0
+raid-preview (1280, 720) labels 0 time 12085
+Type raid-arrived checked 44 issues 0
+raid-arrived (1280, 720) labels 0 time 13943
+Type raid-player checked 36 issues 0
+raid-player (1280, 720) labels 0 time 14476
+Type tax-entry checked 158 issues 0
+tax-entry (1280, 720) labels 0 time 14923
+Type voices checked 80 issues 0
+voices (1280, 720) labels 0 time 15336
+Type levy checked 82 issues 0
+levy (1280, 720) labels 0 time 15742
+Type city-council checked 46 issues 0
+city-council (1280, 720) labels 0 time 16376
+Type governor checked 69 issues 0
+governor (1280, 720) labels 0 time 16928
+Type town-command checked 83 issues 0
+town-command (1280, 720) labels 0 time 17326
+Type town-embassy checked 38 issues 0
+town-embassy (1280, 720) labels 0 time 17851
+Type governor-duty checked 78 issues 0
+governor-duty (1280, 720) labels 0 time 18431
+Type all-towns checked 84 issues 0
+all-towns (1280, 720) labels 3 time 18951
+Type several-governors checked 73 issues 0
+several-governors (1280, 720) labels 3 time 19448
+Type governor-injury checked 73 issues 0
+governor-injury (1280, 720) labels 3 time 19866
+Type distant-card checked 47 issues 0
+distant-card (1280, 720) labels 3 time 20433
+Type governor-seat checked 99 issues 0
+governor-seat (1280, 720) labels 3 time 20876
+Type suspended checked 80 issues 0
+suspended (1280, 720) labels 3 time 21323
+Type council-warning checked 32 issues 0
+council-warning (1280, 720) labels 3 time 22781
+Type about-to-leave checked 83 issues 0
+about-to-leave (1280, 720) labels 3 time 23194
+Type concession checked 85 issues 0
+concession (1280, 720) labels 3 time 23585
+Type council-kept checked 32 issues 0
+council-kept (1280, 720) labels 3 time 24190
+Type council-left checked 32 issues 0
+council-left (1280, 720) labels 3 time 24946
+Type council-history checked 150 issues 0
+council-history (1280, 720) labels 3 time 25514
+Options 284 checks, process 5936
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type grain-shortfall checked 158 issues 0
+grain-shortfall (1920, 1080) labels 0 time 6237
+Type raid-council checked 82 issues 0
+raid-council (1920, 1080) labels 0 time 6829
+Type farm-cut checked 36 issues 0
+farm-cut (1920, 1080) labels 0 time 8510
+Type two-raids checked 83 issues 0
+two-raids (1920, 1080) labels 0 time 9144
+Type craft-cut checked 36 issues 0
+craft-cut (1920, 1080) labels 0 time 10849
+Type craft-reopened checked 36 issues 0
+craft-reopened (1920, 1080) labels 0 time 12323
+Type raid-preview checked 44 issues 0
+raid-preview (1920, 1080) labels 0 time 14505
+Type raid-arrived checked 44 issues 0
+raid-arrived (1920, 1080) labels 0 time 16764
+Type raid-player checked 36 issues 0
+raid-player (1920, 1080) labels 0 time 17737
+Type tax-entry checked 158 issues 0
+tax-entry (1920, 1080) labels 0 time 18354
+Type voices checked 80 issues 0
+voices (1920, 1080) labels 0 time 18941
+Type levy checked 82 issues 0
+levy (1920, 1080) labels 0 time 19533
+Type city-council checked 46 issues 0
+city-council (1920, 1080) labels 0 time 20565
+Type governor checked 69 issues 0
+governor (1920, 1080) labels 0 time 21310
+Type town-command checked 83 issues 0
+town-command (1920, 1080) labels 0 time 21892
+Type town-embassy checked 38 issues 0
+town-embassy (1920, 1080) labels 0 time 22815
+Type governor-duty checked 78 issues 0
+governor-duty (1920, 1080) labels 0 time 23603
+Type all-towns checked 84 issues 0
+all-towns (1920, 1080) labels 3 time 24320
+Type several-governors checked 73 issues 0
+several-governors (1920, 1080) labels 3 time 25004
+Type governor-injury checked 73 issues 0
+governor-injury (1920, 1080) labels 3 time 25601
+Type distant-card checked 47 issues 0
+distant-card (1920, 1080) labels 3 time 26587
+Type governor-seat checked 99 issues 0
+governor-seat (1920, 1080) labels 3 time 27208
+Type suspended checked 80 issues 0
+suspended (1920, 1080) labels 3 time 27830
+Type council-warning checked 32 issues 0
+council-warning (1920, 1080) labels 3 time 29652
+Type about-to-leave checked 83 issues 0
+about-to-leave (1920, 1080) labels 3 time 30258
+Type concession checked 85 issues 0
+concession (1920, 1080) labels 3 time 30841
+Type council-kept checked 32 issues 0
+council-kept (1920, 1080) labels 3 time 31806
+Type council-left checked 32 issues 0
+council-left (1920, 1080) labels 3 time 32938
+Type council-history checked 150 issues 0
+council-history (1920, 1080) labels 3 time 33661
+Options 284 checks, process 11736
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type grain-shortfall checked 158 issues 0
+grain-shortfall (2560, 1080) labels 0 time 6617
+Type raid-council checked 82 issues 0
+raid-council (2560, 1080) labels 0 time 7509
+Type farm-cut checked 36 issues 0
+farm-cut (2560, 1080) labels 0 time 9464
+Type two-raids checked 83 issues 0
+two-raids (2560, 1080) labels 0 time 10454
+Type craft-cut checked 36 issues 0
+craft-cut (2560, 1080) labels 0 time 12495
+Type craft-reopened checked 36 issues 0
+craft-reopened (2560, 1080) labels 0 time 14230
+Type raid-preview checked 44 issues 0
+raid-preview (2560, 1080) labels 0 time 16699
+Type raid-arrived checked 44 issues 0
+raid-arrived (2560, 1080) labels 0 time 19214
+Type raid-player checked 36 issues 0
+raid-player (2560, 1080) labels 0 time 20432
+Type tax-entry checked 158 issues 0
+tax-entry (2560, 1080) labels 0 time 21353
+Type voices checked 80 issues 0
+voices (2560, 1080) labels 0 time 22240
+Type levy checked 82 issues 0
+levy (2560, 1080) labels 0 time 23207
+Type city-council checked 46 issues 0
+city-council (2560, 1080) labels 0 time 24538
+Type governor checked 69 issues 0
+governor (2560, 1080) labels 0 time 25591
+Type town-command checked 83 issues 0
+town-command (2560, 1080) labels 0 time 26490
+Type town-embassy checked 38 issues 0
+town-embassy (2560, 1080) labels 0 time 27707
+Type governor-duty checked 78 issues 0
+governor-duty (2560, 1080) labels 0 time 28809
+Type all-towns checked 84 issues 0
+all-towns (2560, 1080) labels 3 time 29803
+Type several-governors checked 73 issues 0
+several-governors (2560, 1080) labels 3 time 30781
+Type governor-injury checked 73 issues 0
+governor-injury (2560, 1080) labels 3 time 31668
+Type distant-card checked 47 issues 0
+distant-card (2560, 1080) labels 3 time 32944
+Type governor-seat checked 99 issues 0
+governor-seat (2560, 1080) labels 3 time 33808
+Type suspended checked 80 issues 0
+suspended (2560, 1080) labels 3 time 34754
+Type council-warning checked 32 issues 0
+council-warning (2560, 1080) labels 3 time 37105
+Type about-to-leave checked 83 issues 0
+about-to-leave (2560, 1080) labels 3 time 38032
+Type concession checked 85 issues 0
+concession (2560, 1080) labels 3 time 38934
+Type council-kept checked 32 issues 0
+council-kept (2560, 1080) labels 3 time 40465
+Type council-left checked 32 issues 0
+council-left (2560, 1080) labels 3 time 42111
+Type council-history checked 150 issues 0
+council-history (2560, 1080) labels 3 time 43142
+Options 284 checks, process 3700
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type grain-shortfall checked 158 issues 0
+grain-shortfall (3840, 2160) labels 0 time 7101
+Type raid-council checked 82 issues 0
+raid-council (3840, 2160) labels 0 time 8646
+Type farm-cut checked 36 issues 0
+farm-cut (3840, 2160) labels 0 time 12484
+Type two-raids checked 83 issues 0
+two-raids (3840, 2160) labels 0 time 14048
+Type craft-cut checked 36 issues 0
+craft-cut (3840, 2160) labels 0 time 17975
+Type craft-reopened checked 36 issues 0
+craft-reopened (3840, 2160) labels 0 time 21697
+Type raid-preview checked 44 issues 0
+raid-preview (3840, 2160) labels 0 time 25867
+Type raid-arrived checked 44 issues 0
+raid-arrived (3840, 2160) labels 0 time 30198
+Type raid-player checked 36 issues 0
+raid-player (3840, 2160) labels 0 time 33475
+Type tax-entry checked 158 issues 0
+tax-entry (3840, 2160) labels 0 time 34969
+Type voices checked 80 issues 0
+voices (3840, 2160) labels 0 time 36500
+Type levy checked 82 issues 0
+levy (3840, 2160) labels 0 time 38038
+Type city-council checked 46 issues 0
+city-council (3840, 2160) labels 0 time 41199
+Type governor checked 69 issues 0
+governor (3840, 2160) labels 0 time 42999
+Type town-command checked 83 issues 0
+town-command (3840, 2160) labels 0 time 44512
+Type town-embassy checked 38 issues 0
+town-embassy (3840, 2160) labels 0 time 47460
+Type governor-duty checked 78 issues 0
+governor-duty (3840, 2160) labels 0 time 49420
+Type all-towns checked 84 issues 0
+all-towns (3840, 2160) labels 3 time 51090
+Type several-governors checked 73 issues 0
+several-governors (3840, 2160) labels 3 time 52772
+Type governor-injury checked 73 issues 0
+governor-injury (3840, 2160) labels 3 time 54387
+Type distant-card checked 47 issues 0
+distant-card (3840, 2160) labels 3 time 57591
+Type governor-seat checked 99 issues 0
+governor-seat (3840, 2160) labels 3 time 59038
+Type suspended checked 80 issues 0
+suspended (3840, 2160) labels 3 time 60565
+Type council-warning checked 32 issues 0
+council-warning (3840, 2160) labels 3 time 64562
+Type about-to-leave checked 83 issues 0
+about-to-leave (3840, 2160) labels 3 time 66267
+Type concession checked 85 issues 0
+concession (3840, 2160) labels 3 time 67770
+Type council-kept checked 32 issues 0
+council-kept (3840, 2160) labels 3 time 70867
+Type council-left checked 32 issues 0
+council-left (3840, 2160) labels 3 time 74079
+Type council-history checked 150 issues 0
+council-history (3840, 2160) labels 3 time 75652
+Options 284 checks, process 11684
+Options captures complete, failed false

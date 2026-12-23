@@ -1,0 +1,60 @@
+Great Steppe V9.2 development | 2026-12-23 | source, label V9.1
+Stone material | Godot tests/workshop.gd and tests/art_views.gd
+Vegetation and stones 217457, occupied forest zones 36, max elevation error 0.00009059242061, in road 0
+Workshop: 3437 checks, 0 failed
+Before
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+LOOK pebbles (1360, 765) draws 85 primitives 2876550
+LOOK winter-pebbles (1360, 765) draws 88 primitives 2958470
+LOOK pebbles-high (1360, 765) draws 46 primitives 1455550
+LOOK rockpool (1360, 765) draws 58 primitives 1821906
+LOOK winter-rockpool (1360, 765) draws 62 primitives 2012196
+LOOK moraine (1360, 765) draws 151 primitives 2821480
+LOOK bank (1360, 765) draws 127 primitives 2076326
+LOOK gorge (1360, 765) draws 123 primitives 3770042
+LOOK willow (1360, 765) draws 122 primitives 3900484
+Wheat grain grade 0 ripe 0.04 height 0.59
+LOOK grain (1360, 765) draws 114 primitives 4069606
+LOOK ink-ford (1360, 765) draws 107 primitives 3755032
+LOOK winter-valley (1360, 765) draws 329 primitives 4809850
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+LOOK pebbles (3840, 2160) draws 85 primitives 2876550
+LOOK rockpool (3840, 2160) draws 58 primitives 1821906
+LOOK winter-pebbles (3840, 2160) draws 88 primitives 2958470
+LOOK willow (3840, 2160) draws 122 primitives 3900484
+STUDIO COMPLETE
+After
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+LOOK pebbles (1360, 765) draws 85 primitives 2876550
+LOOK winter-pebbles (1360, 765) draws 88 primitives 2958470
+LOOK pebbles-high (1360, 765) draws 46 primitives 1455550
+LOOK rockpool (1360, 765) draws 58 primitives 1821906
+LOOK winter-rockpool (1360, 765) draws 62 primitives 2012196
+LOOK moraine (1360, 765) draws 151 primitives 2821480
+LOOK bank (1360, 765) draws 127 primitives 2076326
+LOOK gorge (1360, 765) draws 123 primitives 3770042
+LOOK willow (1360, 765) draws 122 primitives 3900484
+Wheat grain grade 0 ripe 0.04 height 0.59
+LOOK grain (1360, 765) draws 114 primitives 4069606
+LOOK ink-ford (1360, 765) draws 107 primitives 3755032
+LOOK winter-valley (1360, 765) draws 329 primitives 4809850
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+LOOK pebbles (3840, 2160) draws 85 primitives 2876550
+LOOK rockpool (3840, 2160) draws 58 primitives 1821906
+LOOK winter-pebbles (3840, 2160) draws 88 primitives 2958470
+LOOK willow (3840, 2160) draws 122 primitives 3900484
+STUDIO COMPLETE

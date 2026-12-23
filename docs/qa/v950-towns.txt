@@ -1,0 +1,129 @@
+52 captures, 848 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (1280, 720) labels 0 time 5733
+Type voices checked 79 issues 0
+voices (1280, 720) labels 0 time 6147
+Type levy checked 81 issues 0
+levy (1280, 720) labels 0 time 6570
+Type city-council checked 46 issues 0
+city-council (1280, 720) labels 0 time 7217
+Type all-towns checked 82 issues 0
+all-towns (1280, 720) labels 0 time 8227
+Type distant-card checked 47 issues 0
+distant-card (1280, 720) labels 0 time 8837
+Type suspended checked 78 issues 0
+suspended (1280, 720) labels 0 time 9327
+Type council-warning checked 32 issues 0
+council-warning (1280, 720) labels 0 time 10747
+Type about-to-leave checked 82 issues 0
+about-to-leave (1280, 720) labels 0 time 11165
+Type concession checked 84 issues 0
+concession (1280, 720) labels 0 time 11568
+Type council-kept checked 32 issues 0
+council-kept (1280, 720) labels 0 time 12147
+Type council-left checked 32 issues 0
+council-left (1280, 720) labels 3 time 12875
+Type council-history checked 150 issues 0
+council-history (1280, 720) labels 3 time 13422
+Options 212 checks, process 5692
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (1920, 1080) labels 0 time 6087
+Type voices checked 79 issues 0
+voices (1920, 1080) labels 0 time 6675
+Type levy checked 81 issues 0
+levy (1920, 1080) labels 0 time 7256
+Type city-council checked 46 issues 0
+city-council (1920, 1080) labels 0 time 8303
+Type all-towns checked 82 issues 0
+all-towns (1920, 1080) labels 0 time 9042
+Type distant-card checked 47 issues 0
+distant-card (1920, 1080) labels 0 time 10062
+Type suspended checked 78 issues 0
+suspended (1920, 1080) labels 0 time 10713
+Type council-warning checked 32 issues 0
+council-warning (1920, 1080) labels 0 time 12496
+Type about-to-leave checked 82 issues 0
+about-to-leave (1920, 1080) labels 0 time 13083
+Type concession checked 84 issues 0
+concession (1920, 1080) labels 0 time 13640
+Type council-kept checked 32 issues 0
+council-kept (1920, 1080) labels 0 time 14649
+Type council-left checked 32 issues 0
+council-left (1920, 1080) labels 3 time 15761
+Type council-history checked 150 issues 0
+council-history (1920, 1080) labels 3 time 16470
+Options 212 checks, process 11224
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (2560, 1080) labels 0 time 6218
+Type voices checked 79 issues 0
+voices (2560, 1080) labels 0 time 7106
+Type levy checked 81 issues 0
+levy (2560, 1080) labels 0 time 7999
+Type city-council checked 46 issues 0
+city-council (2560, 1080) labels 0 time 9285
+Type all-towns checked 82 issues 0
+all-towns (2560, 1080) labels 0 time 10327
+Type distant-card checked 47 issues 0
+distant-card (2560, 1080) labels 0 time 11637
+Type suspended checked 78 issues 0
+suspended (2560, 1080) labels 0 time 12568
+Type council-warning checked 32 issues 0
+council-warning (2560, 1080) labels 0 time 14637
+Type about-to-leave checked 82 issues 0
+about-to-leave (2560, 1080) labels 0 time 15803
+Type concession checked 84 issues 0
+concession (2560, 1080) labels 0 time 17694
+Type council-kept checked 32 issues 0
+council-kept (2560, 1080) labels 0 time 18923
+Type council-left checked 32 issues 0
+council-left (2560, 1080) labels 3 time 20311
+Type council-history checked 150 issues 0
+council-history (2560, 1080) labels 3 time 21311
+Options 212 checks, process 15468
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type tax-entry checked 158 issues 0
+tax-entry (3840, 2160) labels 0 time 6833
+Type voices checked 79 issues 0
+voices (3840, 2160) labels 0 time 8413
+Type levy checked 81 issues 0
+levy (3840, 2160) labels 0 time 9934
+Type city-council checked 46 issues 0
+city-council (3840, 2160) labels 0 time 13066
+Type all-towns checked 82 issues 0
+all-towns (3840, 2160) labels 0 time 14762
+Type distant-card checked 47 issues 0
+distant-card (3840, 2160) labels 0 time 17943
+Type suspended checked 78 issues 0
+suspended (3840, 2160) labels 0 time 19574
+Type council-warning checked 32 issues 0
+council-warning (3840, 2160) labels 0 time 23511
+Type about-to-leave checked 82 issues 0
+about-to-leave (3840, 2160) labels 0 time 24977
+Type concession checked 84 issues 0
+concession (3840, 2160) labels 0 time 26412
+Type council-kept checked 32 issues 0
+council-kept (3840, 2160) labels 0 time 29495
+Type council-left checked 32 issues 0
+council-left (3840, 2160) labels 3 time 32795
+Type council-history checked 150 issues 0
+council-history (3840, 2160) labels 3 time 34379
+Options 212 checks, process 15524
+Options captures complete, failed false

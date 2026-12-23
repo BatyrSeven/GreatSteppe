@@ -1,0 +1,97 @@
+{
+  "build": "GreatSteppe-Valley-9.7.exe",
+  "sha256": "EE9E1E7D14707833B9934F1A150C8BB3414A871234A14DFC24576EC88E8614C7",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "busy-autosave",
+    "recover-v90-autosave",
+    "compare-all-data",
+    "continue"
+  ],
+  "pace_seconds": 0,
+  "replay_fps": 30,
+  "timeline": [
+    {
+      "event": "blocked",
+      "process": 11116,
+      "season": 122,
+      "schema": 14,
+      "gold": 231,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 6675,
+      "working_bytes": 740614144,
+      "committed_bytes": 1304453120,
+      "handles": 537,
+      "threads": 32,
+      "retries": 6,
+      "hash": "B47888E933FCBB159F1AA9586A5C008EAAB1433A21EB3F2C224E3F342C41E9BB"
+    },
+    {
+      "event": "original",
+      "process": 11116,
+      "season": 122,
+      "schema": 14,
+      "gold": 231,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 6698,
+      "working_bytes": 740614144,
+      "committed_bytes": 1304453120,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "B47888E933FCBB159F1AA9586A5C008EAAB1433A21EB3F2C224E3F342C41E9BB"
+    },
+    {
+      "event": "resumed",
+      "process": 11116,
+      "season": 122,
+      "schema": 16,
+      "gold": 231,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 7123,
+      "working_bytes": 741711872,
+      "committed_bytes": 1305522176,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "65963B38548DA081D59ED209D189BCDD23A023C91D070480B7EA45B762A72450"
+    },
+    {
+      "event": "council-resumed",
+      "support": 60,
+      "tax_orders": {},
+      "compared": "all remaining campaign and view data"
+    },
+    {
+      "event": "continued",
+      "process": 11116,
+      "season": 123,
+      "schema": 16,
+      "gold": 227,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1223,
+      "ms": 8118,
+      "working_bytes": 751206400,
+      "committed_bytes": 1308319744,
+      "handles": 537,
+      "threads": 32,
+      "retries": 0,
+      "hash": "83A33F9E4730BC4520868F369EF4A130DFFFE22DC2F959B6164A9C772358BBB5"
+    },
+    {
+      "event": "autumn-exit",
+      "process": 11116,
+      "code": 0,
+      "ms": 8624,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.7 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

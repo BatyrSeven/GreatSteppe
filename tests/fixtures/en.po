@@ -1,0 +1,30 @@
+# QA fixture only. Never include this partial translation in the campaign.
+msgid ""
+msgstr ""
+"Project-Id-Version: Great Steppe tests\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Слово хана   ·   F8"
+msgstr "Petitions   ·   F8"
+
+msgid "Карагай"
+msgstr "Karagai"
+
+msgctxt "story.blades.title"
+msgid "Две метки на жеребце"
+msgstr "Two marks on a stallion"
+
+msgctxt "story.blades.voice"
+msgid "Бий рода {site}"
+msgstr "Elder of {site}"
+
+msgctxt "story.blades.judge.choice"
+msgid "Поручить суд бию"
+msgstr "Ask the elder to judge"
+
+msgctxt "story.blades.judge.reply"
+msgid "Ханский посол уехал до суда. К вечеру спор закончился без его участия."
+msgstr ""
+"The envoy left before the hearing. "
+"The families settled their dispute that evening."

@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+fields (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 733
+lease (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 781
+pasture-order (1280, 720) labels [40, 3, 39, 11, 10, 13] draws 618
+shelter (1280, 720) labels [3, 39, 40, 11, 10, 13] draws 618
+wintering (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 509
+regional-herd (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 658
+winter-feed (1280, 720) labels [9, 11, 10, 12, 13, 33] draws 604
+eastern-hollow (1280, 720) labels [51, 52, 53, 57, 25] draws 534
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+fields (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 733
+lease (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 781
+pasture-order (1920, 1080) labels [40, 3, 39, 11, 10, 13] draws 618
+shelter (1920, 1080) labels [3, 39, 40, 11, 10, 13] draws 618
+wintering (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 509
+regional-herd (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 658
+winter-feed (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 604
+eastern-hollow (1920, 1080) labels [51, 52, 53, 57, 25] draws 534
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+fields (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 768
+lease (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 816
+pasture-order (2560, 1080) labels [40, 3, 39, 41, 11, 10, 12, 13, 0, 2] draws 703
+shelter (2560, 1080) labels [3, 39, 40, 41, 11, 10, 12, 13, 0, 2] draws 703
+wintering (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 581
+regional-herd (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 730
+winter-feed (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 676
+eastern-hollow (2560, 1080) labels [51, 5, 52, 53, 57, 8, 25] draws 581
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+fields (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 733
+lease (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 781
+pasture-order (3840, 2160) labels [40, 3, 39, 11, 10, 13] draws 618
+shelter (3840, 2160) labels [3, 39, 40, 11, 10, 13] draws 618
+wintering (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 509
+regional-herd (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 658
+winter-feed (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 604
+eastern-hollow (3840, 2160) labels [51, 52, 53, 57, 25] draws 534
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false

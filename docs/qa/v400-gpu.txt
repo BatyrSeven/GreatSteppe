@@ -1,0 +1,60 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.0 2048 intervals
+advisers (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+families (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+heirs (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 599
+election (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 584
+history (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 553
+Hero led one battle and retained his army after Бурундук took office, Лето 1470
+retire (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 574
+disputed (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 566
+settled (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 505
+Contested succession resolved once, Весна 1468 authority 58
+Court captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.0 2048 intervals
+advisers (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+families (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+heirs (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 599
+election (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 584
+history (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 553
+Hero led one battle and retained his army after Бурундук took office, Лето 1470
+retire (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 574
+disputed (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 566
+settled (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 505
+Contested succession resolved once, Весна 1468 authority 58
+Court captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.0 2048 intervals
+advisers (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 636
+families (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 636
+heirs (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 635
+election (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 617
+history (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 586
+Hero led one battle and retained his army after Бурундук took office, Лето 1470
+retire (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 607
+disputed (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 599
+settled (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 538
+Contested succession resolved once, Весна 1468 authority 58
+Court captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.0 2048 intervals
+advisers (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+families (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 600
+heirs (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 599
+election (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 584
+history (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 553
+Hero led one battle and retained his army after Бурундук took office, Лето 1470
+retire (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 574
+disputed (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 566
+settled (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 505
+Contested succession resolved once, Весна 1468 authority 58
+Court captures complete, failed false

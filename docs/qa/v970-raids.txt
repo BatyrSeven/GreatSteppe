@@ -1,0 +1,109 @@
+32 captures, 2956 labels and buttons inspected
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type village-autumn checked 30 issues 0
+village-autumn (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 435
+Recorded 6 inputs for 16 seasons
+Sarybulak wait herd 1897 treasury 305 troops 1400 support 92
+Type spring-wait checked 145 issues 0
+spring-wait (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 595
+Type village-truce checked 85 issues 0
+village-truce (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 577
+Recorded 10 inputs for 16 seasons
+Sarybulak treaty herd 2142 treasury 295 troops 1400 support 98
+Type spring-treaty checked 145 issues 0
+spring-treaty (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 546
+Type sortie-raiders checked 50 issues 0
+sortie-raiders (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 568
+Type sortie-village checked 64 issues 0
+sortie-village (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 634
+Type sortie-losses checked 54 issues 0
+sortie-losses (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 609
+Recorded 16 inputs for 16 seasons
+Sarybulak counter herd 2152 treasury 311 troops 1310 support 98
+Type spring-counter checked 166 issues 0
+spring-counter (1280, 720) labels [6, 9, 11, 7, 8, 0, 2] draws 750
+Farms captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type village-autumn checked 30 issues 0
+village-autumn (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 446
+Recorded 6 inputs for 16 seasons
+Sarybulak wait herd 1897 treasury 305 troops 1400 support 92
+Type spring-wait checked 145 issues 0
+spring-wait (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 606
+Type village-truce checked 85 issues 0
+village-truce (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 588
+Recorded 10 inputs for 16 seasons
+Sarybulak treaty herd 2142 treasury 295 troops 1400 support 98
+Type spring-treaty checked 145 issues 0
+spring-treaty (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 559
+Type sortie-raiders checked 50 issues 0
+sortie-raiders (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 568
+Type sortie-village checked 64 issues 0
+sortie-village (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 634
+Type sortie-losses checked 54 issues 0
+sortie-losses (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 609
+Recorded 16 inputs for 16 seasons
+Sarybulak counter herd 2152 treasury 311 troops 1310 support 98
+Type spring-counter checked 166 issues 0
+spring-counter (1920, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 750
+Farms captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type village-autumn checked 30 issues 0
+village-autumn (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 489
+Recorded 6 inputs for 16 seasons
+Sarybulak wait herd 1897 treasury 305 troops 1400 support 92
+Type spring-wait checked 145 issues 0
+spring-wait (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 647
+Type village-truce checked 85 issues 0
+village-truce (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 631
+Recorded 10 inputs for 16 seasons
+Sarybulak treaty herd 2142 treasury 295 troops 1400 support 98
+Type spring-treaty checked 145 issues 0
+spring-treaty (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 2] draws 600
+Type sortie-raiders checked 50 issues 0
+sortie-raiders (2560, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 632
+Type sortie-village checked 64 issues 0
+sortie-village (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 698
+Type sortie-losses checked 54 issues 0
+sortie-losses (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 673
+Recorded 16 inputs for 16 seasons
+Sarybulak counter herd 2152 treasury 311 troops 1310 support 98
+Type spring-counter checked 166 issues 0
+spring-counter (2560, 1080) labels [6, 9, 11, 7, 8, 0, 2] draws 817
+Farms captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.6 3072 intervals
+Type village-autumn checked 30 issues 0
+village-autumn (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 446
+Recorded 6 inputs for 16 seasons
+Sarybulak wait herd 1897 treasury 305 troops 1400 support 92
+Type spring-wait checked 145 issues 0
+spring-wait (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 606
+Type village-truce checked 85 issues 0
+village-truce (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 588
+Recorded 10 inputs for 16 seasons
+Sarybulak treaty herd 2142 treasury 295 troops 1400 support 98
+Type spring-treaty checked 145 issues 0
+spring-treaty (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 559
+Type sortie-raiders checked 50 issues 0
+sortie-raiders (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 568
+Type sortie-village checked 64 issues 0
+sortie-village (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 634
+Type sortie-losses checked 54 issues 0
+sortie-losses (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 609
+Recorded 16 inputs for 16 seasons
+Sarybulak counter herd 2152 treasury 311 troops 1310 support 98
+Type spring-counter checked 166 issues 0
+spring-counter (3840, 2160) labels [6, 9, 11, 7, 8, 0, 2] draws 750
+Farms captures complete, failed false

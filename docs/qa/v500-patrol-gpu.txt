@@ -1,0 +1,56 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+risk (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 536
+threat (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 682
+taraz-patrol (1280, 720) labels [9, 12, 13, 14, 33] draws 360
+pursuit (1280, 720) labels [9, 12, 13] draws 251
+raid (1280, 720) labels [9, 11, 10, 12, 13, 33, 39] draws 600
+raid-report (1280, 720) labels [11, 10, 12, 13, 33, 39] draws 572
+raid-details (1280, 720) labels [11, 10, 12, 13, 33, 39] draws 591
+fallen (1280, 720) labels [11, 10, 13, 33, 39] draws 536
+Evasion by gift and defeat after ignoring a warning from the same save
+Patrol captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+risk (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 534
+threat (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 680
+taraz-patrol (1920, 1080) labels [9, 12, 13, 14, 33] draws 360
+pursuit (1920, 1080) labels [9, 12, 13] draws 251
+raid (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 598
+raid-report (1920, 1080) labels [11, 10, 12, 13, 33] draws 570
+raid-details (1920, 1080) labels [11, 10, 12, 13, 33] draws 589
+fallen (1920, 1080) labels [11, 10, 13, 33] draws 534
+Evasion by gift and defeat after ignoring a warning from the same save
+Patrol captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+risk (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 606
+threat (2560, 1080) labels [9, 11, 10, 12, 13, 33, 0, 2] draws 752
+taraz-patrol (2560, 1080) labels [9, 10, 12, 13, 14, 33] draws 459
+pursuit (2560, 1080) labels [9, 11, 10, 12, 13, 33] draws 377
+raid (2560, 1080) labels [9, 11, 10, 12, 13, 33, 2] draws 676
+raid-report (2560, 1080) labels [11, 10, 12, 13, 33, 2] draws 648
+raid-details (2560, 1080) labels [11, 10, 12, 13, 33, 2] draws 667
+fallen (2560, 1080) labels [11, 10, 12, 13, 33, 2] draws 615
+Evasion by gift and defeat after ignoring a warning from the same save
+Patrol captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V4.1 3072 intervals
+risk (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 534
+threat (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 680
+taraz-patrol (3840, 2160) labels [9, 12, 13, 14, 33] draws 360
+pursuit (3840, 2160) labels [9, 12, 13] draws 251
+raid (3840, 2160) labels [9, 11, 10, 12, 13, 33] draws 598
+raid-report (3840, 2160) labels [11, 10, 12, 13, 33] draws 570
+raid-details (3840, 2160) labels [11, 10, 12, 13, 33] draws 589
+fallen (3840, 2160) labels [11, 10, 13, 33] draws 534
+Evasion by gift and defeat after ignoring a warning from the same save
+Patrol captures complete, failed false

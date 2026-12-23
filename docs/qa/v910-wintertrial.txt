@@ -1,0 +1,97 @@
+32 captures, 284 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.0 3072 intervals
+Type trial-muster checked 53 issues 0
+trial-muster (1280, 720) labels 0 time 6223
+Type trial-start checked 34 issues 0
+trial-start (1280, 720) labels 0 time 8029
+Winter trial Зима 1470 authority 50 people 3563
+Type trial-loss checked 33 issues 0
+trial-loss (1280, 720) labels 0 time 8610
+Type trial-verdict checked 137 issues 0
+trial-verdict (1280, 720) labels 0 time 9056
+Type trial-resume checked 34 issues 0
+trial-resume (1280, 720) labels 3 time 9700
+Type trial-options checked 80 issues 0
+trial-options (1280, 720) labels 3 time 10159
+Type trial-spring checked 31 issues 0
+trial-spring (1280, 720) labels 3 time 10799
+Trial spring 42 gold, 3590 people, 351 cattle, 900 troops, 50 authority
+Type trial-mixed checked 185 issues 0
+trial-mixed (1280, 720) labels 3 time 11231
+Options 71 checks, process 1540
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.0 3072 intervals
+Type trial-muster checked 53 issues 0
+trial-muster (1920, 1080) labels 0 time 6538
+Type trial-start checked 34 issues 0
+trial-start (1920, 1080) labels 0 time 8777
+Winter trial Зима 1470 authority 50 people 3563
+Type trial-loss checked 33 issues 0
+trial-loss (1920, 1080) labels 0 time 9779
+Type trial-verdict checked 137 issues 0
+trial-verdict (1920, 1080) labels 0 time 10378
+Type trial-resume checked 34 issues 0
+trial-resume (1920, 1080) labels 3 time 11399
+Type trial-options checked 80 issues 0
+trial-options (1920, 1080) labels 3 time 12065
+Type trial-spring checked 31 issues 0
+trial-spring (1920, 1080) labels 3 time 13114
+Trial spring 42 gold, 3590 people, 351 cattle, 900 troops, 50 authority
+Type trial-mixed checked 185 issues 0
+trial-mixed (1920, 1080) labels 3 time 13732
+Options 71 checks, process 15848
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.0 3072 intervals
+Type trial-muster checked 53 issues 0
+trial-muster (2560, 1080) labels 0 time 7718
+Type trial-start checked 34 issues 0
+trial-start (2560, 1080) labels 0 time 10425
+Winter trial Зима 1470 authority 50 people 3563
+Type trial-loss checked 33 issues 0
+trial-loss (2560, 1080) labels 0 time 11748
+Type trial-verdict checked 137 issues 0
+trial-verdict (2560, 1080) labels 0 time 12658
+Type trial-resume checked 34 issues 0
+trial-resume (2560, 1080) labels 3 time 14054
+Type trial-options checked 80 issues 0
+trial-options (2560, 1080) labels 3 time 15029
+Type trial-spring checked 31 issues 0
+trial-spring (2560, 1080) labels 3 time 16376
+Trial spring 42 gold, 3590 people, 351 cattle, 900 troops, 50 authority
+Type trial-mixed checked 185 issues 0
+trial-mixed (2560, 1080) labels 3 time 17275
+Options 71 checks, process 10016
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.0 3072 intervals
+Type trial-muster checked 53 issues 0
+trial-muster (3840, 2160) labels 0 time 8942
+Type trial-start checked 34 issues 0
+trial-start (3840, 2160) labels 0 time 13687
+Winter trial Зима 1470 authority 50 people 3563
+Type trial-loss checked 33 issues 0
+trial-loss (3840, 2160) labels 0 time 17134
+Type trial-verdict checked 137 issues 0
+trial-verdict (3840, 2160) labels 0 time 18620
+Type trial-resume checked 34 issues 0
+trial-resume (3840, 2160) labels 3 time 21898
+Type trial-options checked 80 issues 0
+trial-options (3840, 2160) labels 3 time 23781
+Type trial-spring checked 31 issues 0
+trial-spring (3840, 2160) labels 3 time 27098
+Trial spring 42 gold, 3590 people, 351 cattle, 900 troops, 50 authority
+Type trial-mixed checked 185 issues 0
+trial-mixed (3840, 2160) labels 3 time 28572
+Options 71 checks, process 14376
+Options captures complete, failed false

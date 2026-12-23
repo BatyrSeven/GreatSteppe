@@ -1,0 +1,93 @@
+{
+  "build": "GreatSteppe-Valley-9.3.exe",
+  "sha256": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "diplomacy",
+    "war",
+    "commander",
+    "right-click",
+    "duel",
+    "tactics",
+    "inspect-losses",
+    "first-summer",
+    "compare-every-autosave-except-view"
+  ],
+  "pace_seconds": 0,
+  "timeline": [
+    {
+      "event": "sortie-playback",
+      "expected_ms": 2500,
+      "elapsed_ms": 3348,
+      "missed": 0
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 6200,
+      "elapsed_ms": 8246,
+      "missed": 0
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 1000,
+      "elapsed_ms": 1335,
+      "missed": 0
+    },
+    {
+      "event": "sortie-1",
+      "process": 6864,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 26341,
+      "working_bytes": 788570112,
+      "committed_bytes": 1280937984,
+      "handles": 541,
+      "threads": 32,
+      "retries": 0,
+      "hash": "34D4F6D77F02DFD013FB19EAF3BA5498392F1769E46273C7E4E73CF97B8B7C44",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D"
+    },
+    {
+      "event": "sortie-result",
+      "process": 6864,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 26702,
+      "working_bytes": 788570112,
+      "committed_bytes": 1280937984,
+      "handles": 541,
+      "threads": 32,
+      "retries": 0,
+      "hash": "9EB12A354E9F0EE4CAAA893475D6BC460A48FC82EDB6E2CA974672B77B3C63AD"
+    },
+    {
+      "event": "sortie-end",
+      "inputs": 18,
+      "autosaves": 1,
+      "earned": {
+        "battles": 1,
+        "wins": 1,
+        "killed": 80,
+        "losses": 96,
+        "authority": 64
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "sortie-exit",
+      "process": 6864,
+      "code": 0,
+      "ms": 27267,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.3 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

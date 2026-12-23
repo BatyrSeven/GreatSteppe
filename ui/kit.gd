@@ -11,23 +11,32 @@ const DEEP := Color("0c1d20")
 const LINE := Color("735f3f")
 const DIM := Color("404e46")
 const BUTTON := Color("233b3a")
-const SEAL = preload("res://art/seal.svg")
-const SCENES = [preload("res://art/steppe.svg"),preload("res://art/city.svg"),preload("res://art/mountains.svg")]
-var serif := SystemFont.new()
-var bold := SystemFont.new()
-var sans := SystemFont.new()
-var strong := SystemFont.new()
+var serif: Font
+var bold: Font
+var sans: Font
+var strong: Font
 var skin := Theme.new()
-var sounds := preload("res://ui/sounds.gd").new()
+const Sounds=preload("res://ui/sounds.gd")
+var sounds: Sounds
 
-func init_style() -> void:
+func system_face(names: PackedStringArray,weight: int) -> SystemFont:
+	var face:=SystemFont.new()
+	face.font_names=names
+	face.font_weight=weight
+	return face
+
+func set_typefaces() -> void:
+	var titles:=PackedStringArray(["Georgia","Cambria","Times New Roman"])
+	var body:=PackedStringArray(["Segoe UI","Arial"])
+	serif=system_face(titles,400)
+	bold=system_face(titles,700)
+	sans=system_face(body,400)
+	strong=system_face(body,600)
+
+func init_style(audio: Sounds=null) -> void:
+	sounds=audio if audio else Sounds.new()
 	add_child(sounds)
-	serif.font_names = ["Georgia","Cambria","Times New Roman"]
-	bold.font_names = serif.font_names
-	bold.font_weight = 700
-	sans.font_names = ["Segoe UI","Arial"]
-	strong.font_names = sans.font_names
-	strong.font_weight = 600
+	set_typefaces()
 	skin.default_font = sans
 	skin.default_font_size = 17
 	skin.set_color("font_color","TooltipLabel",MILK)
@@ -58,11 +67,12 @@ func panel(parent: Node,x: float,y: float,w: float,h: float,fill: Color,stroke:=
 	place(c,parent,x,y,w,h)
 	return c
 
-func stripe(parent: Node,x: float,y: float,w: float,h: float,col: Color) -> void:
+func stripe(parent: Node,x: float,y: float,w: float,h: float,col: Color) -> ColorRect:
 	var c := ColorRect.new()
 	c.color = col
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(c,parent,x,y,w,h)
+	return c
 
 func ornament(parent: Node,x: float,y: float,w: float) -> void:
 	stripe(parent,x,y,w*0.5-10,1,LINE)
@@ -75,9 +85,12 @@ func ornament(parent: Node,x: float,y: float,w: float) -> void:
 		place(d,parent,x+w/2+i*8,y-s*0.7,s,s)
 		d.rotation = PI/4
 
+func shortcut_hint(txt: String) -> String:
+	return txt
+
 func label(parent: Node,txt: String,x: float,y: float,w: float,h: float,fs:=17,col:=TEXT,font: Font=null,align:=HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
-	l.text = txt
+	l.text = shortcut_hint(txt)
 	l.clip_text = true
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.horizontal_alignment = align
@@ -104,13 +117,13 @@ func icon(parent: Node,id: String,x: float,y: float,s: float,col:=GOLD) -> Textu
 
 func button(parent: Node,title: String,x: float,y: float,w: float,h: float,callback: Callable,glyph: String="",style: String="",tip: String="",disabled: bool=false) -> Button:
 	var c := Button.new()
-	c.text = title
+	c.text = shortcut_hint(title)
 	c.name = "Action"
 	c.set_meta("title",title if title else glyph)
 	c.clip_text = true
 	c.focus_mode = Control.FOCUS_ALL
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	c.tooltip_text = tip
+	c.tooltip_text = shortcut_hint(tip)
 	c.disabled = disabled
 	if disabled: c.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 	var col := MILK

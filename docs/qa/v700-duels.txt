@@ -1,0 +1,125 @@
+23.12.2026. Галоп, удар в щит и потеря копья. Два экспорта с совпадением хеша. Проверка поз с шагом 10 мс и повторные прогоны через интерфейс на четырёх разрешениях.
+B97983DBD0794161B1D72A01CA49DE6E4A1A4F1A2D41FB00A7C76F190DF8316D champion.glb
+71332DED80A00111F8648187FBC4B0B83CD6AD99CA526EE70D7FBCC1FFC08F97 arms.glb
+Mesh RiderNear vertices 10192 triangles 19332 closed pieces 265
+Mesh RiderVillage vertices 4707 triangles 8834 closed pieces 147
+Mesh RiderFar vertices 1970 triangles 3640 closed pieces 75
+Action Rest 126 intervals 28 joints, closed loop
+Action Pace 30 intervals 28 joints, closed loop
+
+riders 2509420 bytes 3 meshes verified
+Mesh RiderClose vertices 25089 triangles 47670 closed pieces 629
+Action Gallop 42 intervals 30 joints, closed loop
+
+champion 3845284 bytes 1 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Sole anchors 6527 max 0.00448322296143 mean 0.00063814541748
+Wagon samples 65 flag offset 0.00000135395726 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731319189072
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125362873077
+Duel win false unfit false ms 28.161 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 23.768 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 23.401 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.772 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 1288 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Pass grade max 0.20484776437746
+Valley checks 2976, failed 0
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK win at 0.0 (1728, 704) draws 305
+LOOK win at 0.78 (1728, 704) draws 249
+LOOK win at 1.33 (1728, 704) draws 213
+LOOK win at 1.53 (1728, 704) draws 214
+LOOK win at 1.591 (1728, 704) draws 214
+LOOK win at 1.682 (1728, 704) draws 214
+LOOK win at 1.879 (1728, 704) draws 214
+LOOK win at 2.38 (1728, 704) draws 233
+LOOK win at 2.87 (1728, 704) draws 253
+LOOK win at 3.6 (1728, 704) draws 253
+LOOK loss at 0.5 (1728, 704) draws 273
+LOOK loss at 1.53 (1728, 704) draws 216
+LOOK loss at 2.1 (1728, 704) draws 217
+LOOK loss at 2.435 (1728, 704) draws 235
+LOOK loss at 2.865 (1728, 704) draws 253
+LOOK loss at 3.1 (1728, 704) draws 249
+LOOK snow at 0.5 (1728, 704) draws 273
+LOOK snow at 1.53 (1728, 704) draws 216
+LOOK snow at 2.1 (1728, 704) draws 221
+LOOK snow at 2.435 (1728, 704) draws 237
+LOOK snow at 2.865 (1728, 704) draws 253
+LOOK snow at 3.1 (1728, 704) draws 257
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+before (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 475
+challenge (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 456
+Duel render (1296, 528) in (1280, 720)
+approach (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 673
+duel (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 638
+winner (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 675
+morale (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 472
+reckoning (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 452
+condition (1280, 720) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 496
+Duels captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+before (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 475
+challenge (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 456
+Duel render (1728, 704) in (1920, 1080)
+approach (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 673
+duel (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 638
+winner (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 675
+morale (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 472
+reckoning (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 452
+condition (1920, 1080) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 496
+Duels captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+before (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 504
+challenge (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 485
+Duel render (1728, 704) in (2560, 1080)
+approach (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 702
+duel (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 669
+winner (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 704
+morale (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 501
+reckoning (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 481
+condition (2560, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 528
+Duels captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+before (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 475
+challenge (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 456
+Duel render (2592, 1056) in (3840, 2160)
+approach (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 673
+duel (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 638
+winner (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 677
+morale (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 472
+reckoning (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 452
+condition (3840, 2160) labels [6, 9, 11, 7, 8, 0, 1, 2] draws 496
+Duels captures complete, failed false

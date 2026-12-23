@@ -1,5 +1,7 @@
 extends "res://ui/kit.gd"
 
+const SEAL = preload("res://art/seal.svg")
+const SCENES = [preload("res://art/steppe.svg"),preload("res://art/city.svg"),preload("res://art/mountains.svg")]
 const TOP := 84
 const SIDE := 376
 const FOOT := 98

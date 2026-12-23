@@ -1,0 +1,78 @@
+{
+  "file": "valley/audio/footfalls.wav",
+  "source": [
+    "tools/audio/footfalls.py",
+    "tools/audio/press.py"
+  ],
+  "takes": 108,
+  "sha256": "bad34020b0319398caab4d9341c8f906da41d07fae33e8445bf56b8001f525c4",
+  "pcm_sha256": "bce2c34dbbd1a28960f7d2bd4bcef526d3a0c4f37aa71043d4dee29755d3a75c",
+  "index_sha256": "948af8084d7d6ebc78ee278eda357c9f2b95cbca33e0153ac69542147ea5f679",
+  "identifiers": "docs/recordings.json",
+  "recordings_per_cue": {
+    "rider_grass": [
+      "1852",
+      "1854"
+    ],
+    "rider_road": [
+      "0510",
+      "1854"
+    ],
+    "rider_rock": [
+      "0510",
+      "1854"
+    ],
+    "rider_water": [
+      "0690",
+      "1854"
+    ],
+    "rider_timber": [
+      "1845",
+      "1854"
+    ],
+    "rider_snow": [
+      "1854",
+      "3363"
+    ],
+    "guard_grass": [
+      "0854"
+    ],
+    "guard_road": [
+      "0510"
+    ],
+    "guard_rock": [
+      "0510"
+    ],
+    "guard_water": [
+      "0690"
+    ],
+    "guard_timber": [
+      "1845"
+    ],
+    "guard_snow": [
+      "3363"
+    ],
+    "camel_grass": [
+      "1852"
+    ],
+    "camel_road": [
+      "0510"
+    ],
+    "camel_rock": [
+      "0510"
+    ],
+    "camel_water": [
+      "0690"
+    ],
+    "camel_timber": [
+      "1845"
+    ],
+    "camel_snow": [
+      "3363"
+    ]
+  },
+  "generated": "2026-12-23",
+  "project": "Great Steppe with OpenAI Codex",
+  "max_peak_db": -3.2,
+  "seconds": 39.672
+}

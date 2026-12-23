@@ -1,0 +1,127 @@
+23.12.2026. Поголовье и загон. Внутриигровые проверки выполнены. Консоль после закрытия одного из запусков сообщила о трёх оставшихся объектах звука, выделено в отдельную проверку.
+12EA8DD8D87B2A35419B758065EA46A0237EF63572473F5CCA10DFAE21C60C2D ordas.glb
+709521E3E3B8EDF5F77326FF0B75B7CDC56B1DBC9C66BA6EFB0BF098925F68B8 grazing.glb
+Mesh RoyalNear vertices 16930 triangles 32852 closed pieces 297
+Mesh ClanNear vertices 13584 triangles 26340 closed pieces 242
+Mesh StallNear vertices 1602 triangles 3052 closed pieces 43
+Mesh FoldNear vertices 1052 triangles 1992 closed pieces 48
+Mesh RoyalVillage vertices 5054 triangles 9584 closed pieces 154
+Mesh ClanVillage vertices 4144 triangles 7872 closed pieces 123
+Mesh StallVillage vertices 1138 triangles 2132 closed pieces 36
+Mesh FoldVillage vertices 412 triangles 712 closed pieces 28
+Mesh RoyalFar vertices 1270 triangles 2400 closed pieces 43
+Mesh ClanFar vertices 982 triangles 1856 closed pieces 33
+Mesh StallFar vertices 476 triangles 884 closed pieces 17
+Mesh FoldFar vertices 286 triangles 496 closed pieces 19
+
+ordas 5896260 bytes 12 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Muzzle height 0.0351739376783371 0.057461097836494446 raised 0.3923756182193756 0.6250678896903992 spacing 0.3248261684900299 fence 0.17563770294189496 (2, [8.304362297058105, 0.3085637390613556, 1.9464234113693237])
+Lowest moving vertex 0.00952656563617893 ('Head9', 148) fence centre line to vertex 0.14970496255679322 ('Head2', 134)
+Mesh FlockNear vertices 7596 triangles 14304 closed pieces 222
+Mesh FlockVillage vertices 3040 triangles 5600 closed pieces 120
+Mesh FlockFar vertices 654 triangles 1140 closed pieces 42
+Action Graze 450 intervals 61 joints, closed loop
+
+grazing 2086404 bytes 3 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Muzzle height 0.0351739376783371 0.057461097836494446 raised 0.3923756182193756 0.6250678896903992 spacing 0.3248261684900299 fence 0.17563770294189496 (2, [8.304362297058105, 0.3085637390613556, 1.9464234113693237])
+Lowest moving vertex 0.00952656563617893 ('Head9', 148) fence centre line to vertex 0.14970496255679322 ('Head2', 134)
+Mesh FlockNear vertices 7596 triangles 14304 closed pieces 222
+Mesh FlockVillage vertices 3040 triangles 5600 closed pieces 120
+Mesh FlockFar vertices 654 triangles 1140 closed pieces 42
+Action Graze 450 intervals 61 joints, closed loop
+
+grazing 2086404 bytes 3 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V6.0 3072 intervals
+Vegetation and stones 219723, occupied forest zones 36, max elevation error 0.00002035230136, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1195 grounded 642 wet 893 on deck 0 lowest -0.27300196886063 penetration 0.00221203267574
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 634 grounded 337 wet 371 on deck 0 lowest -0.09220398962498 penetration 0.00213844329119
+Crossing Северный брод samples 570 grounded 307 wet 346 on deck 0 lowest -0.09252981841564 penetration 0.00252981483936
+Crossing Южный брод samples 712 grounded 380 wet 429 on deck 0 lowest -0.09236586093903 penetration 0.00234945863485
+Crossing Сырдарьинский брод samples 881 grounded 470 wet 532 on deck 0 lowest -0.0928920134902 penetration 0.00280027091503
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 0: 89, 1: 54, 4: 25, 3: 67, 2: 5 }
+Duel win false unfit false ms 28.441 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 24.225 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 24.108 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 23.964 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Workshop: 2121 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Terrain migration 111 exits, 2 former bank cells
+Saves: 421 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK ewe (1920, 1080) draws 112 primitives 2939754
+LOOK lamb (1920, 1080) draws 112 primitives 2939754
+LOOK low-flock (1920, 1080) draws 112 primitives 2939754
+LOOK no-flock (1920, 1080) draws 110 primitives 2911146
+LOOK winter-pen (1920, 1080) draws 114 primitives 3289618
+LOOK market (1920, 1080) draws 118 primitives 3343898
+LOOK clan (1920, 1080) draws 74 primitives 2510598
+LOOK wagon-front (1920, 1080) draws 119 primitives 3273694
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+LOOK ewe (3840, 2160) draws 112 primitives 2939754
+LOOK lamb (3840, 2160) draws 112 primitives 2939754
+LOOK low-flock (3840, 2160) draws 112 primitives 2939754
+LOOK no-flock (3840, 2160) draws 110 primitives 2911146
+LOOK winter-pen (3840, 2160) draws 114 primitives 3289618
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+fields (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 617
+lease (1920, 1080) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 666
+pasture-order (1920, 1080) labels [40, 3, 39, 11, 10, 13] draws 493
+shelter (1920, 1080) labels [3, 39, 40, 11, 10, 13] draws 502
+wintering (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 400
+regional-herd (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 554
+winter-feed (1920, 1080) labels [9, 11, 10, 12, 13, 33] draws 500
+eastern-hollow (1920, 1080) labels [51, 52, 53, 57, 25] draws 400
+Leased grazing in Taraz, travelled by right click to the Talas and wintered outside Shu
+Grazing captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V6.0 3072 intervals
+famine (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 667
+provision (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 599
+planned (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 667
+receipt (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 685
+stock (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 667
+three (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 583
+reserve (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 608
+Starvation, standing order, recovery, settlement across three households and advance reserve
+Provisions captures complete, failed false

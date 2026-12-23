@@ -1,5 +1,6 @@
 extends Control
 ## Field appointment is voluntary. Inspecting a profile never changes the map.
+const Count=preload("res://valley/counts.gd")
 const March=preload("res://valley/march.gd")
 const Officers=March.Commanders
 const Faces=preload("res://valley/portraits.gd")
@@ -59,9 +60,9 @@ func layout() -> void:
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-H)*.5),W,H,game.DEEP,game.GOLD,8)
 	var unit: Dictionary=sim.forces[banner]
 	var current: Dictionary=sim.leaders.leading(unit)
-	game.art(panel,game.SEAL,23,16,58,58)
+	game.art(panel,game.BADGE,23,16,58,58)
 	game.label(panel,"Полководцы ханства",96,11,606,39,27,game.MILK,game.bold)
-	game.label(panel,"Войско   ·   %d бойцов      /      Командует   ·   %s"%[March.number(unit),current.name],97,48,704,25,16,game.MUTED)
+	game.label(panel,"Войско   ·   %s      /      Командует   ·   %s"%[Count.say(March.number(unit),Count.TROOPS),current.name],97,48,704,25,16,game.MUTED)
 	game.button(panel,"",827,22,44,44,close,"close","flat","Вернуться без изменений   ·   Esc")
 	game.ornament(panel,23,91,W-46)
 	for person: Dictionary in sim.leaders.people: choice(person)
@@ -72,10 +73,11 @@ func layout() -> void:
 	var why:=sim.appointment_error(candidate)
 	var hint: String="Назначение действует на всё войско."
 	if active: hint="После снятия командование примет "+unit.captain.name+"."
+	elif sim.leaders.post_of(candidate)>=0: hint="Сначала отзовите наместника в F3 · Города."
 	elif why: hint=why+"."
 	elif unit.leader!=Officers.NONE: hint=current.name+" вернётся в резерв с накопленным опытом."
 	game.label(panel,hint,24,487,563,32,17,game.MILK,game.strong)
-	game.label(panel,"При разделении полководец остаётся с исходным знаменем.",24,520,565,31,15,game.MUTED)
+	game.button(panel,"В совете   ·   "+sim.court.princes[sim.court.supporters[candidate]].name,24,521,277,38,game.court_window.open.bind(candidate),"authority","flat","Родство, должности и союзники")
 	game.button(panel,"В резерв" if active else "Назначить",610,497,261,56,appoint.bind(Officers.NONE if active else candidate),"flag","active" if active else "gold","" if active else why,not active and not why.is_empty())
 
 func choice(person: Dictionary) -> void:
@@ -91,8 +93,11 @@ func choice(person: Dictionary) -> void:
 	elif active:
 		status="Ведёт это войско"
 		tint=game.GOLD
+	elif sim.leaders.post_of(id)>=0:
+		status="Наместник · "+March.Occupation.title(sim.leaders.post_of(id))
+		tint=game.MUTED
 	elif army>=0:
-		status="В походе   ·   %d бойцов"%March.number(sim.forces[army])
+		status="В походе   ·   "+Count.say(March.number(sim.forces[army]),Count.TROOPS)
 		tint=game.MUTED
 	elif person.last_battle==sim.season:
 		status="Отдыхает до смены сезона"
@@ -101,7 +106,7 @@ func choice(person: Dictionary) -> void:
 	btn.set_meta("title",person.name)
 	btn.name="Leader%d"%id
 	btn.tooltip_text=person.name+"   ·   "+person.effect
-	game.art(btn,Faces.get_face(person.portrait),11,14,80,80)
+	Faces.show(game,btn,person,11,14,80)
 	game.label(btn,person.name,104,9,144,31,21,game.MILK,game.bold)
 	game.label(btn,Officers.RANK[person.level],243,9,49,31,18,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.label(btn,person.trait,104,40,203,27,15,game.TEXT)
@@ -109,7 +114,7 @@ func choice(person: Dictionary) -> void:
 
 func profile(hero: Dictionary) -> void:
 	var box: Panel=game.panel(panel,351,111,521,344,game.DARK,game.DIM,5)
-	game.art(box,Faces.get_face(hero.portrait),16,13,126,126)
+	Faces.show(game,box,hero,16,13,126)
 	game.label(box,hero.name,158,12,180,42,27,game.MILK,game.bold)
 	game.label(box,"Уровень  "+Officers.RANK[hero.level],335,16,164,34,17,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var next: int=mini(Officers.MAX_XP,(hero.level+1)*100)

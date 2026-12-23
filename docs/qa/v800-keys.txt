@@ -1,0 +1,73 @@
+20 captures, 1584 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type confirm-last checked 33 issues 0
+confirm-last (1280, 720) labels 0 time 5829
+Type confirm-reset checked 33 issues 0
+confirm-reset (1280, 720) labels 0 time 6370
+Type after-tab checked 44 issues 0
+after-tab (1280, 720) labels 0 time 7001
+Type confirm-source checked 33 issues 0
+confirm-source (1280, 720) labels 0 time 7636
+Supply transfer on arrival in 112 ms
+Type united checked 48 issues 0
+united (1280, 720) labels 0 time 8391
+Map, hidden controls, handbook, chronicle, budget, order confirmation and redraw focus verified
+Options 396 checks, process 15560
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type confirm-last checked 33 issues 0
+confirm-last (1920, 1080) labels 0 time 6386
+Type confirm-reset checked 33 issues 0
+confirm-reset (1920, 1080) labels 0 time 7331
+Type after-tab checked 44 issues 0
+after-tab (1920, 1080) labels 0 time 8325
+Type confirm-source checked 33 issues 0
+confirm-source (1920, 1080) labels 0 time 9384
+Supply transfer on arrival in 107 ms
+Type united checked 48 issues 0
+united (1920, 1080) labels 0 time 10475
+Map, hidden controls, handbook, chronicle, budget, order confirmation and redraw focus verified
+Options 396 checks, process 380
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type confirm-last checked 33 issues 0
+confirm-last (2560, 1080) labels 0 time 6568
+Type confirm-reset checked 33 issues 0
+confirm-reset (2560, 1080) labels 0 time 7782
+Type after-tab checked 44 issues 0
+after-tab (2560, 1080) labels 0 time 9030
+Type confirm-source checked 33 issues 0
+confirm-source (2560, 1080) labels 0 time 10435
+Supply transfer on arrival in 152 ms
+Type united checked 48 issues 0
+united (2560, 1080) labels 0 time 11875
+Map, hidden controls, handbook, chronicle, budget, order confirmation and redraw focus verified
+Options 396 checks, process 2676
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type confirm-last checked 33 issues 0
+confirm-last (3840, 2160) labels 0 time 8420
+Type confirm-reset checked 33 issues 0
+confirm-reset (3840, 2160) labels 0 time 11340
+Type after-tab checked 44 issues 0
+after-tab (3840, 2160) labels 0 time 14470
+Type confirm-source checked 33 issues 0
+confirm-source (3840, 2160) labels 0 time 17771
+Supply transfer on arrival in 224 ms
+Type united checked 48 issues 0
+united (3840, 2160) labels 0 time 20737
+Map, hidden controls, handbook, chronicle, budget, order confirmation and redraw focus verified
+Options 396 checks, process 18328
+Options captures complete, failed false

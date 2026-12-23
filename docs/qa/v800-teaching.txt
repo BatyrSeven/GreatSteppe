@@ -1,0 +1,93 @@
+56 captures, 2220 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+guide-first (1280, 720) labels 0 time 5224
+handbook (1280, 720) labels 0 time 5771
+handbook-2 (1280, 720) labels 0 time 6327
+handbook-4 (1280, 720) labels 0 time 6874
+handbook-8 (1280, 720) labels 0 time 7472
+guide-camp (1280, 720) labels 0 time 8700
+guide-survey (1280, 720) labels 0 time 9247
+guide-fold (1280, 720) labels 0 time 9874
+guide-packed (1280, 720) labels 0 time 11663
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+guide-price (1280, 720) labels 0 time 12207
+guide-arrived (1280, 720) labels 0 time 12898
+guide-pitched (1280, 720) labels 0 time 13542
+guide-army (1280, 720) labels 3 time 14396
+Order (734.2504, 478.4015) over map true
+guide-summer (1280, 720) labels 3 time 16501
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 555 checks, process 11724
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+guide-first (1920, 1080) labels 0 time 6159
+handbook (1920, 1080) labels 0 time 6879
+handbook-2 (1920, 1080) labels 0 time 7594
+handbook-4 (1920, 1080) labels 0 time 8289
+handbook-8 (1920, 1080) labels 0 time 9016
+guide-camp (1920, 1080) labels 0 time 10091
+guide-survey (1920, 1080) labels 0 time 10769
+guide-fold (1920, 1080) labels 0 time 11738
+guide-packed (1920, 1080) labels 0 time 13670
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+guide-price (1920, 1080) labels 0 time 14512
+guide-arrived (1920, 1080) labels 0 time 15515
+guide-pitched (1920, 1080) labels 0 time 16532
+guide-army (1920, 1080) labels 3 time 17714
+Order (734.2504, 478.4015) over map true
+guide-summer (1920, 1080) labels 3 time 20173
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 555 checks, process 1540
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+guide-first (2560, 1080) labels 0 time 5998
+handbook (2560, 1080) labels 0 time 7284
+handbook-2 (2560, 1080) labels 0 time 8288
+handbook-4 (2560, 1080) labels 0 time 9296
+handbook-8 (2560, 1080) labels 0 time 10352
+guide-camp (2560, 1080) labels 0 time 11728
+guide-survey (2560, 1080) labels 0 time 12640
+guide-fold (2560, 1080) labels 0 time 13892
+guide-packed (2560, 1080) labels 0 time 16099
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+guide-price (2560, 1080) labels 0 time 17218
+guide-arrived (2560, 1080) labels 0 time 18423
+guide-pitched (2560, 1080) labels 0 time 19624
+guide-army (2560, 1080) labels 3 time 21072
+Order (985.7504, 478.4015) over map true
+guide-summer (2560, 1080) labels 3 time 23220
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 555 checks, process 5044
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+guide-first (3840, 2160) labels 0 time 7806
+handbook (3840, 2160) labels 0 time 9327
+handbook-2 (3840, 2160) labels 0 time 10842
+handbook-4 (3840, 2160) labels 0 time 12332
+handbook-8 (3840, 2160) labels 0 time 13844
+guide-camp (3840, 2160) labels 0 time 16727
+guide-survey (3840, 2160) labels 0 time 18125
+guide-fold (3840, 2160) labels 0 time 21195
+guide-packed (3840, 2160) labels 0 time 24926
+Summer meadow route 28.7651483873117 remaining 11.2348516126883
+guide-price (3840, 2160) labels 0 time 27504
+guide-arrived (3840, 2160) labels 0 time 30267
+guide-pitched (3840, 2160) labels 0 time 32841
+guide-army (3840, 2160) labels 3 time 36021
+Order (734.2502, 478.4014) over map true
+guide-summer (3840, 2160) labels 3 time 39848
+Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at Лето 1465
+Options 555 checks, process 5812
+Options captures complete, failed false

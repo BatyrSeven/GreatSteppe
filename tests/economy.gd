@@ -22,9 +22,9 @@ func _initialize() -> void:
 		return
 	game.start(terrain.navigation)
 	var tests: Array[Callable]=[
-		first_spring, stationary_year, nomadic_year, mixed_year, rented_winter, buildings, common_pasture,
+		first_spring, stationary_year, nomadic_year, mixed_year, rented_winter, sharing_rights, buildings, common_pasture,
 		city_and_guard, partial_companies, local_shortage, insolvency, seasonal_fair, interrupted_season,
-		pending_meeting, emergency_supply, last_household
+		pending_meeting, emergency_supply, last_household, resettlement
 	]
 	for scenario in tests:
 		game.reset()
@@ -57,7 +57,7 @@ func settle() -> bool:
 	var changes:=[f.gold_delta,f.herd_delta,f.people_delta,f.troops_delta,f.authority_delta]
 	for i in before.size():
 		expect(before[i]+changes[i]==predicted[i],"Unreconciled resource %d in %s"%[i,f.date])
-	expect(f.income==f.taxes+f.crafts+f.market+f.trade,"Income breakdown")
+	expect(f.income==f.taxes+f.crafts+f.market+f.trade+f.tribute,"Income breakdown")
 	var upkeep:=0
 	var losses:=0
 	var soldiers:=0
@@ -76,7 +76,7 @@ func settle() -> bool:
 func first_spring() -> bool:
 	var m:=game
 	var r:=m.realm
-	expect(m.previous_budget.is_empty() and m.forage==[12000,16000,14000],"Fresh campaign stocks")
+	expect(m.previous_budget.is_empty() and m.forage.slice(0,3)==[12000,16000,14000] and m.forage==March.Economy.CAPACITY,"Fresh campaign stocks")
 	var f:=m.forecast()
 	var camp:=site(f,CAMP)
 	expect(f.date=="Весна 1465" and f.sites.size()==1,"No independent tribe or neutral city")
@@ -119,7 +119,7 @@ func nomadic_year() -> bool:
 		var route:=m.commit(dest)
 		expect(route.goal==dest and route.after>=10. and m.pitch(),"Seasonal trek must leave time to pitch")
 		expect(settle(),"Settle after pitching")
-	expect(m.realm.livestock[CAMP]==6891 and m.forage==[5176,13724,14000],"Autumn stocks")
+	expect(m.realm.livestock[CAMP]==6891 and m.forage.slice(0,3)==[5176,13724,14000] and m.forage.slice(3)==March.Economy.CAPACITY.slice(3),"Autumn stocks")
 	var winter:=m.forecast()
 	expect(site(winter,CAMP).growth==-723 and winter.pastures[0].left==0,"Cold plus hunger in the open")
 	expect(settle(),"Open winter")
@@ -175,7 +175,7 @@ func rented_winter() -> bool:
 	expect(settle() and balances()==[135,6071,3055,800,60],"One season of travel without grazing")
 	expect(m.commit(WINTER).goal==WINTER and not m.pitch(),"Transit is not permission to pitch")
 	expect(m.rent_winter() and r.grazing_until==4,"Autumn lease includes winter")
-	expect(not m.rent_winter() and r.gold==127 and r.rent_paid==8 and r.city_treasury==103,"One payment, both treasuries")
+	expect(not m.rent_winter() and r.gold==127 and r.rent_paid==8 and r.city_treasury==111,"Two deliveries plus one grazing payment")
 	expect(m.pitch() and settle(),"Pitch in autumn")
 	expect(r.livestock[CAMP]==6108 and m.forage[2]==7929 and not r.packed,"Winter lease still active")
 	expect(site(m.forecast(),CAMP).growth==0 and m.forecast().pastures[2].allowed,"Winter shelter")
@@ -190,6 +190,42 @@ func rented_winter() -> bool:
 	expect(m.rent_winter(),"Exact price")
 	m.treaty(true)
 	expect(not m.rent_winter() and not m.forecast().pastures[2].allowed,"War revokes access")
+	return true
+
+func sharing_rights() -> bool:
+	var m:=game
+	var r:=m.realm
+	m.treaty(false)
+	const E=March.Economy
+	var q:=E.winter_offer(m)
+	expect(q.periods[0].stock==14000 and q.periods[1].stock==11500 and not q.short,"Spring recovery, single household")
+	r.clan.winter_until=2
+	var full:=E.winter_offer(m)
+	expect(full.other==3000 and full.periods[0].demand==9000 and full.periods[1].stock==8500 and full.short,"Even a full spring field may run low on the second season")
+	expect(not m.rent_winter() and r.rent_paid==0,"No silent charge for short grazing")
+	r.clan.winter_until=1
+	q=E.winter_offer(m)
+	expect(q.periods[1].demand==6000 and not q.short,"Expiry frees space for the second season")
+	m.season=2
+	r.clan.winter_until=4
+	q=E.winter_offer(m)
+	expect(q.periods[1].stock==5000 and is_equal_approx(q.periods[1].coverage,5./9.),"No new grass between autumn and frost")
+	expect(not m.rent_winter(full) and r.gold==145,"Stale quote cannot be accepted")
+	r.livestock[CAMP]=6001
+	expect(not m.rent_winter(q) and r.city_treasury==95,"Check size again when buying")
+	r.livestock[CAMP]=6000
+	expect(m.rent_winter(q) and not m.rent_winter(q) and r.rent_paid==8,"One deliberate payment")
+	expect(m.forecast().pastures[2].demand==0 and m.forage[2]==14000,"Rights do not consume grass")
+	var partner:=E.winter_offer(m,true)
+	expect(partner.herd==3000 and partner.other==6000 and partner.periods==q.periods,"Either buyer gets the same forecast")
+	r.captive=true
+	expect(E.winter_offer(m,true).other==0,"Lost households cannot reserve forage")
+	r.captive=false
+	var later:=E.winter_offer(m,true,2)
+	expect(later.other==0 and later.periods[0].stock==5500 and later.periods[0].demand==3000,"A later arrival follows both prior seasons of paid grazing and no further use")
+	m.forage[2]=0
+	q=E.winter_offer(m)
+	expect(q.short and q.periods[0].coverage==0. and q.periods[1].coverage==0.,"Bare ground")
 	return true
 
 func buildings() -> bool:
@@ -434,4 +470,73 @@ func last_household() -> bool:
 	for u: Dictionary in m.forces.values():
 		if not u.foreign: expect(u.source==CITY,"The city takes over supply")
 	expect(settle(),"Another season with the city alone")
+	return true
+
+func resettlement() -> bool:
+	var m:=game
+	expect(grant_city(),"Royal town")
+	var r:=m.realm
+	r.population[CITY]=0
+	r.gold=250
+	var town: Dictionary=r.lands.seats[12]
+	town.attached=true
+	town.loyalty=65
+	town.known=true
+	town.pledged=0
+	r.population[12]=0
+	expect(not m.purchase(CITY,Homes.UPGRADE),"No construction with zero families")
+	expect(not r.lands.act(m,12,"build"),"No expansion of deserted secondary town")
+	expect(not m.exchange(CITY,false),"Cannot sell at empty town market")
+	expect(not m.exchange(12,false),"Cannot sell at empty secondary market")
+	expect(m.ambitions.city(m)<0,"No deserted capital for a merchant victory")
+	for i in 4:
+		var q:=m.forecast()
+		expect(not q.freight.open and q.freight.toll==0,"No toll during recovery "+str(i))
+		expect(not r.lands.markets.hubs(m,r.camp).has(CITY) and not r.lands.markets.hubs(m,r.camp).has(12),"No empty hubs "+str(i))
+		for id in [CITY,12]:
+			var row:=site(q,id)
+			expect(row.taxes+row.market+row.crafts+row.trade==0,"No income at "+str(id)+" season "+str(i))
+			expect(row.people_delta==25 and row.people==25*(i+1),"Rural arrivals in "+str(id)+" season "+str(i))
+		expect(settle(),"Recovery season "+str(i))
+	var normal:=m.forecast()
+	expect(normal.freight.open and normal.freight.toll==4,"Caravans after fourth arrival")
+	expect(m.ambitions.city(m)==CITY,"Restored city for trade")
+	for id in [CITY,12]:
+		var row:=site(normal,id)
+		expect(row.taxes>0 and row.market>0 and row.crafts>0 and row.people==101,"Ordinary growth after recovery")
+		expect(r.lands.markets.hubs(m,r.camp).has(id),"Caravans return")
+	expect(m.purchase(CITY,Homes.UPGRADE) and r.lands.act(m,12,"build"),"Builders return")
+	r.population[CITY]=97
+	r.grain_blocked=true
+	var stalled:=site(m.forecast(),CITY)
+	expect(stalled.people_delta==0 and not stalled.crisis,"Cannot bring in families from a blocked village")
+	r.grain_blocked=false
+	expect(site(m.forecast(),CITY).people_delta==3,"Last group respects the threshold")
+	r.population[CITY]=0
+	r.population[12]=0
+	r.gold=0
+	r.population[CAMP]=17
+	expect(m.forecast().gold_gap>0 and site(m.forecast(),CITY).people_delta==0,"No settlement in a wage crisis")
+	r.lands.holds[12]={"source":31}
+	expect(site(m.forecast(),12).people_delta==0,"No settlement under occupation")
+	r.lands.holds.clear()
+	m.campaign(742)
+	r=m.realm
+	r.population[CITY]=0
+	m.end_season()
+	expect(r.population[CITY]==25,"Independent Akkala also resettles")
+	r.population[12]=0
+	var trading: Dictionary=r.lands.seats[12]
+	trading.trade=true
+	trading.treasury=80
+	var coin: int=trading.treasury
+	var guard:=March.Economy.formation("",12,[],trading.rows)
+	var contract: Dictionary=r.lands.markets.quote(m,12)
+	expect(contract.amount==0 and contract.why=="Рынок опустел","No delivery from an empty partner")
+	r.lands.feed_reserve(m,12)
+	expect(r.population[12]==25 and trading.treasury==coin-guard.gold,"Independent district also loses income")
+	r.population[12]=0
+	trading.treasury=0
+	for i in 48: r.lands.feed_reserve(m,12)
+	expect(r.population[12]>=100,"Cash-starved independent district can recover")
 	return true

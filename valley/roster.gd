@@ -1,6 +1,7 @@
 extends RefCounted
 
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
 const STEP:=50
 var game: Node
 var sim: March
@@ -42,10 +43,13 @@ func row_view(parent: Control,row: Dictionary,mine: bool,width: int) -> void:
 		cell.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	parent.add_child(cell)
 	var kind: String="%d-я сотня"%row.id if row.mounted else "Пехота · %d"%row.id
+	if row.get("clan",-1)==10 or row.get("clan",-1) in March.World.KIN:
+		kind=("Бозтау" if row.clan==10 else March.Frontier.name_of(row.clan))+" · %d"%row.id
+		cell.tooltip_text+="\nВ случае ухода рода эта сотня вернётся к предводителю."
 	if training: kind="Обучение"
 	var ratio: float=float(row.size_now)/row.full
 	var state: Color=game.MUTED if training else (game.GREEN if ratio>=.99 else (game.GOLD if ratio>=.5 else game.RED))
-	game.icon(cell,"horse" if row.mounted else "foot",10,10,24,game.GOLD if mine else game.RED)
+	game.art(cell,Crests.plates[Crests.HORSE if row.mounted else Crests.FOOT],5,5,34,34)
 	game.label(cell,kind,43,0,135,32,16,game.MILK,game.strong)
 	var right:=width-37 if mine else width-13
 	game.label(cell,"%d / %d"%[row.size_now,row.full],right-94,0,94,32,16,state,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -71,18 +75,26 @@ func draw_list(host: Panel) -> int:
 	else:
 		game.label(host,"ЧИСЛЕННОСТЬ",174,148,166,31,13,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var capacity:=4 if sim.realm.owned or not unit.plan.is_empty() else 5
+	var locked:=sim.exit_only(unit.id) or sim.freight.assigned(unit.id)
 	var height:=mini(capacity,n)*STEP
 	var rows: VBoxContainer=game.scroll_box(host,15,183,329,height)
 	scroll=rows.get_parent()
 	rows.add_theme_constant_override("separation",5)
 	for row: Dictionary in unit.rows:
-		row_view(rows,row,mine and sim.meetings.is_empty(),309 if n>capacity else 329)
+		row_view(rows,row,mine and not locked and sim.meetings.is_empty(),309 if n>capacity else 329)
 	var y:=183+height
 	if mine:
 		var hint: String="ПКМ  ·  отправить всю армию"
 		if not sim.meetings.is_empty(): hint="Войска идут на соединение"
+		elif sim.freight.assigned(unit.id): hint="На службе у каравана до конца сезона"
+		elif sim.exit_only(unit.id): hint="Доступен только выход из округа"
 		elif sim.partial(): hint="ПКМ  ·  отделить и отправить %d"%March.number(move)
 		game.label(host,hint,15,y,328,31,16,game.GOLD if sim.partial() else game.MUTED,game.strong)
 	else:
-		game.label(host,"Зона встречи  ·  3 ед." if sim.war else "Нейтральный дозор охраняет округ",16,y,324,31,16)
+		var source: Dictionary=sim.realm.lands.seats.get(unit.source,{})
+		var threat: bool=source.get("pressure",0)>0 or (unit.source==March.Homes.CITY and sim.rivals.warning>=0)
+		var hint: String="Зона встречи  ·  3 ед." if sim.hostile(unit) else "Дозор охраняет свои земли"
+		if threat: hint="Дозор готовится к набегу"
+		if unit.get("returning",false): hint="Дозор возвращается с добычей"
+		game.label(host,hint,16,y,324,31,16,game.RED if threat else game.TEXT)
 	return y+37

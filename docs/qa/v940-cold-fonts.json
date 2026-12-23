@@ -1,0 +1,362 @@
+{
+  "commit": "ce8743768e513d07b6337620ca4a2b8b9b790f51",
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "stage": "clean worktree, editor --headless --import, before export",
+  "exit_code": -1073741819,
+  "console_tail": [
+    "[   0% ] reimport | Выполнение предимпортных операций…",
+    "[   0% ] preload_reimporting_scene | Started Подготовка сцен к перезагрузке (1 steps)",
+    "[   0% ] preload_reimporting_scene | Анализ сцены [пусто]",
+    "[  50% ] preload_reimporting_scene | Подготовка завершена.",
+    "[ DONE ] preload_reimporting_scene",
+    "",
+    "[   0% ] reimport | SteppeMarks.ttf"
+  ],
+  "partial_files": {
+    "PT_Sans-Web-Bold.ttf-807c976de474f4067e6b1917e5e6c9f1.fontdata4877620.tmp": 0,
+    "PT_Sans-Web-Regular.ttf-17845aebb32ff4df4ba829a9fd055524.fontdata4877620.tmp": 0,
+    "PT_Serif-Web-Bold.ttf-1811bc8d518de550555a2ccedaf8fef8.fontdata4877620.tmp": 0,
+    "PT_Serif-Web-Regular.ttf-a418f6d66c73044420b7605c6ed4e591.fontdata4877620.tmp": 0,
+    "SteppeMarks.ttf-165bd5760fca510f300309dfcc88838b.fontdata4877621.tmp": 0
+  },
+  "source_sha256": {
+    "PT_Sans-Web-Bold.ttf": "3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05",
+    "PT_Sans-Web-Bold.ttf.import": "ab71bb3acd1e3658dfe8fe33099accc83ffe3cc7bc4d0514558ecc9cfcf885bf",
+    "PT_Sans-Web-Regular.ttf": "9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a",
+    "PT_Sans-Web-Regular.ttf.import": "65077d26e5f950f6a78bc0b2052a09927207cff2896236e786945a7cd59ba182",
+    "PT_Serif-Web-Bold.ttf": "038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e",
+    "PT_Serif-Web-Bold.ttf.import": "6eb7ed5d0250056d48613e93bb28152a5129f9068b236a400ee7d1820166bba1",
+    "PT_Serif-Web-Regular.ttf": "a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a",
+    "PT_Serif-Web-Regular.ttf.import": "42b1c08f856e93ef993b89b82bb2dd47f8710854aa72af906c4f252aae406125",
+    "SteppeMarks.ttf": "70b14509043ef3f6bedb59c31b967cb0489510601af219e445294e9d3eda8723",
+    "SteppeMarks.ttf.import": "cc5d603ab19f28abc8b29c9d754f349db3aa8e07a06bde4a76ca4b3c2ec469d0"
+  },
+  "controls": "New minimal GL Compatibility project and empty profile for every import. Same 5 fonts. Compare original imports, disabling fontdata compression or limiting worker_pool/max_threads to one. Does not simulate the complete project or prove a cause.",
+  "trials": [
+    {
+      "pass": 1,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 5151
+    },
+    {
+      "pass": 1,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4868
+    },
+    {
+      "pass": 1,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4658
+    },
+    {
+      "pass": 2,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4562
+    },
+    {
+      "pass": 2,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4849
+    },
+    {
+      "pass": 2,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4918
+    },
+    {
+      "pass": 3,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4776
+    },
+    {
+      "pass": 3,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4668
+    },
+    {
+      "pass": 3,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4557
+    },
+    {
+      "pass": 4,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4556
+    },
+    {
+      "pass": 4,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4755
+    },
+    {
+      "pass": 4,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 5055
+    },
+    {
+      "pass": 5,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4757
+    },
+    {
+      "pass": 5,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 5446
+    },
+    {
+      "pass": 5,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4788
+    },
+    {
+      "pass": 6,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4960
+    },
+    {
+      "pass": 6,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 5055
+    },
+    {
+      "pass": 6,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4857
+    },
+    {
+      "pass": 7,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 5038
+    },
+    {
+      "pass": 7,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4472
+    },
+    {
+      "pass": 7,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4660
+    },
+    {
+      "pass": 8,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4672
+    },
+    {
+      "pass": 8,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4472
+    },
+    {
+      "pass": 8,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4456
+    },
+    {
+      "pass": 9,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4561
+    },
+    {
+      "pass": 9,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4572
+    },
+    {
+      "pass": 9,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4680
+    },
+    {
+      "pass": 10,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4568
+    },
+    {
+      "pass": 10,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4556
+    },
+    {
+      "pass": 10,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4554
+    },
+    {
+      "pass": 11,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4559
+    },
+    {
+      "pass": 11,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4741
+    },
+    {
+      "pass": 11,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4750
+    },
+    {
+      "pass": 12,
+      "settings": "stock",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4917
+    },
+    {
+      "pass": 12,
+      "settings": "uncompressed",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 1620380,
+      "messages": 0,
+      "ms": 4735
+    },
+    {
+      "pass": 12,
+      "settings": "single",
+      "code": 0,
+      "fonts": 5,
+      "bytes": 845920,
+      "messages": 0,
+      "ms": 4739
+    }
+  ],
+  "full_repeat": "v940-rebuilt.json"
+}

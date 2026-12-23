@@ -1,0 +1,129 @@
+Junction at Taraz. Reproduction, support, road and navigation checks.
+3.12.16 (main, Dec  8 2026, 22:33:02) [MSC v.1944 64 bit (AMD64)] 2.3.5 1.16.3
+Survey
+Ridges
+Trails
+High roads
+Biome and occlusion
+Inaccessible cells 12515
+Compressing
+Written builds\taraz-1-repro-shu.bin 67026576 peak 33.584904 ford -3.701027574196568
+shu matches 841141486D59E3FC14D65BEC1DD7ABBC90962DCC203578311BF1B114CC2F1A48
+Policy False 23 landmarks 1742064 directed edges
+Policy True 25 landmarks 1783034 directed edges
+builds\taraz-1-repro-landmarks.bin 20435710
+landmarks matches 855B15B5392C2384F2A64AB91EEB821C73FB0B6ABCE912E915BBA9CFB5F86C70
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods ca7a4d245ca5ba01ee64d8575b7a0290e4d4439958974fa563a74b187c3e823e
+Pine candidates 4 adjusted 4 moved 0 remaining 0 max -0.0101
+Poplar candidates 0 adjusted 0 moved 0 remaining 0 max -0.1023
+Willow candidates 0 adjusted 0 moved 0 remaining 0 max -0.0552
+Apple candidates 0 adjusted 0 moved 0 remaining 0 max -0.0751
+Rush candidates 0 adjusted 0 moved 0 remaining 0 max -0.1318
+Crag candidates 1409 adjusted 1409 moved 14 remaining 0 max -0.009
+Pebble candidates 597 adjusted 597 moved 0 remaining 0 max -0.009
+Excluded from steep banks 454
+Instances 217460 cells 1364
+Pine 5394 batches 187
+Poplar 875 batches 129
+Willow 983 batches 125
+Apple 272 batches 95
+Shrub 8268 batches 137
+Rush 2102 batches 39
+Flowers 17255 batches 125
+Grass 166407 batches 280
+Crag 9098 batches 189
+Pebble 6806 batches 58
+taraz-1-repro-groves.bin 6689302 0b51849abdbb7df71c65769926e87daacaeccb614f55bb80e1a0edd603bb846a
+groves matches 0B51849ABDBB7DF71C65769926E87DAACAECCB614F55BB80E1A0EDD603BB846A
+outcrops 7ec21bcb5809a80f976c81930797fde97ae4fab727d1a974bdead1a71d3dd6de
+woods ca7a4d245ca5ba01ee64d8575b7a0290e4d4439958974fa563a74b187c3e823e
+PineNear bases 32364 clear 0 whole 0 max -0.0101 @ [ 156.041 -159.386] part 4
+PineVillage bases 5394 clear 0 whole 0 max -0.198 @ [-348.697  128.638] part 0
+PoplarNear bases 5250 clear 0 whole 0 max -0.1023 @ [-45.457 231.656] part 3
+PoplarVillage bases 875 clear 0 whole 0 max -0.1283 @ [-125.147  -22.346] part 0
+WillowNear bases 5898 clear 0 whole 0 max -0.0552 @ [-242.238  119.933] part 1
+WillowVillage bases 983 clear 0 whole 0 max -0.1988 @ [-18.986  27.735] part 0
+AppleNear bases 1632 clear 0 whole 0 max -0.0751 @ [ 197.157 -168.736] part 1
+AppleVillage bases 272 clear 0 whole 0 max -0.1221 @ [-124.876  -23.013] part 0
+RushNear bases 12612 clear 0 whole 0 max -0.1318 @ [-235.389  125.64 ] part 5
+RushVillage bases 8408 clear 0 whole 0 max -0.1327 @ [-56.602 230.619] part 1
+CragNear bases 36392 clear 0 whole 0 max -0.009 @ [191.868 -62.055] part 3
+CragVillage bases 36392 clear 0 whole 0 max -0.009 @ [ 62.84  220.403] part 2
+CragFar bases 9098 clear 0 whole 0 max -0.0625 @ [267.197  87.241] part 0
+PebbleNear bases 13612 clear 0 whole 0 max -0.0092 @ [-114.059  205.111] part 1
+PebbleVillage bases 13612 clear 0 whole 0 max -0.009 @ [-10.753 -71.971] part 1
+Unsupported bases 0
+Terrain 841141486d59e3fc14d65bec1dd7abbc90962dcc203578311bf1b114cc2f1a48
+Regions c82d06fd7d8f40640d6c317558247d6f19250a3b8c11614734bee6fd814f59a3
+Before junction bf86f4641d4c19518586db495ce1cbde378efcecae65887eb08f8dd9d437c153
+Elevation modified samples 5107
+Biome modified samples 1464
+Routes modified samples 1101
+Road move costs changed 8
+New accessible cells 2
+All previous cells still accessible 235255
+Border, grain and caravan identical
+Cell -126 -18 3 to 4
+Cell -119 -17 4 to 3
+Cell -118 -17 4 to 3
+Cell -111 -17 0 to 6
+Cell -110 -17 0 to 6
+Cell -109 -16 6 to 4
+Cell -111 -15 3 to 4
+Cell -110 -15 3 to 4
+Cell -109 -15 4 to 6
+Cell -113 -13 6 to 4
+Sites, inner trail samples, minimum distance to through road, steepest adjacent slope, approach grade
+Аккала                  0  4.000  1.367  0.069
+Сарыбулак               0  4.000  0.822  0.422
+Кумдал                  0  4.000  1.215  0.407
+Ханская ставка          0  1.898  0.496  0.481
+Родовая ставка          0  4.000  0.725  0.492
+Тараз                   0  3.153  0.945  0.432
+Аксу                    0  2.243  1.027  0.392
+Карабулак               0  4.000  0.631  0.400
+Сыгнак                  0  2.871  1.410  0.567
+Бозарык                 0  4.000  0.730  0.313
+Кырган                  0  4.000  1.135  0.433
+Сауран                  0  2.620  1.333  0.480
+Терис                   0  4.000  0.402  0.243
+Кумкент                 0  4.000  1.160  0.398
+Отрар                   0  2.996  0.602  0.244
+Акжар                   0  4.000  0.576  0.216
+Узынсу                  0  3.420  0.399  0.204
+Коксу                   0  2.996  0.714  0.321
+Камыс                   0  4.000  0.681  0.303
+Карасай                 0  4.000  0.490  0.302
+Шынар                   0  3.027  0.725  0.143
+Шынар                   0  4.000  0.545  0.000
+Карагай                 0  3.467  0.331  0.157
+Карагай                 0  4.000  0.710  0.000
+Буркит                  0  3.184  0.481  0.175
+Буркит                  0  4.000  0.599  0.000
+Тулпар                  0  2.494  0.408  0.090
+Тулпар                  0  4.000  0.491  0.000
+Акбура                  0  2.839  0.571  0.209
+Акбура                  0  4.000  0.366  0.000
+Кулан                   0  3.341  0.565  0.240
+Кулан                   0  4.000  0.640  0.000
+Inner trails 0 Max terrain rise 1.41 nearby lane 0.567
+Route, samples, closest wall, max sustained grade away from crossings, coordinates, below water
+ 0  1401    1.50  0.205  (-260.79,   57.42)    0
+ 1  1001    1.18  0.271  (-262.58,   60.88)    0
+ 2  2301    2.02  0.298  ( 291.12,   86.35)    0
+ 3   201    2.04  0.257  (-138.46,   -6.94)    0
+ 4   201    2.04  0.269  (-112.32,  -14.11)    0
+ 5   901    1.56  0.208  (-102.74,   47.50)    0
+ 6  3501    1.14  0.336  ( 211.48,  -90.93)    0
+ 7   301    2.16  0.166  (-212.02,  -50.48)    0
+ 8  1001    1.74  0.162  ( 169.66,  -76.14)    0
+ 9  1101   22.54  0.146  ( 119.76,  -77.31)    0
+10   901   13.04  0.267  (-253.44,  130.75)    0
+11   701   10.48  0.290  (-170.41,  172.72)    0
+12   301   46.29  0.149  (-325.55,  137.59)    0
+13   601    2.04  0.219  (-114.29,  -79.46)    0
+14   101    2.16  0.051  (-276.28,    1.00)    0
+Closest 1.141 Steepest 0.336 wet samples 0
+Camp clearings 27 conflicts []
+Survey complete

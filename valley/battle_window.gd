@@ -1,6 +1,8 @@
 extends Control
 ## Captures input from contact until the report closes, including the approach.
 const March=preload("res://valley/march.gd")
+const Crests=preload("res://valley/insignia.gd")
+const Art=preload("res://valley/paintings.gd")
 const Battle=March.Battle
 const Faces=preload("res://valley/portraits.gd")
 const DuelPanel=preload("res://valley/duel_panel.gd")
@@ -48,7 +50,7 @@ func _process(dt: float) -> void:
 	if visible and not panel and game.columns.active<0: present()
 
 func present() -> void:
-	game.sounds.play("low")
+	game.sounds.play("danger")
 	draw_window()
 
 func clear_window() -> void:
@@ -66,7 +68,7 @@ func draw_window() -> void:
 	if report and fight.duel and fight.duel.morale: height+=32
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
 	var title:=fight.title
-	var caption: String=sim.date()+"    /    "+("Дальний переход" if sim.ending else "Долина Шу")
+	var caption: String=sim.date()+"    /    "+("Ход соперника" if fight.incoming else "Дальний переход" if sim.ending else "Великая степь")
 	if duels.mode!=DuelPanel.CLOSED:
 		title="Жекпе-жек"
 		caption=sim.date()+"    /    "+("Вызов соперника" if fight.duel.incoming else "Поединок перед боем")
@@ -74,14 +76,14 @@ func draw_window() -> void:
 		title="Победа" if fight.result.won else "Поражение"
 		caption=sim.date()+"    /    "+fight.title
 	# The panorama corresponds to the actual defensive bonus.
-	var scene: int=2 if fight.high else (1 if fight.siege else 0)
-	game.art(panel,game.SCENES[scene],W-423,2,421,94)
+	var scene: int=2 if fight.high else (1 if fight.siege or fight.stronghold else 0)
+	game.art(panel,Art.FRONTS[scene],W-423,2,421,94)
 	var fade:=GradientTexture1D.new()
 	fade.gradient=Gradient.new()
 	fade.gradient.colors=PackedColorArray([game.DEEP,Color(game.DEEP,.0)])
 	game.art(panel,fade,W-424,2,223,94).stretch_mode=TextureRect.STRETCH_SCALE
 	game.stripe(panel,2,95,W-4,1,game.LINE)
-	game.art(panel,game.SEAL,23,16,62,62)
+	game.art(panel,game.BADGE,23,16,62,62)
 	game.label(panel,caption.to_upper(),102,11,470,26,14,game.GOLD,game.strong)
 	game.label(panel,title,100,32,468,52,32,game.RED if report and not fight.result.won else game.MILK,game.bold)
 	if report: draw_report()
@@ -92,15 +94,15 @@ func draw_window() -> void:
 func formation(side: Dictionary,x: int,color: Color) -> void:
 	var box: Panel=game.panel(panel,x,113,424,211,game.DARK,game.DIM,5)
 	var officer: Dictionary=side.commander
-	var bonus:=March.Commanders.bonus(officer,fight.siege)
-	game.art(box,Faces.get_face(officer.portrait),12,7,60,60)
+	var bonus:=March.Commanders.bonus(officer,fight.siege or fight.rescue>=0)
+	Faces.show(game,box,officer,12,7,60)
 	game.label(box,side.title,82,3,235,32,20,color,game.bold)
 	game.label(box,game.num(side.count),317,3,91,32,23,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var signature: String=bonus if bonus else "Старший   ·   "+officer.name
 	if not side.count: signature="Нет бойцов"
 	game.label(box,signature,82,34,337,27,15,game.GOLD if bonus else game.MUTED,game.strong)
 	for i in 2:
-		game.icon(box,["horse","foot"][i],16+i*162,74,21,game.GOLD)
+		game.art(box,Crests.plates[Crests.HORSE if i==0 else Crests.FOOT],12+i*162,70,29,29)
 		var kind: String=["Конница","Пехота"][i]
 		game.label(box,kind+"  "+game.num([side.horse,side.foot][i]),44+i*162,70,134,28,15,game.TEXT)
 	var percent:=roundi(100.*side.count/maxi(1,side.full))
@@ -134,7 +136,7 @@ func draw_decision() -> void:
 	formation(fight.theirs,464,OCHRE)
 	var terrain:="Равнина   ·   без бонуса к защите"
 	if fight.high: terrain="Перевал   ·   защита +35 %"
-	elif fight.siege: terrain="Стены Аккалы   ·   защита +25 %"
+	elif fight.siege or fight.stronghold: terrain="Городские стены   ·   защита +25 %"
 	game.label(panel,"Сила   "+strength(f.attack),25,334,229,32,19,TEAL,game.strong)
 	game.label(panel,terrain,255,334,402,32,16,game.TEXT,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.label(panel,"Сила   "+strength(f.defence),660,334,227,32,19,OCHRE,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -157,7 +159,12 @@ func draw_decision() -> void:
 	var advice: String=["При равной силе побеждает защитник.","Натиск увеличивает силу и риск потерь.","Осторожная атака бережёт бойцов, но снижает силу."][tactic]
 	if tactic==Battle.BALANCED and f.attack!=f.defence:
 		advice="Потери включают погибших и попавших в плен. Оба войска закончат движение."
-	if fight.actor==0: advice="При поражении Орда попадёт в плен вместе с жителями и стадами."
+	if fight.ward>=0:
+		advice="При поражении налётчики уведут до 420 голов и заберут до 12 золота."
+		if March.Occupation.aims(sim,fight.ward,sim.forces[fight.enemy]):
+			advice="При поражении враг займёт город. На освобождение или мир будет два сезона."
+	elif fight.rescue>=0: advice="Победа снимет оккупацию. Затем город можно усилить гарнизоном."
+	elif fight.actor==0: advice="При поражении Орда попадёт в плен вместе с жителями и стадами."
 	elif not f.won and fight.withdrawal.is_empty(): advice="Пути назад нет. При поражении уцелевшие попадут в плен."
 	var tint: Color=game.TEXT
 	if fight.duel and fight.duel.result:
@@ -208,9 +215,9 @@ func draw_report() -> void:
 	if fight.duel and fight.duel.morale:
 		game.label(panel,fight.duel.result.text,25,bottom-198,862,32,16,game.GOLD,game.strong)
 	game.label(panel,r.effect,25,bottom-166,862,34,18,game.MILK,game.strong)
-	game.icon(panel,"authority",25,bottom-122,23)
+	game.art(panel,Crests.plates[Crests.AUTHORITY],22,bottom-127,31,31)
 	game.label(panel,"Авторитет   "+game.signed_num(r.authority),59,bottom-127,174,32,17,game.TEXT,game.strong)
-	game.icon(panel,"gold",235,bottom-122,23)
+	game.art(panel,Crests.plates[Crests.GOLD],232,bottom-127,31,31)
 	game.label(panel,"Трофеи   "+(game.signed_num(r.gold)+" золота" if r.gold else "нет"),268,bottom-127,210,32,17,game.TEXT,game.strong)
 	game.label(panel,March.Commanders.progress(r.gain),463,bottom-127,424,32,17,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.ornament(panel,24,bottom-88,864)
@@ -230,7 +237,7 @@ func company_report() -> void:
 			line.custom_minimum_size.y=30
 			list.add_child(line)
 			var tint:=TEAL if i==0 else OCHRE
-			game.icon(line,"horse" if row.mounted else "foot",11,4,22,tint)
+			game.art(line,Crests.plates[Crests.HORSE if row.mounted else Crests.FOOT],9,1,27,27)
 			game.label(line,company(row),46,0,158,30,16,tint,game.strong)
 			figures(line,-4,row,false,false,24)
 			game.stripe(line,10,29,820,1,game.DIM)
@@ -250,7 +257,7 @@ func engage() -> void:
 	game.sync()
 	game.show_detail()
 	game.detail.hide()
-	game.sounds.play("accord" if fight.result.won else "low")
+	game.sounds.play("victory" if fight.result.won else "defeat")
 	draw_window()
 
 func retreat() -> void:

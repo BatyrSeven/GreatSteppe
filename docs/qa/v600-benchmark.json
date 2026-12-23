@@ -1,0 +1,214 @@
+{
+  "budget_ms": 16.67,
+  "trials": [
+    {
+      "device": {
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 2705,
+        "fps_limit": 0,
+        "height": 1080,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920
+      },
+      "peak_working_set": 478347264,
+      "samples": [
+        {
+          "avg": 8.368,
+          "draws": 643,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.905,
+          "p99": 9.105,
+          "primitives": 11818728,
+          "video_bytes": 240030307,
+          "view": "valley",
+          "worst": 9.25
+        },
+        {
+          "avg": 5.328,
+          "draws": 345,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 5.731,
+          "p99": 5.893,
+          "primitives": 5263843,
+          "video_bytes": 239904007,
+          "view": "near",
+          "worst": 5.95
+        },
+        {
+          "avg": 8.19,
+          "draws": 752,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.679,
+          "p99": 8.875,
+          "primitives": 9123644,
+          "video_bytes": 242334035,
+          "view": "atlas",
+          "worst": 8.985
+        },
+        {
+          "avg": 8.944,
+          "draws": 1212,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 9.433,
+          "p99": 9.541,
+          "primitives": 6223258,
+          "video_bytes": 243510739,
+          "view": "region",
+          "worst": 9.713
+        }
+      ],
+      "run": 1
+    },
+    {
+      "device": {
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 2732,
+        "fps_limit": 0,
+        "height": 1080,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920
+      },
+      "peak_working_set": 465170432,
+      "samples": [
+        {
+          "avg": 8.372,
+          "draws": 643,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.945,
+          "p99": 9.527,
+          "primitives": 11818728,
+          "video_bytes": 240030307,
+          "view": "valley",
+          "worst": 9.623
+        },
+        {
+          "avg": 5.25,
+          "draws": 345,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 5.661,
+          "p99": 5.838,
+          "primitives": 5263843,
+          "video_bytes": 239904007,
+          "view": "near",
+          "worst": 6.026
+        },
+        {
+          "avg": 8.106,
+          "draws": 752,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.688,
+          "p99": 8.817,
+          "primitives": 9123644,
+          "video_bytes": 242334035,
+          "view": "atlas",
+          "worst": 8.952
+        },
+        {
+          "avg": 8.981,
+          "draws": 1212,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 9.422,
+          "p99": 9.666,
+          "primitives": 6223258,
+          "video_bytes": 243510739,
+          "view": "region",
+          "worst": 10.158
+        }
+      ],
+      "run": 2
+    },
+    {
+      "device": {
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 2661,
+        "fps_limit": 0,
+        "height": 1080,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920
+      },
+      "peak_working_set": 460238848,
+      "samples": [
+        {
+          "avg": 8.37,
+          "draws": 643,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.861,
+          "p99": 9.038,
+          "primitives": 11818728,
+          "video_bytes": 240030307,
+          "view": "valley",
+          "worst": 9.201
+        },
+        {
+          "avg": 5.344,
+          "draws": 345,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 5.742,
+          "p99": 5.869,
+          "primitives": 5263843,
+          "video_bytes": 239904007,
+          "view": "near",
+          "worst": 6.008
+        },
+        {
+          "avg": 8.272,
+          "draws": 752,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.771,
+          "p99": 8.839,
+          "primitives": 9123644,
+          "video_bytes": 242334035,
+          "view": "atlas",
+          "worst": 8.957
+        },
+        {
+          "avg": 8.991,
+          "draws": 1212,
+          "frames": 240,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 9.5,
+          "p99": 9.714,
+          "primitives": 6223258,
+          "video_bytes": 243510739,
+          "view": "region",
+          "worst": 9.99
+        }
+      ],
+      "run": 3
+    }
+  ],
+  "name": "GreatSteppe-Valley-6.0.exe",
+  "sha256": "3B2E2CAE72AC864DDD5260563F2B0864532DABFE0D7074D4A434DA3F69F4AA17"
+}

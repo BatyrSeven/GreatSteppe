@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type food-low checked 30 issues 0
+food-low (1280, 720) labels 0 time 5945
+Type winter-fair checked 132 issues 0
+winter-fair (1280, 720) labels 0 time 6391
+ERROR: Food warning should offer trade
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] verify (C:/Projects/GreatSteppe/tests/options_views.gd:23)
+       [1] relief (C:/Projects/GreatSteppe/tests/options_views.gd:1167)
+       [2] shot (C:/Projects/GreatSteppe/tests/options_views.gd:77)

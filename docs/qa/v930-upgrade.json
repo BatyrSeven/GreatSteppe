@@ -1,0 +1,118 @@
+{
+  "build": "GreatSteppe-Valley-9.3.exe",
+  "sha256": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "load-v13",
+    "validate-all-fields",
+    "preserve-v13-backup",
+    "winter-orders",
+    "compare-spring"
+  ],
+  "pace_seconds": 0,
+  "timeline": [
+    {
+      "event": "origin",
+      "build": "GreatSteppe-Valley-8.0.exe",
+      "sha256": "1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F",
+      "quick": "C40ACF418B00E81C46F1E20552814DD0565E399F5C71CACD051ADF30F48122BF",
+      "spring": "DFEBA79F5ABC7F1AF3329BCE5A5A92139ECBADCE9B357F62500242A5863B6A66"
+    },
+    {
+      "event": "legacy",
+      "process": 15272,
+      "season": 15,
+      "schema": 13,
+      "gold": 314,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 7608,
+      "working_bytes": 759406592,
+      "committed_bytes": 1228378112,
+      "handles": 540,
+      "threads": 32,
+      "retries": 0,
+      "hash": "C40ACF418B00E81C46F1E20552814DD0565E399F5C71CACD051ADF30F48122BF"
+    },
+    {
+      "event": "converted",
+      "process": 15272,
+      "season": 15,
+      "schema": 14,
+      "gold": 314,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 8019,
+      "working_bytes": 761069568,
+      "committed_bytes": 1227599872,
+      "handles": 540,
+      "threads": 32,
+      "retries": 0,
+      "hash": "5639121F0DE6AEAF75FE6085DDCC809768A2593E605C2443F1E24BC184AE9FE4"
+    },
+    {
+      "event": "upgrade-continue",
+      "season": 15,
+      "old_schema": 13,
+      "new_schema": 14,
+      "carried": 379,
+      "posted": 0,
+      "gold": 314,
+      "compared": "all campaign and view data except the new accounts object"
+    },
+    {
+      "event": "preserved",
+      "process": 15272,
+      "season": 15,
+      "schema": 13,
+      "gold": 314,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 8050,
+      "working_bytes": 761069568,
+      "committed_bytes": 1227599872,
+      "handles": 540,
+      "threads": 32,
+      "retries": 0,
+      "hash": "C40ACF418B00E81C46F1E20552814DD0565E399F5C71CACD051ADF30F48122BF"
+    },
+    {
+      "event": "spring",
+      "process": 15272,
+      "season": 16,
+      "schema": 14,
+      "gold": 347,
+      "forces": 5,
+      "guide": 0,
+      "seed": 0,
+      "ms": 10550,
+      "working_bytes": 771121152,
+      "committed_bytes": 1245900800,
+      "handles": 540,
+      "threads": 32,
+      "retries": 0,
+      "hash": "E840A9181553C31EE113228B11981B67DEFF81A96CCD63F2D38ACB4CCD928060"
+    },
+    {
+      "event": "upgrade-winter-replayed",
+      "season": 16,
+      "old_schema": 13,
+      "new_schema": 14,
+      "carried": 379,
+      "posted": 33,
+      "gold": 347,
+      "compared": "all campaign and view data except the new accounts object"
+    },
+    {
+      "event": "upgrade-exit",
+      "process": 15272,
+      "code": 0,
+      "ms": 11117,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.3 3072 intervals\nShutdown complete window"
+    }
+  ]
+}

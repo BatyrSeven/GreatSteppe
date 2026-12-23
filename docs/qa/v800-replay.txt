@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type goals checked 56 issues 0
+goals (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 596
+Type horde-victory checked 54 issues 0
+horde-victory (1280, 720) labels [9, 10] draws 281
+Unmodified start 1223 via UI. Oath { "season": 24, "ruler": 2, "people": 8351, "gold": 161, "herd": 17103, "troops": 1700, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 141, "hunger": 0, "winters": 6, "peak": 8351, "elections": 1, "clans": [27, 28, 29], "city": -1 } continued at Лето 1471
+Recorded 127 inputs for 25 seasons
+Type goals-progress checked 57 issues 0
+goals-progress (1280, 720) labels [6] draws 321
+Type cities-victory checked 56 issues 0
+cities-victory (1280, 720) labels [6] draws 312
+Unmodified start 0 via UI. Trade { "season": 14, "ruler": 0, "people": 5683, "gold": 281, "herd": 4433, "troops": 1200, "battles": 0, "wins": 0, "losses": 0, "killed": 0, "trade": 160, "hunger": 0, "winters": 3, "peak": 5683, "elections": 0, "clans": [], "city": 6 } continued at Зима 1468
+Recorded 108 inputs for 15 seasons
+Ambitions captures complete, failed false

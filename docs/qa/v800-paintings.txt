@@ -1,0 +1,405 @@
+32 captures, 596 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type panoramas checked 29 issues 0
+panoramas (1280, 720) labels 0 time 5653
+Type audience-axle checked 48 issues 0
+audience-axle (1280, 720) labels 0 time 6196
+Type outcome-axle-lend checked 47 issues 0
+Type outcome-axle-unload checked 47 issues 0
+Type visitor-return checked 48 issues 0
+Type outcome-return-coin checked 47 issues 0
+Type outcome-return-herd checked 47 issues 0
+Type audience-spring checked 48 issues 0
+audience-spring (1280, 720) labels 0 time 6826
+Type outcome-spring-dig checked 47 issues 0
+Type outcome-spring-reeds checked 47 issues 0
+Type visitor-mowing checked 48 issues 0
+Type outcome-mowing-hay checked 47 issues 0
+Type outcome-mowing-sell checked 47 issues 0
+Type audience-hungry checked 48 issues 0
+audience-hungry (1280, 720) labels 0 time 7447
+Type outcome-hungry-grain checked 47 issues 0
+Type outcome-hungry-pawn checked 47 issues 0
+Type audience-pledge checked 48 issues 0
+audience-pledge (1280, 720) labels 0 time 8020
+Type outcome-pledge-settle checked 47 issues 0
+Type outcome-pledge-animals checked 47 issues 0
+Type visitor-winter checked 48 issues 0
+Type outcome-winter-wind checked 47 issues 0
+Type outcome-winter-stock checked 47 issues 0
+Type visitor-saddle checked 48 issues 0
+Type outcome-saddle-shop checked 47 issues 0
+Type outcome-saddle-gift checked 47 issues 0
+Type audience-artisan checked 48 issues 0
+audience-artisan (1280, 720) labels 0 time 8689
+Type outcome-artisan-take checked 47 issues 0
+Type outcome-artisan-sell checked 47 issues 0
+Type audience-strangers checked 48 issues 0
+audience-strangers (1280, 720) labels 0 time 9275
+Type outcome-strangers-admit checked 47 issues 0
+Type outcome-strangers-guide checked 47 issues 0
+Type visitor-debt checked 48 issues 0
+Type outcome-debt-sell checked 47 issues 0
+Type outcome-debt-contribute checked 47 issues 0
+Type visitor-prisoners checked 50 issues 0
+Type outcome-prisoners-pay checked 47 issues 0
+Type outcome-prisoners-free checked 47 issues 0
+Type visitor-exchange checked 50 issues 0
+Type outcome-exchange-silver checked 47 issues 0
+Type outcome-exchange-swap checked 47 issues 0
+Type visitor-blades checked 50 issues 0
+Type outcome-blades-pay checked 47 issues 0
+Type outcome-blades-judge checked 47 issues 0
+Type visitor-chief checked 50 issues 0
+Type outcome-chief-meet checked 47 issues 0
+Type outcome-chief-herd checked 47 issues 0
+Type visitor-union checked 50 issues 0
+Type outcome-union-turns checked 47 issues 0
+Type outcome-union-first checked 47 issues 0
+Type visitor-salt checked 50 issues 0
+Type outcome-salt-waive checked 47 issues 0
+Type outcome-salt-charge checked 47 issues 0
+Type visitor-brokenroad checked 50 issues 0
+Type outcome-brokenroad-store checked 47 issues 0
+Type outcome-brokenroad-abandon checked 47 issues 0
+Type visitor-warehouse checked 50 issues 0
+Type outcome-warehouse-deliver checked 47 issues 0
+Type outcome-warehouse-near checked 47 issues 0
+Type visitor-city checked 50 issues 0
+Type outcome-city-new checked 47 issues 0
+Type outcome-city-move checked 47 issues 0
+Type visitor-mill checked 50 issues 0
+Type outcome-mill-market checked 47 issues 0
+Type outcome-mill-bread checked 47 issues 0
+Type visitor-occupied checked 50 issues 0
+Type outcome-occupied-stay checked 47 issues 0
+Type outcome-occupied-escape checked 47 issues 0
+Type visitor-reign checked 48 issues 0
+Type outcome-reign-respect checked 47 issues 0
+Type outcome-reign-change checked 47 issues 0
+Type visitor-envoys checked 50 issues 0
+Type outcome-envoys-wait checked 47 issues 0
+Type outcome-envoys-sumptuous checked 47 issues 0
+Type visitor-winterled checked 48 issues 0
+Type outcome-winterled-share checked 47 issues 0
+Type outcome-winterled-stock checked 47 issues 0
+Type visitor-escort checked 48 issues 0
+Type outcome-escort-find checked 47 issues 0
+Type outcome-escort-sell checked 47 issues 0
+Type visitor-road checked 50 issues 0
+Type outcome-road-fire checked 47 issues 0
+Type outcome-road-wait checked 47 issues 0
+Type visitor-camel checked 48 issues 0
+Type outcome-camel-business checked 47 issues 0
+Type outcome-camel-raise checked 47 issues 0
+Type campaigns checked 56 issues 0
+campaigns (1280, 720) labels 0 time 10714
+Checked 4087 labels and actions, 28 illustrated stories
+Options 149 checks, process 18196
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type panoramas checked 29 issues 0
+panoramas (1920, 1080) labels 0 time 6312
+Type audience-axle checked 48 issues 0
+audience-axle (1920, 1080) labels 0 time 7011
+Type outcome-axle-lend checked 47 issues 0
+Type outcome-axle-unload checked 47 issues 0
+Type visitor-return checked 48 issues 0
+Type outcome-return-coin checked 47 issues 0
+Type outcome-return-herd checked 47 issues 0
+Type audience-spring checked 48 issues 0
+audience-spring (1920, 1080) labels 0 time 7808
+Type outcome-spring-dig checked 47 issues 0
+Type outcome-spring-reeds checked 47 issues 0
+Type visitor-mowing checked 48 issues 0
+Type outcome-mowing-hay checked 47 issues 0
+Type outcome-mowing-sell checked 47 issues 0
+Type audience-hungry checked 48 issues 0
+audience-hungry (1920, 1080) labels 0 time 8615
+Type outcome-hungry-grain checked 47 issues 0
+Type outcome-hungry-pawn checked 47 issues 0
+Type audience-pledge checked 48 issues 0
+audience-pledge (1920, 1080) labels 0 time 9353
+Type outcome-pledge-settle checked 47 issues 0
+Type outcome-pledge-animals checked 47 issues 0
+Type visitor-winter checked 48 issues 0
+Type outcome-winter-wind checked 47 issues 0
+Type outcome-winter-stock checked 47 issues 0
+Type visitor-saddle checked 48 issues 0
+Type outcome-saddle-shop checked 47 issues 0
+Type outcome-saddle-gift checked 47 issues 0
+Type audience-artisan checked 48 issues 0
+audience-artisan (1920, 1080) labels 0 time 10193
+Type outcome-artisan-take checked 47 issues 0
+Type outcome-artisan-sell checked 47 issues 0
+Type audience-strangers checked 48 issues 0
+audience-strangers (1920, 1080) labels 0 time 10935
+Type outcome-strangers-admit checked 47 issues 0
+Type outcome-strangers-guide checked 47 issues 0
+Type visitor-debt checked 48 issues 0
+Type outcome-debt-sell checked 47 issues 0
+Type outcome-debt-contribute checked 47 issues 0
+Type visitor-prisoners checked 50 issues 0
+Type outcome-prisoners-pay checked 47 issues 0
+Type outcome-prisoners-free checked 47 issues 0
+Type visitor-exchange checked 50 issues 0
+Type outcome-exchange-silver checked 47 issues 0
+Type outcome-exchange-swap checked 47 issues 0
+Type visitor-blades checked 50 issues 0
+Type outcome-blades-pay checked 47 issues 0
+Type outcome-blades-judge checked 47 issues 0
+Type visitor-chief checked 50 issues 0
+Type outcome-chief-meet checked 47 issues 0
+Type outcome-chief-herd checked 47 issues 0
+Type visitor-union checked 50 issues 0
+Type outcome-union-turns checked 47 issues 0
+Type outcome-union-first checked 47 issues 0
+Type visitor-salt checked 50 issues 0
+Type outcome-salt-waive checked 47 issues 0
+Type outcome-salt-charge checked 47 issues 0
+Type visitor-brokenroad checked 50 issues 0
+Type outcome-brokenroad-store checked 47 issues 0
+Type outcome-brokenroad-abandon checked 47 issues 0
+Type visitor-warehouse checked 50 issues 0
+Type outcome-warehouse-deliver checked 47 issues 0
+Type outcome-warehouse-near checked 47 issues 0
+Type visitor-city checked 50 issues 0
+Type outcome-city-new checked 47 issues 0
+Type outcome-city-move checked 47 issues 0
+Type visitor-mill checked 50 issues 0
+Type outcome-mill-market checked 47 issues 0
+Type outcome-mill-bread checked 47 issues 0
+Type visitor-occupied checked 50 issues 0
+Type outcome-occupied-stay checked 47 issues 0
+Type outcome-occupied-escape checked 47 issues 0
+Type visitor-reign checked 48 issues 0
+Type outcome-reign-respect checked 47 issues 0
+Type outcome-reign-change checked 47 issues 0
+Type visitor-envoys checked 50 issues 0
+Type outcome-envoys-wait checked 47 issues 0
+Type outcome-envoys-sumptuous checked 47 issues 0
+Type visitor-winterled checked 48 issues 0
+Type outcome-winterled-share checked 47 issues 0
+Type outcome-winterled-stock checked 47 issues 0
+Type visitor-escort checked 48 issues 0
+Type outcome-escort-find checked 47 issues 0
+Type outcome-escort-sell checked 47 issues 0
+Type visitor-road checked 50 issues 0
+Type outcome-road-fire checked 47 issues 0
+Type outcome-road-wait checked 47 issues 0
+Type visitor-camel checked 48 issues 0
+Type outcome-camel-business checked 47 issues 0
+Type outcome-camel-raise checked 47 issues 0
+Type campaigns checked 56 issues 0
+campaigns (1920, 1080) labels 0 time 12525
+Checked 4087 labels and actions, 28 illustrated stories
+Options 149 checks, process 13196
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type panoramas checked 29 issues 0
+panoramas (2560, 1080) labels 0 time 6508
+Type audience-axle checked 48 issues 0
+audience-axle (2560, 1080) labels 0 time 7495
+Type outcome-axle-lend checked 47 issues 0
+Type outcome-axle-unload checked 47 issues 0
+Type visitor-return checked 48 issues 0
+Type outcome-return-coin checked 47 issues 0
+Type outcome-return-herd checked 47 issues 0
+Type audience-spring checked 48 issues 0
+audience-spring (2560, 1080) labels 0 time 8581
+Type outcome-spring-dig checked 47 issues 0
+Type outcome-spring-reeds checked 47 issues 0
+Type visitor-mowing checked 48 issues 0
+Type outcome-mowing-hay checked 47 issues 0
+Type outcome-mowing-sell checked 47 issues 0
+Type audience-hungry checked 48 issues 0
+audience-hungry (2560, 1080) labels 0 time 9662
+Type outcome-hungry-grain checked 47 issues 0
+Type outcome-hungry-pawn checked 47 issues 0
+Type audience-pledge checked 48 issues 0
+audience-pledge (2560, 1080) labels 0 time 10694
+Type outcome-pledge-settle checked 47 issues 0
+Type outcome-pledge-animals checked 47 issues 0
+Type visitor-winter checked 48 issues 0
+Type outcome-winter-wind checked 47 issues 0
+Type outcome-winter-stock checked 47 issues 0
+Type visitor-saddle checked 48 issues 0
+Type outcome-saddle-shop checked 47 issues 0
+Type outcome-saddle-gift checked 47 issues 0
+Type audience-artisan checked 48 issues 0
+audience-artisan (2560, 1080) labels 0 time 11815
+Type outcome-artisan-take checked 47 issues 0
+Type outcome-artisan-sell checked 47 issues 0
+Type audience-strangers checked 48 issues 0
+audience-strangers (2560, 1080) labels 0 time 12767
+Type outcome-strangers-admit checked 47 issues 0
+Type outcome-strangers-guide checked 47 issues 0
+Type visitor-debt checked 48 issues 0
+Type outcome-debt-sell checked 47 issues 0
+Type outcome-debt-contribute checked 47 issues 0
+Type visitor-prisoners checked 50 issues 0
+Type outcome-prisoners-pay checked 47 issues 0
+Type outcome-prisoners-free checked 47 issues 0
+Type visitor-exchange checked 50 issues 0
+Type outcome-exchange-silver checked 47 issues 0
+Type outcome-exchange-swap checked 47 issues 0
+Type visitor-blades checked 50 issues 0
+Type outcome-blades-pay checked 47 issues 0
+Type outcome-blades-judge checked 47 issues 0
+Type visitor-chief checked 50 issues 0
+Type outcome-chief-meet checked 47 issues 0
+Type outcome-chief-herd checked 47 issues 0
+Type visitor-union checked 50 issues 0
+Type outcome-union-turns checked 47 issues 0
+Type outcome-union-first checked 47 issues 0
+Type visitor-salt checked 50 issues 0
+Type outcome-salt-waive checked 47 issues 0
+Type outcome-salt-charge checked 47 issues 0
+Type visitor-brokenroad checked 50 issues 0
+Type outcome-brokenroad-store checked 47 issues 0
+Type outcome-brokenroad-abandon checked 47 issues 0
+Type visitor-warehouse checked 50 issues 0
+Type outcome-warehouse-deliver checked 47 issues 0
+Type outcome-warehouse-near checked 47 issues 0
+Type visitor-city checked 50 issues 0
+Type outcome-city-new checked 47 issues 0
+Type outcome-city-move checked 47 issues 0
+Type visitor-mill checked 50 issues 0
+Type outcome-mill-market checked 47 issues 0
+Type outcome-mill-bread checked 47 issues 0
+Type visitor-occupied checked 50 issues 0
+Type outcome-occupied-stay checked 47 issues 0
+Type outcome-occupied-escape checked 47 issues 0
+Type visitor-reign checked 48 issues 0
+Type outcome-reign-respect checked 47 issues 0
+Type outcome-reign-change checked 47 issues 0
+Type visitor-envoys checked 50 issues 0
+Type outcome-envoys-wait checked 47 issues 0
+Type outcome-envoys-sumptuous checked 47 issues 0
+Type visitor-winterled checked 48 issues 0
+Type outcome-winterled-share checked 47 issues 0
+Type outcome-winterled-stock checked 47 issues 0
+Type visitor-escort checked 48 issues 0
+Type outcome-escort-find checked 47 issues 0
+Type outcome-escort-sell checked 47 issues 0
+Type visitor-road checked 50 issues 0
+Type outcome-road-fire checked 47 issues 0
+Type outcome-road-wait checked 47 issues 0
+Type visitor-camel checked 48 issues 0
+Type outcome-camel-business checked 47 issues 0
+Type outcome-camel-raise checked 47 issues 0
+Type campaigns checked 56 issues 0
+campaigns (2560, 1080) labels 0 time 14752
+Checked 4087 labels and actions, 28 illustrated stories
+Options 149 checks, process 6796
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type panoramas checked 29 issues 0
+panoramas (3840, 2160) labels 0 time 9067
+Type audience-axle checked 48 issues 0
+audience-axle (3840, 2160) labels 0 time 10809
+Type outcome-axle-lend checked 47 issues 0
+Type outcome-axle-unload checked 47 issues 0
+Type visitor-return checked 48 issues 0
+Type outcome-return-coin checked 47 issues 0
+Type outcome-return-herd checked 47 issues 0
+Type audience-spring checked 48 issues 0
+audience-spring (3840, 2160) labels 0 time 12604
+Type outcome-spring-dig checked 47 issues 0
+Type outcome-spring-reeds checked 47 issues 0
+Type visitor-mowing checked 48 issues 0
+Type outcome-mowing-hay checked 47 issues 0
+Type outcome-mowing-sell checked 47 issues 0
+Type audience-hungry checked 48 issues 0
+audience-hungry (3840, 2160) labels 0 time 14405
+Type outcome-hungry-grain checked 47 issues 0
+Type outcome-hungry-pawn checked 47 issues 0
+Type audience-pledge checked 48 issues 0
+audience-pledge (3840, 2160) labels 0 time 16253
+Type outcome-pledge-settle checked 47 issues 0
+Type outcome-pledge-animals checked 47 issues 0
+Type visitor-winter checked 48 issues 0
+Type outcome-winter-wind checked 47 issues 0
+Type outcome-winter-stock checked 47 issues 0
+Type visitor-saddle checked 48 issues 0
+Type outcome-saddle-shop checked 47 issues 0
+Type outcome-saddle-gift checked 47 issues 0
+Type audience-artisan checked 48 issues 0
+audience-artisan (3840, 2160) labels 0 time 18139
+Type outcome-artisan-take checked 47 issues 0
+Type outcome-artisan-sell checked 47 issues 0
+Type audience-strangers checked 48 issues 0
+audience-strangers (3840, 2160) labels 0 time 19935
+Type outcome-strangers-admit checked 47 issues 0
+Type outcome-strangers-guide checked 47 issues 0
+Type visitor-debt checked 48 issues 0
+Type outcome-debt-sell checked 47 issues 0
+Type outcome-debt-contribute checked 47 issues 0
+Type visitor-prisoners checked 50 issues 0
+Type outcome-prisoners-pay checked 47 issues 0
+Type outcome-prisoners-free checked 47 issues 0
+Type visitor-exchange checked 50 issues 0
+Type outcome-exchange-silver checked 47 issues 0
+Type outcome-exchange-swap checked 47 issues 0
+Type visitor-blades checked 50 issues 0
+Type outcome-blades-pay checked 47 issues 0
+Type outcome-blades-judge checked 47 issues 0
+Type visitor-chief checked 50 issues 0
+Type outcome-chief-meet checked 47 issues 0
+Type outcome-chief-herd checked 47 issues 0
+Type visitor-union checked 50 issues 0
+Type outcome-union-turns checked 47 issues 0
+Type outcome-union-first checked 47 issues 0
+Type visitor-salt checked 50 issues 0
+Type outcome-salt-waive checked 47 issues 0
+Type outcome-salt-charge checked 47 issues 0
+Type visitor-brokenroad checked 50 issues 0
+Type outcome-brokenroad-store checked 47 issues 0
+Type outcome-brokenroad-abandon checked 47 issues 0
+Type visitor-warehouse checked 50 issues 0
+Type outcome-warehouse-deliver checked 47 issues 0
+Type outcome-warehouse-near checked 47 issues 0
+Type visitor-city checked 50 issues 0
+Type outcome-city-new checked 47 issues 0
+Type outcome-city-move checked 47 issues 0
+Type visitor-mill checked 50 issues 0
+Type outcome-mill-market checked 47 issues 0
+Type outcome-mill-bread checked 47 issues 0
+Type visitor-occupied checked 50 issues 0
+Type outcome-occupied-stay checked 47 issues 0
+Type outcome-occupied-escape checked 47 issues 0
+Type visitor-reign checked 48 issues 0
+Type outcome-reign-respect checked 47 issues 0
+Type outcome-reign-change checked 47 issues 0
+Type visitor-envoys checked 50 issues 0
+Type outcome-envoys-wait checked 47 issues 0
+Type outcome-envoys-sumptuous checked 47 issues 0
+Type visitor-winterled checked 48 issues 0
+Type outcome-winterled-share checked 47 issues 0
+Type outcome-winterled-stock checked 47 issues 0
+Type visitor-escort checked 48 issues 0
+Type outcome-escort-find checked 47 issues 0
+Type outcome-escort-sell checked 47 issues 0
+Type visitor-road checked 50 issues 0
+Type outcome-road-fire checked 47 issues 0
+Type outcome-road-wait checked 47 issues 0
+Type visitor-camel checked 48 issues 0
+Type outcome-camel-business checked 47 issues 0
+Type outcome-camel-raise checked 47 issues 0
+Type campaigns checked 56 issues 0
+campaigns (3840, 2160) labels 0 time 22806
+Checked 4087 labels and actions, 28 illustrated stories
+Options 149 checks, process 11212
+Options captures complete, failed false

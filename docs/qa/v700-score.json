@@ -1,0 +1,111 @@
+{
+  "run": "Mix music 60 fps limit | 0DA623E80035B1C825F88D10722F7F2FDCB1B20A825A913DAB7E6F6B1A777E5B",
+  "clips": {
+    "curtain": {
+      "frames": 695808,
+      "seconds": 14.496,
+      "lufs": -27.96,
+      "peak_dbfs": -12.942,
+      "oversampled_db": -12.932,
+      "rms_dbfs": [
+        -30.25,
+        -30.346
+      ]
+    },
+    "start": {
+      "frames": 773120,
+      "seconds": 16.1067,
+      "lufs": -33.06,
+      "peak_dbfs": -18.503,
+      "oversampled_db": -18.482,
+      "rms_dbfs": [
+        -35.726,
+        -35.025
+      ]
+    },
+    "camp_music": {
+      "frames": 396800,
+      "seconds": 8.2667,
+      "lufs": -29.13,
+      "peak_dbfs": -16.053,
+      "oversampled_db": -15.989,
+      "rms_dbfs": [
+        -30.965,
+        -32.377
+      ]
+    },
+    "rally": {
+      "frames": 158720,
+      "seconds": 3.3067,
+      "lufs": -28.3,
+      "peak_dbfs": -14.76,
+      "oversampled_db": -14.758,
+      "rms_dbfs": [
+        -30.849,
+        -30.678
+      ]
+    },
+    "steel": {
+      "frames": 272896,
+      "seconds": 5.6853,
+      "lufs": -26.04,
+      "peak_dbfs": -10.589,
+      "oversampled_db": -10.574,
+      "rms_dbfs": [
+        -29.817,
+        -29.846
+      ],
+      "clash": {
+        "event_seconds": 1.5333,
+        "event_master_frame": 78848,
+        "waveform": {
+          "cosine": 0.8708,
+          "shift_ms": 3.438,
+          "shift_frames": 165,
+          "take": 1,
+          "pitch": 1.02
+        },
+        "transient_frame": 79060,
+        "mix_delay_ms": 4.42,
+        "peak_100ms_dbfs": -10.589,
+        "previous_47ms_rms_dbfs": -35.553
+      }
+    },
+    "won": {
+      "frames": 124928,
+      "seconds": 2.6027,
+      "lufs": -31.53,
+      "peak_dbfs": -14.522,
+      "oversampled_db": -14.522,
+      "rms_dbfs": [
+        -33.127,
+        -33.241
+      ]
+    },
+    "quiet": {
+      "frames": 216576,
+      "seconds": 4.512,
+      "lufs": -32.79,
+      "peak_dbfs": -21.711,
+      "oversampled_db": -21.604,
+      "rms_dbfs": [
+        -35.701,
+        -36.146
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "curtain",
+      "start",
+      "camp_music",
+      "rally",
+      "steel",
+      "won",
+      "quiet"
+    ],
+    "sha256": "a3cd479068bc6000137d24127beb949fcd726f21d305223731dd212399c15d0d"
+  }
+}
