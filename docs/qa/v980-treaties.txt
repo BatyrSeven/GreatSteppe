@@ -1,0 +1,22 @@
+Mix treaties 60 fps limit | 93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+AUDIO Device WASAPI 48000 Hz latency 0.00999999977648 buses 8 effects 1
+AUDIO Cue page frame 43520
+AUDIO Action Review frame 120320
+AUDIO Cue tap frame 120320
+AUDIO Action CancelReview frame 156160
+AUDIO Cue tap frame 156160
+AUDIO Action Review frame 191488
+AUDIO Cue tap frame 191488
+AUDIO Action Sign frame 227840
+AUDIO Cue tap frame 227840
+AUDIO Cue accord frame 228352
+AUDIO Cue page frame 343552
+AUDIO Action Review frame 420864
+AUDIO Cue tap frame 432640
+AUDIO Action Sign frame 461824
+AUDIO Cue tap frame 461824
+AUDIO Cue danger frame 462336
+AUDIO treaties frames 550912 peak 0.20328 RMS (0.010786, 0.010698) contacts 0 played { "page": 2, "tap": 6, "accord": 1, "danger": 1 }
+Mixer 9 checks, 0 failed, 1 clips
+0F3BF604B83FD8C0ACF2EFF8FAB5FA4E7538B1DB122528DBE57F962C9D268FDF treaties.wav

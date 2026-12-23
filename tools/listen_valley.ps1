@@ -10,7 +10,7 @@ param(
     [string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
     [ValidatePattern('^[a-zA-Z][a-zA-Z0-9_]*$')][string] $Label = "reel_$((Get-Date).ToString('yyyyMMdd_HHmmss'))_$PID",
-    [ValidateSet('steps','supply','ambience','life','commands','settings','album','music','repertoire','continuous')][string] $Sequence = 'steps',
+    [ValidateSet('steps','supply','ambience','life','commands','treaties','settings','album','music','repertoire','continuous')][string] $Sequence = 'steps',
     [ValidateRange(20,240)][int] $FramesPerSecond = 75
 )
 $ErrorActionPreference='Stop'

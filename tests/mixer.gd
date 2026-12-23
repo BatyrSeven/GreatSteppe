@@ -488,6 +488,60 @@ func engagement(index: int) -> void:
 	expect(events.has("victory" if index==0 else "defeat"),"Outcome theme")
 	fight.finish()
 
+func treaty_click(panel: Control,id: String) -> bool:
+	await create_timer(.74).timeout
+	var button:=panel.find_child(id,true,false) as Button
+	if not button or not button.is_visible_in_tree() or button.disabled:
+		expect(false,"No available button "+id)
+		return false
+	print("AUDIO Action ",id," frame ",tap.get_frames_available())
+	for down in [true,false]:
+		var event:=InputEventMouseButton.new()
+		event.position=button.get_global_rect().get_center()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.pressed=down
+		root.push_input(event,true)
+	return true
+
+func negotiations() -> void:
+	const M=preload("res://valley/march.gd")
+	var m: M=game.march
+	game.session.saves.folder=out+"/archives"
+	game.session.begin(M.Sovereignty.KAZAKH)
+	game.guide.stop()
+	scene.weather.active=true
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	game.sounds.sounded.connect(order_sound)
+	game.sounds.sounded.connect(func(key: String):
+		print("AUDIO Cue ",key," frame ",tap.get_frames_available()))
+	await create_timer(1.5).timeout
+	start()
+	await create_timer(.85).timeout
+	game.foreign_affairs(6)
+	var panel: Control=game.diplomacy.gathering
+	await create_timer(.87).timeout
+	panel.start(M.Negotiations.draft(m,6,"trade"))
+	if not await treaty_click(panel,"Review") or not await treaty_click(panel,"CancelReview"): return
+	expect(not m.accords.trade and events.get("page",0)>0 and not events.has("accord") and not events.has("danger"),"Cancel without a result sound")
+	panel.start(M.Negotiations.draft(m,6,"trade"))
+	if not await treaty_click(panel,"Review") or not await treaty_click(panel,"Sign"): return
+	await create_timer(1.73).timeout
+	expect(m.accords.trade and events.get("accord",0)==1 and not events.has("danger"),"One acceptance")
+	game.diplomacy.close()
+	await create_timer(.65).timeout
+	game.foreign_affairs(101)
+	panel=game.diplomacy.gathering
+	await create_timer(.86).timeout
+	var d:=M.Negotiations.draft(m,101,"gold",false)
+	d.rows[0].amount=100
+	panel.start(d)
+	if not await treaty_click(panel,"Review") or not await treaty_click(panel,"Sign"): return
+	await create_timer(1.85).timeout
+	expect(panel.session.result.status=="refused" and events.get("danger",0)==1 and events.get("accord",0)==1,"Refusal distinct from signature")
+	expect(events.get("tap",0)==6,"One button response per press")
+	save("treaties")
+	game.diplomacy.close()
+
 func commands() -> void:
 	game.sounds.sounded.connect(order_sound)
 	scene.weather.active=true
@@ -784,6 +838,7 @@ func run() -> void:
 		"life": await inhabited()
 		"supply": await supply()
 		"commands": await commands()
+		"treaties": await negotiations()
 		"music": await soundtrack()
 		"album": await audition()
 		"settings": await sliders()

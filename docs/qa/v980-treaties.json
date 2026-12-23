@@ -1,0 +1,24 @@
+{
+  "run": "Mix treaties 60 fps limit | 93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F",
+  "clips": {
+    "treaties": {
+      "frames": 550912,
+      "seconds": 11.4773,
+      "lufs": -34.97,
+      "peak_dbfs": -13.838,
+      "oversampled_db": -13.827,
+      "rms_dbfs": [
+        -39.343,
+        -39.414
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "treaties"
+    ],
+    "sha256": "6e2affe90f2291d0d6620bb9bac1b7ac033562189d064f58e3690527c0fe2169"
+  }
+}
