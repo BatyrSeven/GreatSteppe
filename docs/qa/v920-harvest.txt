@@ -1,0 +1,61 @@
+Great Steppe V9.2 development | 2026-12-23 | source, label V9.1
+Blender 5.3.0 tools/art/rural.py
+Mesh FarmNear vertices 7536 triangles 13768 closed pieces 331
+Mesh WheatNear vertices 69888 triangles 43680 closed pieces 0
+Mesh FarmVillage vertices 5276 triangles 9708 closed pieces 212
+Mesh WheatVillage vertices 22464 triangles 14040 closed pieces 0
+Mesh FarmFar vertices 697 triangles 1278 closed pieces 30
+Mesh WheatFar vertices 8112 triangles 4992 closed pieces 0
+villages 13060276 bytes 15 meshes verified
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+Godot tests/workshop.gd and tests/art_views.gd
+Wheat Near beds 6 stem/leaf/ear indices 26208/52416/52416 rooted 13104 highest 0.94797033071518 ear base 0.40455132722855 joint spread 0.00343291764148
+Wheat Village beds 6 stem/leaf/ear indices 8424/16848/16848 rooted 4212 highest 0.95770394802094 ear base 0.44538122415543 joint spread 0.00322919315659
+Wheat Far beds 6 stem/leaf/ear indices 3744/7488/3744 rooted 1872 highest 0.93700110912323 ear base 0.44149833917618 joint spread 0.00316434865817
+Workshop: 3437 checks, 0 failed
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Wheat grain grade 0 ripe 0.04 height 0.59
+LOOK grain (1360, 765) draws 114 primitives 4069606
+Wheat summer-tiller grade 0 ripe 0.395082 height 0.950542
+LOOK summer-tiller (1360, 765) draws 107 primitives 3896840
+Wheat summer-heading grade 0 ripe 0.599937 height 1.12
+LOOK summer-heading (1360, 765) draws 107 primitives 3896840
+Wheat summer-farm grade 0 ripe 0.94 height 1.12
+LOOK summer-farm (1360, 765) draws 107 primitives 3896840
+Wheat autumn-farm grade 0 ripe 1.0 height 0.283
+LOOK autumn-farm (1360, 765) draws 122 primitives 4280114
+Wheat winter-farm grade 0 ripe 0.76 height 0.03825
+LOOK winter-farm (1360, 765) draws 122 primitives 4348350
+Apple orchard grade 0 bloom 1.0
+LOOK orchard (1360, 765) draws 114 primitives 4270410
+Apple summer-orchard grade 0 bloom 0.0
+LOOK summer-orchard (1360, 765) draws 104 primitives 4017300
+Wheat summer-farm-mid grade 1 ripe 0.94 height 1.12
+LOOK summer-farm-mid (1360, 765) draws 341 primitives 5157374
+Wheat summer-farm-far grade 2 ripe 0.94 height 1.12
+LOOK summer-farm-far (1360, 765) draws 196 primitives 4779440
+STUDIO COMPLETE
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+Wheat grain grade 0 ripe 0.04 height 0.59
+LOOK grain (3840, 2160) draws 114 primitives 4069606
+Wheat summer-tiller grade 0 ripe 0.395082 height 0.950542
+LOOK summer-tiller (3840, 2160) draws 107 primitives 3896840
+Wheat summer-heading grade 0 ripe 0.599937 height 1.12
+LOOK summer-heading (3840, 2160) draws 107 primitives 3896840
+Wheat summer-farm grade 0 ripe 0.94 height 1.12
+LOOK summer-farm (3840, 2160) draws 107 primitives 3896840
+Wheat autumn-farm grade 0 ripe 1.0 height 0.283
+LOOK autumn-farm (3840, 2160) draws 122 primitives 4280114
+Wheat winter-farm grade 0 ripe 0.76 height 0.03825
+LOOK winter-farm (3840, 2160) draws 122 primitives 4348350
+Apple orchard grade 0 bloom 1.0
+LOOK orchard (3840, 2160) draws 114 primitives 4270410
+Apple summer-orchard grade 0 bloom 0.0
+LOOK summer-orchard (3840, 2160) draws 104 primitives 4017300
+STUDIO COMPLETE

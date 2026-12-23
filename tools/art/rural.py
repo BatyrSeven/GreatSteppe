@@ -6,7 +6,7 @@ from random import Random
 sys.dont_write_bytecode = True
 sys.path.insert(0,str(Path(__file__).parent))
 
-from atelier import Sculpt, ORIGIN, UP, Vector, rx, ry, rz, scale_tint, begin, export
+from atelier import Sculpt, ORIGIN, UP, Vector, rx, ry, rz, scale_tint, begin, export, uv
 from materials import ADOBE, BRICK, CEDAR, CLOTH, COAT, GLAZE, HIDE, MOSAIC, RUG, STEEL, STONE
 from steppe import BRASS, ROPE, chest, vessel, cloth_shell
 from towns import GRADES, awning, house, opening
@@ -140,9 +140,21 @@ def pottery(m, level):
 
 def irrigation(m, level):
     for x in (-2.064,2.128):
-        m.block((x,.087,1.817),(.261,.083,4.472),GLAZE,.982)
+        m.block((x,.087,1.817),(.261,.083,4.472),GLAZE,(.81,.753,.624,.144))
         for side in [-1,1]:
             m.block((x+side*.146,.103,1.793),(.058,.197,4.51),ADOBE,.735)
+        # Check boards across the ends of the two races. The standing water
+        # used to end in midair beyond the earthen banks.
+        for sign in (-1,1):
+            end=1.817+sign*2.233
+            m.block((x,.064,end),(.359,.293,.084),CEDAR,.728,.012 if level<2 else 0.)
+            if level<2:
+                for side in (-1,1):
+                    p=x+.138*side
+                    m.pole((p,-.069,end+sign*.053),(p,.32,end+sign*.053),.039,
+                           CEDAR,.815,6,end=.031)
+                if not level:
+                    m.block((x,.212,end),(.384,.031,.116),CEDAR,1.032,.009)
         if level<2:
             for i in range(4):
                 m.block((x,.201,1.641+i*.126),(.724,.06,.118),CEDAR,.862,.02)
@@ -205,33 +217,70 @@ def farm(m,level):
                     m.pole((x-.94,h,-3.985),(x,h+.053,-3.98),.032,CEDAR,.821,6)
 
 
+def cereal_strip(m, axis, points, widths, tint, mark):
+    # Vertex alpha separates the stem, leaves and head in a single material.
+    # For the head, encode offsets from the neck so that all grains grow out
+    # of the right stem. The alpha interval also retains its plot colour.
+    def pigment(v):
+        if mark>.48:
+            return (*tint[:3],mark)
+        offset=tuple(.5+q*1.718 for q in (v-points[0]))
+        assert all(0.<=q<=1. for q in offset)
+        return (*offset,.064+.372*tint[0])
+    prev=None
+    for i,(p,w) in enumerate(zip(points,widths)):
+        s=axis.cross(UP).normalized()*w
+        height=i/(len(points)-1)
+        edge=[(m.point(v),uv(CLOTH,j,height),pigment(v)) for j,v in enumerate((p-s,p+s))]
+        if prev:
+            ids,coords,colors=zip(prev[0],prev[1],edge[1],edge[0])
+            m.face(ids,coords,1.,True)
+            m.palette[-4:]=colors
+        prev=edge
+
+
 def wheat(m,level):
-    # Each tuft has a tapered stem and a leaning head. Distant ear rows form broken ridges.
+    # Six irrigated beds. Each tussock sends up two different tillers at the
+    # nearest scale. Merge them into wider, crossed culms as the camera rises.
     rng=Random(14691)
+    rnd=rng.uniform
+    count=(14,9,4)[level]
+    each=1 if level else 2
+    width=(1.,2.78,5.154)[level]
     for i,px in enumerate(ROWS):
         for j,pz in enumerate(LANES):
-            gold = STRIPS[2*i+j]
-            count=(14,8,3)[level]
+            gold=STRIPS[2*i+j]
             for row in range(13):
                 for n in range(count):
-                    x=px+(row-6)*.284+rng.uniform(-.047,.047)/max(1,level)
-                    z=pz+((n+.5)/count-.5)*1.714
-                    if not level: z+=rng.uniform(-.042,.042)
-                    with m.local((x,.119,z),rotation=ry(.119*sin(n*.31))):
-                        h=(.94 if (2*i+j)%3 else 1.16)*rng.uniform(.308,.506)
-                        w=(.049,.106,.184)[level]
-                        d=(.056,.179,.329)[level]
-                        a=rng.uniform(-.062,.047)
-                        b=rng.uniform(-.051,.049)
-                        stem=[(-.054,w*.81,d*.7),(.39*h,w,d,a*.61,b*.461),
-                              (h*.91,.57*w,d*.71,a,b), (h,.019,.015,a+.013,b-.018)]
-                        stem=[stem[t] for t in ((0,1,2) if level else (0,1,3))]
-                        base = rng.uniform(.801,1.)
-                        m.lathe(ORIGIN,stem,CLOTH,scale_tint(gold,base),3 if level<2 else 4,
-                                tones=[scale_tint(gold,base*(.586+.264*t)) for t in range(len(stem)-1)])
-                        if not level:
-                            m.pole((0,.01,0),(-.087,h*.822,.083),.029,COAT,scale_tint(gold,.861),3,end=.006)
-                            m.pole((a,h*.523,b),(a+.033,h+.124,b+.019),.022,CLOTH,"f7dd94",3,end=.009)
+                    x=px+(row-6)*.284+rnd(-.039,.039)
+                    z=pz+((n+.5)/count-.5)*1.714+rnd(-.031,.031)
+                    turn=rnd(0.,tau)
+                    for t in range(each):
+                        theta=turn+t*2.37
+                        arm=Vector((cos(theta),0.,sin(theta)))
+                        side=arm.cross(UP)
+                        foot=Vector((x,.103,z))+arm*.023
+                        h=(.957 if (2*i+j)%3 else 1.084)*rnd(.371,.582)*(1.-.11*t)
+                        h*=1.+.051*sin(.831*row+1.383*n)
+                        top=foot+UP*h+arm*rnd(.027,.11)
+                        tint=scale_tint(gold,rnd(.728,1.049))
+                        culm=.0119*width
+                        for axis in (arm,side):
+                            cereal_strip(m,axis,[foot,top],[1.53*culm,culm*.65],tint,1.)
+                        for s in (-1,1):
+                            spread=arm*s+side*rnd(-.769,.769)
+                            start=foot.lerp(top,.274+.087*s)
+                            knee=start+UP*h*rnd(.236,.366)+spread*rnd(.031,.087)
+                            tip=knee+UP*h*rnd(-.139,.181)+spread*rnd(.047,.116)
+                            w=.032*width
+                            cereal_strip(m,spread,[start,knee,tip],[w*.51,w,.002],
+                                         scale_tint(tint,.84),.68)
+                        # Paired ridges and a pale tapered awn keep each ear
+                        # distinct from the longer, supple flag leaves.
+                        lean=arm*rnd(.024,.071)+UP*h*rnd(.226,.32)
+                        for axis in ((arm,side) if level<2 else (arm,)):
+                            cereal_strip(m,axis,[top,top+lean*.524,top+lean],
+                                         [.008*width,.023*width,.002],tint,.29)
 
 
 def timber_bridge(m,level):
@@ -300,7 +349,7 @@ def author():
                 ("Wheel",turntable,(1950,890,540)),("Wheat",wheat,(49000,17000,6100)),("Bridge",timber_bridge,(24000,10000,3800))]:
             m=Sculpt()
             fn(m,level)
-            m.finish(name+grade,limits[level],mat)
+            m.finish(name+grade,limits[level],mat,sheets_from=0 if name=="Wheat" else None)
     export("villages")
 
 

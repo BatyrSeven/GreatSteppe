@@ -241,8 +241,8 @@
       "path": "valley/art/workshop/villages.glb",
       "role": "Farms, wheat, kilns and wooden bridges",
       "status": "tested in Godot",
-      "sha256": "CECBD619A2D45496FC0A764B82ED7C187588C108DF63078ABA0534A8BB5E6598",
-      "bytes": 12399236,
+      "sha256": "D03E1F574E13567862722BBC78906994F86EB493F1BFE891E063FD0BCC6AF20A",
+      "bytes": 13060276,
       "technical": {
         "format": "glTF 2.0 binary",
         "anchor": "at ground unless otherwise specified",
@@ -250,19 +250,20 @@
           "BridgeFar": 2192,
           "BridgeNear": 18008,
           "BridgeVillage": 6304,
-          "FarmFar": 1214,
-          "FarmNear": 13064,
-          "FarmVillage": 9260,
+          "FarmFar": 1278,
+          "FarmNear": 13768,
+          "FarmVillage": 9708,
           "PotteryFar": 1568,
           "PotteryNear": 21300,
           "PotteryVillage": 10740,
-          "WheatFar": 5616,
-          "WheatNear": 45864,
-          "WheatVillage": 11232,
+          "WheatFar": 4992,
+          "WheatNear": 43680,
+          "WheatVillage": 14040,
           "WheelFar": 266,
           "WheelNear": 1404,
           "WheelVillage": 600
-        }
+        },
+        "fields": "Two-sided stems, ear and leaf ribbons. Vertex colours store offsets from the neck for seasonal growth. Water in two channels between check boards."
       },
       "visual_locks": [
         "scale",
@@ -284,7 +285,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v700-bazaar.txt"
+        "evidence": "docs/qa/v920-harvest.txt"
       }
     },
     {

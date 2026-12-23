@@ -97,7 +97,56 @@ func cities() -> void:
 			expect(art.annexes[j].mesh.surface_get_array_index_len(0)<=5900*3,"Small annex budget")
 
 
+func wheat_meshes() -> void:
+	var library: Dictionary=demo.places.art.library
+	for level in ["Near","Village","Far"]:
+		var mesh: ArrayMesh=library["Wheat"+level]
+		var arrays:=mesh.surface_get_arrays(0)
+		var points: PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray=arrays[Mesh.ARRAY_COLOR]
+		var indices: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+		var stems:=0
+		var leaves:=0
+		var ears:=0
+		var roots:=0
+		var beds: Dictionary={}
+		var tallest:=0.
+		var shortest_ear:=1.
+		var anchor:=Vector3.ZERO
+		var spread:=0.
+		for k in indices.size():
+			var i:=indices[k]
+			var p:=points[i]
+			var mark:=colors[i].a
+			tallest=maxf(tallest,p.y)
+			if mark<.48:
+				ears+=1
+				shortest_ear=minf(shortest_ear,p.y)
+				# At zero fill the entire head must collapse onto its joint.
+				var c:=colors[i]
+				var joint:=p-(Vector3(c.r,c.g,c.b)-Vector3.ONE*.5)/1.718
+				if k%3==0: anchor=joint
+				else: spread=maxf(spread,anchor.distance_to(joint))
+			elif mark<.85:
+				leaves+=1
+			else:
+				stems+=1
+				if p.y<.12:
+					roots+=1
+					var bed:=Vector2i(roundi((p.x-.032)/4.192),roundi((p.z-.647)/2.364))
+					beds[bed]=beds.get(bed,0)+1
+		var stalks: int={"Near":2184,"Village":702,"Far":312}[level]
+		print("Wheat ",level," beds ",beds.size()," stem/leaf/ear indices ",stems,"/",leaves,"/",ears," rooted ",roots," highest ",tallest," ear base ",shortest_ear," joint spread ",spread)
+		expect(spread<.0042,"No disconnected head during growth "+level)
+		expect(stems==stalks*12 and roots==stalks*6,"Two planes entering the soil per stem "+level)
+		expect(leaves==stalks*24 and ears==stalks*(12 if level=="Far" else 24),"Two leaves and one ear per stem "+level)
+		expect(shortest_ear>.37 and tallest<1.05,"Ears above the soil "+level)
+		for x in range(-1,2):
+			for z in 2:
+				expect(beds.get(Vector2i(x,z),0)==stalks,"Every raised bed planted "+level)
+
 func rural() -> void:
+	wheat_meshes()
 	var places: Node=demo.places
 	var art: RefCounted=places.art
 	group("Farm",34000)

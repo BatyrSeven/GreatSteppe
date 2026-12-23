@@ -93,6 +93,10 @@ var shots: Dictionary={
 	"autumn-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"winter-farm":[Vector2(20,18.5),2.8,13.,34.,-.44],
 	"grain":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"summer-heading":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"summer-tiller":[Vector2(20,18.5),2.8,13.,34.,-.44],
+	"summer-farm-mid":[Vector2(20,18.5),2.8,63.,44.,-.44],
+	"summer-farm-far":[Vector2(20,18.5),2.8,168.,65.,-.44],
 	"willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
 	"autumn-willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
 	"winter-willow":[Vector2(-6.7,-3.7),1.78,13.,35.,.94],
@@ -389,7 +393,23 @@ func shoot() -> void:
 				"summer-cross": resident.pose(resident.trip*3.34/10.93,false)
 				"lane": resident.pose(resident.period-3.718,false)
 		footfalls(label,s)
+		# Freeze one frame after camera and weather settle. Image encoding
+		# time must not advance the transition between these staged dates.
+		var growing:=label in ["summer-heading","summer-tiller"]
+		if growing:
+			game.set_process(false)
+			game.places.art.weather(-1.,0,0.,0.,s[2])
+			game.places.art.weather(.287 if label=="summer-heading" else .182,1,0.,0.,s[2])
 		await RenderingServer.frame_post_draw
+		if growing: game.set_process(true)
+		if label in ["grain","summer-tiller","summer-heading"] or label.contains("farm"):
+			var rural: RefCounted=game.places.art
+			var maturity: float=rural.ears.get_shader_parameter("ripeness")
+			print("Wheat ",label," grade ",rural.level," ripe ",maturity," height ",rural.ears.get_shader_parameter("growth"))
+			if (label=="summer-farm-mid" and rural.level!=1) or (label=="summer-farm-far" and rural.level!=2) or (label=="summer-heading" and absf(maturity-.6)>.01) or (label=="summer-tiller" and absf(maturity-.395)>.01):
+				push_error("Field state "+label)
+				quit(1)
+				return
 		if label.contains("orchard"):
 			var tree: RefCounted=game.scenery
 			var sprouting: float=tree.shader.get_shader_parameter("bloom")

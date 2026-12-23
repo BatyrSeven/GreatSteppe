@@ -52,6 +52,21 @@ void fragment() {
 		snow=smoothstep(.872,1.48,edge)*frost*COLOR.a*(1.-surface.b*.78);
 		color=mix(color,vec3(.719,.749,.841),snow*.929);
 		color*=mix(.735,1.,smoothstep(.03,.37,local_point.y));
+		// Shallow irrigation ditches. The canal walls shade the banks. The
+		// moving highlight follows the bed and stops under a skin of ice.
+		if (tile==ivec2(2,2) && abs(COLOR.a-.144)<.008) {
+			float crosswise=abs(fract(UV.x*4.)-.5);
+			float centre=1.-smoothstep(.123,.469,crosswise);
+			float flow=local_point.z*11.13-TIME*1.56;
+			float wave=sin(flow+42.1*local_point.x)+.641*sin(2.36*flow-36.5*local_point.x);
+			float ice=smoothstep(.24,.979,frost);
+			float glint=centre*(.5+.27*wave)*(1.-ice);
+			color=mix(vec3(.106,.211,.206),vec3(.246,.427,.398),centre);
+			color+=vec3(.068,.149,.168)*glint*glint;
+			color=mix(color,vec3(.447,.588,.671)*(.821+.25*centre),ice);
+			surface=vec3(.941,.297+.291*ice,.031);
+			relief=vec3(.5+.054*glint,.5+wave*.047*(1.-ice),1.);
+		}
 	}
 	ALBEDO=mix(color*.816,color*vec3(.74,.72,.71)+vec3(.22,.196,.163),atlas*.55);
 	AO=surface.r;
