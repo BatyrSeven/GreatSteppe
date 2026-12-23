@@ -10,6 +10,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.3.exe
 pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.3.exe -Upgrade
 .NOTES
 -Upgrade checks winter save migration against two recorded states from V8.
+-ReplayFps sets the frame cap of a replay. The battle records actual FPS, input times and transition waits.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -AutumnTrial rehearses a busy autosave and resumes an actual V9.0 checkpoint.
@@ -26,7 +27,8 @@ and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
-      [switch] $Upgrade, [switch] $AutumnTrial, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0)
+      [switch] $Upgrade, [switch] $AutumnTrial, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0,
+      [ValidateRange(4,240)][int] $ReplayFps=30)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
@@ -61,7 +63,8 @@ public static class SteppeFrame {
     public static bool Ready(IntPtr h,uint id) {
         IntPtr result;
         // WM_NULL must pass the window's message loop, including after shader compilation.
-        return Own(h,id) && SendMessageTimeout(h,0,IntPtr.Zero,IntPtr.Zero,3,175,out result)!=IntPtr.Zero;
+        // Allow a full frame at the deliberately slow 4 Hz diagnostic setting.
+        return Own(h,id) && SendMessageTimeout(h,0,IntPtr.Zero,IntPtr.Zero,3,375,out result)!=IntPtr.Zero;
     }
     static bool Own(IntPtr h,uint id) {
         uint owner;
@@ -286,6 +289,9 @@ function Invoke-CampaignInputs {
     $season=0
     foreach ($event in $Case.events) {
         if ($game.HasExited) { throw "Game closed at $phase, $inputs inputs" }
+        if ($phase -eq 'sortie') {
+            $timeline.Add([ordered]@{event='sortie-input';ms=$stepTime.ElapsedMilliseconds;command=$event})
+        }
         if ($event.Contains('key')) {
             if (!$codes.ContainsKey($event.key)) { throw "Unknown campaign key $($event.key)" }
             $delay=switch ($event.key) { Home {1250} T {350} Space {220} default {185} }
@@ -500,6 +506,7 @@ if ($TraceDirectory) {
     }
 }
 if ($TraceDirectory) { $checks+='compare-every-autosave-except-view' }
+if ($ReplayFps -ne 30 -and !$TraceDirectory) {throw 'Use -ReplayFps with a replay directory'}
 if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
@@ -543,7 +550,9 @@ foreach ($phase in $phases) {
         }
     }
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
-    $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList '--windowed --resolution 1280x720 --audio-driver Dummy --max-fps 30 --disable-vsync' -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
+    $argsForGame="--windowed --resolution 1280x720 --audio-driver Dummy --max-fps $ReplayFps --disable-vsync"
+    if ($phase -eq 'sortie') { $argsForGame+=' --print-fps' }
+    $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList $argsForGame -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
     try {
         $until=[datetime]::UtcNow.AddSeconds(60)
@@ -618,6 +627,13 @@ foreach ($phase in $phases) {
         }
         $timeline.Add([ordered]@{event="$phase-exit"; process=$game.Id; code=$game.ExitCode; ms=$stepTime.ElapsedMilliseconds; output=$message.Trim()})
         Move-Item -LiteralPath $log -Destination (Join-Path $dir "$phase.log")
+    } catch {
+        # Keep incomplete evidence separate from verified.json. The last scheduled input
+        # and wait durations remain available even if no new autosave was created.
+        [ordered]@{build=$exe.Name; sha256=$binary; phase=$phase; replay_fps=$ReplayFps
+            ms=$stepTime.ElapsedMilliseconds; reason=$_.Exception.Message; timeline=$timeline
+        }|ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dir 'incomplete.json') -Encoding utf8
+        throw
     } finally {
         if (!$game.HasExited) {
             if ($window -ne [IntPtr]::Zero) {
@@ -632,6 +648,6 @@ foreach ($phase in $phases) {
 if ($binary -ne (Get-FileHash -LiteralPath $exe.FullName).Hash) { throw 'Binary changed during run' }
 $report=Join-Path $dir 'verified.json'
 [ordered]@{build=$exe.Name; sha256=$binary; resolution='1280x720'; audio='Dummy'
-    checks=$checks; pace_seconds=$PaceSeconds; timeline=$timeline
+    checks=$checks; pace_seconds=$PaceSeconds; replay_fps=$ReplayFps; timeline=$timeline
 } |ConvertTo-Json -Depth 8|Set-Content -LiteralPath $report -Encoding utf8
 Write-Output "Native session proof $report"

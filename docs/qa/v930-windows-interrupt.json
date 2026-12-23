@@ -1,0 +1,49 @@
+{
+  "build": "GreatSteppe-Valley-9.3.exe",
+  "sha256": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "phase": "sortie",
+  "replay_fps": 30,
+  "ms": 8041,
+  "reason": "Deliberate early exit after four inputs",
+  "timeline": [
+    {
+      "event": "sortie-input",
+      "ms": 6958,
+      "command": {
+        "key": "F2"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7150,
+      "command": {
+        "button": 1,
+        "x": 259,
+        "y": 634
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7497,
+      "command": {
+        "button": 1,
+        "x": 243,
+        "y": 634
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 7847,
+      "command": {
+        "key": "Escape"
+      }
+    },
+    {
+      "event": "sortie-input",
+      "ms": 8034,
+      "command": {
+        "key": "Home"
+      }
+    }
+  ]
+}

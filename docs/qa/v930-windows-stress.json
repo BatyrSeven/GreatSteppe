@@ -1,0 +1,93 @@
+{
+  "build": "GreatSteppe-Valley-9.3.exe",
+  "sha256": "446F12582479420B7D59A04A3ED4D8B1F06DBCFA3AEED612BE5F9CAA4B8566AB",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "diplomacy",
+    "war",
+    "commander",
+    "right-click",
+    "duel",
+    "tactics",
+    "inspect-losses",
+    "first-summer",
+    "compare-every-autosave-except-view"
+  ],
+  "pace_seconds": 0,
+  "timeline": [
+    {
+      "event": "sortie-playback",
+      "expected_ms": 2500,
+      "elapsed_ms": 3178,
+      "missed": 0
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 6200,
+      "elapsed_ms": 7808,
+      "missed": 0
+    },
+    {
+      "event": "sortie-playback",
+      "expected_ms": 1000,
+      "elapsed_ms": 1299,
+      "missed": 0
+    },
+    {
+      "event": "sortie-1",
+      "process": 7392,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 28516,
+      "working_bytes": 803504128,
+      "committed_bytes": 1286053888,
+      "handles": 543,
+      "threads": 32,
+      "retries": 0,
+      "hash": "98F53F18A13F6F4C4C2EC932918BB323808F825007CA6D2A63A78ACE1FB50494",
+      "campaign": "78A7CB1280EBA20658DD4228E20BB6CDF5E2B7B35723D56E48C5255A6B99A36D"
+    },
+    {
+      "event": "sortie-result",
+      "process": 7392,
+      "season": 1,
+      "schema": 14,
+      "gold": 149,
+      "forces": 2,
+      "guide": 0,
+      "seed": 1465,
+      "ms": 28866,
+      "working_bytes": 803500032,
+      "committed_bytes": 1286053888,
+      "handles": 543,
+      "threads": 32,
+      "retries": 0,
+      "hash": "F97E49B1AAA61602B913CC7AACCDBDE0A386F2472689C4CAB3E1925D55043869"
+    },
+    {
+      "event": "sortie-end",
+      "inputs": 18,
+      "autosaves": 1,
+      "earned": {
+        "battles": 1,
+        "wins": 1,
+        "killed": 80,
+        "losses": 96,
+        "authority": 64
+      },
+      "compared": "all campaign data except view"
+    },
+    {
+      "event": "sortie-exit",
+      "process": 7392,
+      "code": 0,
+      "ms": 29598,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nRequested V-Sync mode: Disabled\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V9.3 3072 intervals\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nProject FPS: 8 (125.00 mspf)\nShutdown complete window"
+    }
+  ]
+}
