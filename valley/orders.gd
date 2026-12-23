@@ -46,6 +46,7 @@ var raid_alert:=-1
 var lease_alert:=-1
 var land_alert:=-1
 var council_warning:=false
+var winter_due:=false
 var last_key: Array=[]
 var age:=0.
 var feedback_pos:=Vector2.ZERO
@@ -140,6 +141,7 @@ func open_alert() -> void:
 	elif council_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(2)
+		if winter_due: game.diplomacy.council.page("move")
 	elif border_warning:
 		game.diplomacy.open()
 		game.diplomacy.choose(1)
@@ -235,6 +237,11 @@ func refresh_alert(q: Dictionary) -> void:
 	council_warning=r.clan.leaving(sim) or r.clan.offers(sim) or q.council.warning
 	if council_warning:
 		risks.insert(0,"Род готов уйти · F2" if r.clan.leaving(sim) else "Присяга рода · F2" if r.clan.offers(sim) else "Риск ухода · F2")
+	winter_due=not r.clan.leaving(sim) and sim.migration.payment_due(sim)
+	if winter_due:
+		council_warning=true
+		risks.insert(0,"Выпас Бозтау −%d · F2"%March.Homes.GRAZING_FEE)
+		if March.Economy.winter_offer(sim,true).short: risks.append("На зимовке мало корма")
 	if lease_alert>=0: risks.insert(0,"Истекает выпас · F6")
 	raid_alert=March.Patrols.warning(sim)
 	if raid_alert>=0:

@@ -255,10 +255,14 @@ func grazing_error() -> String:
 	if realm.gold<Homes.GRAZING_FEE: return "Недостаточно золота"
 	return ""
 
-func rent_winter() -> bool:
+func rent_winter(accepted: Dictionary={}) -> bool:
 	var reason:=grazing_error()
 	if reason:
 		message=reason
+		return false
+	var offer:=Economy.winter_offer(self)
+	if offer.short and accepted!=offer:
+		message="Корма на два сезона не хватит. Проверьте условия зимовки."
 		return false
 	realm.gold-=Homes.GRAZING_FEE
 	realm.rent_paid+=Homes.GRAZING_FEE

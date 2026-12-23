@@ -15,15 +15,15 @@ static func lease_error(m: RefCounted) -> String:
 	if m.war or not m.passage: return "Нужен проход через округ Аккалы"
 	if m.accords.standing<10: return "Для выпаса нужны отношения с Аккалой +10"
 	if m.accords.status!=m.accords.VASSAL and m.accords.remaining(m.season)<2: return "Продлите проход ещё на два сезона"
-	if m.realm.gold<8: return "Для второго стада нужно 8 золота"
+	if m.realm.gold<m.realm.GRAZING_FEE: return "Для второго стада нужно %d золота"%m.realm.GRAZING_FEE
 	return ""
 
 static func lease(m: RefCounted) -> void:
-	m.realm.gold-=8
-	m.realm.rent_paid+=8
-	m.realm.city_treasury+=8
+	m.realm.gold-=m.realm.GRAZING_FEE
+	m.realm.rent_paid+=m.realm.GRAZING_FEE
+	m.realm.city_treasury+=m.realm.GRAZING_FEE
 	m.realm.clan.winter_until=m.season+2
-	m.note("За выпас Бозтау на два сезона уплачено 8 золота.")
+	m.note("За выпас Бозтау на два сезона уплачено %d золота."%m.realm.GRAZING_FEE)
 
 func prepare(m: RefCounted) -> void:
 	var r: RefCounted=m.realm
@@ -57,8 +57,39 @@ func order(m: RefCounted,index: int,automatic:=false) -> Dictionary:
 	if route.camp and index==2 and not r.owned and c.winter_until<=m.season:
 		var denial:=lease_error(m)
 		if denial: return {"error":denial}
-		route.fee=8
+		route.fee=r.GRAZING_FEE
 	return route
+
+# Follow the road with the same ford, frost and pitching costs as advance().
+# Only the migration mesh is scratch space. No goal, right or order is changed.
+func winter_delay(m: RefCounted,route: Dictionary) -> int:
+	if route.has("error"): return -1
+	if route.camp: return 0
+	var stop: Vector2=route.goal
+	for delay in range(1,9):
+		mesh.spread(stop,Clan.BUDGET,(m.season+delay)%4==3,false,true)
+		var leg:=mesh.plan(Clan.PITCHES[2])
+		if leg.has("error"): return -1
+		if leg.future.is_empty() and leg.cost+Clan.CAMP_COST<=Clan.BUDGET+.0001: return delay
+		stop=leg.goal
+	return -1
+
+static func may_halt(m: RefCounted) -> bool:
+	var c: Clan=m.realm.clan
+	return c.goal>=0 and c.zone<0 and (c.joined or c.protection>m.season) and not c.hostile and not c.other_lord and not needs_exit(m)
+
+static func halt(m: RefCounted) -> bool:
+	if m.accords.busy(m) or not may_halt(m): return false
+	m.realm.clan.goal=-1
+	m.note("Переезд Бозтау остановлен. До новой стоянки стадо остаётся без выпаса.")
+	return true
+
+func payment_due(m: RefCounted) -> bool:
+	var c: Clan=m.realm.clan
+	if c.goal!=2 or c.motion_turn==m.season or c.winter_until>m.season or m.realm.owned or not may_halt(m): return false
+	# Even the fastest road costs 0.75 per unit, before the pitching cost.
+	if c.p.distance_to(Clan.PITCHES[2])>(Clan.BUDGET-Clan.CAMP_COST)/.75+.1: return false
+	return order(m,2).has("fee")
 
 func set_out(m: RefCounted,index: int,automatic:=false) -> bool:
 	var c: Clan=m.realm.clan

@@ -22,7 +22,7 @@ func _initialize() -> void:
 		return
 	game.start(terrain.navigation)
 	var tests: Array[Callable]=[
-		first_spring, stationary_year, nomadic_year, mixed_year, rented_winter, buildings, common_pasture,
+		first_spring, stationary_year, nomadic_year, mixed_year, rented_winter, sharing_rights, buildings, common_pasture,
 		city_and_guard, partial_companies, local_shortage, insolvency, seasonal_fair, interrupted_season,
 		pending_meeting, emergency_supply, last_household, resettlement
 	]
@@ -190,6 +190,42 @@ func rented_winter() -> bool:
 	expect(m.rent_winter(),"Exact price")
 	m.treaty(true)
 	expect(not m.rent_winter() and not m.forecast().pastures[2].allowed,"War revokes access")
+	return true
+
+func sharing_rights() -> bool:
+	var m:=game
+	var r:=m.realm
+	m.treaty(false)
+	const E=March.Economy
+	var q:=E.winter_offer(m)
+	expect(q.periods[0].stock==14000 and q.periods[1].stock==11500 and not q.short,"Spring recovery, single household")
+	r.clan.winter_until=2
+	var full:=E.winter_offer(m)
+	expect(full.other==3000 and full.periods[0].demand==9000 and full.periods[1].stock==8500 and full.short,"Even a full spring field may run low on the second season")
+	expect(not m.rent_winter() and r.rent_paid==0,"No silent charge for short grazing")
+	r.clan.winter_until=1
+	q=E.winter_offer(m)
+	expect(q.periods[1].demand==6000 and not q.short,"Expiry frees space for the second season")
+	m.season=2
+	r.clan.winter_until=4
+	q=E.winter_offer(m)
+	expect(q.periods[1].stock==5000 and is_equal_approx(q.periods[1].coverage,5./9.),"No new grass between autumn and frost")
+	expect(not m.rent_winter(full) and r.gold==145,"Stale quote cannot be accepted")
+	r.livestock[CAMP]=6001
+	expect(not m.rent_winter(q) and r.city_treasury==95,"Check size again when buying")
+	r.livestock[CAMP]=6000
+	expect(m.rent_winter(q) and not m.rent_winter(q) and r.rent_paid==8,"One deliberate payment")
+	expect(m.forecast().pastures[2].demand==0 and m.forage[2]==14000,"Rights do not consume grass")
+	var partner:=E.winter_offer(m,true)
+	expect(partner.herd==3000 and partner.other==6000 and partner.periods==q.periods,"Either buyer gets the same forecast")
+	r.captive=true
+	expect(E.winter_offer(m,true).other==0,"Lost households cannot reserve forage")
+	r.captive=false
+	var later:=E.winter_offer(m,true,2)
+	expect(later.other==0 and later.periods[0].stock==5500 and later.periods[0].demand==3000,"A later arrival follows both prior seasons of paid grazing and no further use")
+	m.forage[2]=0
+	q=E.winter_offer(m)
+	expect(q.short and q.periods[0].coverage==0. and q.periods[1].coverage==0.,"Bare ground")
 	return true
 
 func buildings() -> bool:

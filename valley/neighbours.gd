@@ -202,8 +202,8 @@ func value(m: RefCounted,index: int) -> float:
 	var c: Clan=m.realm.clan
 	var q:=Economy.proposal(m,index)
 	var cap: int=Clan.LOCAL_CAP if index==Clan.FOOTHILLS else Economy.CAPACITY[index]
-	var next_stock: int=maxi(0,q.stock-q.demand)+(0 if m.season%4==2 else floori(cap*.25))
-	var cover:=Economy.coverage(q.demand,mini(cap,next_stock))
+	var next_stock: int=Economy.next_stock(q.stock,q.demand,cap,m.season)
+	var cover:=Economy.coverage(q.demand,next_stock)
 	var next_rate:=Economy.rate_at(m.season+1,index,false)
 	var gain:=Economy.graze(m.realm.livestock[TRIBE],next_rate,q.demand,next_stock)
 	var score: float=q.growth+gain-400.*(1.-minf(cover,q.coverage))

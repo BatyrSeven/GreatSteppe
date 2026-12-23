@@ -1078,6 +1078,100 @@ func unions_check() -> void:
 	key(KEY_ESCAPE)
 	print("Founded from a new campaign in season ",g.established,", joined both banners and prevented a split")
 
+func winter_lease_check() -> void:
+	var m: Archives.March=demo.march
+	var dip: Control=demo.diplomacy
+	m.reset()
+	var c:=m.realm.clan
+	c.contact=true
+	c.joined=true
+	c.loyalty=90
+	demo.columns.refresh()
+	demo.sync()
+	key(KEY_F2)
+	button_in(dip.panel,"Право прохода")
+	click(dip.panel.get_global_rect().position+Vector2(172,285))
+	button_in(dip.panel,"Кочевья и выпас")
+	button_in(dip.panel,"Зимовка")
+	if not verify(dip.council.winter.start==2 and not dip.council.winter.short,"Autumn arrival, no rights sold yet"): return
+	await shot("autumn-road")
+	button_in(dip.panel,"Вести обоз")
+	key(KEY_F2)
+	if not verify(c.goal==2 and m.realm.rent_paid==0 and not demo.orders.winter_due,"No charge on departure"): return
+	key(KEY_T)
+	if not verify(m.season==1 and not demo.orders.winter_due,"No charge on the middle leg"): return
+	key(KEY_T)
+	if not verify(m.season==2 and demo.orders.winter_due and c.goal==2,"Visible payment warning before the last leg"): return
+	await shot("second-payment")
+	# The protected clan may petition for admission on the payment turn.
+	c.joined=false
+	c.protection=4
+	c.standing=45
+	demo.orders.refresh_text()
+	if not verify(c.offers(m) and demo.orders.winter_due and demo.orders.alert.tooltip_text.contains("Присяга рода"),"Keep the invitation with the lease warning"): return
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(dip.council.tab=="move","The winter decision is still reachable"): return
+	button_in(dip.panel,"Назад")
+	await shot("oath-and-payment")
+	button_in(dip.panel,"Отложить решение")
+	if not verify(not c.offers(m) and c.goal==2,"Declining the autumn oath does not cancel the protected caravan"): return
+	key(KEY_F2)
+	c.joined=true
+	c.protection=-1
+	demo.orders.refresh_text()
+	var point:=c.p
+	click(demo.orders.alert.get_global_rect().get_center())
+	if not verify(dip.visible and dip.council.tab=="move","Payment alert leads to caravan orders"): return
+	await shot("halt")
+	button_in(dip.panel,"Остановить обоз")
+	if not verify(c.goal<0 and c.p==point and c.zone<0 and m.realm.rent_paid==0,"Cancel without a charge or teleporting"): return
+	click(dip.panel.get_global_rect().position+Vector2(172,210))
+	button_in(dip.panel,"Зимовка   ·   8 золота")
+	if not verify(m.realm.grazing_until==4 and m.realm.rent_paid==8,"Single herd fits, direct lease"): return
+	click(dip.panel.get_global_rect().position+Vector2(172,285))
+	button_in(dip.panel,"Кочевья и выпас")
+	button_in(dip.panel,"Зимовка")
+	if not verify(dip.council.winter.short and dip.council.winter.other==m.realm.livestock[9],"Paid horde right reserves space for the offer only"): return
+	await shot("two-herds")
+	button_in(dip.panel,"Условия зимовки")
+	await shot("kin-lease")
+	key(KEY_ESCAPE)
+	if not verify(dip.council.tab=="move" and m.realm.rent_paid==8 and c.zone<0,"Refuse crowded pasture without charging or moving"): return
+	button_in(dip.panel,"Условия зимовки")
+	button_in(dip.panel,"Разбить лагерь")
+	if not verify(m.realm.rent_paid==16 and c.zone==2 and c.winter_until==4,"Second herd pays only on arrival"): return
+	key(KEY_F2)
+	if not verify(m.forecast().pastures[2].demand==m.realm.livestock[10] and not demo.orders.winter_due,"Only the grazing herd eats"): return
+
+	# Reverse the order. This autumn Bostau is already under contract.
+	m.reset()
+	c=m.realm.clan
+	m.season=2
+	m.treaty(false)
+	c.p=c.PITCHES[2]
+	c.zone=2
+	c.winter_until=4
+	m.footprint()
+	demo.places.update_camp(m.realm,demo.field,demo.scenery)
+	demo.columns.refresh()
+	demo.sync()
+	key(KEY_F2)
+	if not verify(dip.selection==1 and m.grazing_error().is_empty(),"Talk to the city about the remaining stock"): return
+	await shot("winter-risk")
+	button_in(dip.panel,"Зимовка   ·   мало корма   ·   8 зол.")
+	if not verify(dip.pending=="lease" and m.realm.gold==145,"Warning precedes payment"): return
+	await shot("herd-lease")
+	key(KEY_ESCAPE)
+	if not verify(dip.visible and not dip.pending and m.realm.gold==145,"Esc returns to the city without charge"): return
+	button_in(dip.panel,"Зимовка   ·   мало корма   ·   8 зол.")
+	m.forage[2]-=10
+	button_in(dip.panel,"Заплатить 8 золота")
+	if not verify(dip.pending=="lease" and m.realm.gold==145,"If stock changes, refresh before accepting"): return
+	button_in(dip.panel,"Заплатить 8 золота")
+	if not verify(m.realm.gold==137 and m.realm.city_treasury==103 and m.realm.grazing_until==4,"Accepted short-stock offer credits the city exactly once"): return
+	key(KEY_F2)
+	print("Two herds, both sales orders, cancellation at the bridge, renewed consent on a changed quote")
+
 func grazing_check() -> void:
 	var m: Archives.March=demo.march
 	var budget: Control=demo.budget_window
@@ -1937,6 +2031,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--unions"):
 		await unions_check()
 		print("Unions captures complete, failed ",failed)
+		await finish()
+		return
+	if OS.get_cmdline_user_args().has("--winterlease"):
+		await winter_lease_check()
+		print("Winter lease captures complete, failed ",failed)
 		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--grazing"):

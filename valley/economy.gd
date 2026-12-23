@@ -23,6 +23,31 @@ static func rate_at(season: int,index: int,pen: bool) -> int:
 	var base: int=[8,12 if Homes.Grazing.summer(index) else 4,4][season%4]
 	return base+(2 if pen else 0)
 
+static func next_stock(stock: int,demand: int,capacity: int,season: int) -> int:
+	var recovery:=0 if season%4==2 else floori(capacity*.25)
+	return mini(capacity,maxi(0,stock-demand)+recovery)
+
+# The city quotes all active rights at current herd sizes. A right reserves
+# space in this estimate only. Settlement charges actual grazing, never a lease.
+static func winter_offer(m: RefCounted,second:=false,delay:=0) -> Dictionary:
+	var r: Homes=m.realm
+	var herd: int=0 if r.lost_camp else r.livestock[Homes.CAMP]
+	var kin: int=r.livestock[Homes.TRIBE]
+	var other:=herd if second else kin
+	var until:=r.grazing_until if second else r.clan.winter_until
+	var start: int=m.season+delay
+	var stock: int=m.forage[2]
+	var offer:={"start":start,"herd":kin if second else herd,"other":other if until>start else 0,
+		"until":until,"short":false,"periods":[]}
+	for turn in range(m.season,start+2):
+		var demand: int=other if until>turn else 0
+		if turn>=start:
+			demand+=offer.herd
+			if stock<demand: offer.short=true
+			offer.periods.append({"turn":turn,"stock":stock,"demand":demand,"coverage":coverage(demand,stock)})
+		stock=next_stock(stock,demand,CAPACITY[2],turn)
+	return offer
+
 static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Array:
 	var r: Homes=m.realm
 	var pen: bool=r.buildings.get(Homes.PEN,m.season+1)<=m.season
@@ -31,14 +56,13 @@ static func pastures(m: RefCounted,zone: int,herd: int,clan_zone: int=-2) -> Arr
 	for i in CAPACITY.size():
 		var stock: int=m.forage[i]
 		var capacity: int=CAPACITY[i]
-		var replenished:=0 if m.season%4==2 else floori(capacity*.25)
 		var extra: int=r.livestock[Homes.TRIBE] if i<3 and clan_zone==i else 0
 		var demand:=extra+(herd if zone==i else 0)
 		var left:=maxi(0,stock-demand)
 		var rate:=rate_at(m.season,i,pen)
 		if m.petitions.sheltered(i,m.season): rate=0
 		fields.append({"title":Homes.Grazing.names[i],"stock":stock,"capacity":capacity,
-			"left":left,"next":mini(capacity,left+replenished),"demand":demand,
+			"left":left,"next":next_stock(stock,demand,capacity,m.season),"demand":demand,
 			"coverage":coverage(demand,stock),"allowed":r.can_graze(i),"rate":rate,
 			"clan":extra,"projected_coverage":coverage(herd+extra,stock),"projected_growth":graze(herd,rate,herd+extra,stock)})
 	return fields

@@ -17,7 +17,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,revocation,saved_rights,last,leave_gate]
+	var scenarios: Array[Callable]=[contact,invitation,oath,hungry,war,loyalty,mixed,seasons,revocation,halt,saved_rights,last,leave_gate]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -198,12 +198,16 @@ func seasons() -> bool:
 	var c:=join_clan()
 	m.season=0
 	expect(not m.migration.set_out(m,2) and m.treaty(false),"Passage required")
+	var route:=m.migration.order(m,2)
+	expect(m.migration.winter_delay(m,route)==2 and c.zone==Clan.FOOTHILLS and c.goal==-1 and m.realm.rent_paid==0,"Quote autumn arrival without moving")
 	expect(m.migration.set_out(m,2) and c.zone==-1 and c.goal==2,"Multi-season journey")
 	expect(c.travel.cost<40.001 and c.travel.full_cost>80.,"No teleporting")
 	m.end_season()
 	expect(c.goal==2 and m.season==1,"Wait for the next season to end")
+	expect(m.migration.winter_delay(m,m.migration.order(m,2))==1,"One more season before setting camp")
 	m.end_season()
 	expect(c.goal==2 and c.zone<0 and c.travel.cost<40.001,"Second crossing")
+	expect(m.migration.winter_delay(m,m.migration.order(m,2))==0,"Arrival and lease due this autumn")
 	m.end_season()
 	expect(c.zone==2 and c.goal==-1 and c.winter_until==4,"Separate right for two seasons")
 	expect(m.realm.rent_paid==8 and m.realm.grazing_until<0 and not m.realm.can_graze(2),"Lease cannot be shared")
@@ -233,6 +237,31 @@ func revocation() -> bool:
 	m.accords.annex(m,true)
 	m.sync_access()
 	expect(c.zone==2 and c.winter_until==-1 and m.realm.can_graze(2),"City accession clears the charge and keeps both camps open")
+	return true
+
+func halt() -> bool:
+	var c:=join_clan()
+	m.season=0
+	m.treaty(false)
+	expect(not March.Migration.halt(m),"No moving household to stop")
+	m.migration.set_out(m,2)
+	expect(not m.migration.payment_due(m),"No payment on departure")
+	m.end_season()
+	expect(not m.migration.payment_due(m),"Not close enough to pay")
+	m.end_season()
+	expect(m.migration.payment_due(m),"This turn will cost gold")
+	var point:=c.p
+	var gold:=m.realm.gold
+	m.realm.gold=7
+	expect(not m.migration.payment_due(m),"Cannot take the last seven coins")
+	m.realm.gold=gold
+	expect(March.Migration.halt(m) and c.p==point and c.motion_turn==1 and not m.migration.payment_due(m),"Halt the remaining order without movement or charge")
+	m.end_season()
+	expect(c.p==point and c.zone==-1 and m.realm.rent_paid==0,"Held caravan did not move or pay")
+	c.p=Clan.PITCHES[2]
+	c.goal=0
+	m.accords.act(m,"revoke")
+	expect(March.Migration.needs_exit(m) and not March.Migration.halt(m),"No cancelling a compulsory exit")
 	return true
 
 func saved_rights() -> bool:

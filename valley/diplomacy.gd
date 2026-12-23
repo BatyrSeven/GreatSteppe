@@ -83,7 +83,8 @@ func close() -> void:
 	embassy=false
 
 func back() -> void:
-	if selection==TRIBE and council.tab: choose(TRIBE)
+	if selection==TRIBE and council.tab=="lease": council.select_ground(2)
+	elif selection==TRIBE and council.tab: choose(TRIBE)
 	elif confirming or peace_choice>=0 or pending or embassy: choose(CITY)
 	else: close()
 
@@ -106,10 +107,58 @@ func agree(declare: bool) -> void:
 	game.sounds.play("danger" if declare else "accord")
 	choose(CITY)
 
-func rent() -> void:
-	if selection==CITY and sim.rent_winter():
+func rent(accepted: Dictionary={}) -> void:
+	if selection!=CITY or sim.grazing_error():
+		choose(CITY)
+		return
+	var offer:=March.Economy.winter_offer(sim)
+	if (offer.short or accepted) and offer!=accepted:
+		pending="lease"
+		layout()
+		return
+	if sim.rent_winter(accepted):
 		game.sounds.play("coin")
 		choose(CITY)
+
+func winter_tip(offer: Dictionary,second:=false) -> String:
+	var tip:="Два сезона с момента стоянки Бозтау." if second else "Два сезона, включая этот."
+	var name:="Орда" if second else "Бозтау"
+	if offer.other>0:
+		tip+="\n%s · %s. Последний сезон права — %s."%[name,Count.say(offer.other,Count.HERD,game.num(offer.other)),March.calendar(offer.until-1).to_lower()]
+	for period: Dictionary in offer.periods:
+		tip+="\n%s   ·   корм на %s из %s"%[March.calendar(period.turn),game.num(period.stock),Count.say(period.demand,Count.HERD,game.num(period.demand))]
+	return tip+"\nРасчёт по действующим правам и нынешнему поголовью."
+
+func winter_terms(offer: Dictionary,second:=false,renew:=false) -> void:
+	var herd: String=Count.say(offer.herd,Count.HERD,game.num(offer.herd))
+	game.label(panel,("Бозтау" if second else "Орда")+"   ·   "+herd,19,399,351,27,17,game.MILK,game.strong)
+	var other:="Орда" if second else "Бозтау"
+	var right:="Других договоров на эти сезоны нет."
+	if offer.other>0: right="%s   ·   %s   ·   ещё "%[other,game.num(offer.other)]+Count.say(offer.until-offer.start,Count.SEASONS)
+	game.label(panel,right,19,425,351,27,15,game.GOLD if offer.other else game.MUTED)
+	for i in 2:
+		var period: Dictionary=offer.periods[i]
+		var color: Color=game.GREEN if period.stock>=period.demand else game.RED
+		var box: Panel=game.panel(panel,17,460+i*66,355,60,game.DEEP,game.LINE,4)
+		game.label(box,March.calendar(period.turn),12,3,205,27,17,game.MILK,game.strong)
+		game.label(box,"Корм   %d %%"%floori(period.coverage*100.),210,3,132,27,16,color,game.bold,HORIZONTAL_ALIGNMENT_RIGHT)
+		game.label(box,"Запас   %s"%game.num(period.stock),12,29,144,26,15,game.TEXT)
+		game.label(box,"Нужно   %s"%game.num(period.demand),153,29,189,26,15,game.TEXT,game.sans,HORIZONTAL_ALIGNMENT_RIGHT)
+	var warning:="Корма хватит при таком поголовье."
+	if offer.short: warning="Корм поделят по числу голов." if offer.other>0 and (offer.until>offer.start+1 or offer.periods[0].coverage<1.) else "От голода часть стада может погибнуть."
+	game.label(panel,warning,19,591,351,28,16,game.RED if offer.short else game.GREEN,game.strong)
+	if offer.start%4==2:
+		game.label(panel,"До весны трава уже не отрастёт.",19,617,351,27,16,game.MUTED)
+	else:
+		game.label(panel,"Расчёт по нынешнему поголовью.",19,617,351,27,16,game.MUTED)
+	if second:
+		var due:="За стоянку Аккала получит %d золота."%March.Homes.GRAZING_FEE
+		game.label(panel,due,19,646,351,27,16,game.GOLD)
+		var detail:="По дороге условия могут измениться." if offer.start>sim.season else "Можно выбрать другой выпас."
+		if renew: detail="В пути нужно продлить проход."
+		game.label(panel,detail,19,674,351,27,16,game.RED if renew else game.MUTED)
+	else:
+		game.label(panel,"Последний сезон выпаса   ·   "+March.calendar(offer.start+1),19,655,351,30,15,game.GOLD)
 
 func page(to_embassy: bool) -> void:
 	embassy=to_embassy
@@ -229,7 +278,7 @@ func details() -> void:
 	var headline:=council.heading() if selection==TRIBE else title_for(selection)
 	if peace_choice>=0: headline=Pact.TERMS[peace_choice]
 	if confirming: headline="Объявить войну?"
-	if pending: headline={"union":"Присяга города","cancel":"Разрыв торговли","revoke":"Закрыть проход?"}[pending]
+	if pending: headline={"union":"Присяга города","cancel":"Разрыв торговли","revoke":"Закрыть проход?","lease":"Корма на два сезона мало"}[pending]
 	game.label(panel,headline,19,356,353,39,22,game.MILK,game.bold)
 	match selection:
 		KHAN:
@@ -245,6 +294,10 @@ func details() -> void:
 			elif confirming:
 				lines_at(["Противник   ·   Владения Аккалы","Война затронет весь округ.","Договоры и проводка прекратятся.","Орда лишится права на зимовку.","Отношения с городом −40."])
 				confirm_row("Подтвердить",agree.bind(true),true)
+			elif pending=="lease":
+				var offer:=March.Economy.winter_offer(sim)
+				winter_terms(offer)
+				confirm_row("Заплатить %d золота"%March.Homes.GRAZING_FEE,rent.bind(offer))
 			elif pending:
 				var hints: Dictionary={
 					"union":["Совет передаст округ ханству.","С вами останутся жители и скот,","гарнизон и городской дозор.","Теперь их снабжение ляжет на вас."],
@@ -277,7 +330,10 @@ func city_deals() -> void:
 	else: action("trade","Торговля  +3",199,550,173,"По 3 золота каждой стороне за поставку у стоянки","active")
 	var why:=sim.grazing_error()
 	var title:="Зимовка оплачена" if sim.realm.grazing_until>sim.season else "Зимовка   ·   %d золота"%March.Homes.GRAZING_FEE
-	game.button(panel,title,17,602,355,42,rent,"herd","flat",why if why else "Два сезона, включая этот. Истечёт в начале сезона «%s»"%March.calendar(sim.season+2),not why.is_empty())
+	var offer:=March.Economy.winter_offer(sim)
+	var risk: bool=not why and offer.short
+	if risk: title="Зимовка   ·   мало корма   ·   %d зол."%March.Homes.GRAZING_FEE
+	game.button(panel,title,17,602,355,42,rent,"herd","war" if risk else "flat",why if why else winter_tip(offer),not why.is_empty())
 	var tip: String={"pass":"Бекзат предлагает открыть проход","trade":"Купцы ждут торгового договора","escort":"Ищут охрану каравана за 5 золота","alliance":"Предложен союз · «Посольство»"}.get(sim.rivals.offer,"Подробности торговли   ·   F3, «Путь»")
 	if sim.rivals.offer=="pass" and sim.passage: tip="Проход действует ещё "+Count.say(a.remaining(sim.season),Count.SEASONS)
 	if sim.rivals.offer=="trade" and a.trade: tip="Договор о торговле заключён"

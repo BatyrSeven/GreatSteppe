@@ -10,6 +10,7 @@ var game: Node
 var tab:=""
 var focus:=-1
 var preview: Dictionary={}
+var winter: Dictionary={}
 var hint:=""
 
 func setup(dialog: Control,state: March,root: Node) -> void:
@@ -21,6 +22,7 @@ func reset() -> void:
 	tab=""
 	focus=-1
 	preview={}
+	winter={}
 	hint=""
 
 func page(key: String) -> void:
@@ -29,9 +31,32 @@ func page(key: String) -> void:
 	owner.layout()
 
 func select_ground(index: int) -> void:
+	tab="move"
 	focus=index
 	preview=m.migration.order(m,index)
+	winter={}
+	if index==2 and not m.realm.owned and not preview.has("error"):
+		var delay:=m.migration.winter_delay(m,preview)
+		if delay<0: preview={"error":"Путь к зимовке недоступен"}
+		elif m.realm.clan.winter_until<=m.season+delay:
+			winter=March.Economy.winter_offer(m,true,delay)
+			winter.renew=m.accords.remaining(m.season)<delay+2 and m.accords.status!=March.Treaties.VASSAL
 	owner.layout()
+
+func confirm_move() -> void:
+	tab="lease"
+	owner.layout()
+
+func review_winter() -> void:
+	owner.winter_terms(winter,true,winter.renew)
+	game.button(owner.panel,"Назад",17,716,109,44,select_ground.bind(2),"","flat")
+	var title:="Разбить лагерь" if preview.camp else "Отправить обоз"
+	game.button(owner.panel,title,135,716,237,44,handle.bind("move"),"tent","active","Оплатить выпас и разместить стадо" if preview.camp else "Можно изменить приказ до прибытия")
+
+func halt() -> void:
+	if March.Migration.halt(m):
+		game.sounds.play("horse")
+		page("move")
 
 func handle(key: String) -> void:
 	var c:=m.realm.clan
@@ -61,11 +86,14 @@ func back() -> void:
 	game.button(owner.panel,"Назад",17,716,109,44,page.bind(""),"","flat")
 
 func heading() -> String:
-	return {"oath":"Условия присяги","submit":"Условия подчинения","war":"Напасть на Бозтау?","move":"Кочевья Бозтау"}.get(tab,"Совет Бозтау")
+	return {"oath":"Условия присяги","submit":"Условия подчинения","war":"Напасть на Бозтау?","move":"Кочевья Бозтау","lease":"Зимовка Бозтау"}.get(tab,"Совет Бозтау")
 
 func show() -> void:
 	var c:=m.realm.clan
 	var panel: Panel=owner.panel
+	if tab=="lease":
+		review_winter()
+		return
 	if tab=="move":
 		pastures()
 		return
@@ -160,16 +188,32 @@ func pastures() -> void:
 		game.button(owner.panel,c.GROUNDS[i],17+(i%2)*180,443+(i>>1)*49,175,42,select_ground.bind(i),"","active" if selected else "flat","Показать расчёт",c.zone==i)
 	back()
 	if focus<0:
-		line("Выберите стоянку для расчёта.",568,game.TEXT)
-		line("Обоз проходит до 40 ОД за сезон.",604,game.MUTED)
-		line("Разбить лагерь стоит 10 ОД.",632,game.MUTED)
-		if c.goal>=0: line("В пути   ·   "+c.GROUNDS[c.goal],671,game.GOLD)
+		if m.migration.payment_due(m):
+			var offer:=March.Economy.winter_offer(m,true)
+			line("В конце сезона   ·   −%d золота"%March.Homes.GRAZING_FEE,561,game.GOLD,true)
+			line("Корм на два сезона   ·   %d %% → %d %%"%[floori(offer.periods[0].coverage*100),floori(offer.periods[1].coverage*100)],591,game.RED if offer.short else game.GREEN)
+			line("Если остановиться, выпаса не будет.",625,game.MUTED)
+		else:
+			line("Выберите стоянку для расчёта.",568,game.TEXT)
+			line("Обоз проходит до 40 ОД за сезон.",604,game.MUTED)
+			line("Разбить лагерь стоит 10 ОД.",632,game.MUTED)
+		if c.goal>=0:
+			line("В пути   ·   "+c.GROUNDS[c.goal],671,game.GOLD)
+			if March.Migration.may_halt(m):
+				game.button(owner.panel,"Остановить обоз",135,716,237,44,halt,"","flat","Отменить приказ. До новой стоянки стадо останется без выпаса.")
 		return
-	var e:=March.Economy.proposal(m,focus)
-	line("Два стада" if e.shared else "Стадо рода",548,game.MUTED)
-	game.label(owner.panel,"Корм %d %%"%roundi(e.coverage*100),175,548,180,27,16,game.GREEN if e.coverage>=1 else game.RED,game.strong)
-	line("Нужно %s   ·   Есть %s"%[game.num(e.demand),game.num(e.stock)],576,game.TEXT)
-	line("Прирост при стоянке   ·   "+Count.say(e.growth,Count.HERD,"%+d"%e.growth),604,game.MUTED)
+	if winter:
+		var first: Dictionary=winter.periods[0]
+		var next: Dictionary=winter.periods[1]
+		line("Прибытие   ·   "+March.calendar(first.turn),548,game.GOLD,true)
+		line("%s   ·   %s"%["Два стада" if winter.other else "Бозтау",Count.say(first.demand,Count.HERD,game.num(first.demand))],576,game.TEXT)
+		line("Корм на два сезона   ·   %d %% → %d %%"%[floori(first.coverage*100),floori(next.coverage*100)],604,game.RED if winter.short else game.GREEN)
+	else:
+		var e:=March.Economy.proposal(m,focus)
+		line("Два стада" if e.shared else "Стадо рода",548,game.MUTED)
+		game.label(owner.panel,"Корм %d %%"%roundi(e.coverage*100),175,548,180,27,16,game.GREEN if e.coverage>=1 else game.RED,game.strong)
+		line("Нужно %s   ·   Есть %s"%[game.num(e.demand),game.num(e.stock)],576,game.TEXT)
+		line("Прирост при стоянке   ·   "+Count.say(e.growth,Count.HERD,"%+d"%e.growth),604,game.MUTED)
 	if preview.has("error"):
 		line(preview.error,654,game.RED)
 		return
@@ -178,18 +222,19 @@ func pastures() -> void:
 		var q:=March.Economy.forecast(m,-1,true,position,preview.get("fee",0))
 		var loyalty: int=m.forecast().council.value
 		var improved: int=q.council.value
-		line("Верность к концу сезона   %d → %d"%[loyalty,improved],637,game.GREEN if improved>=Clan.SERVICE else game.RED,true)
-		line(("Путь %.1f ОД   ·   "%preview.full_cost).replace(".",",")+("Успеют встать" if preview.camp else "В пути без выпаса"),666,game.TEXT)
+		line("Верность к концу сезона   %d → %d"%[loyalty,improved],633,game.GREEN if improved>=Clan.SERVICE else game.RED,true)
+		line(("Путь %.1f ОД   ·   "%preview.full_cost).replace(".",",")+("Успеют встать" if preview.camp else "В пути без выпаса"),660,game.TEXT)
 	else: line(("Путь %.1f ОД   ·   "%preview.full_cost).replace(".",",")+("Успеют встать" if preview.camp else "Поход продолжится"),638,game.TEXT)
 	if focus==2 and not m.realm.owned:
-		var needs:=ceili((preview.full_cost+Clan.CAMP_COST)/Clan.BUDGET)+1
-		var y:=693 if c.joined else 668
-		if m.accords.remaining(m.season)<needs and m.accords.status!=March.Treaties.VASSAL:
-			line("В пути придётся продлить проход.",y,game.RED)
-		else: line("При стоянке −8 зол. за 2 сезона.",y,game.GOLD)
+		var y:=687 if c.joined else 668
+		if not winter: line("Выпас уже оплачен.",y,game.GREEN)
+		elif winter.renew: line("Продлите проход. Стоянка −%d зол."%March.Homes.GRAZING_FEE,y,game.RED)
+		else: line("При стоянке −%d зол. за 2 сезона."%March.Homes.GRAZING_FEE,y,game.GOLD)
 	elif not c.joined and not c.grazing_gift and focus!=Clan.FOOTHILLS:
 		line("Первый выпас даст +10 к отношениям.",668,game.GREEN)
 	button_move()
 
 func button_move() -> void:
-	game.button(owner.panel,"Вести обоз",135,716,237,44,handle.bind("move"),"tent","active","Обоз следует до цели, если не сменить приказ")
+	var ask: bool=not winter.is_empty() and (winter.short or winter.renew)
+	var tip: String=owner.winter_tip(winter,true) if winter else "Обоз следует до цели, если не сменить приказ"
+	game.button(owner.panel,"Условия зимовки" if ask else "Вести обоз",135,716,237,44,confirm_move if ask else handle.bind("move"),"tent","active",tip)
