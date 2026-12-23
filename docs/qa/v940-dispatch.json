@@ -1,0 +1,335 @@
+{
+  "sha256": "6BDAA3D75B526A111AACF73F0738192A342A9E21CEB97BAA3AF74FB0B4F00A7B",
+  "recordings": {
+    "start-1223/inputs.json": "05F3C7FA3858AC9B702CD16F25A1618E1F3CD129C9246574BE5A6770B737145A",
+    "start-1223/quick.json": "172CFC5B21B362F36C4F299CFA7C8F8E25D628FC515C18566F8E5BB6BC66142E",
+    "start-0/inputs.json": "4B6D77154F452E9903BF6BBBB0036A6B01670C4796D918208C6E7A1EB5ED9178",
+    "start-0/quick.json": "B97668D3B306E3AA022C3F042677B33102982837E458A8B1241F57FF89CF7E6A"
+  },
+  "expected_first": "91DBF21FDD1AD60B5D4808C444D791A22E7037C2F98298096F72D4F864EB456A",
+  "failed": {
+    "build": "GreatSteppe-Valley-9.4.exe",
+    "sha256": "6BDAA3D75B526A111AACF73F0738192A342A9E21CEB97BAA3AF74FB0B4F00A7B",
+    "phase": "oath",
+    "replay_fps": 30,
+    "ms": 15223,
+    "reason": "Campaign differs at oath 1 after 26 inputs. Expected 91dbf21fdd1ad60b5d4808c444d791a22e7037c2f98298096f72d4f864eb456a got B77E77D7A4E488E5EDCDAF208DADBCF281AD04181FEF04D62FAFEE6D919A2C95",
+    "timeline": [
+      {
+        "event": "oath-1",
+        "process": 12692,
+        "season": 1,
+        "schema": 14,
+        "gold": 98,
+        "forces": 2,
+        "guide": 0,
+        "seed": 1223,
+        "ms": 15163,
+        "working_bytes": 840527872,
+        "committed_bytes": 1297440768,
+        "handles": 539,
+        "threads": 32,
+        "retries": 0,
+        "hash": "05620E3420B75705E9CC65152A1ED417E3A262E6A859ABB961931ADF2FAA97B1"
+      }
+    ],
+    "provision": -1
+  },
+  "variants": [
+    {
+      "skipped": [],
+      "gap": 0,
+      "gold": 98,
+      "provision": 0,
+      "matches_failure": false,
+      "campaign": "91dbf21fdd1ad60b5d4808c444d791a22e7037c2f98298096f72d4f864eb456a"
+    },
+    {
+      "skipped": [],
+      "gap": 2,
+      "gold": 98,
+      "provision": 0,
+      "matches_failure": false,
+      "campaign": "91dbf21fdd1ad60b5d4808c444d791a22e7037c2f98298096f72d4f864eb456a"
+    },
+    {
+      "skipped": [
+        4
+      ],
+      "gap": 2,
+      "gold": 95,
+      "provision": -1,
+      "matches_failure": false,
+      "campaign": "5cf637c109205e6ec49ed1ac56505d6b3c6457dc8bd9dc3a4f5e5e2c68163b65"
+    },
+    {
+      "skipped": [
+        5
+      ],
+      "gap": 2,
+      "gold": 98,
+      "provision": -1,
+      "matches_failure": true,
+      "campaign": "b77e77d7a4e488e5edcdaf208dadbcf281ad04181fef04d62fafee6d919a2c95"
+    },
+    {
+      "skipped": [
+        6,
+        7
+      ],
+      "gap": 2,
+      "gold": 98,
+      "provision": -1,
+      "matches_failure": true,
+      "campaign": "b77e77d7a4e488e5edcdaf208dadbcf281ad04181fef04d62fafee6d919a2c95"
+    },
+    {
+      "skipped": [
+        6
+      ],
+      "gap": 2,
+      "gold": 98,
+      "provision": 24,
+      "matches_failure": false,
+      "campaign": "0a66abe94ba48a525df858da0b3d50c7c505ca74607a103c57c7824f3f1be21f"
+    }
+  ],
+  "results": {
+    "original-30": {
+      "report": "48C71091BFAE58AF87313F430A0DA6C97D066AE739D6330F1062D904E7A5A1DF",
+      "cap": 30,
+      "seasons": 40,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "first": "91DBF21FDD1AD60B5D4808C444D791A22E7037C2F98298096F72D4F864EB456A",
+      "elapsed_ms": 73595
+    },
+    "original-4": {
+      "report": "7F4738334CD5F1CFA8EC59B349D3780201D779E000D7E7332812699C5E6E566D",
+      "cap": 4,
+      "seasons": 40,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "first": "91DBF21FDD1AD60B5D4808C444D791A22E7037C2F98298096F72D4F864EB456A",
+      "elapsed_ms": 100985
+    },
+    "timed-30": {
+      "report": "8E04BD39091AD64E00D9B306AD1735C0342336D6EA90B01650657427D8992CB2",
+      "cap": 30,
+      "seasons": 40,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "first": "91DBF21FDD1AD60B5D4808C444D791A22E7037C2F98298096F72D4F864EB456A",
+      "elapsed_ms": 90108,
+      "first_commands": [
+        {
+          "event": "oath-input",
+          "ms": 7088,
+          "command": {
+            "button": 1,
+            "x": 1158,
+            "y": 99
+          },
+          "response_ms": 66,
+          "elapsed_ms": 432
+        },
+        {
+          "event": "oath-input",
+          "ms": 7523,
+          "command": {
+            "button": 1,
+            "x": 427,
+            "y": 535
+          },
+          "response_ms": 66,
+          "elapsed_ms": 401
+        },
+        {
+          "event": "oath-input",
+          "ms": 7924,
+          "command": {
+            "key": "Escape"
+          },
+          "response_ms": 94,
+          "elapsed_ms": 297
+        },
+        {
+          "event": "oath-input",
+          "ms": 8221,
+          "command": {
+            "key": "F3"
+          },
+          "response_ms": 66,
+          "elapsed_ms": 253
+        },
+        {
+          "event": "oath-input",
+          "ms": 8474,
+          "command": {
+            "button": 1,
+            "x": 737,
+            "y": 84
+          },
+          "response_ms": 66,
+          "elapsed_ms": 423
+        },
+        {
+          "event": "oath-input",
+          "ms": 8897,
+          "command": {
+            "button": 1,
+            "x": 430,
+            "y": 328
+          },
+          "response_ms": 66,
+          "elapsed_ms": 420
+        },
+        {
+          "event": "oath-input",
+          "ms": 9317,
+          "command": {
+            "button": 1,
+            "x": 430,
+            "y": 328
+          },
+          "response_ms": 66,
+          "elapsed_ms": 408
+        },
+        {
+          "event": "oath-input",
+          "ms": 9725,
+          "command": {
+            "key": "Escape"
+          },
+          "response_ms": 62,
+          "elapsed_ms": 252
+        },
+        {
+          "event": "oath-input",
+          "ms": 9977,
+          "command": {
+            "key": "F2"
+          },
+          "response_ms": 77,
+          "elapsed_ms": 265
+        }
+      ],
+      "commands": 195,
+      "max_response_ms": 172,
+      "max_elapsed_ms": 1333
+    },
+    "timed-4": {
+      "report": "B7F5EF3336CCD01BCE0DCBBAA4996C53B7DA81CEC4A424178E6C3DC53A0CC525",
+      "cap": 4,
+      "seasons": 40,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "first": "91DBF21FDD1AD60B5D4808C444D791A22E7037C2F98298096F72D4F864EB456A",
+      "elapsed_ms": 184843,
+      "first_commands": [
+        {
+          "event": "oath-input",
+          "ms": 9389,
+          "command": {
+            "button": 1,
+            "x": 1158,
+            "y": 99
+          },
+          "response_ms": 499,
+          "elapsed_ms": 1040
+        },
+        {
+          "event": "oath-input",
+          "ms": 10431,
+          "command": {
+            "button": 1,
+            "x": 427,
+            "y": 535
+          },
+          "response_ms": 499,
+          "elapsed_ms": 1247
+        },
+        {
+          "event": "oath-input",
+          "ms": 11678,
+          "command": {
+            "key": "Escape"
+          },
+          "response_ms": 297,
+          "elapsed_ms": 487
+        },
+        {
+          "event": "oath-input",
+          "ms": 12165,
+          "command": {
+            "key": "F3"
+          },
+          "response_ms": 313,
+          "elapsed_ms": 505
+        },
+        {
+          "event": "oath-input",
+          "ms": 12670,
+          "command": {
+            "button": 1,
+            "x": 737,
+            "y": 84
+          },
+          "response_ms": 499,
+          "elapsed_ms": 1253
+        },
+        {
+          "event": "oath-input",
+          "ms": 13923,
+          "command": {
+            "button": 1,
+            "x": 430,
+            "y": 328
+          },
+          "response_ms": 499,
+          "elapsed_ms": 1255
+        },
+        {
+          "event": "oath-input",
+          "ms": 15178,
+          "command": {
+            "button": 1,
+            "x": 430,
+            "y": 328
+          },
+          "response_ms": 499,
+          "elapsed_ms": 1250
+        },
+        {
+          "event": "oath-input",
+          "ms": 16428,
+          "command": {
+            "key": "Escape"
+          },
+          "response_ms": 299,
+          "elapsed_ms": 500
+        },
+        {
+          "event": "oath-input",
+          "ms": 16928,
+          "command": {
+            "key": "F2"
+          },
+          "response_ms": 299,
+          "elapsed_ms": 487
+        }
+      ],
+      "commands": 195,
+      "max_response_ms": 574,
+      "max_elapsed_ms": 1637
+    }
+  }
+}

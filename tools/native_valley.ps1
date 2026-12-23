@@ -12,7 +12,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.4.exe
 -ReviewDirectory verifies the eight optional manual saves and plays through
 both endings from isolated copies, including the election and continuation.
 -Upgrade checks winter save migration against two recorded states from V8.
--ReplayFps sets the frame cap of a replay. The battle records actual FPS, input times and transition waits.
+-ReplayFps sets the frame cap of a replay. Replays record input times and window responses. Battles include FPS.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -AutumnTrial rehearses a busy autosave and resumes an actual V9.0 checkpoint.
@@ -89,6 +89,20 @@ public static class SteppeFrame {
         },IntPtr.Zero);
         return result;
     }
+    // A posted key pair or mouse-up can still be in the queue while the game
+    // builds a panel. A synchronous WM_NULL can overtake a posted message.
+    // Require two separate responses before continuing the script. Do not
+    // retry gameplay commands. Only the resulting game state proves delivery.
+    public static long ResponseTime(IntPtr h,uint id) {
+        var elapsed=System.Diagnostics.Stopwatch.StartNew();
+        int replies=0;
+        do {
+            System.Threading.Thread.Sleep(15);
+            replies=Ready(h,id) ? replies+1 : 0;
+            if (replies==2) return elapsed.ElapsedMilliseconds;
+        } while (Own(h,id) && elapsed.ElapsedMilliseconds<8000);
+        throw new Exception("Game stopped responding after a command");
+    }
     public static void Press(IntPtr h,uint id,uint key) {
         if (!Own(h,id)) throw new Exception("Lost game window");
         long scan=MapVirtualKey(key,0);
@@ -132,11 +146,13 @@ public static class SteppeFrame {
 $timeline=[Collections.Generic.List[object]]::new()
 $binary=(Get-FileHash -LiteralPath $exe.FullName).Hash
 $stepTime=[Diagnostics.Stopwatch]::StartNew()
+$lastResponse=0L
 
 function Send-CampaignKey {
     param([uint32] $VirtualKey,[int] $Settle=180)
     if ($game.HasExited) {throw "Premature exit at $phase"}
     [SteppeFrame]::Press($window,$game.Id,$VirtualKey)
+    $script:lastResponse=[SteppeFrame]::ResponseTime($window,$game.Id)
     Start-Sleep -Milliseconds $Settle
 }
 
@@ -291,8 +307,9 @@ function Invoke-CampaignInputs {
     $season=0
     foreach ($event in $Case.events) {
         if ($game.HasExited) { throw "Game closed at $phase, $inputs inputs" }
-        if ($phase -eq 'sortie') {
-            $timeline.Add([ordered]@{event='sortie-input';ms=$stepTime.ElapsedMilliseconds;command=$event})
+        if (!$event.Contains('turn')) {
+            $step=[ordered]@{event="$phase-input";ms=$stepTime.ElapsedMilliseconds;command=$event}
+            $timeline.Add($step)
         }
         if ($event.Contains('key')) {
             if (!$codes.ContainsKey($event.key)) { throw "Unknown campaign key $($event.key)" }
@@ -304,9 +321,11 @@ function Invoke-CampaignInputs {
                 Send-CampaignKey 0x20 1000
                 ++$inputs
             } else { Wait-CampaignPresentation $event.wait }
+            $step.elapsed_ms=$stepTime.ElapsedMilliseconds-$step.ms
             continue
         } elseif ($event.Contains('x') -and $event.button -in 1,2) {
             [SteppeFrame]::Click($window,$game.Id,$event.x,$event.y,($event.button -eq 2))
+            $script:lastResponse=[SteppeFrame]::ResponseTime($window,$game.Id)
             Start-Sleep -Milliseconds 190
         } elseif ($event.Contains('turn')) {
             ++$season
@@ -335,6 +354,8 @@ function Invoke-CampaignInputs {
             }
             continue
         } else { throw 'Unrecognized input' }
+        $step.response_ms=$lastResponse
+        $step.elapsed_ms=$stepTime.ElapsedMilliseconds-$step.ms
         ++$inputs
     }
     Send-CampaignKey 0x74 300
