@@ -18,3 +18,11 @@ docs/*.txt text eol=lf
 *.ttf binary
 # Retain the publishers' original trailing spaces in the two license files.
 docs/licenses/*-OFL.txt whitespace=-blank-at-eol
+# Preserve the on-disk bytes of the reports linked by Windows manifests.
+docs/qa/*-build.json text eol=crlf
+docs/qa/*-rebuilt.json text eol=crlf
+docs/qa/*-inventory.json text eol=crlf
+docs/qa/*-native.json text eol=crlf
+docs/qa/*-traces.json text eol=crlf
+docs/qa/*-upgrade.json text eol=crlf
+docs/qa/*-imports.json text eol=lf
