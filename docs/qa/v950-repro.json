@@ -1,0 +1,25 @@
+{
+  "version": "9.5",
+  "commit": "735a92de1d9a19d3c0e6bac1fc447566b4909a44",
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "reference": {
+    "manifest_sha256": "8b6cf41a91a5abfefbdf19e5811e7d89c4ba1ba680e4db9444302a073f5d6f50",
+    "archive_sha256": "931D514D9FCC648BE9A761A1A7EF538C75660578A7E081A90A965531E34EF81F",
+    "archive_bytes": 239880722,
+    "exe_sha256": "F1958714C5961623B1613EDCCD7C2AFA2A6A2F9171CA7BEC38B4D0E74A1D9575",
+    "resources_sha256": "8E93DAE60EB3DF132C57D8F1AC7B541C7E5C0DDF3E9CB49AE7B142E121EE8FD8",
+    "pack_files": 360
+  },
+  "repeat": {
+    "manifest_sha256": "526d546993913ab8993ff9851f41d98475e4212ddbefd4ee144f80783ed47fbc",
+    "archive_sha256": "931D514D9FCC648BE9A761A1A7EF538C75660578A7E081A90A965531E34EF81F",
+    "archive_bytes": 239880722,
+    "exe_sha256": "F1958714C5961623B1613EDCCD7C2AFA2A6A2F9171CA7BEC38B4D0E74A1D9575",
+    "resources_sha256": "8E93DAE60EB3DF132C57D8F1AC7B541C7E5C0DDF3E9CB49AE7B142E121EE8FD8",
+    "pack_files": 360
+  },
+  "unequal": 0,
+  "changes": [],
+  "distribution": [],
+  "identical": true
+}
