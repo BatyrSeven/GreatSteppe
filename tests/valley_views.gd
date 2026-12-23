@@ -16,7 +16,7 @@ func shot(id: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
-	var name:=("res://builds" if folder.is_empty() else folder).path_join("v600-"+id+suffix)
+	var name:=("res://builds" if folder.is_empty() else folder).path_join("v700-"+id+suffix)
 	if img.get_size()!=expected or img.save_png(name+".png")!=OK:
 		failed=true
 		push_error("Incorrect render size or missing capture")

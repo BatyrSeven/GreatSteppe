@@ -55,7 +55,7 @@ func _ready() -> void:
 	setup()
 	add_child(soundscape)
 	soundscape.prepare(self)
-	print("Shu valley loaded V6.0 ",field.steps," intervals")
+	print("Shu valley loaded V7.0 ",field.steps," intervals")
 	if OS.get_cmdline_user_args().has("--benchmark"):
 		soundscape.weather.active=true
 		soundscape.score.active=true
@@ -151,7 +151,7 @@ var edges:=0
 
 func setup() -> void:
 	if DisplayServer.get_name()!="headless":
-		get_window().title="Великая степь · 1465 · V6.0"
+		get_window().title="Великая степь · 1465 · V7.0"
 		get_window().min_size=Vector2i(960,560)
 		if get_window().size.y+40 > DisplayServer.screen_get_usable_rect().size.y:
 			get_window().mode=Window.MODE_MAXIMIZED
@@ -413,7 +413,7 @@ func toggle_help(is_menu:=false) -> void:
 	if not help.visible: return
 	for old in help.get_children(): old.queue_free()
 	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"ЖИВОЙ МИР    /    V6.0",27,64,400,24,14,GOLD,strong)
+	label(help,"ОБЛИК И ЗВУК    /    V7.0",27,64,400,24,14,GOLD,strong)
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
