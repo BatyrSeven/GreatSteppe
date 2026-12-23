@@ -24,6 +24,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	if not p.active or d.a!=p.office or d.b not in P.ACTORS or d.a==d.b: return "Изменились участники переговоров"
 	if m.ending or m.encounter or m.meetings or m.realm.defeated: return "Сначала завершите текущее действие"
+	if p.local and p.mandate.choice>=0: return "Сначала решите вопрос о власти в своём владении"
 	if d.rows.is_empty(): return "Добавьте условия"
 	if d.rows.size()>MAX_LINES: return "Не более 12 условий в одном предложении"
 	if d.expires<m.season: return "Срок ответа истёк"

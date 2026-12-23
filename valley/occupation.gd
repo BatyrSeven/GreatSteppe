@@ -72,6 +72,15 @@ static func release(m: RefCounted,id: int) -> void:
 	claimant.war=false
 	claimant.standing=0
 	claimant.calm=m.season+m.Patrols.PEACE
+	var p: RefCounted=m.politics
+	var victor: int=p.owner(front.source)
+	if p.active and p.local and id==p.office and victor in p.STATES and victor!=p.state:
+		p.mandate.choice=id
+		p.mandate.patron=victor
+		p.mandate.seized=true
+		r.authority=maxi(0,r.authority-6)
+		p.record(m,title(id)+". "+p.title(victor)+" предлагает сохранить должность и платить подати новому хану. При отказе поход завершится.")
+		return
 	independence(m,id,r.support(id))
 	r.authority=maxi(0,r.authority-6)
 	var result:=title(id)+". По условиям мира городской совет восстановил независимость. Авторитет −6."

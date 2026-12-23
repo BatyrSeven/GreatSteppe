@@ -183,9 +183,13 @@ func draw() -> void:
 	if p.local and p.mandate.choice>=0:
 		var new_state: bool=p.state!=p.mandate.patron
 		var decision: String="Править под покровительством державы «"+P.title(p.mandate.patron)+"»?" if new_state else "Передать власть в своём владении преемнику?"
-		game.label(panel,decision,32,628,553,62,17,game.GOLD,game.strong)
-		game.button(panel,"Сохранить присягу" if new_state else "Править дальше",599,631,201,52,inherit.bind(false),"","flat")
-		game.button(panel,"Согласиться" if new_state else "Передать власть",813,631,220,52,inherit.bind(true),"","active")
+		var resign: bool=p.mandate.get("seized",false)
+		if resign: decision=P.title(p.mandate.patron)+" предлагает должность. Подать 2 за сезон. Отказ завершит поход."
+		var subtitle: Label=game.label(panel,decision,32,622,553,70,17,game.GOLD,game.strong)
+		subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var no: String="Завершить поход" if resign else ("Сохранить присягу" if new_state else "Править дальше")
+		game.button(panel,no,599,631,201,52,inherit.bind(false),"","war" if resign else "flat").name="DeclineOffice"
+		game.button(panel,"Согласиться" if new_state else "Передать власть",813,631,220,52,inherit.bind(true),"","active").name="AcceptOffice"
 	else:
 		game.button(panel,"Показать на карте",27,635,201,51,locate.bind(p.office),"center","flat")
 		if p.local:
@@ -262,6 +266,7 @@ func inherit(accept: bool) -> void:
 		close()
 		game.layout()
 		game.orders.updated(p.last_news)
+		game.orders.conclusion()
 
 func open_ground(index: int) -> void:
 	open()

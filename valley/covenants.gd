@@ -541,7 +541,7 @@ static func scheduled(m: RefCounted,row: Dictionary,turn_id: int,q: Dictionary) 
 
 static func local_due(m: RefCounted,season_id: int) -> int:
 	var p: P=m.politics
-	if not p.local or p.mandate.autonomy: return 0
+	if not p.local or p.mandate.autonomy or p.mandate.get("seized",false): return 0
 	for row: Dictionary in p.ledger:
 		if row.kind=="respite" and T.pair(row,p.office,p.state) and not row.has("end") and row.until>=season_id: return 0
 	return 1 if P.tribe(p.office) else 2

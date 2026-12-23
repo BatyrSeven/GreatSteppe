@@ -336,7 +336,7 @@ func season(m: RefCounted) -> void:
 		mandate.succession+=1
 		mandate.choice=office
 		record(m,"Совет выбирает преемника. Откройте свою печать, чтобы продолжить за наследника.")
-	if won>=0 or m.realm.defeated: return
+	if won>=0 or m.realm.defeated or mandate.get("seized",false): return
 	var success:=false
 	if local:
 		var seat: Dictionary=m.realm.lands.seats[office]
@@ -376,12 +376,15 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 		if id not in ACTORS or d.owners[id] not in STATES or d.owners.has(d.owners[id]): return false
 		if id in STATES and d.owners[id]!=d.state: return false
 	if d.office in SEATS:
+		if d.owners.get(d.office)!=d.state: return false
+		if not d.mandate.get("seized",false) is bool: return false
 		if not d.mandate.get("opening",0) is int or d.mandate.get("opening",0) not in range(0,501): return false
 		for k: String in ["level","succession","aid","choice","patron","travel"]:
 			if not d.mandate.get(k) is int: return false
 		for k: String in ["autonomy","moved"]:
 			if not d.mandate.get(k) is bool: return false
 		if d.mandate.choice not in [-1,d.office] or d.mandate.patron not in STATES: return false
+		if d.mandate.get("seized",false) and (d.office not in World.CAPITALS or d.mandate.choice!=d.office or d.mandate.patron==d.state): return false
 	for a: int in ACTORS:
 		for b: int in ACTORS:
 			if a==b: continue
@@ -419,14 +422,40 @@ func install_court(m: RefCounted,successor: String) -> void:
 		if names: m.court.princes[i].name=names.pop_front()
 
 func inheritance(m: RefCounted,accept: bool) -> bool:
-	if not local or mandate.choice!=office: return false
+	if not local or mandate.choice!=office or m.encounter or m.ending: return false
 	if mandate.patron!=state:
 		if accept:
+			var previous:=state
+			rulers[state]=m.court.title
+			for old: Dictionary in m.Clauses.contracts(m,office,state):
+				m.Covenants.finish(m,old,"Смена покровителя")
 			change(m,state,office,-25,"Смена покровителя")
 			state=mandate.patron
 			owners[office]=state
+			mandate.autonomy=false
+			inbox.clear()
 			install_court(m,rulers[state])
+			for site: int in Frontier.SEATS:
+				var seat: Dictionary=m.realm.lands.seats[site]
+				if seat.attached: continue
+				var was_hostile: bool=seat.war
+				seat.war=war(state,owner(site))
+				if not seat.war and was_hostile:
+					m.cancel_attacks(site)
+					seat.calm=m.season+m.Patrols.PEACE
+					seat.pressure=0
+				if seat.war and not was_hostile:
+					seat.known=true
+					seat.trade=false
+					for old: Dictionary in m.Clauses.contracts(m,office,owner(site)):
+						m.Covenants.finish(m,old,"Война с прежним покровителем")
+			if war(previous,state): m.rivals.reconsider(m)
 			record(m,title(office)+" принимает покровительство. Новый правитель — "+leader(m,state)+".")
+		elif mandate.get("seized",false):
+			m.Occupation.independence(m,office,m.realm.support(office))
+			owners[office]=mandate.patron
+			m.choose(-1)
+			record(m,title(office)+" перешёл под власть державы «"+title(mandate.patron)+"». Вы сложили полномочия. Поход окончен.")
 		else:
 			mandate.patron=state
 			change(m,state,office,5,"Верность при смене власти")
@@ -437,6 +466,7 @@ func inheritance(m: RefCounted,accept: bool) -> bool:
 	else:
 		record(m,leader(m,office)+" сохраняет полномочия до следующего совета.")
 	mandate.choice=-1
+	mandate.erase("seized")
 	return true
 
 func journey(m: RefCounted,field: int,commit:=false) -> Dictionary:

@@ -23,8 +23,45 @@ func _initialize() -> void:
 		for role: int in P.offices(nation):
 			expect(run_start(nation,role),"start %d/%d failed"%[nation,role])
 	expect(migration(),"migration did not finish")
+	surrender()
 	print("Sovereignty: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
+
+func surrender() -> void:
+	m.campaign(2018,100,12)
+	var land:=m.realm.lands
+	March.Covenants.change_war(m,102,100,true)
+	land.seats[15].motive=m.Patrols.CONQUEROR
+	var patrol: Dictionary=m.forces[m.spawn(land.gate(12),400,0,true)]
+	patrol.source=15
+	expect(March.Occupation.aims(m,12,patrol),"legal occupation by foreign court")
+	March.Occupation.capture(m,12,patrol)
+	for i in 3:
+		m.end_season()
+		if m.encounter:
+			m.resolve(0)
+			m.close_report()
+	var p:=m.politics
+	expect(p.mandate.get("seized",false) and p.mandate.patron==102 and not m.realm.defeated,"local leader has the choice")
+	var archive:=State.capture(m)
+	expect(State.valid(archive),"save with pending appointment")
+	var time:=m.season
+	m.end_season()
+	expect(time==m.season and not m.ending and not m.encounter,"settle appointment before advancing")
+	var points: Dictionary={}
+	for u: Dictionary in m.forces.values():
+		if not u.foreign: points[u.id]=u.share
+	expect(p.inheritance(m,true) and p.state==102 and m.realm.controls(12) and p.office==12,"new sovereign keeps the city head")
+	expect(p.leader(m,102)==p.rulers[102] and p.owner(12)==102,"new ruler and recipient")
+	for uid: int in points: expect(m.forces[uid].share==points[uid],"no bonus movement")
+	expect(m.season==time and State.valid(State.capture(m)),"acceptance save")
+	var before: int=p.purses[102]
+	var tax:=March.Covenants.local_due(m,m.season+1)
+	m.end_season()
+	expect(m.season==time+1 and tax==2 and p.purses[102]>=before+tax,"tax paid to new court")
+	expect(State.valid(State.capture(m)),"season after takeover")
+	expect(State.restore(m,archive),"reload decision")
+	expect(m.politics.inheritance(m,false) and m.realm.defeated and not State.safe(m),"resignation ends local reign")
 
 func run_start(nation: int,role: int) -> bool:
 	m.campaign(145763,nation,role)

@@ -335,6 +335,9 @@ func next_season() -> void:
 	if sim.court.pending:
 		game.court_window.open()
 		return
+	if sim.politics.local and sim.politics.mandate.choice>=0:
+		game.banner.open()
+		return
 	if sim.ending or game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
 	end_turn.release_focus()
 	figures.finish()
@@ -366,6 +369,7 @@ func play_motions(motions: Array) -> void:
 		game.sounds.play("season")
 		game.session.checkpoint()
 		if sim.court.pending: game.court_window.open()
+		elif sim.politics.local and sim.politics.mandate.choice>=0 and not sim.ambitions.pending: game.banner.open()
 	conclusion()
 
 func confirm(action: String) -> void:

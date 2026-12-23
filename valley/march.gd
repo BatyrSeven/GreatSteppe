@@ -412,6 +412,9 @@ func leave_district(id: int) -> Dictionary:
 
 func end_season(observe:=false) -> Array:
 	if court.pending or encounter or ending or not meetings.is_empty() or realm.defeated: return []
+	if politics.local and politics.mandate.choice>=0:
+		message="Сначала решите вопрос о власти в своём владении."
+		return []
 	# Give the player the entire next season to redirect an army. Consume
 	# that season's remaining budget before restoring points for the new one.
 	winter_council=Councils.danger(self)

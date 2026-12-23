@@ -124,6 +124,13 @@ func apply_term(k: String) -> bool:
 	if not expect(N.send(m,ticket).status in ["duplicate","stale"] and State.capture(m)==applied,"double click repeated effect"): return false
 	if not expect(State.restore(m,applied),"cannot restore"): return false
 	if not expect(State.valid(State.capture(m)),"invalid after restore"): return false
+	if k=="patron":
+		var local:=m.politics
+		var original:=local.state
+		if not expect(local.mandate.choice==local.office and local.mandate.patron==d.b,"awaiting the local head's answer"): return false
+		if not expect(local.inheritance(m,false) and local.state==original,"can retain allegiance"): return false
+		if not expect(State.restore(m,applied),"reload patron offer"): return false
+		if not expect(m.politics.inheritance(m,true) and m.politics.state==d.b,"accept new patron"): return false
 	for i in 2:
 		var season:=m.season
 		m.end_season()
