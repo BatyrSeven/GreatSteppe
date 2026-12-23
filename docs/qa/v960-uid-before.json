@@ -1,0 +1,43 @@
+{
+  "version": "9.6",
+  "commit": "35f02f60fc9b371c1e1c1757f19ed056e442fd6d",
+  "engine": "4.7.2.stable.mono.official.ed1daf0bf",
+  "reference": {
+    "manifest_sha256": "57368504b66b65e461183f2fde40d99f4811cc3101638c86613a26a1eeb4183a",
+    "archive_sha256": "CA01C077DC990C7F43D8ADC819BF67BF99FB89E8920BC46E33361EC6A131A370",
+    "archive_bytes": 239889098,
+    "exe_sha256": "CEB9B7253229080C22B73AF53F9D70E1EA965FED9AEE9A15165AFCF3045A8FF0",
+    "resources_sha256": "891085CF6EB38297812650836F74D23B3839C5563C6A700078294BA73ADC6472",
+    "pack_files": 368
+  },
+  "repeat": {
+    "manifest_sha256": "b34eac9c286c2bf43197ee3f9f5bedd3b76646d5b747fd92e826a71b0b506fdd",
+    "archive_sha256": "13547813E7650EFFBD9147D43A7D1F243522974F95EDC30DE151D67AE405C293",
+    "archive_bytes": 239889098,
+    "exe_sha256": "05CAC42F98A5F1789FF147F8AC865D94B746B697A537D99A22DC7E9B923CBE8E",
+    "resources_sha256": "5E20BF91EDC9357235F1A3D5C5BDA12E5EB26A6FA1513D4F9E2988B4EBB1FED1",
+    "pack_files": 368
+  },
+  "unequal": 1,
+  "changes": [
+    {
+      "file": ".godot/exported/133200997/export-4fa4cc3e36f581e96e324a54481a132e-first_light.scn",
+      "original": {
+        "bytes": 687,
+        "sha256": "408b890d675c87e2be469dd2ccb8bb257a9b926fce0e5bc8f7b6c85e97a06cdb"
+      },
+      "worktree": {
+        "bytes": 687,
+        "sha256": "c1d2ace75990e1b70513f680fa2f2ddda04b24fb82da9400e47b15d46a39606a"
+      }
+    }
+  ],
+  "distribution": [
+    {
+      "file": "GreatSteppe-Valley-9.6.exe",
+      "original": "CEB9B7253229080C22B73AF53F9D70E1EA965FED9AEE9A15165AFCF3045A8FF0",
+      "worktree": "05CAC42F98A5F1789FF147F8AC865D94B746B697A537D99A22DC7E9B923CBE8E"
+    }
+  ],
+  "identical": false
+}

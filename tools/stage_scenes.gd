@@ -53,11 +53,30 @@ func prepare(name: String) -> bool:
 	print(name," ",row.nodes," nodes, ",row.after)
 	return true
 
+# Unset node IDs read as zero in a text scene. Export fills those gaps
+# independently per invocation, changing both the packed scene and the EXE.
+func verify_ids(path: String) -> bool:
+	var scene:=ResourceLoader.load(path,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	if not scene: return fail("Missing campaign scene "+path)
+	var ids: PackedInt32Array=scene._bundled.node_ids
+	var state:=scene.get_state()
+	if not ids or ids.size()!=state.get_node_count(): return fail("Incomplete node IDs "+path)
+	var seen: Dictionary={}
+	for i in ids.size():
+		if ids[i]<=0 or seen.has(ids[i]):
+			return fail("Missing or repeated unique_id in "+path+" at "+str(state.get_node_path(i)))
+		seen[ids[i]]=true
+	return true
+
 func _initialize() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if not args or not args[0].is_valid_filename() or not args[0].begins_with("package-") or DirAccess.make_dir_recursive_absolute(WORK)!=OK:
 		quit(1)
 		return
+	for path: String in ["res://valley/first_light.tscn","res://valley/valley.tscn"]:
+		if not verify_ids(path):
+			quit(1)
+			return
 	for file in DirAccess.get_files_at(LIBRARY):
 		if file.get_extension()=="glb" and not prepare(file):
 			quit(1)
