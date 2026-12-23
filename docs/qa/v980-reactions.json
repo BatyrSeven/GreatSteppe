@@ -1,0 +1,165 @@
+{
+  "ok": true,
+  "assets": [
+    {
+      "path": "valley/art/sovereigns-consent.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3074865,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 571852,
+      "content_bounds": [
+        2,
+        0,
+        1510,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/governors-consent.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3118298,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 546444,
+      "content_bounds": [
+        0,
+        0,
+        1518,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/families-consent.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2960251,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 588503,
+      "content_bounds": [
+        0,
+        0,
+        1521,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/elders-consent.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3156662,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 556984,
+      "content_bounds": [
+        20,
+        0,
+        1504,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/sovereigns-refusal.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3087059,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 545466,
+      "content_bounds": [
+        0,
+        0,
+        1522,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/governors-refusal.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3263904,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 523803,
+      "content_bounds": [
+        0,
+        3,
+        1524,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/families-refusal.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3058019,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 565182,
+      "content_bounds": [
+        0,
+        4,
+        1520,
+        1024
+      ],
+      "problems": []
+    },
+    {
+      "path": "valley/art/elders-refusal.png",
+      "format": "PNG",
+      "mode": "RGBA",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 3218735,
+      "color_count": ">65535",
+      "has_alpha": true,
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "transparent_pixels": 511285,
+      "content_bounds": [
+        0,
+        0,
+        1522,
+        1024
+      ],
+      "problems": []
+    }
+  ]
+}

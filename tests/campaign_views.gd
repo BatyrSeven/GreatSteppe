@@ -53,6 +53,7 @@ func run() -> void:
 	if not await vocabulary(): return
 	if not await diplomacy(): return
 	if not await court_session(): return
+	if "--portraits" in args: await poses()
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
 	print("Campaign views: %d checks, %s"%[checks,"failed" if failed else "ok"])
@@ -409,5 +410,32 @@ func court_session() -> bool:
 	if not tap("AddTerm",meeting) or not tap("Review",meeting): return false
 	if not verify(meeting.session.ticket.text.contains("+5"),"Court support before signing"): return false
 	if not tap("CancelReview",meeting): return false
+	if not verify(not sim.Clauses.has(sim,100,101,["marriage"]),"Cancelled marriage does not create kinship"): return false
+	var d:=N.draft(sim,101,"gold",false)
+	d.rows[0].amount=100
+	meeting.start(d)
+	var before:=sim.realm.gold
+	if not verify(meeting.session.quote.chance==0,"Unreasonable demand") or not tap("Review",meeting) or not tap("Sign",meeting): return false
+	if not verify(meeting.session.result.status=="refused" and sim.realm.gold==before and not sim.politics.wars,"Refusal without threat"): return false
+	await shot("refused")
+	if not tap("SkipSpeech",meeting): return false
+	if not verify(meeting.session.stage==meeting.session.RECEIPT and meeting.session.quiet,"End dialogue cannot dismiss receipt"): return false
+	if not tap("Revise",meeting) or not verify(meeting.session.stage==meeting.session.DESK and meeting.session.d.rows[0].amount==100 and not meeting.session.submitted,"Revise without retyping refused terms"): return false
 	key(KEY_F2)
-	return verify(not sim.Clauses.has(sim,100,101,["marriage"]),"Cancelled marriage does not create kinship")
+	return true
+
+func poses() -> void:
+	var faces:=preload("res://valley/dignitaries.gd")
+	var hud: Control=game.hud
+	for pose: String in [faces.ACCEPT,faces.REFUSE]:
+		var board: Panel=game.panel(hud,0,0,hud.size.x,hud.size.y,game.DEEP)
+		var w:=hud.size.x/8.
+		var h:=hud.size.y/2.
+		var index:=0
+		for id: int in faces.FRAME:
+			var figure: TextureRect=faces.figure(game,board,id,(index%8)*w+3,floori(index/8.)*h+4,w-6.,h-10.,false,pose)
+			verify(figure.texture.atlas.resource_path.ends_with("-"+pose+".png") and figure.texture.atlas.get_width()==1536 and figure.texture.atlas.get_height()==1024,"In-engine portrait "+P.title(id)+" · "+pose)
+			index+=1
+		await shot(pose)
+		board.queue_free()
+		await process_frame

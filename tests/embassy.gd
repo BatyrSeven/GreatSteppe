@@ -237,6 +237,18 @@ func routes() -> bool:
 	m.campaign(1465,100,29)
 	C.apply(m,T.make(m,"trade",100,101),m.politics.serial+1)
 	expect(not m.realm.lands.seats[24].trade and not T.trading(m,29,24),"ruler's caravan does not belong to a local player")
+	for local_site: int in [12,29]:
+		m.campaign(1465,100,local_site)
+		if local_site==29: play(N.draft(m,100,"powers"))
+		var initial: int=m.forecast().trade
+		play(N.draft(m,6,"trade"))
+		var q:=m.forecast()
+		expect(q.freight.share==m.SilkRoad.SHARE and q.trade==initial+m.SilkRoad.SHARE,"local trade pays for Akkala")
+		play(N.draft(m,101,"trade"))
+		q=m.forecast()
+		expect(q.has("links") and q.links[0].hub==local_site,"own local trading post")
+		m.end_season()
+		expect(State.valid(State.capture(m)) and m.realm.gold==m.Homes.Treasury.recorded(m),"local caravan ledger")
 	return true
 
 func accounts() -> bool:

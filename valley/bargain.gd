@@ -99,7 +99,10 @@ func review() -> void:
 func submit() -> void:
 	if stage!=CONFIRM or submitted or not ticket.has("draft"): return
 	submitted=true
+	var before:=p.attitude(d.b,d.a)
 	result=N.send(m,ticket)
+	result.before=before
+	result.after=p.attitude(d.b,d.a)
 	if result.status in ["stale","invalid","duplicate"]:
 		submitted=false
 		ticket.clear()
@@ -180,7 +183,13 @@ func leader(id: int,right: bool) -> void:
 	var card: Panel=game.panel(panel,x,96,259,690,game.DEEP.lerp(accent,.16),game.LINE,6)
 	game.art(card,game.BADGE,18,106,223,223,Color(1.,.87,.57,.11))
 	Banner.flag(game,card,nation,205 if right else 13,6,40,66)
-	Faces.figure(game,card,id,10,12,239,449,right)
+	var pose:=""
+	if stage==RECEIPT:
+		if result.status=="signed": pose=Faces.ACCEPT
+		if result.status in ["war","refused"] and right: pose=Faces.REFUSE
+		if result.status=="declined" and not right: pose=Faces.REFUSE
+		if result.status=="action" and not right and d.rows[0].kind in DANGER: pose=Faces.REFUSE
+	Faces.figure(game,card,id,10,12,239,449,right,pose)
 	game.ornament(card,23,473,213)
 	game.label(card,p.leader(m,id),5,480,249,36,23,game.MILK,game.bold,CENTER)
 	game.label(card,P.rank_of(id)+"   ·   "+P.title(id),4,516,251,27,15,game.GOLD,game.strong,CENTER)
@@ -192,13 +201,26 @@ func leader(id: int,right: bool) -> void:
 
 func reply(right: bool) -> String:
 	if stage==RECEIPT:
+		for row: Dictionary in d.rows:
+			var k: String=row.kind
+			if result.status=="signed":
+				if k=="pasture": return "Веди обоз. Я пошлю к лугу проводника." if right else "Условились. До холодов семьи доберутся до стоянки."
+				if k=="trade": return "Я велю открыть ворота для ваших купцов." if right else "Пусть первый караван отправляется в путь."
+				if k in T.BONDS: return "Пусть соседи знают о нашем союзе." if right else "Я пошлю гонцов. О наших обязательствах узнают все."
+				if k=="marriage": return "Я позову старейшин на свадьбу." if right else "Пусть новый дом крепнет с каждым годом."
+				if k in T.PEACE: return "Моя стража пропустит ваших послов." if right else "Пусть люди возвращаются к семьям."
+				if k=="border": return "Мои люди знают свою очередь." if right else "Передайте пастухам, когда вести стада."
+			if result.status=="refused" and k=="pasture": return "До холодов я не успею найти смену вашей сотне." if right else "Тогда поведу семьи к южному броду."
 		match result.status:
 			"signed": return "Моя печать рядом с вашей. Пусть свидетели запомнят наш уговор." if right else "Пошлём гонцов. Пусть в стане знают, что мы обещали."
 			"declined","refused": return "Вернёмся к разговору в другой сезон." if right else "Сегодня мы не договорились. Дорога к нашему порогу открыта."
 			"war": return "Мои всадники уже в седле." if right else "Теперь спор решит войско."
 			"vote": return "У всех участников есть голос." if right else "Пусть каждый скажет своё слово."
 			_: return "Я услышал ваше решение." if right else "Пусть гонцы передадут мой приказ."
-	if stage==COMPARE: return "Я изменил условия. На такую сделку согласен." if right else "Дайте взглянуть, чего вы просите сверх нашего предложения."
+	if stage==COMPARE:
+		if alternative.get("rows",[]).any(func(row: Dictionary) -> bool: return row.kind=="protect" and row.term==2):
+			return "Оставь всадников ещё на сезон. Тогда договоримся." if right else "Прикинем, сколько людей останется при семьях."
+		return "Я изменил условия. На такую сделку согласен." if right else "Дайте взглянуть, чего вы просите сверх нашего предложения."
 	if stage==CONFIRM:
 		if ticket.single: return "Говорите. Я передам ваше решение." if right else "Пусть всё будет сказано при свидетелях."
 		return "Перечтём договор при свидетелях." if right else "Сверим имена, плату и сроки."
@@ -650,6 +672,46 @@ func refusal() -> void:
 	game.button(center,"Назад",0,540,321,56,back,"","flat").grab_focus()
 	game.button(center,"Отклонить",334,540,459,56,decline,"","war").name="ConfirmDecline"
 
+func effect_lines() -> PackedStringArray:
+	var lines:=PackedStringArray()
+	if result.status=="refused":
+		lines.append("Казна и действующие договоры остались без изменений.")
+		return lines
+	if result.has("before") and result.before!=result.after:
+		lines.append("Отношение к вам   ·   %+d → %+d"%[result.before,result.after])
+	if result.status!="signed": return lines
+	for row: Dictionary in d.rows:
+		match row.kind:
+			"trade":
+				var market:=T.owned_market(m,d.b)
+				var report:=m.forecast()
+				var amount:=0
+				var reason:=""
+				if market==6:
+					amount=report.freight.share
+					reason=report.freight.reason
+					if not reason and not amount:
+						reason="Рынок недоступен" if p.local else "Поставьте ставку у тракта"
+				else:
+					for trip: Dictionary in report.get("links",[]):
+						if trip.id==market:
+							amount=trip.amount
+							reason=trip.why
+				lines.append("Рынок · "+P.title(market)+"   /   без срока")
+				lines.append(("Прогноз доставки   ·   +%d золота"%amount if amount else reason)+"   /   Рейсы в F7")
+			"defence": lines.append("При нападении можно призвать союзника. Общий поход требует отдельного согласия.")
+			"coalition": lines.append("Помощь добровольна. Принятие новых сторон решает большинство.")
+			"military": lines.append("Участники защищают друг друга. Общую войну решают голосованием.")
+			"migration": lines.append("Разрешён проход семей с обозом. Для войск нужно отдельное разрешение.")
+			"marriage": lines.append("Брак не меняет владельцев городов и кочевий.")
+	return lines
+
+func revise() -> void:
+	submitted=false
+	ticket.clear()
+	result.clear()
+	goto(DESK)
+
 func outcome() -> void:
 	var good: bool=result.status in ["signed","action","vote"]
 	var headline: String=ENDINGS[result.status]
@@ -659,5 +721,10 @@ func outcome() -> void:
 	var list: VBoxContainer=game.scroll_box(center,32,199,737,344)
 	for line: String in result.text.split("\n"):
 		owner.wrapped(list,line,696,44,18,game.MILK)
-	game.button(center,"Летопись",0,615,295,55,owner.finish.bind(true),"book","flat").name="ReadRecord"
+	for line: String in effect_lines():
+		owner.wrapped(list,line,696,45,18,game.GOLD)
+	if result.status=="refused":
+		game.button(center,"Изменить условия",0,615,295,55,revise,"dip","flat").name="Revise"
+	else:
+		game.button(center,"Летопись",0,615,295,55,owner.finish.bind(true),"book","flat").name="ReadRecord"
 	game.button(center,"К договору на карте" if result.status=="signed" else "К карте связей",311,615,482,55,owner.finish,"map","gold").name="ViewDeal"

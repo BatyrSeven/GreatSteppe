@@ -17,6 +17,11 @@ const FRAME:={
 	32:[3,745,1133,945,141,245],10:[3,1136,1528,1330,136,246]}
 static var figures: Dictionary={}
 static var frames: Dictionary={}
+const ACCEPT:="consent"
+const REFUSE:="refusal"
+const POSITIONS:={
+	ACCEPT:[[8,384,739,1142,1526],[10,394,757,1145,1528],[10,373,735,1151,1531],[11,375,739,1107,1525]],
+	REFUSE:[[10,388,749,1141,1526],[6,389,744,1133,1526],[12,376,736,1139,1525],[10,378,750,1122,1529]]}
 
 static func _static_init() -> void:
 	for id: int in FRAME:
@@ -37,8 +42,21 @@ static func face(game: Node,host: Control,id: int,x: float,y: float,side: float)
 	portrait.material=frames[id]
 	return portrait
 
-static func figure(game: Node,host: Control,id: int,x: float,y: float,w: float,h: float,right:=false) -> TextureRect:
-	var image: TextureRect=game.art(host,figures[id],x,y,w,h)
+static func reaction(id: int,pose: String) -> AtlasTexture:
+	if pose not in POSITIONS: return figures[id]
+	# Only a receipt needs the extra artwork. Godot releases the sheet when
+	# the last speaker leaves the panel. The world map keeps its normal face.
+	var f: Array=FRAME[id]
+	var column:=floori(float(f[3])/384.)
+	var limits: Array=POSITIONS[pose][f[0]]
+	var atlas:=AtlasTexture.new()
+	atlas.atlas=load(SHEETS[f[0]].resource_path.get_basename()+"-"+pose+".png")
+	atlas.region=Rect2(limits[column],0,limits[column+1]-limits[column],1024)
+	atlas.filter_clip=true
+	return atlas
+
+static func figure(game: Node,host: Control,id: int,x: float,y: float,w: float,h: float,right:=false,pose: String="") -> TextureRect:
+	var image: TextureRect=game.art(host,reaction(id,pose),x,y,w,h)
 	image.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.flip_h=right
 	image.name="Guest" if right else "Host"

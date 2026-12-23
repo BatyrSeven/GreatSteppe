@@ -22,6 +22,8 @@ static func hubs(m: RefCounted,origin: Vector2) -> Array:
 	var destinations: Array=[]
 	var r: RefCounted=m.realm
 	if r.owned and not r.lands.holds.has(CITY) and not r.deserted(CITY): destinations.append(CITY)
+	if m.politics.local and m.politics.office in World.KIN and m.politics.mandate.autonomy and r.controls(m.politics.office):
+		destinations.append(m.politics.office)
 	if m.at_road():
 		if r.pasture(r.camp)>=3: destinations.append(CAMP)
 		elif not r.owned and not r.deserted(CITY): destinations.append(CITY)

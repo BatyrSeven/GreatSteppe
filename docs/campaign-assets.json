@@ -62,20 +62,20 @@
     },
     {
       "path": "valley/petitions.json",
-      "sha256": "07009ef918f4f24ff9f1c5a161b58ddd5dd4b52d789734bca7e9256c734d3506",
-      "bytes": 12429,
+      "sha256": "65b90e5c0838a13fd440a624aa230b2643de1aa64eefc7fd8e325dbca7ee0699",
+      "bytes": 15966,
       "role": "Campaign events and outcomes",
-      "source_commit": "14cc721",
-      "source_date": "2026-12-22",
+      "source_commit": "ea35bd0",
+      "source_date": "2026-12-23",
       "origin": "Project file"
     },
     {
       "path": "valley/petitions.ru.json",
-      "sha256": "0a0dd59c40610a6f1eab6b3c7494346f9cbb4d2cea60d4123acfd581f11c8785",
-      "bytes": 25901,
+      "sha256": "f64a4e8801b5f34f75df59ff182db4c303028b1895ee2070dba1ca24da668c0c",
+      "bytes": 33426,
       "role": "Original dialogue, Russian",
-      "source_commit": "14cc721",
-      "source_date": "2026-12-22",
+      "source_commit": "ea35bd0",
+      "source_date": "2026-12-23",
       "origin": "Project file"
     }
   ]

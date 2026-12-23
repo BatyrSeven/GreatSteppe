@@ -26,3 +26,4 @@ mono_crash.*.json
 
 /builds/*
 !/builds/.gdignore
+__pycache__/

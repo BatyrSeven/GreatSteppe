@@ -285,7 +285,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 		var sum:=0
 		for link: Variant in q.links:
 			if not structure(link,Frontier.Markets.blank(-1)) or link.id not in Frontier.SEATS or recorded.has(link.id): return false
-			if link.hub not in [-1,CITY,CAMP] and link.hub not in World.CAPITALS: return false
+			if link.hub not in [-1,CITY,CAMP] and link.hub not in World.CAPITALS and link.hub not in World.KIN: return false
 			if link.cost<0 or link.deliveries<0 or link.face<2 or link.face>7: return false
 			if link.amount!=(0 if link.why else link.face) or link.enemy<0 or link.guard<0: return false
 			if not point(link.where) or link.line.size()>4096 or link.why.length()>180: return false

@@ -43,6 +43,10 @@ func quote(m: RefCounted) -> Dictionary:
 	var open:=reason.is_empty()
 	var contracted: bool=m.accords.trade and not m.war and not m.realm.owned
 	var nearby: bool=m.at_road()
+	if m.politics.local:
+		var market: int=m.politics.office
+		nearby=m.realm.controls(market) and not m.realm.lands.holds.has(market) and not m.realm.deserted(market)
+		if market in Homes.Frontier.World.KIN: nearby=nearby and m.politics.mandate.autonomy
 	var u: Dictionary=m.forces.get(guard,{})
 	var present: bool=not u.is_empty() and not u.foreign and m.number(u)>0 and u.p.is_equal_approx(MUSTER)
 	var service: bool=open and contracted and nearby

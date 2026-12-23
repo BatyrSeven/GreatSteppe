@@ -244,7 +244,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 			s.title+=" · Оккупация"
 			for key in ["taxes","crafts","market","trade","growth","food","rate"]: s[key]=0
 		elif id==Homes.CITY: s.trade+=q.freight.toll
-		elif id==Homes.CAMP: s.trade+=q.freight.share
+		elif id==Homes.CAMP or (m.politics.local and m.politics.office==id): s.trade+=q.freight.share
 		if s.taxes and Homes.Frontier.Councils.city(id):
 			var law: int=tax_preview.get(id,Homes.Frontier.Councils.rate(r,id))
 			s.taxes=Homes.Frontier.Councils.collect(s.taxes,law)

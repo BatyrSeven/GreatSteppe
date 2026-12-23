@@ -3,6 +3,326 @@
   "art_direction_brief": "docs/ART_DIRECTION.md",
   "assets": [
     {
+      "id": "sovereigns-consent-png",
+      "path": "valley/art/sovereigns-consent.png",
+      "role": "Diplomacy · consent · sovereigns",
+      "status": "tested in Godot",
+      "sha256": "FF8EABB12F08E91622D3ACB47C428F1B5AC9B1A9F2BBA74A3D768E19E23384D5",
+      "bytes": 3074865,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for consent",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "9968c6af-926e-4d7e-a9d6-d3be2ddb73b1",
+        "reference": "valley/art/sovereigns.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "governors-consent-png",
+      "path": "valley/art/governors-consent.png",
+      "role": "Diplomacy · consent · governors",
+      "status": "tested in Godot",
+      "sha256": "9F0761CEF602770918F0E6EE5A1EB544DAE1DE05EB0DEC18394B23B59B53CFF3",
+      "bytes": 3118298,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for consent",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "6e05656a-fb27-44fe-a6e9-4a2d81a1f002",
+        "reference": "valley/art/governors.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "families-consent-png",
+      "path": "valley/art/families-consent.png",
+      "role": "Diplomacy · consent · families",
+      "status": "tested in Godot",
+      "sha256": "344AB01E9BF395E7C6010EA030E8B2390D05F834BE3D05E456499D3BEFE540AF",
+      "bytes": 2960251,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for consent",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "c0975749-17f4-4941-b5e2-e179538fdcaf",
+        "reference": "valley/art/families.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "elders-consent-png",
+      "path": "valley/art/elders-consent.png",
+      "role": "Diplomacy · consent · elders",
+      "status": "tested in Godot",
+      "sha256": "203BA55613F3D1A53B43D5776C12C5732F82321740B6DCEB4A5B92963AAB6DDD",
+      "bytes": 3156662,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for consent",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "69ad718c-7864-440a-9a78-2e41f153ca0c",
+        "reference": "valley/art/elders.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "sovereigns-refusal-png",
+      "path": "valley/art/sovereigns-refusal.png",
+      "role": "Diplomacy · refusal · sovereigns",
+      "status": "tested in Godot",
+      "sha256": "50352BC4607B1EBE343D34BE4AFCBFAE9D0DD6C67B93EA50606F5F26F88F3FE7",
+      "bytes": 3087059,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for refusal",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "f7cf2b9e-3123-44bf-97d3-dfe0735eed5d",
+        "reference": "valley/art/sovereigns.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "governors-refusal-png",
+      "path": "valley/art/governors-refusal.png",
+      "role": "Diplomacy · refusal · governors",
+      "status": "tested in Godot",
+      "sha256": "C14C11CBC05667DFF019950A073395A86D2EB3E4DAE7F9C8F910C5F0C1E1F76D",
+      "bytes": 3263904,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for refusal",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "a49fc3a7-7c81-4615-9ee1-feecb6e48ec0",
+        "reference": "valley/art/governors.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "families-refusal-png",
+      "path": "valley/art/families-refusal.png",
+      "role": "Diplomacy · refusal · families",
+      "status": "tested in Godot",
+      "sha256": "F167387059EE66F52428CC85CAB14A04F4A59B2FDB3B16C7C160538348D206B3",
+      "bytes": 3058019,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for refusal",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "083781a1-36d5-4699-b114-db7e59e19e8b",
+        "reference": "valley/art/families.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
+      "id": "elders-refusal-png",
+      "path": "valley/art/elders-refusal.png",
+      "role": "Diplomacy · refusal · elders",
+      "status": "tested in Godot",
+      "sha256": "DC2BD7102DDFDB459195CDE088E4D52E1C6F35BCF36F3B8683FBDD1642C93B78",
+      "bytes": 3218735,
+      "technical": {
+        "size": [
+          1536,
+          1024
+        ],
+        "columns": 4,
+        "rows": 1,
+        "mipmaps": true,
+        "regions": "valley/dignitaries.gd"
+      },
+      "visual_locks": [
+        "Independent static full-length pose for refusal",
+        "Matches initial costume and order of the speakers"
+      ],
+      "source": {
+        "kind": "Pre-generated illustration, original image prompt with in-project style reference",
+        "url_or_tool": "OpenAI built-in image_gen in Codex",
+        "creator": "Generated for Great Steppe with OpenAI image_gen",
+        "created_at": "2026-12-23",
+        "license": "Output under the applicable OpenAI agreement, subject to law and owner approval. See docs/AI_CONTENT.md and https://openai.com/policies/row-terms-of-use/ or https://openai.com/policies/services-agreement/",
+        "attribution": "AI artwork disclosed in credits and proposed Steam Content Survey. Only project paintings used as references.",
+        "prompt_or_source_record": "docs/AI_CONTENT.md#responses",
+        "generation": "91bc7df2-50f0-42cd-a17c-fe0485c2d9ea",
+        "reference": "valley/art/elders.png"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v980-reactions.json"
+      }
+    },
+    {
       "id": "sovereigns-png",
       "path": "valley/art/sovereigns.png",
       "role": "Opening rulers and Akkala envoy",
