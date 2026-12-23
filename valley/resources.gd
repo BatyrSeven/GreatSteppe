@@ -117,4 +117,5 @@ func refresh() -> Dictionary:
 	for i in counts.size():
 		cells[i].tooltip_text+="\nК концу сезона   ·   "+game.num(totals[i])
 		if i<ARMY and not overview: cells[i].tooltip_text+="\nЛКМ или F3   ·   хозяйство ханства"
+		cells[i].tooltip_text=game.shortcut_hint(cells[i].tooltip_text)
 	return plan

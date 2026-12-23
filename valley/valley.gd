@@ -2,6 +2,8 @@ extends "res://ui/kit.gd"
 
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
+var preferences:=preload("res://valley/preferences.gd").new()
+var presentation:=preload("res://valley/presentation.gd").new()
 var soundscape:=preload("res://valley/audio/soundscape.gd").new()
 var flight:=preload("res://valley/flight.gd").new()
 var air:=preload("res://valley/air.gd").new()
@@ -62,6 +64,37 @@ func _ready() -> void:
 		preload("res://valley/benchmark.gd").run(self)
 	else: session.call_deferred("start")
 
+func shortcut_hint(txt: String) -> String:
+	return preferences.hint(txt)
+
+func start_profile() -> void:
+	# Scripted runs supply a separate campaign folder. Never let their
+	# display probes change the player's personal settings.
+	if session.saves.folder!="user://campaigns":
+		preferences.folder=session.saves.folder
+	preferences.restore(sounds.enabled)
+	# An old 2D mute is migrated only once. All subsequent volume changes
+	# belong to the Mix bus and never rewrite the other game's switch.
+	sounds.enabled=true
+	preferences.use_keyboard()
+	presentation.audio(preferences.data,true)
+	if FileAccess.file_exists(preferences.path()) or FileAccess.file_exists(preferences.path()+".bak") or FileAccess.file_exists(preferences.path()+".tmp"):
+		presentation.graphics(self,preferences.data)
+		if not "--resolution" in OS.get_cmdline_args(): presentation.display(get_window(),preferences.data)
+		layout()
+
+func fullscreen() -> void:
+	if DisplayServer.get_name()=="headless" or not presentation.base.is_empty(): return
+	var mode:=presentation.toggle(get_window())
+	if mode<0 or not session.enabled: return
+	var trial:=preferences.data.duplicate(true)
+	trial.mode=mode
+	if not preferences.accept(trial):
+		if session.visible:
+			session.error=preferences.message
+			session.layout()
+		else: orders.tell(preferences.message,true)
+
 func shutdown(source: String="window") -> void:
 	if quitting: return
 	quitting=true
@@ -84,6 +117,7 @@ func daylight() -> void:
 	env.ambient_light_energy=.681+.127*frost
 
 func _process(dt: float) -> void:
+	presentation.mix(dt)
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
@@ -206,7 +240,13 @@ func layout() -> void:
 	compass.draw.connect(map_text.compass.bind(compass))
 	var tabs:=panel(hud,(w-530)/2,h-75,530,56,Color("102526f5"),LINE,7)
 	for i in 4:
-		buttons.append(button(tabs,["1   Вблизи","2   Долина","3   Регион","4   Обзор"][i],6+130*i,6,128,44,go.bind(i),"","bare"))
+		var btn:=button(tabs,"",6+130*i,6,128,44,go.bind(i),"","bare")
+		var title: String=["Вблизи","Долина","Регион","Обзор"][i]
+		btn.text=preferences.key_for(["near","valley","region","overview"][i])+"   "+title
+		btn.set_meta("title",title)
+		if strong.get_string_size(btn.text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x>119:
+			btn.add_theme_font_size_override("font_size",14)
+		buttons.append(btn)
 	var layers:=panel(hud,20,h-73,308,52,Color("102526f5"),LINE,6)
 	for i in 3:
 		options.append(button(layers,["Границы","Путь","Подписи"][i],[6,113,193][i],6,[104,77,109][i],40,option.bind(i),"","flat",["Границы владений   ·   G","Шёлковый путь   ·   P","Названия на карте   ·   L"][i]))
@@ -417,7 +457,7 @@ func toggle_help(is_menu:=false) -> void:
 	button(help,"",455,19,43,40,toggle_help,"close","bare")
 	ornament(help,24,98,472)
 	var rows: Array=[
-		["ЛКМ / WASD","Выбор / сдвиг  ·  Shift ускоряет"],
+		["ЛКМ / W A S D","Выбор / сдвиг  ·  Shift ускоряет"],
 		["Средняя кнопка","Вращение и наклон"],
 		["Колесо","Масштаб к курсору"],
 		["Удерживать ПКМ","Путь  ·  отпустить для перехода"],
@@ -431,7 +471,12 @@ func toggle_help(is_menu:=false) -> void:
 		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
 		["Пробел / F7 / F8 / J","Пропуск / Рынки / Просители / Цели"]]
 	for j in rows.size():
-		label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
+		var keys:=label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
+		if j==6:
+			keys.text="  /  ".join([preferences.key_for("near"),preferences.key_for("valley"),preferences.key_for("region"),preferences.key_for("overview")])
+		if strong.get_string_size(keys.text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x>183:
+			keys.text=keys.text.replace("  "," ")
+			keys.add_theme_font_size_override("font_size",14)
 		label(help,rows[j][1],212,108+j*26,288,28,16)
 	button(help,"Вернуться к карте",25,455,263,42,toggle_help,"","active")
 	button(help,"Меню похода",304,455,190,42,menu,"","flat")
@@ -442,21 +487,22 @@ func menu() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if turn_show.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
-			var code: Key=event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode
+			var code: Key=preferences.command(event)
 			if code in [KEY_SPACE,KEY_ESCAPE]: turn_show.skip()
 		return
 	if session.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
-			session.shortcut(event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode)
+			var action:=preferences.command(event)
+			if action==KEY_F11 and session.mode!=session.SETTINGS: fullscreen()
+			else: session.shortcut(action)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		var key: Key=event.physical_keycode if event.physical_keycode!=KEY_NONE else event.keycode
+		var key: Key=preferences.command(event)
 		if orders.aiming and key not in [KEY_W,KEY_A,KEY_S,KEY_D,KEY_SHIFT]:
 			orders.cancel_aim()
 			if key==KEY_ESCAPE: return
 		if key==KEY_F11:
-			var window:=get_window()
-			window.mode=Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+			fullscreen()
 			return
 		if land_window.visible:
 			if key==KEY_ESCAPE: land_window.back()
@@ -573,10 +619,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				view.lock_zoom=false
 			MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
 				follow=false
-				view.zoom(.82 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./.82,event.position)
+				var inward: bool=event.button_index==MOUSE_BUTTON_WHEEL_UP
+				if preferences.data.invert_zoom: inward=not inward
+				var factor:=pow(.82,preferences.data.zoom/100.)
+				view.zoom(factor if inward else 1./factor,event.position)
 				sync()
 
 func _input(event: InputEvent) -> void:
+	if session.visible and session.mode==session.SETTINGS and session.options.capture and not session.options.conflict and event is InputEventKey:
+		session.options.receive(event)
+		get_viewport().set_input_as_handled()
+		return
 	if land_window.visible or court_window.visible or turn_show.visible or session.visible: return
 	if diplomacy.visible or march.encounter or command_window.visible or budget_window.visible: return
 	if orders.aiming:
@@ -603,8 +656,9 @@ func _input(event: InputEvent) -> void:
 			follow=false
 			view.slide(-diff)
 		else:
-			view.yaw_goal-=diff.x*.006
-			view.tilt_goal=clampf(view.tilt_goal+diff.y*.21,34.,78.)
+			var speed: float=preferences.data.turn/100.
+			view.yaw_goal-=diff.x*.006*speed
+			view.tilt_goal=clampf(view.tilt_goal+diff.y*.21*speed*(-1. if preferences.data.invert_tilt else 1.),34.,78.)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and not event.pressed and view.drag==event.button_index:
 		view.drag=0
@@ -613,7 +667,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_IN and presentation: presentation.focus(true)
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(view):
+		presentation.focus(false)
 		orders.cancel_aim()
 		view.drag=0
 		view.velocity=Vector2.ZERO

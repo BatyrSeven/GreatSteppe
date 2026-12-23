@@ -135,12 +135,12 @@ func refresh_alert(q: Dictionary) -> void:
 	var a:=sim.ambitions
 	goal.visible=not sim.realm.defeated and not sim.encounter and (a.chosen>0 or sim.season<4)
 	goal.position.y=144 if visitor.visible else 96
-	goal.text="Цели похода   ·   J"
+	goal.text=game.shortcut_hint("Цели похода   ·   J")
 	if a.chosen==March.Ambitions.OATH:
 		goal.text="Союз   ·   Роды %d / 3"%a.cohort(sim).size()
 	elif a.chosen==March.Ambitions.TRADE:
 		goal.text="Торговля   ·   %d / 8"%a.streak
-	goal.tooltip_text=March.Ambitions.NAMES[a.chosen]+"   ·   Цели похода   ·   J"
+	goal.tooltip_text=March.Ambitions.NAMES[a.chosen]+game.shortcut_hint("   ·   Цели похода   ·   J")
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1
@@ -190,11 +190,13 @@ func refresh_alert(q: Dictionary) -> void:
 	if occupation_alert>=0: risks.insert(0,"Занят город · F6")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	if alert.visible:
-		alert.text=risks[0]+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
+		alert.text=game.shortcut_hint(risks[0])+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
 		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text=game.shortcut_hint(alert.tooltip_text)
 		alert.add_theme_color_override("font_color",game.RED if q.crisis or occupation_alert>=0 or land_alert>=0 or raid_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
+	message=game.shortcut_hint(message)
 	prompt.text=message
 	if message:
 		var font:=prompt.get_theme_font("font")
@@ -258,7 +260,7 @@ func next_season() -> void:
 		return
 	if sim.ending or game.command_window.visible or game.budget_window.visible or sim.encounter or sim.realm.defeated or open_book or game.help.visible or warning or not sim.meetings.is_empty(): return
 	figures.finish()
-	play_motions(sim.end_season(true))
+	play_motions(sim.end_season(not game.preferences.data.fast_turns))
 
 func play_motions(motions: Array) -> void:
 	if sim.ending and sim.rivals.observing and sim.rivals.scene:

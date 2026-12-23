@@ -5,6 +5,8 @@ const TILTS := [38.0,47.0,68.0,72.0]
 const Surface=preload("res://valley/surface.gd")
 const KEY_SPEED:=660.0
 const BOOST:=2.15
+var speed:=1.
+var calm:=false
 var velocity:=Vector2.ZERO
 var ground: Surface
 var focus:=Vector2.ZERO
@@ -109,7 +111,7 @@ func zoom(k: float, pos: Vector2) -> void:
 func keyboard(dir: Vector2, boost: bool, dt: float) -> void:
 	if drag==MOUSE_BUTTON_LEFT or (velocity==Vector2.ZERO and dir==Vector2.ZERO): return
 	# Integrate the exponential exactly, including the ramp up/down between frames.
-	var target:=dir.normalized()*KEY_SPEED*(BOOST if boost else 1.)
+	var target:=dir.normalized()*KEY_SPEED*speed*(BOOST if boost else 1.)
 	var rate:=12. if dir!=Vector2.ZERO else 16.
 	var change:=(target-velocity)*(1.-exp(-rate*dt))
 	var shift:=target*dt-change/rate
@@ -124,7 +126,7 @@ func slide(delta_px: Vector2) -> void:
 	aim()
 
 func step(dt: float) -> void:
-	var w:=1.-exp(-dt*11.)
+	var w:=1. if calm else 1.-exp(-dt*11.)
 	bearing=lerp_angle(bearing,yaw_goal,w)
 	tilt=lerpf(tilt,tilt_goal,w)
 	scale_height=lerpf(scale_height,zoom_goal,w)

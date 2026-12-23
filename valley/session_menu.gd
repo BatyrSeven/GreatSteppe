@@ -5,7 +5,8 @@ const Archives=preload("res://valley/archives.gd")
 const March=Archives.March
 const CENTER=HORIZONTAL_ALIGNMENT_CENTER
 const RIGHT=HORIZONTAL_ALIGNMENT_RIGHT
-enum { HOME, WRITE, READ, CONFIRM }
+enum { HOME, WRITE, READ, CONFIRM, SETTINGS }
+var options:=preload("res://valley/options_window.gd").new()
 var game: Node
 var sim: March
 var saves:=Archives.new()
@@ -37,9 +38,13 @@ func start() -> void:
 	if not get_window().close_requested.is_connected(game.shutdown):
 		get_window().close_requested.connect(game.shutdown)
 	enabled=true
+	game.start_profile()
 	game.soundscape.weather.active=true
 	game.soundscape.score.active=true
 	title()
+	if game.preferences.message:
+		error=game.preferences.message
+		layout()
 
 func title() -> void:
 	front=true
@@ -58,8 +63,9 @@ func title() -> void:
 	game.view.aim()
 
 func _process(dt: float) -> void:
+	if visible and mode==SETTINGS: options.tick()
 	if visible and front and mode==HOME:
-		menu_time+=dt
+		if not game.preferences.data.calm: menu_time+=dt
 		game.view.yaw_goal=-.17+sin(menu_time*.075)*.09
 		game.view.goal=Vector2(-17.+sin(menu_time*.089)*6.,-9.+sin(menu_time*.047)*3.)
 		game.places.caravan.advance(minf(dt,.08))
@@ -125,7 +131,8 @@ func page(destination: int) -> void:
 	layout()
 
 func back() -> void:
-	if mode==CONFIRM: page(last_page)
+	if mode==SETTINGS: options.back()
+	elif mode==CONFIRM: page(last_page)
 	elif mode!=HOME: page(HOME)
 	elif front: ask("quit")
 	else: close()
@@ -140,7 +147,7 @@ func ask(key: String,slot: int=-1) -> void:
 
 func shortcut(key: Key) -> void:
 	if key==KEY_ESCAPE: back()
-	elif mode!=CONFIRM and not front:
+	elif mode not in [CONFIRM,SETTINGS] and not front:
 		if key==KEY_F5 and not sim.realm.defeated: save_to(Archives.QUICK)
 		elif key==KEY_F9: quick_load()
 
@@ -252,6 +259,7 @@ func layout() -> void:
 		HOME: pause()
 		WRITE,READ: slots()
 		CONFIRM: confirmation()
+		SETTINGS: options.draw()
 
 func frame(w: int,h: int,caption: String,heading: String) -> void:
 	panel=game.panel(self,roundf((size.x-w)/2.),roundf((size.y-h)/2.),w,h,game.DEEP,game.GOLD,8)
@@ -291,20 +299,22 @@ func show_title() -> void:
 	var first: Button=game.button(self,"Новый поход",x+8,row,w-16,56,new_campaign,"","gold" if recent<0 else "active")
 	if recent<0: first.grab_focus()
 	game.button(self,"Загрузить поход",x+8,row+68,w-16,53,page.bind(READ),"","flat")
-	game.button(self,"Выйти из игры",x+8,row+132,w-16,47,ask.bind("quit"),"","bare")
+	game.button(self,"Настройки",x+8,row+130,w-16,51,options.begin.bind(self),"","flat")
+	game.button(self,"Выйти из игры",x+8,row+187,w-16,47,ask.bind("quit"),"","bare")
 	if error: game.label(self,error,30,size.y-50,800,32,16,game.RED,game.strong)
 
 func pause() -> void:
-	frame(490,575,sim.date().to_upper(),"Великая степь")
+	frame(490,634,sim.date().to_upper(),"Великая степь")
 	game.button(panel,"Вернуться к карте",30,117,430,53,close,"map","gold","Esc").grab_focus()
 	game.button(panel,"Сохранить поход",30,183,430,49,page.bind(WRITE),"save","active","Быстрое сохранение   ·   F5",sim.realm.defeated)
 	game.button(panel,"Загрузить поход",30,242,430,49,page.bind(READ),"load","flat","Быстрая загрузка   ·   F9")
 	game.button(panel,"Управление",30,301,430,49,controls,"help","flat","F1")
-	game.button(panel,"Новый поход",30,360,430,49,new_campaign,"tent","flat")
-	game.ornament(panel,31,433,428)
-	game.label(panel,"F5   ·   Быстрая запись      F9   ·   Загрузка",18,443,454,33,16,game.MUTED,game.strong,CENTER)
-	game.button(panel,"Выйти из игры",30,492,430,51,ask.bind("quit"),"","flat")
-	if error: game.label(panel,error,15,549,460,23,15,game.RED,game.strong,CENTER)
+	game.button(panel,"Настройки",30,360,430,49,options.begin.bind(self),"sound","flat")
+	game.button(panel,"Новый поход",30,419,430,49,new_campaign,"tent","flat")
+	game.ornament(panel,31,492,428)
+	game.label(panel,"F5   ·   Быстрая запись      F9   ·   Загрузка",18,502,454,33,16,game.MUTED,game.strong,CENTER)
+	game.button(panel,"Выйти из игры",30,551,430,51,ask.bind("quit"),"","flat")
+	if error: game.label(panel,error,15,608,460,23,15,game.RED,game.strong,CENTER)
 
 func controls() -> void:
 	close()

@@ -78,9 +78,12 @@ func ornament(parent: Node,x: float,y: float,w: float) -> void:
 		place(d,parent,x+w/2+i*8,y-s*0.7,s,s)
 		d.rotation = PI/4
 
+func shortcut_hint(txt: String) -> String:
+	return txt
+
 func label(parent: Node,txt: String,x: float,y: float,w: float,h: float,fs:=17,col:=TEXT,font: Font=null,align:=HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var l := Label.new()
-	l.text = txt
+	l.text = shortcut_hint(txt)
 	l.clip_text = true
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.horizontal_alignment = align
@@ -107,13 +110,13 @@ func icon(parent: Node,id: String,x: float,y: float,s: float,col:=GOLD) -> Textu
 
 func button(parent: Node,title: String,x: float,y: float,w: float,h: float,callback: Callable,glyph: String="",style: String="",tip: String="",disabled: bool=false) -> Button:
 	var c := Button.new()
-	c.text = title
+	c.text = shortcut_hint(title)
 	c.name = "Action"
 	c.set_meta("title",title if title else glyph)
 	c.clip_text = true
 	c.focus_mode = Control.FOCUS_ALL
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	c.tooltip_text = tip
+	c.tooltip_text = shortcut_hint(tip)
 	c.disabled = disabled
 	if disabled: c.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
 	var col := MILK
