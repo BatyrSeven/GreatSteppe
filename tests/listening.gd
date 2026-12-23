@@ -210,6 +210,38 @@ func commands() -> void:
 	expect(not sound.players.page.playing,"Muted page turn")
 	sound.sounded.disconnect(hear)
 
+func score(stage: Node) -> void:
+	var music: Node=stage.score
+	expect(music.player.bus==&"Music" and not music.player.playing,"Score waits for front or campaign")
+	var paths: Dictionary={}
+	var total:=.0
+	for key: StringName in music.ALBUM:
+		var clip: AudioStreamOggVorbis=music.ALBUM[key]
+		expect(not clip.loop and clip.get_length()>90.,"Complete non-looping piece "+key)
+		paths[clip.resource_path]=true
+		total+=clip.get_length()
+	print("Album ",paths.size()," titles, ",total," seconds")
+	expect(paths.size()==music.FIELD.size()+1 and not music.TITLE in music.FIELD,"Distinct title and campaign cues")
+	music.active=true
+	demo.session.front=true
+	music.advance(.31,demo)
+	expect(music.player.playing and music.current==music.TITLE,"Title cue")
+	music.advance(2.,demo)
+	demo.session.front=false
+	music.advance(.2,demo)
+	expect(music.fading and music.power>.2 and music.current==music.TITLE,"Taper opening phrase")
+	music.advance(2.5,demo)
+	expect(not music.player.playing and music.waiting>4.,"Leave space for a new game")
+	music.advance(5.,demo)
+	var opening: StringName=music.current
+	expect(opening in music.FIELD and music.player.playing,"Play over new game")
+	stage.cut_turn()
+	expect(opening==music.current and music.player.playing,"Skip never cuts music")
+	stage.silence()
+	music.active=false
+	expect(not music.started and not music.current and not music.player.playing,"Reset the player")
+	stage.mute_until=0
+
 func cut(stage: Node) -> void:
 	var cam: Camera3D=demo.view
 	demo.places.caravan.playing=false
@@ -258,6 +290,7 @@ func test() -> void:
 	valley_air(demo.soundscape)
 	villagers(demo.soundscape)
 	commands()
+	score(demo.soundscape)
 	await cut(demo.soundscape)
 	print("Listening: ",checks," checks, ",failures," failed")
 	quit(1 if failures else 0)

@@ -38,6 +38,7 @@ func start() -> void:
 		get_window().close_requested.connect(game.shutdown)
 	enabled=true
 	game.soundscape.weather.active=true
+	game.soundscape.score.active=true
 	title()
 
 func title() -> void:
@@ -116,7 +117,7 @@ func close() -> void:
 	if sim.court.pending: game.court_window.open()
 
 func page(destination: int) -> void:
-	game.sounds.play("page")
+	if not front or destination!=HOME: game.sounds.play("page")
 	mode=destination
 	selected=-1
 	question=""

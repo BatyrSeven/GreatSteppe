@@ -416,6 +416,61 @@ func commands() -> void:
 	await confirm_orders()
 	for n in 3: await engagement(n)
 
+func playing(track: StringName) -> void:
+	print("AUDIO Track ",track," frame ",tap.get_frames_available())
+	events[track]=events.get(track,0)+1
+
+func soundtrack() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"),false)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"),false)
+	var music: Node=scene.score
+	var menu: Control=game.session
+	music.entered.connect(playing)
+	game.sounds.sounded.connect(order_sound)
+	menu.saves.folder=out+"/music-test"
+	current_scene=game
+	start()
+	menu.start()
+	await create_timer(14.49).timeout
+	save("curtain")
+	expect(menu.front and music.active and music.current==&"shu" and music.played==1,"Shu over the title")
+	expect(music.power>.49 and music.player.get_playback_position()>12.,"Open title")
+	start()
+	menu.new_campaign()
+	await create_timer(3.94).timeout
+	expect(not music.player.playing and not menu.front,"Leave space after title")
+	await create_timer(12.31).timeout
+	save("start")
+	expect(music.played==2 and events.get("grassland",0)==1 and events.has("accord"),"New campaign score")
+	aim(Vector2(-24.,5.),18.)
+	var pos: float=music.player.get_playback_position()
+	start()
+	await create_timer(3.41).timeout
+	menu.open()
+	await create_timer(1.261).timeout
+	var attenuated: float=music.power
+	menu.close()
+	await create_timer(1.31).timeout
+	menu.quick_save()
+	await create_timer(2.41).timeout
+	save("camp_music")
+	expect(music.player.get_playback_position()>pos+6. and music.played==2,"Pause and save keep the phrase")
+	expect(attenuated<music.power*.68 and events.has("save"),"Duck and resume")
+	await engagement(0)
+	expect(music.power>.101 and music.power<.133,"Report ducks the music through its final frame")
+	await create_timer(1.365).timeout
+	print("AUDIO Return ",music.current," power ",music.power)
+	expect(music.power>.26 and music.played==2,"Recover from challenge")
+	music.player.seek(music.player.stream.get_length()-3.26)
+	await create_timer(.42).timeout
+	start()
+	await create_timer(4.51).timeout
+	save("quiet")
+	expect(not music.player.playing and music.waiting>13. and music.current==&"","Quiet between phrases")
+	print("AUDIO Rest ",music.waiting)
+	scene.silence()
+	expect(not music.player.playing and music.power==.0,"Music shutdown")
+
 func run() -> void:
 	var args:=OS.get_cmdline_user_args()
 	if args.is_empty() or not args[0].is_valid_identifier():
@@ -453,6 +508,7 @@ func run() -> void:
 		"ambience": await ambient()
 		"life": await inhabited()
 		"commands": await commands()
+		"music": await soundtrack()
 		_: expect(false,"Unknown sequence")
 	expect(tap.get_discarded_frames()==0,"No discarded samples")
 	AudioServer.remove_bus_effect(0,index)

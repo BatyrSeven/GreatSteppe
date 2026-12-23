@@ -8,6 +8,7 @@ const LIMIT:=14
 const GROUND:=["grass","road","rock","water","timber","snow"]
 const STEPS:={"Rider":"rider","Guard":"guard","Camel":"camel","Draught":"camel"}
 var weather:=preload("res://valley/audio/weather.gd").new()
+var score:=preload("res://valley/audio/score.gd").new()
 var life:=preload("res://valley/audio/life.gd").new()
 var game: Node
 var bank:=Bank.new()
@@ -36,6 +37,8 @@ func prepare(host: Node) -> void:
 		return
 	add_child(weather)
 	weather.prepare()
+	add_child(score)
+	score.prepare()
 	add_child(ear)
 	ear.make_current()
 	for i in LIMIT:
@@ -59,6 +62,7 @@ func audible() -> bool:
 
 func silence() -> void:
 	weather.halt()
+	score.halt()
 	life.reset()
 	for voice in voices: voice.stop()
 	next_step.clear()
@@ -150,6 +154,7 @@ func footfall(p: Vector3,_forward: Vector3,walker: StringName,kind: int) -> void
 func advance(dt: float) -> void:
 	if not audible(): return
 	weather.advance(dt,game,1.)
+	score.advance(dt,game)
 	aspect=get_viewport().get_visible_rect().size.aspect()
 	if life.enabled and weather.active: life.tick(dt,self)
 	for voice in voices:
