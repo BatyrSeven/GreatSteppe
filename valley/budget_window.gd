@@ -198,7 +198,7 @@ func show_road() -> void:
 	game.button(strip,"Дальние рынки   ·   F7",372,5,294,41,open_markets,"trade","active")
 	var state: String=f.reason if not f.open else ("Рейс завершён" if previous else "Путь открыт")
 	game.label(strip,state,679,9,341,31,18,game.GREEN if f.open else game.RED,game.strong,END)
-	var stopped: int=["Нет дороги","Мост перекрыт","Рынок занят","Перевал перекрыт"].find(f.reason)
+	var stopped: int=2 if f.reason=="Рынок опустел" else ["Нет дороги","Мост перекрыт","Рынок занят","Перевал перекрыт"].find(f.reason)
 	for i in 4:
 		var x:=130+260*i
 		var tint: Color=game.GOLD if stopped<0 or i<stopped else (game.RED if i==stopped else game.DIM)
@@ -232,7 +232,8 @@ func show_road() -> void:
 	game.ornament(panel,24,649,W-48)
 	var tip: String="Выберите войско и нажмите «Сопровождать» или укажите караван правой кнопкой."
 	if f.present: tip="После проводки отряд останется у ворот. Без прохода он сможет вернуться по дороге."
-	if not f.open: tip="Сорванный рейс не даёт дохода. Местный рынок свободного города работает."
+	if not f.open: tip="Сорванный рейс не даёт дохода. Местный рынок работает в свободном городе от 100 жителей."
+	if f.reason=="Рынок опустел": tip="Для торговли нужны 100 жителей Аккалы. Обеспечьте продовольствие и защитите деревни."
 	if previous: tip="Это итог прошедшего сезона. Новые приказы изменяют только следующий расчёт."
 	game.label(panel,"Один рейс за сезон    ·    Охране 5 золота при доставке",25,663,799,30,18,game.GOLD,game.strong)
 	game.label(panel,tip,25,694,799,30,16,game.TEXT)
@@ -523,6 +524,15 @@ func guidance() -> void:
 					title=short_name(line)+"   ·   Запас меньше сезонного расхода"
 					advice="К концу сезона останется %s при расходе %d. Проверьте ярмарку."%[Count.say(line.herd,Count.HERD),Provisions.demand(line)]
 					break
+		for site: Dictionary in shown:
+			if site.taxes or site.get("held",false) or not March.Homes.rebuilding(site.id,site.people-site.people_delta): continue
+			title=short_name(site)+"   ·   Возвращение жителей   ·   %d / 100"%site.people
+			if site.people_delta>0:
+				advice="Из деревень   %s. Рынок и сборы возобновятся после возвращения 100 жителей."%game.signed_num(site.people_delta)
+			else:
+				advice="Для возвращения семей нужен безопасный путь из деревень и запас еды."
+			tint=game.GOLD
+			break
 	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
 	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.tooltip_text=title

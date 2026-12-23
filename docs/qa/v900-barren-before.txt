@@ -1,0 +1,37 @@
+Before settlement recovery, base 83611a6, new tests/economy.gd, Godot 4.7.2
+ERROR: No construction with zero families
+ERROR: No expansion of deserted secondary town
+ERROR: Cannot sell at empty town market
+ERROR: Cannot sell at empty secondary market
+ERROR: No deserted capital for a merchant victory
+ERROR: No toll during recovery 0
+ERROR: No empty hubs 0
+ERROR: No income at 6 season 0
+ERROR: Rural arrivals in 6 season 0
+ERROR: No income at 12 season 0
+ERROR: Rural arrivals in 12 season 0
+ERROR: No toll during recovery 1
+ERROR: No empty hubs 1
+ERROR: No income at 6 season 1
+ERROR: Rural arrivals in 6 season 1
+ERROR: No income at 12 season 1
+ERROR: Rural arrivals in 12 season 1
+ERROR: No toll during recovery 2
+ERROR: No empty hubs 2
+ERROR: No income at 6 season 2
+ERROR: Rural arrivals in 6 season 2
+ERROR: No income at 12 season 2
+ERROR: Rural arrivals in 12 season 2
+ERROR: No toll during recovery 3
+ERROR: No empty hubs 3
+ERROR: No income at 6 season 3
+ERROR: Rural arrivals in 6 season 3
+ERROR: No income at 12 season 3
+ERROR: Rural arrivals in 12 season 3
+ERROR: Ordinary growth after recovery
+ERROR: Ordinary growth after recovery
+ERROR: Cannot bring in families from a blocked village
+ERROR: Last group respects the threshold
+ERROR: No settlement in a wage crisis
+ERROR: Independent Akkala also resettles
+Economy: 1685 checks, 35 failed

@@ -70,6 +70,8 @@ func display(host: Panel,site: int) -> void:
 	if city:
 		kind="Оккупация   ·   мир не заключён" if r.occupied else ("Казахское ханство" if r.owned else "Владения Аккалы")
 		if not r.occupied: kind=kind+"   ·   ур. %d"%r.level
+	if r.deserted(site) and not (city and r.occupied):
+		kind="Рынок закрыт   ·   %d / 100 жителей"%r.population[site]
 	if site in r.lands.holds:
 		kind="Оккупация   ·   "+March.Occupation.title(r.lands.holds[site].source)
 	if site==Homes.CAMP:

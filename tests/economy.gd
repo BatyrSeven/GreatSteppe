@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var tests: Array[Callable]=[
 		first_spring, stationary_year, nomadic_year, mixed_year, rented_winter, buildings, common_pasture,
 		city_and_guard, partial_companies, local_shortage, insolvency, seasonal_fair, interrupted_season,
-		pending_meeting, emergency_supply, last_household
+		pending_meeting, emergency_supply, last_household, resettlement
 	]
 	for scenario in tests:
 		game.reset()
@@ -434,4 +434,73 @@ func last_household() -> bool:
 	for u: Dictionary in m.forces.values():
 		if not u.foreign: expect(u.source==CITY,"The city takes over supply")
 	expect(settle(),"Another season with the city alone")
+	return true
+
+func resettlement() -> bool:
+	var m:=game
+	expect(grant_city(),"Royal town")
+	var r:=m.realm
+	r.population[CITY]=0
+	r.gold=250
+	var town: Dictionary=r.lands.seats[12]
+	town.attached=true
+	town.loyalty=65
+	town.known=true
+	town.pledged=0
+	r.population[12]=0
+	expect(not m.purchase(CITY,Homes.UPGRADE),"No construction with zero families")
+	expect(not r.lands.act(m,12,"build"),"No expansion of deserted secondary town")
+	expect(not m.exchange(CITY,false),"Cannot sell at empty town market")
+	expect(not m.exchange(12,false),"Cannot sell at empty secondary market")
+	expect(m.ambitions.city(m)<0,"No deserted capital for a merchant victory")
+	for i in 4:
+		var q:=m.forecast()
+		expect(not q.freight.open and q.freight.toll==0,"No toll during recovery "+str(i))
+		expect(not r.lands.markets.hubs(m,r.camp).has(CITY) and not r.lands.markets.hubs(m,r.camp).has(12),"No empty hubs "+str(i))
+		for id in [CITY,12]:
+			var row:=site(q,id)
+			expect(row.taxes+row.market+row.crafts+row.trade==0,"No income at "+str(id)+" season "+str(i))
+			expect(row.people_delta==25 and row.people==25*(i+1),"Rural arrivals in "+str(id)+" season "+str(i))
+		expect(settle(),"Recovery season "+str(i))
+	var normal:=m.forecast()
+	expect(normal.freight.open and normal.freight.toll==4,"Caravans after fourth arrival")
+	expect(m.ambitions.city(m)==CITY,"Restored city for trade")
+	for id in [CITY,12]:
+		var row:=site(normal,id)
+		expect(row.taxes>0 and row.market>0 and row.crafts>0 and row.people==101,"Ordinary growth after recovery")
+		expect(r.lands.markets.hubs(m,r.camp).has(id),"Caravans return")
+	expect(m.purchase(CITY,Homes.UPGRADE) and r.lands.act(m,12,"build"),"Builders return")
+	r.population[CITY]=97
+	r.grain_blocked=true
+	var stalled:=site(m.forecast(),CITY)
+	expect(stalled.people_delta==0 and not stalled.crisis,"Cannot bring in families from a blocked village")
+	r.grain_blocked=false
+	expect(site(m.forecast(),CITY).people_delta==3,"Last group respects the threshold")
+	r.population[CITY]=0
+	r.population[12]=0
+	r.gold=0
+	r.population[CAMP]=17
+	expect(m.forecast().gold_gap>0 and site(m.forecast(),CITY).people_delta==0,"No settlement in a wage crisis")
+	r.lands.holds[12]={"source":31}
+	expect(site(m.forecast(),12).people_delta==0,"No settlement under occupation")
+	r.lands.holds.clear()
+	m.campaign(742)
+	r=m.realm
+	r.population[CITY]=0
+	m.end_season()
+	expect(r.population[CITY]==25,"Independent Akkala also resettles")
+	r.population[12]=0
+	var trading: Dictionary=r.lands.seats[12]
+	trading.trade=true
+	trading.treasury=80
+	var coin: int=trading.treasury
+	var guard:=March.Economy.formation("",12,[],trading.rows)
+	var contract: Dictionary=r.lands.markets.quote(m,12)
+	expect(contract.amount==0 and contract.why=="Рынок опустел","No delivery from an empty partner")
+	r.lands.feed_reserve(m,12)
+	expect(r.population[12]==25 and trading.treasury==coin-guard.gold,"Independent district also loses income")
+	r.population[12]=0
+	trading.treasury=0
+	for i in 48: r.lands.feed_reserve(m,12)
+	expect(r.population[12]>=100,"Cash-starved independent district can recover")
 	return true

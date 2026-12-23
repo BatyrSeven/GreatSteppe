@@ -225,6 +225,7 @@ func exchange_error(site: int,buy: bool) -> String:
 		if not market_open(): return freight.checkpoint(self)
 	if realm.last_fair.get(site,{}).get("season",-1)==season: return "Сделка уже заключена"
 	if buy and realm.gold<Homes.BUY_PRICE: return "Недостаточно золота"
+	if not buy and realm.deserted(site): return "Для продажи нужно 100 жителей"
 	if not buy and realm.livestock[site]<Homes.LOT: return "В стаде меньше %d голов"%Homes.LOT
 	return ""
 

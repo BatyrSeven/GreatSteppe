@@ -180,6 +180,7 @@ func error(m: RefCounted,id: int,action: String) -> String:
 			if not nearby(m,id,10.): return "Нужно удержать место войском"
 		"build":
 			if kin or not s.attached: return "Нужен собственный округ"
+			if r.deserted(id): return "Нужно 100 мирных жителей"
 			if s.level>=10: return "Наивысший уровень города"
 			if s.last_build==now: return "В этом сезоне уже строили"
 		"hire":
@@ -395,6 +396,7 @@ func quote(m: RefCounted,id: int,herd: int,line: Dictionary) -> void:
 	var s: Dictionary=seats[id]
 	line.title=name_of(id)
 	if id in World.CAPITALS:
+		if m.realm.deserted(id): return
 		line.taxes=1+floori(line.people/600.)+s.level
 		line.crafts=2+(1 if id==21 else 0)
 		line.market=2*s.level
@@ -426,17 +428,21 @@ func feed_reserve(m: RefCounted,id: int) -> void:
 		var cost: Dictionary=m.Economy.formation("",id,[],patrol.rows)
 		guard.gold+=cost.gold
 		guard.food+=cost.food
-	var gain: int=3+summary.market if not kin else 4
+	var gain: int=0 if r.deserted(id) else (3+summary.market if not kin else 4)
 	var harvest: int=0 if kin else 80+s.level*8
 	var left: int=herd+summary.growth+harvest-ceili(mouths*.036)-guard.food
+	var paid: bool=s.treasury+gain>=guard.gold
 	s.treasury=clampi(s.treasury+gain-guard.gold,0,5000)
 	if left<0 and s.treasury>=12:
 		s.treasury-=12
 		left+=500
 	r.livestock[id]=clampi(left,0,7000 if kin else 1400*s.level)
 	var growth:=ceili(mouths*.004) if mouths<1900+300*s.level else 0
-	r.population[id]=maxi(100,mouths+growth if left>=0 else floori(mouths*.96))
-	if left<0:
+	if r.deserted(id):
+		if not s.occupied and paid and left>=0: r.population[id]=mini(r.MIN_RESIDENTS,mouths+r.ARRIVALS)
+	else:
+		r.population[id]=maxi(100,mouths+growth if left>=0 else floori(mouths*.96))
+	if left<0 or (r.deserted(id) and not paid):
 		m.Economy.attrition(s.rows)
 		if patrol:
 			m.Economy.attrition(patrol.rows)

@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--recovery" in args: await recovery()
 	elif "--treasury" in args: await books()
 	elif "--relief" in args: await relief()
 	elif "--language" in args: await language()
@@ -1397,3 +1398,79 @@ func books() -> void:
 	if not account_cell("Sum6","−2"): return
 	key(KEY_F3)
 	verify(not fiscal.visible and not fiscal.books.active,"Closed")
+
+func recovery() -> void:
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	m.campaign(301)
+	m.treaty(true)
+	m.realm.occupied=true
+	if not verify(m.peace(true),"Open district"): return
+	m.realm.population[6]=0
+	game.session.restore_scene({})
+	game.select(6)
+	game.orders.updated()
+	game.sync()
+	await shot("silent")
+	if not verify(has_copy(game.hud,"Рынок закрыт   ·   0 / 100 жителей"),"Explain silent town"): return
+	var fiscal: Control=game.budget_window
+	var snapshot: Dictionary
+	for i in 4:
+		if not verify(m.season==i and m.realm.population[6]==25*i and m.realm.owned,"Families before season "+str(i)): return
+		key(KEY_F3)
+		await shot("recover-"+str(i))
+		if not verify(fiscal.visible and has_copy(fiscal.panel,"Аккала   ·   Возвращение жителей   ·   %d / 100"%(25*(i+1))),"Settlement guide"): return
+		if not verify(not fiscal.report.freight.open and fiscal.report.freight.toll==0 and fiscal.report.taxes==0,"No trade during recovery"): return
+		if i==0:
+			if not on_panel(fiscal.panel,"Путь"): return
+			await shot("closed-market")
+			if not verify(has_copy(fiscal.panel,"Рынок опустел"),"Why no caravan"): return
+			if not verify(has_copy(fiscal.panel,"Для торговли нужны 100 жителей Аккалы. Обеспечьте продовольствие и защитите деревни."),"Action for deserted market"): return
+		key(KEY_F3)
+		key(KEY_T)
+		if game.turn_show.visible: key(KEY_SPACE)
+		await process_frame
+		if not verify(m.season==i+1 and m.realm.population[6]==25*(i+1),"25 new settlers"): return
+		if i==1:
+			key(KEY_F5)
+			await process_frame
+			snapshot=menu.saves.find(0)
+			if not verify(snapshot.has("state") and snapshot.state.core.season==2 and snapshot.state.centres.population[6]==50,"Save a half-filled district"): return
+		if i==2:
+			var balances: Array=[m.realm.population[6],m.realm.gold,m.total(),m.realm.authority]
+			key(KEY_F9)
+			btn("Загрузить")
+			await shot("halfway")
+			if not verify(m.season==2 and m.realm.population[6]==50,"Restore half-filled district"): return
+			key(KEY_T)
+			if game.turn_show.visible: key(KEY_SPACE)
+			await process_frame
+			if not verify([m.realm.population[6],m.realm.gold,m.total(),m.realm.authority]==balances,"Replay exact autumn after reload"): return
+	key(KEY_F3)
+	if not verify(fiscal.report.taxes==5 and fiscal.report.freight.open and fiscal.report.freight.toll==4,"Taxes after a full year"): return
+	if not account_click("OpenBooks") or not account_click("Districts"): return
+	await shot("reopened")
+	if not account_cell("Line6_0","+5") or not account_cell("Line6_3","+4"): return
+	if not account_click("Compare"): return
+	await shot("previous-closure")
+	if not account_cell("Line6_0","—") or not account_cell("Line6_3","—"): return
+	key(KEY_F3)
+	if not verify(not fiscal.visible and m.realm.population[6]==100,"No duplicate settlement"): return
+	var seat: Dictionary=m.realm.lands.seats[12]
+	seat.known=true
+	seat.attached=true
+	seat.loyalty=65
+	seat.pledged=0
+	m.realm.population[12]=3
+	game.select(-1)
+	game.land_window.open(12)
+	await shot("empty-district")
+	if not verify(game.land_window.visible and has_copy(game.land_window.panel,"Рынок закрыт до 100 жителей"),"District warning"): return
+	key(KEY_ESCAPE)
+	if not verify(not game.land_window.visible,"Council closed"): return
+	key(KEY_F3)
+	await shot("district-help")
+	verify(has_copy(fiscal.panel,"Тараз   ·   Возвращение жителей   ·   28 / 100"),"Recovery in a district independent of the main market")

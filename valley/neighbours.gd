@@ -253,7 +253,7 @@ func settle(m: RefCounted) -> void:
 	if not active: return
 	var r: Homes=m.realm
 	for id: int in [CITY,TRIBE]:
-		if r.controls(id) or (id==CITY and r.occupied) or r.population[id]<=0: continue
+		if r.controls(id) or (id==CITY and r.occupied) or (id==TRIBE and r.population[id]<=0): continue
 		var site:=Economy.household(m,id,-1,[],r.livestock[id])
 		var rows: Array=r.kin if id==TRIBE else r.garrison
 		var forces: Array=[]

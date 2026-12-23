@@ -33,6 +33,7 @@ func checkpoint(m: RefCounted) -> String:
 		if p.distance_to(EAST_PASS)<=m.CONTACT: pass_closed=true
 	if bridge: return "Мост перекрыт"
 	if m.realm.occupied or m.realm.lands.holds.has(Homes.CITY): return "Рынок занят"
+	if m.realm.deserted(Homes.CITY): return "Рынок опустел"
 	if pass_closed: return "Перевал перекрыт"
 	return ""
 
@@ -153,7 +154,7 @@ func deliver(m: RefCounted,q: Dictionary) -> Dictionary:
 	var u: Dictionary=m.forces[id]
 	var last:=PATH.size()
 	if q.reason=="Мост перекрыт": last=2
-	elif q.reason=="Рынок занят": last=4
+	elif q.reason in ["Рынок занят","Рынок опустел"]: last=4
 	elif not q.open and q.reason!="Перевал перекрыт": return {}
 	var order:=path_order(m,PackedVector2Array(PATH.slice(0,last)))
 	if order.has("error"): return {}

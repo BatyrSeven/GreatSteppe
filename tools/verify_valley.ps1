@@ -16,7 +16,7 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
-    [ValidateSet('treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','refocus','reign','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
+    [ValidateSet('recovery','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','refocus','reign','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [switch] $Native,
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
@@ -80,7 +80,7 @@ $suites = [ordered]@{
 if ($View) {
     $run = "$run-$View-$Resolution"
     $suites = [ordered]@{ valley_views = '(?m)^(?:Duels|Refocus|Ambitions|Stories|Grievance|Occupation|Provisions|Markets|Patrol|Grazing|Unions|Lands|World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
-    if ($View -in @('options','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
+    if ($View -in @('options','recovery','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
     $viewArgs = @()
     if ($View -ne 'full') { $viewArgs += "--$View" }
     $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]
@@ -122,7 +122,7 @@ foreach ($suite in $suites.Keys) {
         $info.EnvironmentVariables['GREAT_STEPPE_QA_DIR'] = $captures
         $info.EnvironmentVariables['GREAT_STEPPE_QA_TYPE'] = Join-Path $project 'tests/typography.gd'
         if ($View -in @('archive','options')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $builds $baseRun).Replace('\','/') }
-        if ($View -in @('treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $captures 'profile').Replace('\','/') }
+        if ($View -in @('recovery','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $captures 'profile').Replace('\','/') }
         $arguments += @('--') + $viewArgs
     }
     $info.Arguments = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '

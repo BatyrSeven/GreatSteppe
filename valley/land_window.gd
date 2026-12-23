@@ -228,6 +228,7 @@ func draw_seat() -> void:
 	if kin:
 		var stock: int=s.pasture if s.summer else s.winter
 		detail+="   ·   Корм "+game.num(stock)
+	elif sim.realm.deserted(active): detail="Рынок закрыт до 100 жителей"
 	else: detail=World.info[active+1].title+" и "+World.info[active+2].title
 	var u:=March.Patrols.field(sim,active)
 	if u:

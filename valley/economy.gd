@@ -80,6 +80,7 @@ static func household(m: RefCounted,id: int,zone: int,fields: Array,herd: int,cl
 		s.growth=estimate.growth
 		s.taxes=clan.dues
 	elif town:
+		if r.deserted(id): return s
 		s.taxes=1+floori(people/600.)+r.level
 		s.market=2*r.level
 		if not r.craft_blocked: s.crafts=2
@@ -175,6 +176,11 @@ static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
 	s.herd_delta+=s.get("purchase",0)
 	s.crisis=unpaid or s.shortage>0
 	s.people_delta=-ceili(s.people*55/1000.) if s.crisis else growth(s.people,room(r,s.id))
+	if not s.crisis and Homes.rebuilding(s.id,s.people):
+		# Like normal growth, newcomers eat starting next season. Farms still
+		# feed the garrison while the town market and tax office are closed.
+		var open: bool=s.id!=Homes.CITY or not (r.grain_blocked or r.under_attack or r.occupied)
+		s.people_delta=mini(Homes.ARRIVALS,Homes.MIN_RESIDENTS-s.people) if open else 0
 	s.people+=s.people_delta
 
 # Optional lot quotes change only the inputs of this calculation.

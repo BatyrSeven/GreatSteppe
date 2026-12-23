@@ -17,6 +17,8 @@ enum { HORSE, FOOT, TENT, PEN, UPGRADE }
 const RECRUITS:=[100,200]
 const COSTS:=[18,24,30,24]
 const ACTIONS:=["Конная сотня","Пеший отряд","Торговый шатёр","Загон","Повысить уровень"]
+const MIN_RESIDENTS:=100
+const ARRIVALS:=25
 const INITIAL_GOLD:=145
 const LOT:=500
 const BUY_PRICE:=12
@@ -86,6 +88,12 @@ func controls(site: int) -> bool:
 	if site in lands.seats: return lands.hands(site) and (site in Frontier.World.CAPITALS or population[site]>0)
 	return (site==TRIBE and clan.joined and population[site]>0) or (site==CAMP and not lost_camp) or (site==CITY and owned)
 
+static func rebuilding(site: int,residents: int) -> bool:
+	return (site==CITY or site in Frontier.World.CAPITALS) and residents<MIN_RESIDENTS
+
+func deserted(site: int) -> bool:
+	return rebuilding(site,population.get(site,0))
+
 func total(stock: Dictionary) -> int:
 	var amount:=0
 	for site: int in centres():
@@ -107,9 +115,10 @@ func unavailable(site: int,action: int,season: int) -> String:
 		if site==CITY and action==HORSE: return "Конницу нанимают только в ставке"
 		if site==CAMP and action==FOOT and infantry_season==season:
 			return "Пехота уже набрана в этом сезоне"
-		if population[site]-RECRUITS[action]<100: return "Должно остаться 100 мирных жителей"
+		if population[site]-RECRUITS[action]<MIN_RESIDENTS: return "Должно остаться 100 мирных жителей"
 	elif action==UPGRADE:
 		if site!=CITY: return "Только в городе"
+		if deserted(site): return "Нужно 100 мирных жителей"
 		if level>=10: return "Достигнут предел развития"
 	elif site!=CAMP: return "Только в ставке"
 	elif action in buildings: return "Уже построено"

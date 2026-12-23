@@ -57,7 +57,7 @@ static func city(m: RefCounted) -> int:
 	var strongest:=-1
 	var level:=0
 	for id: int in [CITY]+World.CAPITALS:
-		if not m.realm.controls(id) or id in m.realm.lands.holds: continue
+		if not m.realm.controls(id) or id in m.realm.lands.holds or m.realm.deserted(id): continue
 		var n: int=m.realm.level if id==CITY else m.realm.lands.seats[id].level
 		if n>level:
 			strongest=id
