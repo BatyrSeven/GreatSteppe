@@ -9,6 +9,8 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.3.exe
 .EXAMPLE
 pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.3.exe -Upgrade
 .NOTES
+-ReviewDirectory verifies the eight optional manual saves and plays through
+both endings from isolated copies, including the election and continuation.
 -Upgrade checks winter save migration against two recorded states from V8.
 -ReplayFps sets the frame cap of a replay. The battle records actual FPS, input times and transition waits.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
@@ -26,7 +28,7 @@ Requires the unpacked Windows game under builds. Uses only the created process
 and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
+param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,[string] $ReviewDirectory,
       [switch] $Upgrade, [switch] $AutumnTrial, [switch] $WinterTrial, [switch] $SkipDuel, [ValidateRange(0,300)][int] $PaceSeconds=0,
       [ValidateRange(4,240)][int] $ReplayFps=30)
 $ErrorActionPreference='Stop'
@@ -451,9 +453,65 @@ function Invoke-WinterTrial {
     if ((Get-FileHash -LiteralPath $quick).Hash -cne $trialHash) { throw 'Winter save changed' }
 }
 
+function Invoke-ReviewSave {
+    param([hashtable] $Sample)
+    $turn=[int]$Sample.season
+    if ($phase -eq '05-election') {
+        # The saved election opens immediately. Use the candidate backed in the recording.
+        [SteppeFrame]::Click($window,$game.Id,643,559)
+        Start-Sleep -Milliseconds 450
+        $lastStamp=0
+    } else {
+        # A quicksave in a distinct slot proves the game has actually opened the manual slot.
+        Send-CampaignKey 0x74 350
+        $reloaded=Read-CampaignProof "$phase-loaded" $quick $turn
+        $lastStamp=$reloaded.time
+        $current=Get-CampaignFingerprint $reloaded.body
+        if ($current -cne $Sample.campaign) {throw "Different review state $phase"}
+        $timeline[-1].campaign=$current
+    }
+    if ($phase -in @('05-election','06-union','07-trade')) {
+        $goal=if ($phase -eq '07-trade') {14} else {24}
+        if ($Sample.following.Count -ne ($goal-$turn+1)) {throw "Incorrect replay length at $phase"}
+        foreach ($expected in $Sample.following) {
+            if ($turn -eq $goal) {
+                Start-Sleep -Milliseconds 500
+                [SteppeFrame]::Click($window,$game.Id,937,607)
+                Start-Sleep -Milliseconds 300
+            }
+            Advance-Campaign
+            ++$turn
+            $path=Join-Path $profile ("campaigns/auto-"+(1+$turn%3)+'.json')
+            $next=Read-CampaignProof "$phase-turn-$turn" $path $turn $lastStamp
+            $lastStamp=$next.time
+            $current=Get-CampaignFingerprint $next.body
+            if ($expected -cne $current) {throw "Different campaign after $phase, turn $turn"}
+            $timeline[-1].campaign=$current
+            if ($turn -eq $goal) {
+                $score=($next.body|ConvertFrom-Json -AsHashtable -Depth 100).ambitions
+                $route=if ($goal -eq 14) {2} else {1}
+                if ($score.pending -ne $route -or $score.earned["~$route"].season -ne $goal) {throw "Missing ending $phase"}
+                $timeline[-1].victory=$route
+            }
+        }
+    }
+    if ((Get-FileHash -LiteralPath $manual).Hash -cne $Sample.sha256) {throw "Manual save changed $phase"}
+    $timeline.Add([ordered]@{event="$phase-checked"; season=$turn; original=$Sample.sha256})
+}
+
 $longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
+if ($ReviewDirectory) {
+    if ($AutumnTrial -or $WinterTrial -or $Upgrade -or $TraceDirectory) {throw 'Verify review saves separately'}
+    $samples=(Get-Item -LiteralPath $ReviewDirectory).FullName
+    if (!$samples.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) {throw 'Expected a local review folder'}
+    $manifest=Get-Content -LiteralPath (Join-Path $samples 'review.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
+    if ($manifest.sha256 -cne $binary -or (Get-FileHash -LiteralPath (Join-Path $samples 'REVIEW.en.txt')).Hash -ne $manifest.instructions) {throw 'Instructions or binary mismatch'}
+    $phases=@('01-duel','02-caravan','03-clans','04-markets','05-election','06-union','07-trade','08-family')
+    if ($manifest.samples.Count -ne $phases.Count) {throw 'Incomplete collection'}
+    $checks=@('isolated-manual-slot','load-and-compare-except-view','election','oath-victory','trade-victory','continue-both','preserve-manual')
+}
 if ($PaceSeconds -and !$TraceDirectory) { throw 'Pacing needs campaign inputs' }
 if ($AutumnTrial) {
     if ($Upgrade -or $TraceDirectory -or $WinterTrial) {throw 'Run autumn alone'}
@@ -510,13 +568,20 @@ if ($ReplayFps -ne 30 -and !$TraceDirectory) {throw 'Use -ReplayFps with a repla
 if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
-    if ($TraceDirectory) { $roaming=Join-Path $dir $phase }
+    if ($TraceDirectory -or $ReviewDirectory) { $roaming=Join-Path $dir $phase }
     $sandbox=@{ APPDATA=$roaming; LOCALAPPDATA=$roaming }
     $profile=Join-Path $roaming 'GreatSteppe'
     $log=Join-Path $profile 'logs/godot.log'
     $quick=Join-Path $profile 'campaigns/quick.json'
     $summer=Join-Path $profile 'campaigns/auto-2.json'
     $autumn=Join-Path $profile 'campaigns/auto-3.json'
+    if ($ReviewDirectory) {
+        $sample=$manifest.samples[$phase]
+        $manual=Join-Path $profile 'campaigns/campaign-1.json'
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent $manual))
+        Copy-Item -LiteralPath (Join-Path $samples "$phase/campaign-1.json") -Destination $manual
+        if ((Get-FileHash -LiteralPath $manual).Hash -cne $sample.sha256) { throw "Wrong manual slot $phase" }
+    }
     if ($TraceDirectory) {
         $seed=if ($phase -eq 'oath') {1223} elseif ($sortie) {1465} elseif ($defeat) {192} else {0}
         $start=Join-Path $trace "start-$seed"
@@ -573,7 +638,9 @@ foreach ($phase in $phases) {
         }
         if ($ready -lt 10) { throw "Unresponsive game window in $phase" }
         Send-CampaignKey 0x0d 1100
-        if ($TraceDirectory) {
+        if ($ReviewDirectory) {
+            Invoke-ReviewSave $sample
+        } elseif ($TraceDirectory) {
             Invoke-CampaignInputs $case
         } elseif ($WinterTrial) {
             Invoke-WinterTrial

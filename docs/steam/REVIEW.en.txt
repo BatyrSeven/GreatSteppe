@@ -1,0 +1,42 @@
+GREAT STEPPE 1465  /  Windows x64
+Великая степь — 1465
+
+Single player. The game interface and written stories are in Russian. Use the mouse and keyboard. No additional account, network service or downloadable content is needed. The game starts at the title screen.
+
+Fresh start
+
+Select Новый поход (New campaign). You start with two mounted companies in the field and six guarding the camp. Select Ханская ставка, then Свернуть ставку to pack it. Hold the right mouse button over open grass to preview movement. Release to move. Keep 10 movement points to pitch camp with Разбить лагерь. Scroll to zoom. Move with WASD, rotate with the middle button, return with Home. Press T to end a season. Space skips the presentation of other factions' turns. Press F1 for help. Esc closes panels.
+
+Optional review saves
+
+These saves use the normal game format and are separate from the installation. For each example, exit the game first. Use a clean test profile. Open %APPDATA%\GreatSteppe\campaigns in Windows Explorer. Create the folder if needed. Copy campaign-1.json from ONE numbered folder below into that folder. Keep the file name. Do not replace an existing player's save or backup. In a profile that already has saves, use a completely unused manual slot, naming the copy campaign-2.json or campaign-3.json instead.
+
+Start the game. Select Загрузить поход (Load campaign), then Поход I (or II or III if renamed). With only one save, Продолжить (Continue) opens it directly. To switch examples, exit and remove only the test copy you installed. Loading a manual slot lets you repeat an example even after autosaves. The controls below assume default bindings.
+
+01-duel  /  Spring 1465  /  Warfare and casualties
+Press F2. Select Объявить войну and Подтвердить to declare war. Press Esc, then Home. Left-click the turquoise 200 mounted force west of the bridge. Open Полководцы and choose Назначить to appoint the highlighted commander. Right-click the enemy 200 east of the bridge. Select Жекпе-жек and Бросить вызов. Watch the mounted lance duel, or skip its animation with Space. Choose Агрессивная and Вступить в бой. Подробнее shows losses and captives by company. Свернуть closes details. К карте returns to the map. Outcomes in a fresh campaign may differ.
+
+02-caravan  /  Autumn 1465  /  A request
+F8 opens Поломка у переправы. The caravan master needs a replacement axle. Compare the two options and the deadline. Choose Оплатить починку to pay for repairs. B opens the chronicle. V compares pastures before winter.
+
+03-clans  /  Spring 1466  /  A third oath
+F6 opens the lands council. Select Карагай, choose Вручить дар, then Принять присягу. Return with Esc. Press J to check the three voluntary pledges. The clans keep their households and warriors.
+
+04-markets  /  Summer 1467  /  City and trade
+F7 shows deliveries by partner. F3 opens the economy. Click Казна, then По владениям for income and expenses. Close with F3. Press J to see the city objective at three seasons of eight.
+
+05-election  /  Spring 1470  /  Succession
+The election opens on load. Inspect the candidates. Choose Бурундук and Провозгласить ханом. Press T to advance. The clans' loyalty affects the union objective through the succession.
+
+06-union  /  Winter 1470  /  First ending
+Without changing orders, press T. Wait for the neighbours, or press Space. Союз кочевий is complete. Select Продолжить and play on. The three clans have kept their oaths across the election.
+
+07-trade  /  Summer 1468  /  Second ending
+Press J to inspect Дорога городов at seven seasons of eight. Close with Esc. Press T and wait for the eighth delivery season. Select Продолжить to keep playing after victory.
+
+08-family  /  Spring 1497  /  Hunger, defeat and recovery
+Only one resident remains. End the season without buying food to see the defeat report. Reload the same manual slot. Open F3 and Ярмарка, buy 500 head of livestock with Купить 500, then close with F3 and press T. Two residents survive into summer.
+
+Content notes
+
+Military conflict, injury and death in battle, raids, captivity and starvation are represented through a short animated duel, icons, written events and numeric reports. Examples 01 and 08 provide quick access. Narrative events can also present options for ransoming and exchanging captives. The game uses fixed, pre-generated assets. No live generative service runs during play.
