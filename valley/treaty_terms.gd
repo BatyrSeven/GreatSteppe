@@ -244,7 +244,7 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 			if row.giver==a and row.site in m.court.candidates: ids.append(row.site)
 	elif kind=="end":
 		for row: Dictionary in contracts(m,a,b):
-			if row.kind not in ["military","coalition","marriage","oath","unify"]: ids.append(row.id)
+			if row.kind not in ["military","coalition","marriage","oath","unify","vassal","autonomy"]: ids.append(row.id)
 	elif kind in THIRD:
 		for id: int in P.ACTORS:
 			if id in [a,b] or p.owner(id)!=id or id in [p.owner(a),p.owner(b)] or not contacts(m,id): continue
@@ -267,6 +267,10 @@ static func make(m: RefCounted,kind: String,a: int,b: int) -> Dictionary:
 	var row:={"kind":kind,"giver":a,"taker":b,"amount":n,"term":KINDS[kind][3],"site":ids.front() if ids else -1,"unit":units.front() if units else 0}
 	if kind in SOLDIERS: enlist(m,row)
 	if kind in Service.TERMS: Service.prepare(row)
+	if kind=="vassal":
+		row.amount=3
+		row.levy=2
+	if kind=="call": row.term=call_term(m,b,a)
 	if kind=="objective":
 		var assigned:=contracts(m,a,b,Service.TERMS)
 		row.contract=assigned.front().id if assigned else -1
@@ -308,6 +312,9 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	var k: String=row.kind
 	var parts:=PackedStringArray([label(k)])
 	if k=="tariff": parts.append("%d за сезон"%row.amount)
+	if k=="vassal":
+		parts.append("дань %d за сезон"%row.amount)
+		parts.append("ополчение на %d сез."%row.levy if row.levy else "без ополчения")
 	if k=="border" and row.has("first"): parts.append("первым "+P.title(row.first))
 	if k in GOODS:
 		parts.append("%d голов"%(row.amount*100) if k in LIVESTOCK or k=="calves" else str(row.amount))
@@ -478,11 +485,17 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 			if group or other or p.votes: return "Сначала завершите голосования и выйдите из объединений"
 			if m.court.pending: return "Совет ещё выбирает хана"
 		"autonomy":
-			if not has(m,a,b,["vassal"]) and not (a in P.STATES and b not in P.STATES): return "Нужен покровитель"
+			if a not in P.STATES: return "Гарантию предоставляет держава"
+			for old: Dictionary in contracts(m,a,b,["vassal"]):
+				if old.taker!=a: return "Гарантию даёт покровитель"
 		"vassal":
-			if not contracts(m,a,-1,["vassal"]).is_empty(): return "Вассальное обязательство уже действует"
+			if b not in P.STATES: return "Покровителем может стать держава"
+			if contracts(m,a,-1,["vassal"]): return "Вассальное обязательство уже действует"
+			if a==6 and m.accords.status==m.Treaties.VASSAL: return "У города уже есть покровитель"
+			for old: Dictionary in contracts(m,b,-1,["vassal"]):
+				if old.giver==b: return "Вассал не может быть покровителем"
 		"liberty":
-			if not has(m,a,b,["vassal"]) and not (b==6 and m.accords.status==m.Treaties.VASSAL): return "Нет вассальной зависимости"
+			if not has(m,a,b,["vassal"]) and not (6 in [a,b] and p.office in [a,b] and m.accords.status==m.Treaties.VASSAL): return "Нет вассальной зависимости"
 		"support_exit":
 			if contracts(m,b,-1,["vassal"]).is_empty(): return "Нужен вассал"
 		"patron":
@@ -529,10 +542,22 @@ static func protected_by(m: RefCounted,victim: int,ally: int) -> bool:
 	if has(m,victim,ally,["defence"]): return true
 	var g:=league(m,victim)
 	if g and g.military and ally in g.members: return true
-	if ally==6 and victim==m.politics.office and m.accords.allied(m.season): return true
+	if ally==6 and victim==m.politics.office and m.accords.allied(m.season) and not has(m,ally,victim,["vassal"]): return true
 	for row: Dictionary in contracts(m,ally,victim,["guarantee","vassal"]):
-		if (row.kind=="guarantee" and row.giver==ally) or (row.kind=="vassal" and row.giver==victim): return true
+		if row.kind=="guarantee" and row.giver==ally: return true
+		if row.kind=="vassal" and (row.giver==victim or row.levy>0): return true
 	return false
+
+static func call_term(m: RefCounted,victim: int,ally: int) -> int:
+	for old: Dictionary in contracts(m,victim,ally,["vassal"]):
+		if old.giver==ally and old.levy: return old.levy
+	return KINDS.call[3]
+
+static func akqala_tribute(m: RefCounted) -> int:
+	if m.accords.status==m.Treaties.VASSAL:
+		for old: Dictionary in contracts(m,6,m.politics.office,["vassal"]):
+			if old.giver==6: return old.amount
+	return m.accords.PAYMENTS[m.accords.status]
 
 static func joint_target(m: RefCounted,group: Dictionary,foe: int) -> bool:
 	if not group or foe in group.members: return false
@@ -571,6 +596,7 @@ static func legal_row(row: Variant) -> bool:
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
 	if row.kind=="tariff" and row.amount>3: return false
+	if row.kind=="vassal" and (row.amount>12 or not row.get("levy") is int or row.levy<0 or row.levy>4): return false
 	if row.kind=="marriage":
 		if row.get("bride") not in [0,1,2] or row.get("groom") not in [0,1,2]: return false
 		if row.get("residence") not in [row.giver,row.taker]: return false

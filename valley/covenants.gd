@@ -158,6 +158,8 @@ static func finish(m: RefCounted,row: Dictionary,reason: String) -> void:
 	var b: int=row.taker
 	var k: String=row.kind
 	if k in T.SOLDIERS: demobilise(m,row)
+	if k=="vassal":
+		for guarantee: Dictionary in T.contracts(m,a,b,["autonomy"]): finish(m,guarantee,reason)
 	var other:=other_side(m,a,b)
 	if other<0: return
 	if k=="trade":
@@ -533,7 +535,7 @@ static func scheduled(m: RefCounted,row: Dictionary,turn_id: int,q: Dictionary) 
 		"tariff":
 			if turn_id<=row.until and T.trading(m,row.giver,row.taker): return mini(3,row.amount)
 		"vassal":
-			if not (row.giver==6 and row.taker==m.politics.office): return 3
+			if not (row.giver==6 and row.taker==m.politics.office): return row.amount
 		"mercenary","campaign","convoy": return T.Service.fee(m,row,turn_id,q)
 	return 0
 

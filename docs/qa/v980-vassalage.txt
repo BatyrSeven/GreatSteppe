@@ -1,0 +1,9 @@
+Godot 4.7.2 · --headless --path . -s res://tests/<name>.gd
+embassy.gd
+Embassy: 372 checks, 0 failed
+clauses.gd
+Clauses: 915 checks, 0 failed
+economy.gd
+Economy: 1702 checks, 0 failed
+treasury.gd
+Treasury: 209 checks, 0 failed

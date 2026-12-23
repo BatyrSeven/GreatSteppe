@@ -370,11 +370,11 @@ func balance(offer: Dictionary) -> String:
 	var due:={offer.a:0,offer.b:0}
 	var forage:=""
 	for row: Dictionary in offer.rows:
-		if row.kind in N.CASH or row.kind=="tariff":
+		if row.kind in N.CASH or row.kind in ["tariff","vassal"]:
 			if row.kind in N.CASH and T.paid_now(m,row):
 				coins[row.giver]-=row.amount
 				coins[row.taker]+=row.amount
-			if row.kind=="tariff" or (row.kind=="dues" and T.ends(m,row)>m.season+1):
+			if row.kind in ["tariff","vassal"] or (row.kind=="dues" and T.ends(m,row)>m.season+1):
 				due[row.giver]-=row.amount
 				due[row.taker]+=row.amount
 		if row.kind=="pasture" and row.site>=0:
@@ -531,6 +531,7 @@ func editor() -> void:
 		y+=63
 	if edited.term:
 		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
+		if k=="call": periods=[edited.term]
 		if k=="border": periods=[2,4]
 		var expiry:=T.through(T.ends(m,edited)-1)
 		choice_line("term","Сезонов",str(edited.term)+"    ·    "+expiry,y,periods)
@@ -540,6 +541,13 @@ func editor() -> void:
 		choice_line("first","Первым пасёт",P.title(edited.first),y,kin)
 		y+=63
 		game.label(center,"Судья · "+T.Arbitration.judge(m,kin)+"     /     "+P.title(kin[0])+" и "+P.title(kin[1])+" чередуются",1,y,784,48,17,game.GOLD,game.strong)
+		y+=63
+	if k=="vassal":
+		choice_line("amount","Дань за сезон",str(edited.amount)+" золота",y,range(1,13))
+		y+=63
+		choice_line("levy","При нападении","Без ополчения" if not edited.levy else "Один отряд на %d сез."%edited.levy,y,[0,1,2,3,4])
+		y+=63
+		text(center,"Чтобы сохранить самостоятельность, добавьте гарантию от покровителя.",0,y,780,67,17,game.GOLD)
 		y+=63
 	if k=="tariff":
 		choice_line("amount","За сезон",str(edited.amount)+" золота",y,[1,2,3])

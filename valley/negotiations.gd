@@ -53,6 +53,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		var why:=T.availability(m,k,a,b,row.unit if k=="pasture" else 0)
 		if why: return T.label(k)+" · "+why
 		if row.term>4 or (k=="pasture" and row.site==2 and row.term>2): return "Укажите допустимый срок"
+		if k=="call" and row.term!=T.call_term(m,b,a): return "Срок помощи определяет действующий договор"
 		if row.site!=-1 and row.site not in T.next_id(m,a,b,k): return "Предмет договора больше недоступен"
 		if k=="border" and row.first not in T.Arbitration.parties(m,a,b): return "Сменились участники спора"
 		if k=="objective":
@@ -86,6 +87,14 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 		return "Добавьте проход для семей на весь срок зимовки"
 	if d.threat and T.availability(m,"war",d.a,d.b): return "Сейчас нельзя предъявить ультиматум"
 	if "autonomy" in kinds and "vassal" not in kinds and not T.has(m,d.a,d.b,["vassal"]): return "Гарантия дополняет вассалитет"
+	if "autonomy" in kinds and "vassal" in kinds:
+		var guarantor:=-1
+		var subject:=-1
+		for part: Dictionary in d.rows:
+			if part.kind=="autonomy": guarantor=part.giver
+			if part.kind=="vassal": subject=part.giver
+		if subject==guarantor: return "Гарантию даёт покровитель вассалу"
+	if "liberty" in kinds and ("autonomy" in kinds or "vassal" in kinds or "annex" in kinds): return "Независимость исключает подчинение"
 	if "mercenary" in kinds:
 		var employer: int=-1
 		var payer: int=-1
@@ -126,6 +135,7 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 		if r.kind=="marriage": part+="/"+str([r.bride,r.groom,r.residence,T.heir(m,r)])
 		if r.kind in ["land","annex","unify","oath"]: part+="/"+T.succession_summary(m,r)
 		if r.kind=="objective": part+="/"+str(r.contract)
+		if r.kind=="vassal": part+="/"+str(r.levy)
 		if r.kind in T.Service.TERMS: part+="/"+str([r.muster,r.supplier,r.spoils,r.reward])
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
@@ -144,6 +154,7 @@ static func value(row: Dictionary) -> int:
 	var k: String=row.kind
 	if k in CASH: return row.amount*maxi(1,row.term)
 	if k=="tariff": return row.amount*row.term
+	if k=="vassal": return 20+row.amount*4+row.levy*3
 	var v: int=T.KINDS[k][4]
 	if k in T.GOODS: return v*row.amount if k!="prisoner" else ceili(row.amount*.2)
 	if k in T.Service.TERMS:
@@ -243,12 +254,27 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	var lines:=PackedStringArray()
 	var balance:={d.a:0,d.b:0}
+	if d.threat: lines.append("Ультиматум · отношение −10 даже при согласии. Отказ немедленно начинает войну.")
 	for row: Dictionary in d.rows:
 		var k: String=row.kind
 		var side:=P.title(row.giver)+" → "+P.title(row.taker)
 		if T.shared(k): side="Обе стороны"
-		lines.append(side+" · "+T.describe(m,row))
+		var previous: Array=[]
+		for old: Dictionary in T.contracts(m,row.giver,row.taker):
+			if k=="end" and old.id==row.site: previous.append(old)
+			elif k=="revoke" and old.kind in ["pass","mutual","migration"]: previous.append(old)
+			elif k=="stop" and old.kind in ["trade","tariff"]: previous.append(old)
+			elif k=="liberty" and old.kind in ["vassal","autonomy"]: previous.append(old)
+			elif k==old.kind and k in ["pass","migration","mutual","dues","tariff","pasture","respite"]:
+				if k=="pasture" and (old.unit!=row.unit or old.site!=row.site): continue
+				if T.shared(k) or old.giver==row.giver: previous.append(old)
+		for old: Dictionary in previous:
+			lines.append(("Сейчас · " if k==old.kind else "Прекращается · ")+T.describe(m,old))
+		lines.append(("Новые условия · " if previous and k==previous.front().kind else "")+side+" · "+T.describe(m,row))
 		if k=="marriage": lines.append(T.wedding(m,row))
+		if k=="vassal":
+			lines.append("%s предоставляет защиту и получает право прохода. Первая дань · %s."%[P.title(row.taker),m.calendar(m.season+1)])
+			if row.levy: lines.append("При нападении покровитель вправе призвать один отряд. Отказ · доверие −%d."%T.REFUSAL)
 		if k=="claim": lines.append("Поддержка на совете +6. Хан сохраняет свой голос.")
 		if k=="renounce": lines.append("Поддержка на совете −6. Претендент остаётся в списке.")
 		if k=="border":

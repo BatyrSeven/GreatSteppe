@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,service,commerce,routes,accounts,arbitration,dynasty,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,summons,service,commerce,routes,accounts,fealty,arbitration,dynasty,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -358,6 +358,7 @@ func accounts() -> bool:
 	m.end_season()
 	d=N.draft(m,101,"dues")
 	d.rows[0].term=2
+	expect(N.summary(m,d).contains("Сейчас · ") and N.summary(m,d).contains("Новые условия · "),"show the old expiry and the new term")
 	play(d)
 	expect(m.politics.cash_delta==-6,"renewal is not an extra instalment")
 	for n in 3:
@@ -372,6 +373,36 @@ func accounts() -> bool:
 		m.end_season()
 		expect(m.realm.gold==preview.gold and m.previous_budget.gold_delta==m.realm.gold-initial,"local ledger matches projection")
 		expect(March.Homes.Treasury.recorded(m)==m.realm.gold and State.valid(State.capture(m)),"local purse recorded")
+	return true
+
+func fealty() -> bool:
+	for subject: int in [6,101]:
+		reset()
+		var d:=N.draft(m,subject,"vassal",false)
+		d.rows[0].amount=7
+		d.rows[0].levy=3
+		d.rows.append(T.make(m,"autonomy",100,subject))
+		play(d)
+		expect(T.availability(m,"annex" if subject==6 else "unify",subject,100)!="","cannot absorb a protected subject")
+		expect(T.protected_by(m,subject,100) and T.protected_by(m,100,subject),"mutual defence under vassalage")
+		var q:=m.forecast()
+		expect(q.tribute==7 and not q.get("contracts",0) if subject==6 else q.get("contracts",0)==7 and q.tribute==0,"single tribute category")
+		m.end_season()
+		expect(m.realm.gold==q.gold and m.realm.gold==m.Homes.Treasury.recorded(m),"only the promised tribute")
+		C.change_war(m,102,100,true)
+		expect(T.make(m,"call",subject,100).term==3,"contracted levy length")
+		play(N.draft(m,subject,"liberty"))
+		expect(not T.has(m,100,subject,["autonomy","vassal"]) and not T.protected_by(m,100,subject),"release ends guarantees")
+		expect(not m.forecast().tribute and not m.forecast().get("contracts",0),"no payments after liberation")
+	reset()
+	var terms:=N.draft(m,101,"vassal",false)
+	terms.rows[0].levy=0
+	terms.rows.append(T.make(m,"autonomy",101,100))
+	expect(N.check(m,terms)!="","cannot guarantee one's own autonomy")
+	terms.rows.pop_back()
+	play(terms)
+	expect(T.protected_by(m,101,100) and not T.protected_by(m,100,101),"no service when exempt")
+	expect(T.availability(m,"vassal",100,101)!="","no circular dependency")
 	return true
 
 func arbitration() -> bool:

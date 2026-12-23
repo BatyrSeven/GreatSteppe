@@ -252,7 +252,7 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 		for key: String in ["taxes","crafts","market","trade"]:
 			q[key]+=s[key]
 			q.income+=s[key]
-	q.tribute=mini(m.accords.PAYMENTS[m.accords.status],r.city_treasury) if not r.occupied and not r.owned and not m.war else 0
+	q.tribute=mini(m.Clauses.akqala_tribute(m),r.city_treasury) if not r.occupied and not r.owned and not m.war else 0
 	var links:=r.lands.markets.manifest(m)
 	var external:=0
 	for leg: Dictionary in links: external+=int(leg.amount)

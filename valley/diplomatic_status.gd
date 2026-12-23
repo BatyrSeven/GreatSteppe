@@ -50,7 +50,7 @@ static func details(m: RefCounted,a: int,b: int,category: int=-1) -> PackedStrin
 		var rights: String=""
 		if row.kind=="vassal":
 			recorded.append_array([3,4])
-			rights="  ·  дань и проход"
+			rights="  ·  проход"
 		lines.append(side+"  ·  "+T.describe(m,row)+rights)
 	if 1 in statuses and not 1 in recorded and category in [-1,1]:
 		var league:=T.league(m,a)
@@ -94,7 +94,7 @@ static func defenders(m: RefCounted,victim: int) -> Dictionary:
 			if units:
 				var probe:={"unit":units.front()}
 				T.enlist(m,probe)
-				text+=". Готовы %d бойцов на %d сезона"%[P.Squads.amount(T.contingent(m,probe)),T.KINDS.call[3]]
+				text+=". Готовы %d бойцов на %d сез."%[P.Squads.amount(T.contingent(m,probe)),T.call_term(m,victim,ally)]
 			else: text+=". Нет свободных отрядов"
 		result[ally]=text
 	return result
