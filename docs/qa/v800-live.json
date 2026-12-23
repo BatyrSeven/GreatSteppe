@@ -1,0 +1,144 @@
+{
+  "run": "Mix settings 75 fps limit | 1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F",
+  "clips": {
+    "quieter": {
+      "frames": 339456,
+      "seconds": 7.072,
+      "lufs": -30.93,
+      "peak_dbfs": -18.377,
+      "oversampled_db": -18.377,
+      "rms_dbfs": [
+        -33.773,
+        -34.25
+      ]
+    },
+    "weather_only": {
+      "frames": 74240,
+      "seconds": 1.5467,
+      "lufs": -43.33,
+      "peak_dbfs": -32.568,
+      "oversampled_db": -32.516,
+      "rms_dbfs": [
+        -46.267,
+        -45.201
+      ]
+    },
+    "ui_only": {
+      "frames": 62976,
+      "seconds": 1.312,
+      "lufs": -41.06,
+      "peak_dbfs": -17.583,
+      "oversampled_db": -17.469,
+      "rms_dbfs": [
+        -44.991,
+        -44.991
+      ]
+    },
+    "ui_off": {
+      "frames": 19456,
+      "seconds": 0.4053,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "effects_only": {
+      "frames": 146432,
+      "seconds": 3.0507,
+      "lufs": -34.4,
+      "peak_dbfs": -17.048,
+      "oversampled_db": -17.029,
+      "rms_dbfs": [
+        -40.036,
+        -40.036
+      ]
+    },
+    "effects_off": {
+      "frames": 26624,
+      "seconds": 0.5547,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "discard": {
+      "frames": 155648,
+      "seconds": 3.2427,
+      "lufs": -23.56,
+      "peak_dbfs": -13.523,
+      "oversampled_db": -13.52,
+      "rms_dbfs": [
+        -25.339,
+        -26.632
+      ]
+    },
+    "master_off": {
+      "frames": 38400,
+      "seconds": 0.8,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "background": {
+      "frames": 100352,
+      "seconds": 2.0907,
+      "lufs": -23.41,
+      "peak_dbfs": -13.521,
+      "oversampled_db": -13.521,
+      "rms_dbfs": [
+        -23.777,
+        -29.108
+      ]
+    },
+    "out_of_focus": {
+      "frames": 30208,
+      "seconds": 0.6293,
+      "lufs": null,
+      "peak_dbfs": null,
+      "oversampled_db": null,
+      "rms_dbfs": [
+        null,
+        null
+      ]
+    },
+    "restored": {
+      "frames": 150016,
+      "seconds": 3.1253,
+      "lufs": -24.01,
+      "peak_dbfs": -13.849,
+      "oversampled_db": -13.849,
+      "rms_dbfs": [
+        -27.305,
+        -25.631
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "quieter",
+      "weather_only",
+      "ui_only",
+      "ui_off",
+      "effects_only",
+      "effects_off",
+      "discard",
+      "master_off",
+      "background",
+      "out_of_focus",
+      "restored"
+    ],
+    "sha256": "cc29879179e71b4ccd7301678a65baa5196d3fbf31d19cd0e86da40cc7e482ac"
+  }
+}
