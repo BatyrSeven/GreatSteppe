@@ -12,6 +12,8 @@ var suffix: String
 var checks:=0
 var failed:=false
 var letter_check: RefCounted
+var record_trial:=false
+var trial_events: Array[Dictionary]=[]
 
 func _initialize() -> void:
 	ProjectSettings.set_setting("gui/timers/tooltip_delay_sec",600.)
@@ -49,6 +51,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--defeattrial" in args: await last_family()
 	elif "--wintertrial" in args: await winter_trial()
 	elif "--recovery" in args: await recovery()
 	elif "--treasury" in args: await books()
@@ -80,6 +83,7 @@ func shot(tag: String) -> void:
 	print(tag," ",frame.get_size()," labels ",menu.mode," time ",Time.get_ticks_msec())
 
 func key(code: Key) -> void:
+	if record_trial: trial_events.append({"key":OS.get_keycode_string(code)})
 	for down in [true,false]:
 		var item:=InputEventKey.new()
 		item.physical_keycode=code
@@ -88,6 +92,9 @@ func key(code: Key) -> void:
 		root.push_input(item,true)
 
 func click(point: Vector2,which: MouseButton=MOUSE_BUTTON_LEFT) -> void:
+	if record_trial:
+		var pos:=Vector2i((point*Vector2(size)/root.get_visible_rect().size).round())
+		trial_events.append({"x":pos.x,"y":pos.y,"button":which})
 	for down in [true,false]:
 		var event:=InputEventMouseButton.new()
 		event.position=point
@@ -1597,3 +1604,111 @@ func winter_trial() -> void:
 	for home: Dictionary in mixed.sites:
 		if not account_cell("HerdNet"+str(home.id),game.budget_window.signed_amount(home.herd-h.livestock[home.id])): return
 	key(KEY_F3)
+
+func last_family() -> void:
+	# Start from the same seed as the unattended wait-192 simulation. Do not
+	# edit a single holding, crisis, election result, or stored record.
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	m.campaign(192)
+	menu.restore_scene({})
+	game.select(-1)
+	game.orders.updated()
+	game.sync()
+	var start:=directory.path_join("start-192")
+	var desk: RefCounted=menu.Archives.new(start)
+	if not verify(desk.store(0,m,menu.view_state()),"Store the real first season"): return
+	var path: Dictionary={"width":size.x,"height":size.y}
+	record_trial=true
+	var councils:=0
+	for i in 128:
+		if m.court.pending:
+			councils+=1
+			if not on_panel(game.court_window.panel,"Провозгласить ханом"): return
+		key(KEY_T)
+		if game.turn_show.visible: key(KEY_SPACE)
+		await process_frame
+		trial_events.append({"turn":i+1,"gold":m.realm.gold})
+		if not verify(m.season==i+1 and not m.encounter and not m.realm.defeated,"Play to last family "+str(i+1)): return
+	var plan: Dictionary=m.forecast()
+	print("Last family ",m.date()," councils ",councils," people ",m.realm.population.get(9,0)," herd ",m.realm.livestock.get(9,0)," gold ",m.realm.gold," loss ",plan.people_delta)
+	if not verify(m.realm.population[9]==1 and m.realm.livestock[9]==0 and plan.people_delta==-1,"Last resident at risk"): return
+	record_trial=false
+	path.season=m.season
+	path.events=trial_events
+	var codec: RefCounted=menu.Archives.Codec.new()
+	path.result=codec.write(menu.Archives.State.capture(m))
+	trial_events=[]
+	key(KEY_F5)
+	await process_frame
+	await shot("last-family")
+	var quick:=FileAccess.get_file_as_bytes(menu.saves.path(0))
+	if not verify(quick.size()>1000 and menu.saves.find(0).state.core.season==128,"Checkpoint before loss"): return
+	var backup:=FileAccess.get_file_as_bytes(menu.saves.path(menu.Archives.AUTO_FIRST))
+	record_trial=true
+	for attempt in 2:
+		key(KEY_T)
+		if game.turn_show.visible: key(KEY_SPACE)
+		await process_frame
+		if attempt==0: await shot("last-legend")
+		if not verify(m.realm.defeated and game.orders.open_book and game.orders.chronicle.page==3 and not m.ending,"Show the end of this campaign"): return
+		print("Defeat ",m.date()," season ",m.season," residents ",m.realm.total(m.realm.population))
+		key(KEY_ESCAPE)
+		await process_frame
+		if attempt==0: await shot("last-map")
+		if not verify(not game.orders.open_book and game.month_button.disabled and game.orders.end_turn.disabled,"Show the map with time stopped"): return
+		key(KEY_T)
+		key(KEY_F5)
+		await process_frame
+		if not verify(m.season==129 and not m.ending and m.realm.defeated and not menu.visible,"No further season or save dialog"): return
+		if not verify(FileAccess.get_file_as_bytes(menu.saves.path(0))==quick and FileAccess.get_file_as_bytes(menu.saves.path(menu.Archives.AUTO_FIRST))==backup,"Keep both manual and preceding automatic save"): return
+		trial_events.append({"proof":"stopped"})
+		if attempt==1:
+			if not on_panel(game.detail,"Начать заново"): return
+			await process_frame
+			await shot("last-question")
+			if not on_panel(game.question,"Отмена"): return
+			await process_frame
+			if not verify(m.realm.defeated and not game.orders.warning,"Cancel restart"): return
+			if not on_panel(game.detail,"Начать заново"): return
+			await process_frame
+			if not on_panel(game.question,"Подтвердить"): return
+			await process_frame
+			await shot("last-restart")
+			if not verify(not m.realm.defeated and m.season==0 and not game.month_button.disabled and m.total()==800,"Restart with original force"): return
+			key(KEY_T)
+			if game.turn_show.visible: key(KEY_SPACE)
+			await process_frame
+			if not verify(m.season==1 and not m.ending,"Playable restarted campaign"): return
+			trial_events.append({"proof":"new"})
+		key(KEY_F9)
+		btn("Загрузить")
+		await process_frame
+		if not verify(m.season==128 and not m.realm.defeated and m.forecast()==plan and not game.orders.end_turn.disabled,"Reload at the decision"): return
+	var request: Button=game.hud.find_child("FoodAid",false,false)
+	if not verify(request!=null and request.visible,"Stock alert available after recovery"): return
+	click(request.get_global_rect().get_center())
+	await process_frame
+	await shot("last-aid")
+	var buy: Button=game.budget_window.panel.find_child("Buy9",true,false)
+	if not verify(buy!=null and not buy.disabled,"Buy food for the last household"): return
+	click(buy.get_global_rect().get_center())
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	await shot("last-rescue")
+	print("Rescue ",m.date()," residents ",m.realm.population.get(9,0)," herd ",m.realm.livestock.get(9,0)," gold ",m.realm.gold)
+	if not verify(not m.realm.defeated and m.season==129 and m.realm.population[9]>0 and not m.previous_budget.crisis,"The alternative averts loss"): return
+	if not verify(FileAccess.get_file_as_bytes(menu.saves.path(0))==quick,"Both attempts preserve the manual record"): return
+	record_trial=false
+	path.recovery=trial_events
+	path.rescued=codec.write(menu.Archives.State.capture(m))
+	var file:=FileAccess.open(start.path_join("inputs.json"),FileAccess.WRITE)
+	if not verify(file!=null,"Create input recording"): return
+	file.store_string(JSON.stringify(path))
+	file.close()
+	print("Recorded ",path.events.size()," reaching last family, ",path.recovery.size()," recovery steps")
