@@ -235,6 +235,7 @@ func refresh() -> void:
 			var loc:=PackedVector4Array()
 			var wash:=PackedVector4Array()
 			for id: int in P.ACTORS:
+				if id in P.STATES and p.owner(id)!=id: continue
 				var spot:=p.point(sim,id)
 				var col:=S.colour(sim,p.office,id)
 				loc.append(Vector4(spot.x,spot.y,108. if id in P.STATES else 57.,1.))

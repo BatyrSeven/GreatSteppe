@@ -135,12 +135,78 @@ func apply_term(k: String) -> bool:
 		if not expect(State.valid(State.capture(m)),"invalid after season "+str(i+1)): return false
 	return true
 
+func signed_offer(d: Dictionary) -> Dictionary:
+	d.by=d.b
+	if not expect(N.check(m,d)=="",N.check(m,d)): return {}
+	d.seal=N.signature(m,d)
+	return N.review(m,d)
+
+func districts() -> void:
+	current="districts"
+	reset()
+	var p: P=m.politics
+	var offer:=N.draft(m,101,"land",false)
+	var id: int=offer.rows[0].site
+	var villagers:=P.Frontier.Villages.names
+	var same_market:=offer.duplicate(true)
+	same_market.rows.append(T.make(m,"trade",100,101))
+	expect(N.check(m,same_market)!="","reopening a surrendered market")
+	var bogus:=offer.duplicate(true)
+	bogus.rows[0].taker=6
+	bogus.b=6
+	expect(N.check(m,bogus)!="","cannot give a district to a market")
+	offer.rows.append(T.make(m,"gold",100,101))
+	var ticket:=signed_offer(offer)
+	if not ticket: return
+	for name: String in [villagers[id+1],villagers[id+2],"охрана","ремесло","налог"]:
+		expect(ticket.text.contains(name),"missing "+name)
+	var start: int=m.realm.gold
+	m.realm.population[id]+=1
+	expect(N.send(m,ticket).status=="stale" and m.realm.gold==start and not m.realm.controls(id),"population changed before seal")
+	ticket=signed_offer(offer)
+	p.owners[id]=102
+	expect(N.send(m,ticket).status=="stale" and m.realm.gold==start and not m.realm.controls(id),"lost territory before seal")
+	p.owners[id]=101
+	C.apply(m,T.make(m,"trade",100,101),1)
+	offer.rows.append(T.make(m,"land",100,101))
+	ticket=signed_offer(offer)
+	if not ticket: return
+	var own: int=offer.rows[2].site
+	var guardians:=m.stationed(id).duplicate(true)
+	expect(ticket.text.contains("Прекращается"),"displaced market missing from review")
+	expect(N.send(m,ticket).status=="signed","territory exchange")
+	expect(m.realm.controls(id) and p.owner(id)==100 and not m.realm.controls(own) and p.owner(own)==101,"districts swapped")
+	expect(m.realm.gold==start-8 and guardians==m.stationed(id),"one payment, preserved garrison")
+	expect(not T.trading(m,100,101) and not m.realm.lands.seats[id].trade,"stale trade removed")
+	expect(State.restore(m,State.capture(m)),"save after exchange")
+	for origin: int in P.STATES:
+		for crown: int in P.STATES:
+			if origin==crown: continue
+			reset(origin,origin)
+			p=m.politics
+			var initial: int=p.gold(m,origin)+p.gold(m,crown)
+			var ruler:=p.leader(m,crown)
+			var expected:=p.domains(origin)+p.domains(crown)
+			var key:=p.title_of_goal()
+			ticket=signed_offer(N.draft(m,crown,"unify",true))
+			if not ticket: continue
+			if not expect(N.send(m,ticket).status=="signed","one throne"): continue
+			expect(p.leader(m,crown)==ruler and m.realm.gold==initial and p.purses[origin]==0,"court and treasury")
+			expect(p.origin()==origin and p.state==crown and p.office==crown and p.title_of_goal()==key,"mandate followed player")
+			for seat: int in expected:
+				expect(p.owner(seat)==crown and m.realm.controls(seat),"missing subjects")
+			expect(not T.contacts(m,origin) and T.availability(m,"war",crown,origin)!="","old crown still sovereign")
+			expect(State.restore(m,State.capture(m)),"save after ceding crown "+str([origin,crown]))
+			m.end_season()
+			expect(State.valid(State.capture(m)),"turn after unification")
+
 func _initialize() -> void:
 	var field:=M.Surface.new()
 	if not field.load_fields():
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
+	districts()
 	for k: String in T.KINDS:
 		current=k
 		if apply_term(k): passed.append(k)

@@ -85,7 +85,25 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	if "mercenary" in kinds and "gold" not in kinds: return "Укажите аванс золотом"
 	if "reparations" in kinds and not kinds.any(func(k: String)->bool: return k in T.PEACE): return "Уточните условия мира"
 	if "land" in kinds and ("unify" in kinds or "annex" in kinds): return "Сначала согласуйте передачу земель"
+	if lands:
+		var remains:=false
+		for site: int in m.realm.centres():
+			if m.realm.controls(site) and site not in lands: remains=true
+		if not remains: return "У державы должно остаться хотя бы одно владение"
+		if "trade" in kinds and T.owned_market(m,d.b) in lands: return "Рынок меняет владельца. Откройте торговлю после передачи"
+		for subject: Dictionary in d.rows:
+			if subject.kind in T.SOLDIERS and -subject.unit in lands: return "Гарнизон переходит вместе с округом"
+		for deal: Dictionary in p.ledger:
+			if T.current(m,deal) and deal.kind in T.SOLDIERS and -deal.unit in lands: return "Дождитесь возвращения ополчения в округ"
+	if "unify" in kinds:
+		for k: String in kinds:
+			if k!="unify" and k not in T.GOODS: return "Объединение прекращает отдельные договоры двух дворов"
+		if "dues" in kinds or "calves" in kinds: return "После объединения нет отдельной дани между дворами"
 	if "annex" in kinds and "autonomy" in kinds: return "Нельзя присоединить автономное владение"
+	if "annex" in kinds or "oath" in kinds:
+		for k: String in kinds:
+			if k not in T.GOODS+["annex","oath","peace","withdraw","abdicate"] or k in ["dues","calves"]:
+				return "Оставьте разовые условия. После присоединения отдельный договор утратит силу"
 	if vote and d.rows.size()>1: return "Вопрос на голосование выносится отдельно"
 	return ""
 
@@ -96,6 +114,7 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 		var part: String="%s/%d/%d/%d/%d/%d/%d/%d"%[r.kind,r.giver,r.taker,r.term,r.amount,r.site,r.unit,r.get("squad",0)]
 		if r.kind=="border": part+="/"+str([r.first,T.Arbitration.judge(m,T.Arbitration.parties(m,r.giver,r.taker))])
 		if r.kind=="marriage": part+="/"+str([r.bride,r.groom,r.residence,T.heir(m,r)])
+		if r.kind in ["land","annex","unify","oath"]: part+="/"+T.succession_summary(m,r)
 		if r.kind in T.SOLDIERS:
 			part+="/"+str(T.contingent(m,r))
 			if r.unit>0 and m.forces.has(r.unit):
@@ -232,8 +251,8 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k in T.SOLDIERS:
 			var remaining: int=(m.number(m.forces[row.unit]) if row.unit>0 else P.Squads.amount(m.stationed(-row.unit)))-P.Squads.amount(T.contingent(m,row))
 			lines.append(T.company_label(m,row)+" · остаётся %d бойцов"%remaining)
-		if k in ["annex","land","unify"]:
-			lines.append("Меняются владелец, подати и гарнизон. Войска переходят под новую власть.")
+		if k in ["annex","land","unify","oath"]:
+			lines.append(T.succession_summary(m,row))
 		if k=="war":
 			lines.append("Соглашения прекратятся. Сосед вправе призвать своих союзников.")
 		if k=="end": lines.append("Доверие снизится на 12.")
@@ -409,8 +428,10 @@ static func frontier_clash(m: RefCounted,a: int,b: int) -> void:
 static func other_courts(m: RefCounted) -> void:
 	var p: P=m.politics
 	if not p.active or m.realm.defeated: return
-	var others:=P.STATES.duplicate()
-	others.erase(p.state)
+	var others:=P.STATES.filter(func(n: int)->bool: return n!=p.state and p.owner(n)==n)
+	if others.size()<2:
+		incoming(m)
+		return
 	var a: int=others[0]
 	var b: int=others[1]
 	# Rivals compete for the same markets. A war consumes real garrison

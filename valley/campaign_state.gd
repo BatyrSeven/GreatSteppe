@@ -504,7 +504,7 @@ static func milestones(d: Dictionary,base: March) -> bool:
 	if not structure(d.get("ambitions"),take(base.ambitions,AMBITIONS)): return false
 	var a: Dictionary=d.ambitions
 	var turn: int=d.core.season
-	var personal: bool=d.politics.active and d.politics.office!=March.Sovereignty.KAZAKH
+	var personal: bool=d.politics.active and d.politics.changes.get("origin",d.politics.office)!=March.Sovereignty.KAZAKH
 	var choices: Array=[0,Goals.ROLE] if personal else [0,Goals.OATH,Goals.TRADE]
 	if a.began<0 or a.began>turn or a.chosen not in choices or not sound_totals(a): return false
 	if (d.politics.won>=0)!=a.earned.has(Goals.ROLE): return false

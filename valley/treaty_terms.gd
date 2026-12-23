@@ -121,6 +121,7 @@ static func league(m: RefCounted,id: int) -> Dictionary:
 	return {}
 
 static func contacts(m: RefCounted,id: int) -> bool:
+	if id in P.STATES and m.politics.owner(id)!=id: return false
 	if id==6 or id in P.STATES: return true
 	if id==10: return m.realm.clan.contact
 	return id in P.Frontier.SEATS and (m.realm.lands.seats[id].known or m.politics.owner(id)!=id)
@@ -216,8 +217,10 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	var p: P=m.politics
 	var ids: Array=[]
 	if kind=="land":
-		for site: int in p.domains(a) if a in P.STATES else [a]:
-			if site in World.CAPITALS and not m.realm.lands.holds.has(site): ids.append(site)
+		if a not in P.STATES or b not in P.STATES: return []
+		for site: int in p.domains(a):
+			if site in P.Frontier.Villages.CENTRES and not m.realm.lands.holds.has(site):
+				if a!=p.office or m.realm.support(site)>=0: ids.append(site)
 	elif kind=="border":
 		ids=Arbitration.sites(m,a,b)
 	elif kind=="pasture":
@@ -310,6 +313,44 @@ static func describe(m: RefCounted,row: Dictionary) -> String:
 	if row.term:
 		parts.append(through(ends(m,row)-1))
 	return " · ".join(parts)
+
+static func changes_hands(m: RefCounted,row: Dictionary) -> Array:
+	if row.kind=="unify": return m.politics.domains(row.giver)
+	return [row.site] if row.kind=="land" else [row.giver]
+
+static func superseded(m: RefCounted,row: Dictionary) -> Array:
+	var affected:=changes_hands(m,row)
+	var list: Array=[]
+	for agreement: Dictionary in m.politics.ledger:
+		if not current(m,agreement) or agreement.kind=="unify": continue
+		if agreement.get("market",-1) in affected or agreement.giver in affected or agreement.taker in affected:
+			list.append(agreement)
+		elif row.kind=="unify" and (agreement.giver in [row.giver,row.taker] or agreement.taker in [row.giver,row.taker]):
+			list.append(agreement)
+	return list
+
+static func succession_summary(m: RefCounted,row: Dictionary) -> String:
+	var p: P=m.politics
+	var lines:=PackedStringArray()
+	var affected:=changes_hands(m,row)
+	if row.kind=="unify":
+		lines.append("Общий престол · %s, %s. Вы продолжите за этого хана. Условия победы сохраняются."%[P.title(row.taker),p.leader(m,row.taker)])
+		lines.append("Обе казны и запасы соединяются. Местные главы остаются. Отдельные соглашения дворов прекращаются.")
+	for id: int in affected:
+		var total: int=P.Squads.amount(m.stationed(id))
+		var residents: int=m.realm.population[id]
+		lines.append("%s → %s · жителей %d, скота %d, охрана %d"%[P.title(id),P.title(row.taker),residents,m.realm.livestock[id],total])
+		if id in P.Frontier.Villages.CENTRES:
+			var estimate: Dictionary=m.Economy.household(m,id,-1,[],m.realm.livestock[id])
+			lines.append("Деревни · %s и %s. За сезон · налог %d, ремесло %d, рынок %d."%[P.Frontier.Villages.names[id+1],P.Frontier.Villages.names[id+2],estimate.taxes,estimate.crafts,estimate.market])
+			if estimate.get("cut",0): lines.append(P.Frontier.Villages.loss(id,estimate.cut)+".")
+		var policy: String="Глава %s остаётся. Стройки и охрана остаются на месте."%p.leader(m,id)
+		if row.kind=="annex" and occupied(m,id):
+			policy="Подчинение силой. Лояльность снизится, уцелевшая охрана города вернётся к семьям." if not P.tribe(id) else "Подчинение силой. Род может восстать."
+		lines.append(policy)
+	for agreement: Dictionary in superseded(m,row):
+		lines.append("Прекращается · "+label(agreement.kind)+" · "+P.title(agreement.giver)+" и "+P.title(agreement.taker))
+	return "\n".join(lines)
 
 static func known_war(m: RefCounted,a: int) -> bool:
 	for other: int in P.ACTORS:
@@ -417,8 +458,11 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 				if a!=6 or b!=p.office or not m.accords.trade or m.accords.deliveries<4 or m.accords.standing<85 or m.realm.authority<60:
 					return "Нужны победа, вассалитет или приглашение совета"
 		"unify":
-			if a not in P.STATES or b not in P.STATES or not p.domains(a): return "Нужны две самостоятельные державы"
-			if has(m,a,b,["autonomy"]): return "Гарантирована самостоятельность"
+			if a not in P.STATES or b not in P.STATES or not p.domains(a) or p.office not in [a,b]: return "Нужны две самостоятельные державы"
+			if contracts(m,a,-1,["autonomy"]) or contracts(m,b,-1,["autonomy"]): return "Гарантирована самостоятельность"
+			if known_war(m,a) or known_war(m,b): return "Сначала завершите войны обеих держав"
+			if group or other or p.votes: return "Сначала завершите голосования и выйдите из объединений"
+			if m.court.pending: return "Совет ещё выбирает хана"
 		"autonomy":
 			if not has(m,a,b,["vassal"]) and not (a in P.STATES and b not in P.STATES): return "Нужен покровитель"
 		"vassal":
@@ -502,6 +546,8 @@ static func legal_row(row: Variant) -> bool:
 		if row.get("first") not in World.KIN or row.term<2: return false
 		if row.has("second") and (row.second not in World.KIN or row.second==row.first or not row.get("judge") is String): return false
 	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
-	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS
+	if row.kind=="land": return row.site in P.Frontier.Villages.CENTRES and row.giver in P.STATES and row.taker in P.STATES
+	if row.kind=="end": return row.site>0
+	if row.kind in THIRD or row.kind=="expel": return row.site in P.ACTORS and row.site!=row.giver and (row.kind=="expel" or row.site!=row.taker)
 	if row.kind in ["campaign","convoy","levy","protect","objective"]: return row.site in [0,9] or row.site in P.SEATS
 	return true

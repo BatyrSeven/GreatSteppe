@@ -211,7 +211,7 @@ func refresh_alert(q: Dictionary) -> void:
 	goal.tooltip_text=March.Ambitions.NAMES[a.chosen]+game.shortcut_hint("   ·   Цели похода   ·   J")
 	if a.chosen==March.Ambitions.ROLE:
 		goal.text=sim.politics.title_of_goal()
-		goal.tooltip_text=sim.politics.objective(sim.politics.office)+game.shortcut_hint("   ·   J")
+		goal.tooltip_text=sim.politics.objective(sim.politics.origin())+game.shortcut_hint("   ·   J")
 	var r:=sim.realm
 	var risks:=PackedStringArray()
 	lease_alert=-1

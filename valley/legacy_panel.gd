@@ -59,7 +59,7 @@ func personal_card() -> void:
 	game.label(portrait,P.rank_of(p.office)+"   ·   "+P.title(p.office),9,451,262,32,16,game.GOLD,game.strong,CENTER)
 	var box: Panel=game.panel(panel,319,103,695,493,game.DARK,game.GOLD if won or tracked else game.LINE,6)
 	game.label(box,goal,23,15,643,52,31,game.MILK,game.bold)
-	host.chronicle.paragraph(box,P.objective(p.office)+".",24,72,645,72,20)
+	host.chronicle.paragraph(box,P.objective(p.origin())+".",24,72,645,72,20)
 	var now:=p.progress
 	var count:=4
 	var lines: Array
@@ -81,7 +81,7 @@ func personal_card() -> void:
 				["Поддержка совета","%d / 55"%s.loyalty,s.loyalty>=55],
 				["Сезонов без перебоев","%d / 4"%p.progress,p.progress>=4]]
 			help="Расширьте город. В течение четырёх сезонов удерживайте обе деревни и поддержку совета. Не допускайте голода или оккупации."
-	elif p.office==P.MOGHUL:
+	elif p.origin()==P.MOGHUL:
 		var n:=p.tribes(sim)
 		lines=[["Подвластные роды","%d / 3"%n,n>=3],["Сезонов вместе","%d / 4"%p.progress,p.progress>=4],
 			["Правитель",sim.court.title,true]]
@@ -199,8 +199,8 @@ func finish(tag: int) -> void:
 		body="Два года по дорогам шли караваны. Город "+Markets.name_of(t.city)+" и ханская ставка снабжали свои семьи и войска во все восемь сезонов."
 	elif tag==Goals.ROLE:
 		var p:=sim.politics
-		if p.office==P.MOGHUL: body="Три рода провели год под одним знаменем. За властью Могулистана теперь стоят и их семьи, и их воины."
-		elif p.office==P.STEPPE: body="Хан сменился. Сыгнак остался у вашей державы, и договоры с двумя торговыми партнёрами продолжают действовать."
+		if p.origin()==P.MOGHUL: body="Три рода провели год под одним знаменем. За властью Могулистана теперь стоят и их семьи, и их воины."
+		elif p.origin()==P.STEPPE: body="Хан сменился. Сыгнак остался у вашей державы, и договоры с двумя торговыми партнёрами продолжают действовать."
 		elif P.tribe(p.office): body="Род "+P.title(p.office)+" встретил весну на зимовке с запасом корма. Семьи сохранили верность своему главе."
 		else: body="Город "+P.title(p.office)+" вырос. Весь год из деревень шли припасы, а за решениями главы стоял совет горожан."
 	elif sim.politics.local: body="У вас больше нет свободного владения, в котором могли бы поселиться семьи. Новую судьбу можно выбрать в начале следующего похода."

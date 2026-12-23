@@ -53,7 +53,10 @@ var mandate: Dictionary={}
 var local: bool:
 	get: return office in SEATS
 var personal: bool:
-	get: return active and office!=KAZAKH
+	get: return active and origin()!=KAZAKH
+
+func origin() -> int:
+	return changes.get("origin",office)
 
 static func title(id: int) -> String:
 	if id in STATES: return NATIONS[id].name
@@ -116,8 +119,8 @@ static func objective(id: int) -> String:
 	return "Развить город, вернуть подвоз и удержать поддержку горожан"
 
 func title_of_goal() -> String:
-	if office==MOGHUL: return "Союз Семиречья"
-	if office==STEPPE: return "Рынки Сыгнака"
+	if origin()==MOGHUL: return "Союз Семиречья"
+	if origin()==STEPPE: return "Рынки Сыгнака"
 	return "Зимовка рода" if tribe(office) else "Достаток города"
 
 func tribes(m: RefCounted) -> int:
@@ -323,7 +326,7 @@ func season(m: RefCounted) -> void:
 	reconcile(m,"Итоги сезона и поставки")
 	if local: local_season(m)
 	for n: int in STATES:
-		if n==office: continue
+		if n==office or owner(n)!=n: continue
 		purses[n]=mini(2000,purses[n]+domains(n).size()*2)
 		if n!=state and m.season%20==0: rulers[n]=NATIONS[n].court[floori(m.season/20.)%4]
 	if local and m.court.pending:
@@ -343,10 +346,10 @@ func season(m: RefCounted) -> void:
 			success=seat.level>mandate.level and seat.loyalty>=55 and supplied(m)
 		progress=progress+1 if success else 0
 		success=progress>=(1 if tribe(office) else 4)
-	elif state==MOGHUL:
+	elif origin()==MOGHUL:
 		progress=progress+1 if tribes(m)>=3 else 0
 		success=progress>=4
-	elif state==STEPPE:
+	elif origin()==STEPPE:
 		progress=trade_count(m)
 		success=m.realm.controls(15) and not m.realm.lands.holds.has(15) and m.court.decisions>0 and progress>=2
 	if success:
@@ -368,8 +371,10 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 		if not d.goods.get(id) is Dictionary: return false
 		for kind: String in ["gear","grain","prisoner"]:
 			if not d.goods[id].get(kind) is int or d.goods[id][kind]<0 or d.goods[id][kind]>100000000: return false
+	if d.changes.has("origin") and (d.changes.origin not in STATES or d.office!=d.state or d.owners.get(d.changes.origin)!=d.state): return false
 	for id: Variant in d.owners:
-		if id not in SEATS or d.owners[id] not in STATES: return false
+		if id not in ACTORS or d.owners[id] not in STATES or d.owners.has(d.owners[id]): return false
+		if id in STATES and d.owners[id]!=d.state: return false
 	if d.office in SEATS:
 		if not d.mandate.get("opening",0) is int or d.mandate.get("opening",0) not in range(0,501): return false
 		for k: String in ["level","succession","aid","choice","patron","travel"]:
@@ -406,6 +411,13 @@ func local_season(m: RefCounted) -> void:
 	if m.season%4==0 and s.loyalty>=55:
 		m.realm.authority=mini(100,m.realm.authority+2)
 
+func install_court(m: RefCounted,successor: String) -> void:
+	var names: Array=NATIONS[state].court.duplicate()
+	names.erase(successor)
+	m.court.princes[m.court.ruler].name=successor
+	for i: int in m.court.candidates:
+		if names: m.court.princes[i].name=names.pop_front()
+
 func inheritance(m: RefCounted,accept: bool) -> bool:
 	if not local or mandate.choice!=office: return false
 	if mandate.patron!=state:
@@ -413,8 +425,7 @@ func inheritance(m: RefCounted,accept: bool) -> bool:
 			change(m,state,office,-25,"Смена покровителя")
 			state=mandate.patron
 			owners[office]=state
-			for i in 4: m.court.princes[i].name=NATIONS[state].court[i]
-			m.court.princes[m.court.ruler].name=rulers[state]
+			install_court(m,rulers[state])
 			record(m,title(office)+" принимает покровительство. Новый правитель — "+leader(m,state)+".")
 		else:
 			mandate.patron=state

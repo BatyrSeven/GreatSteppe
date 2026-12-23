@@ -394,6 +394,7 @@ func fill_addresses() -> void:
 	var pattern:=fold_case(query)
 	var order: Array=[]
 	for n: int in P.STATES:
+		if p.owner(n)!=n: continue
 		order.append(n)
 		order.append_array(p.domains(n))
 	for id: int in P.SEATS:

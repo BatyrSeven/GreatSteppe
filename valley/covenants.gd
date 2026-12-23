@@ -220,6 +220,40 @@ static func transfer(m: RefCounted,id: int,to: int,force:=false) -> void:
 	p.owners[id]=to
 	p.change(m,id,to,10,"Смена покровителя")
 
+static func unite(m: RefCounted,subject: int,crown: int) -> void:
+	var p: P=m.politics
+	var origin:=p.origin()
+	var partner:=subject if p.state==crown else crown
+	var successor:=p.leader(m,crown)
+	# Move the actual assets into the one player account before rebinding
+	# the office. Territory and field forces already held stay in place.
+	cash(m,partner,p.office,p.gold(m,partner))
+	var combined: Dictionary=p.goods[p.office].duplicate()
+	for k: String in ["gear","grain"]: combined[k]+=p.goods[partner][k]
+	m.realm.prisoners+=p.goods[partner].prisoner
+	p.goods[subject]={"grain":0,"gear":0,"prisoner":0}
+	p.goods[crown]=combined
+	p.purses[subject]=0
+	p.purses[crown]=0
+	if p.state!=crown:
+		p.rulers[subject]=m.court.title
+		p.changes.origin=origin
+		p.state=crown
+		p.office=crown
+		p.install_court(m,successor)
+	for id: int in p.owners.keys():
+		if p.owners[id]==subject: p.owners[id]=crown
+	p.owners[subject]=crown
+	for site: int in p.domains(crown):
+		if not m.realm.controls(site):
+			# A jurisdiction can be in the sovereign ledger before its
+			# household switches from AI to the player's account.
+			p.owners.erase(site)
+			transfer(m,site,crown)
+	p.inbox.clear()
+	p.change(m,subject,crown,30,"Объединение держав")
+	p.record(m,"Единая держава · "+P.title(crown)+". Хан — "+successor+".")
+
 static func league_change(m: RefCounted,group: Dictionary) -> void:
 	var p: P=m.politics
 	if group.members.size()<2:
@@ -294,6 +328,8 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 	var other:=other_side(m,a,b)
 	var pair_rows:=T.contracts(m,a,b)
 	var previous: int=m.season
+	if k in ["land","annex","unify","oath"]:
+		for old: Dictionary in T.superseded(m,row): finish(m,old,"Смена власти")
 	for past: Dictionary in pair_rows:
 		if k=="pasture" and (past.unit!=row.unit or past.site!=row.site): continue
 		if past.kind==k and (T.shared(k) or past.giver==a) and k in ["pass","migration","mutual","dues","tariff","pasture","respite"]:
@@ -382,8 +418,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			transfer(m,a,b,T.occupied(m,a))
 			p.set_war(a,b,false)
 		"unify":
-			for seat: int in p.domains(a): transfer(m,seat,b)
-			p.change(m,a,b,30,"Объединение держав")
+			unite(m,a,b)
 		"land":
 			transfer(m,row.site,b)
 		"vassal":
