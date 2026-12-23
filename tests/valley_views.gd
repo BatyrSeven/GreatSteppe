@@ -1218,12 +1218,47 @@ func markets_check() -> void:
 	button_in(win.panel,"На карте")
 	if not verify(not win.visible and demo.orders.contract==12 and demo.route_visible(),"Reveal the chosen route"): return
 	await shot("cut-road")
-	demo.orders.choose(1)
-	await create_timer(.35).timeout
-	var patrol: Vector2=demo.view.unproject_position(demo.field.point(-63,3))
-	click(patrol,MOUSE_BUTTON_RIGHT)
+	key(KEY_F7)
+	button_in(win.panel,"К противнику")
+	if not verify(demo.land_window.visible and demo.land_window.active==15 and m.realm.lands.seats[15].war,"Inspect only the raiding court"): return
+	key(KEY_ESCAPE)
+	key(KEY_F7)
+	var before: Dictionary=m.forces[1].duplicate(true)
+	button_in(win.panel,"Выбрать войско")
+	if not verify(not win.visible and m.selected==1 and demo.orders.contract==12 and m.forces[1]==before,"Select escort without ordering it"): return
+	await create_timer(.56).timeout
+	var snapshot:=Archives.State.capture(m)
+	var point: Vector2=demo.view.unproject_position(demo.field.point(-63,3))
+	var hold:=InputEventMouseButton.new()
+	hold.position=point
+	hold.button_index=MOUSE_BUTTON_RIGHT
+	hold.pressed=true
+	root.push_input(hold,true)
+	await shot("escort-plan")
+	var project: Dictionary=demo.orders.last_order.get("cover",{})
+	if not verify(project.get("amount")==12 and project.opened==5 and demo.orders.prompt.text.contains("5 → 12"),"Right mouse projects all released routes"): return
+	var drag:=InputEventMouseMotion.new()
+	drag.position=demo.view.unproject_position(demo.field.point(-63,13))
+	root.push_input(drag,true)
+	await shot("escort-outside")
+	if not verify(demo.orders.last_order.get("cover",{}).get("amount")==5,"Moving outside the circle removes the projected gain"): return
+	drag.position=demo.orders.badges[foe].get_center()
+	root.push_input(drag,true)
+	await shot("escort-contact")
+	if not verify(demo.orders.last_order.get("enemy")==foe and not demo.orders.last_order.has("cover"),"Combat makes delivery uncertain"): return
+	hold.position=demo.orders.end_turn.get_global_rect().get_center()
+	hold.pressed=false
+	root.push_input(hold,true)
+	if not verify(not demo.orders.aiming and not m.encounter and Archives.State.capture(m)==snapshot,"Cancel forecast over the HUD"): return
+	hold.position=point
+	hold.pressed=true
+	root.push_input(hold,true)
+	if not verify(demo.orders.last_order.get("cover",{})==project,"Repeat projection"): return
+	hold.pressed=false
+	root.push_input(hold,true)
 	if not await until(func():return demo.columns.active<0,"Send the guard"): return
 	if not verify(m.forecast().trade==12 and not m.encounter and demo.orders.blocked_partner<0,"Protect three roads without triggering a fight"): return
+	await shot("escort-arrived")
 	key(KEY_F3)
 	button_in(win.panel,"Путь")
 	var button: Button
@@ -1263,6 +1298,7 @@ func markets_check() -> void:
 	key(KEY_F7)
 	button_in(win.panel,"Итоги сезона")
 	await shot("blockade")
+	if not verify(not win.panel.has_node("EscortChoice"),"No current orders from old report"): return
 	button_in(win.panel,"К прогнозу")
 	button_in(win.panel,"Переговоры")
 	if not tagged(demo.land_window.panel,"land",12): return

@@ -230,7 +230,7 @@ func show_road() -> void:
 	game.button(info,"К прогнозу" if previous else "Прошлый рейс",18,220,232,40,select_tab.bind(not previous,false,true),"book","flat","Требуется завершить сезон" if sim.previous_budget.is_empty() else "Сравнить расчёты",sim.previous_budget.is_empty())
 	game.button(info,"Дипломатия",263,220,232,40,open_diplomacy,"dip","active")
 	game.ornament(panel,24,649,W-48)
-	var tip: String="Выберите войско и нажмите «Сопровождать» или укажите караван правой кнопкой."
+	var tip: String="Выберите войско и нажмите «Сопроводить караван Шу» или укажите караван правой кнопкой."
 	if f.present: tip="После проводки отряд останется у ворот. Без прохода он сможет вернуться по дороге."
 	if not f.open: tip="Сорванный рейс не даёт дохода. Местный рынок работает в свободном городе от 100 жителей."
 	if f.reason=="Рынок опустел": tip="Для торговли нужны 100 жителей Аккалы. Обеспечьте продовольствие и защитите деревни."

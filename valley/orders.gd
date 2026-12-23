@@ -1,6 +1,7 @@
 extends Control
 ## Map orders and feedback share a single preview with the movement simulation.
 const March=preload("res://valley/march.gd")
+const Markets=March.Frontier.Markets
 const Columns=preload("res://valley/columns.gd")
 const Crests=preload("res://valley/insignia.gd")
 const Faces=preload("res://valley/portraits.gd")
@@ -480,8 +481,8 @@ func army_controls(host: Panel) -> void:
 	if not sim.war and u.plan.is_empty() and sim.freight.guard<0:
 		var quote:=sim.freight.offer(sim)
 		if not quote.has("error"):
-			var tip: String="До каравана и ворот %.1f ОД. Остаток резервируется до смены сезона."%quote.cost
-			game.button(host,"Сопровождать   ·   +5 золота",15,y,329,41,hire,"trade","flat",tip)
+			var tip: String="До каравана и ворот Аккалы %.1f ОД. Остаток до смены сезона уйдёт на проводку. Плата за доставку 5 золота."%quote.cost
+			game.button(host,"Сопроводить караван Шу   ·   +5",15,y,329,41,hire,"trade","flat",tip)
 			y+=48
 	if March.can_divide(u):
 		game.button(host,"Отделить выбранных" if sim.partial() else "Разделить армию",15,y,329,41,divide,"split","flat","Разделить на месте",sim.marked.size()==u.rows.size())
@@ -686,6 +687,18 @@ func reason(action: Dictionary) -> String:
 	if action.select==sim.selected: return "Выберите место назначения"
 	return "Дозор нейтрален. Объявление войны требует подтверждения."
 
+func trade_hint() -> String:
+	if contract<0 or game.route_mode!=1: return ""
+	for leg: Dictionary in market_lines:
+		if leg.id!=contract or not leg.enemy: continue
+		var report:=sim.realm.lands.markets.projection(sim,market_lines,last_order,contract)
+		if not report: return ""
+		last_order.cover=report
+		var state: String="Путь открыт" if report.open else "Путь закрыт"
+		var now:=Markets.tally(market_lines)
+		return "\n%s   ·   Рейсы %d/%d   ·   Доход %d → %d до хода соседей"%[state,report.opened,report.total,now.amount,report.amount]
+	return ""
+
 func preview_at(pos: Vector2) -> void:
 	if not aiming: return
 	if not over_map(pos):
@@ -709,7 +722,7 @@ func preview_at(pos: Vector2) -> void:
 			tell(offer.error,true)
 			return
 		last_order={"enemy":-1,"path":offer.approach.path,"future":offer.path}
-		tell(("Сопровождать   ·   %.1f ОД до ворот   /   при доставке +5 золота"%offer.cost).replace(".",","))
+		tell(("Караван Шу   ·   %.1f ОД до ворот   /   при доставке +5 золота"%offer.cost).replace(".",","))
 		return
 	last_order=sim.preview(action.p,action.join,action.back,action.target)
 	if last_order.has("error"):
@@ -721,9 +734,9 @@ func preview_at(pos: Vector2) -> void:
 		var check: String=last_order.pitch if last_order.pitch else "Можно разбить лагерь"
 		tell(("%.1f ОД   /   останется %.1f   /   %s"%[last_order.cost,last_order.after,check]).replace(".",","),last_order.pitch!="")
 	elif not last_order.future.is_empty():
-		tell(("%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"%[last_order.action,via,last_order.cost,last_order.full_cost-last_order.cost]).replace(".",","))
+		tell(("%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"%[last_order.action,via,last_order.cost,last_order.full_cost-last_order.cost]).replace(".",",")+trade_hint())
 	else:
-		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",","),last_order.enemy>=0)
+		tell(("%s%s    /    %.1f ОД    /    останется %.1f"%[last_order.action,via,last_order.cost,last_order.after]).replace(".",",")+trade_hint(),last_order.enemy>=0)
 
 func _process(dt: float) -> void:
 	if game.land_window.visible or game.court_window.visible or game.session.visible: return
@@ -818,22 +831,41 @@ func destination_pin() -> void:
 	game.map_text.draw_line(pin,pin-Vector2(0.,31.),game.GOLD,2.,true)
 	game.map_text.draw_colored_polygon([pin-Vector2(0,31),pin+Vector2(19,-25),pin-Vector2(0,19)],game.GOLD)
 
+func draw_watch(canvas: Control,leg: Dictionary) -> void:
+	var safe: bool=last_order.cover.open if aiming and last_order.has("cover") else not leg.why
+	var tone: Color=game.GREEN if safe else game.GOLD
+	var circle:=PackedVector2Array()
+	for i in 65: circle.append(project(leg.where+Vector2.RIGHT.rotated(i*TAU/64.)*Markets.ESCORT_RADIUS))
+	canvas.draw_polyline(circle,Color("142522ce"),4.3,true)
+	canvas.draw_polyline(circle,tone,2.2,true)
+	for i in range(0,64,8):
+		canvas.draw_circle(circle[i],3.,game.DEEP,true,-1,true)
+		canvas.draw_circle(circle[i],2.,tone,true,-1,true)
+
 func draw_commerce(canvas: Control) -> void:
-	if game.route_mode!=1 or aiming or game.diplomacy.visible: return
+	if game.route_mode!=1 or game.diplomacy.visible or (aiming and contract<0): return
 	for leg: Dictionary in market_lines:
 		if contract>=0 and contract!=leg.id: continue
 		if leg.line.size()<2: continue
+		if leg.enemy and contract==leg.id:
+			draw_watch(canvas,leg)
+		if aiming: continue
 		var points:=PackedVector2Array()
 		for p: Vector2 in leg.line: points.append(project(p))
-		var tint: Color=game.RED if leg.why else game.GOLD
+		var tint: Color=game.RED if leg.why else (game.GREEN if leg.enemy else game.GOLD)
 		var thickness:=3.1 if contract>=0 else 1.6
 		canvas.draw_polyline(points,Color("142522cf"),thickness+2.8,true)
 		canvas.draw_polyline(points,Color(tint,.87),thickness,true)
 		if leg.why or leg.enemy:
 			var p:=project(leg.where)
+			if contract==leg.id and leg.enemy:
+				p=project(leg.where+Vector2.DOWN.rotated(-game.view.bearing)*Markets.ESCORT_RADIUS)
 			canvas.draw_circle(p,13.,game.DEEP,true,-1,true)
-			canvas.draw_line(p-Vector2.ONE*6,p+Vector2.ONE*6,tint,3.,true)
-			canvas.draw_line(p+Vector2(6,-6),p+Vector2(-6,6),tint,3.,true)
+			if not leg.why:
+				canvas.draw_polyline(PackedVector2Array([p+Vector2(-6,-1),p+Vector2(-1,5),p+Vector2(7,-5)]),tint,3.,true)
+			else:
+				canvas.draw_line(p-Vector2.ONE*6,p+Vector2.ONE*6,tint,3.,true)
+				canvas.draw_line(p+Vector2(6,-6),p+Vector2(-6,6),tint,3.,true)
 
 # Called in the captions canvas, before signs, to keep a route legible
 # without tracing lines across a name or a grazing forecast.

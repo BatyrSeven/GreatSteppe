@@ -103,8 +103,11 @@ func line(pins: Control,leg: Dictionary,selected: bool) -> void:
 		var at:=position(pins,leg.where)
 		pins.draw_circle(at,11.,game.DEEP)
 		var highlight: Color=game.RED if leg.why else game.GREEN
-		pins.draw_line(at-Vector2.ONE*5,at+Vector2.ONE*5,highlight,3.,true)
-		pins.draw_line(at+Vector2(5,-5),at+Vector2(-5,5),highlight,3.,true)
+		if leg.why:
+			pins.draw_line(at-Vector2.ONE*5,at+Vector2.ONE*5,highlight,3.,true)
+			pins.draw_line(at+Vector2(5,-5),at+Vector2(-5,5),highlight,3.,true)
+		else:
+			pins.draw_polyline(PackedVector2Array([at+Vector2(-6,-1),at+Vector2(-1,5),at+Vector2(7,-5)]),highlight,3.,true)
 
 func info(host: Panel) -> void:
 	var header:="Дальние рынки"
@@ -124,7 +127,9 @@ func info(host: Panel) -> void:
 		if route.hub<0: sub="Нужны ставка на тракте или собственный город."
 		if route.enemy:
 			text="%s     /     Противник   %d     /     Защита   %d"%[route.why if route.why else "Путь защищён",route.enemy,route.guard]
-			sub="В радиусе 9 от засады нужно хотя бы столько же бойцов, сколько у врага."
+			if route.why and not menu.previous:
+				sub="Для защиты пути   ·   ещё %s в радиусе %d. Прогноз при удержании ПКМ."%[March.Count.say(route.enemy-route.guard,March.Count.TROOPS),int(Markets.ESCORT_RADIUS)]
+			else: sub="Для защиты нужны равные силы в радиусе %d от засады."%int(Markets.ESCORT_RADIUS)
 	elif active>=0:
 		var land:=sim.realm.lands
 		var s: Dictionary=land.seats[active]
@@ -143,13 +148,55 @@ func info(host: Panel) -> void:
 	game.label(host,text,396,553,665,30,17,game.TEXT,game.strong)
 	game.label(host,sub,396,589,670,31,16,game.MUTED)
 
+func choose_guard() -> void:
+	if menu.previous: return
+	var leg: Dictionary=entries.get(active,{})
+	var id:=Markets.reinforcement(sim,leg)
+	if id<0: return
+	menu.close()
+	game.orders.choose(id)
+	game.route_mode=1
+	game.orders.contract=active
+	game.view.preset(1)
+	game.view.goal=leg.where
+	game.sync()
+	game.orders.updated("Удерживайте ПКМ в круге охраны. Красный маршрут означает бой.")
+
+func show_raider(id: int) -> void:
+	if menu.previous or id<0: return
+	menu.close()
+	if id==March.Homes.CITY: game.diplomacy.open()
+	else: game.land_window.open(id)
+
+func actions(host: Panel,leg: Dictionary) -> void:
+	var raid: Dictionary=sim.forces.get(leg.blocked_by,{})
+	var source:=int(raid.get("source",-1))
+	var available:=Markets.reinforcement(sim,leg)
+	var hint:="Свободных войск в поле нет. Выведите отряд из охраны или измените прежний приказ."
+	if available>=0:
+		var unit: Dictionary=sim.forces[available]
+		hint="Войско №%d   ·   %s. Укажите место правой кнопкой мыши."%[available,March.Count.say(March.number(unit),March.Count.TROOPS)]
+	game.button(host,"Переговоры",249,666,175,49,discuss,"dip","flat","Торговый партнёр   ·   "+Markets.name_of(active))
+	game.button(host,"К противнику",436,666,178,49,show_raider.bind(source),"","flat","Условия мира   ·   "+Markets.name_of(source),source<0)
+	game.button(host,"На карте",626,666,166,49,locate,"map","flat","Показать место засады")
+	var pick: Button=game.button(host,"Выбрать войско",804,666,259,49,choose_guard,"flag","gold",hint,available<0)
+	pick.name="EscortChoice"
+
+func totals(host: Panel) -> void:
+	var summary:=Markets.tally(entries.values())
+	if not summary.total:
+		game.label(host,"Нет договоров",448,21,175,47,17,game.MUTED,game.strong)
+		return
+	game.art(host,Crests.plates[Crests.GOLD],437,22,38,38)
+	game.label(host,"+%d из %d"%[summary.amount,summary.face],484,9,142,36,21,game.GREEN if summary.amount else game.RED,game.strong)
+	game.label(host,"Рейсы   %d из %d"%[summary.opened,summary.total],484,43,142,26,15,game.MUTED,game.strong)
+
 func layout() -> void:
 	var host: Panel=menu.panel
 	game.art(host,game.BADGE,23,16,57,57)
-	game.label(host,menu.report.date.to_upper()+"    /    "+("ИТОГИ СЕЗОНА" if menu.previous else "ПРОГНОЗ"),96,11,387,25,14,game.GOLD,game.strong)
-	game.label(host,"Караванные пути",94,32,376,43,28,game.MILK,game.bold)
-	game.art(host,Crests.plates[Crests.GOLD],461,25,38,38)
-	game.label(host,"+%d"%menu.report.get("regional_trade",0),509,21,96,48,22,game.GREEN,game.strong)
+	game.label(host,menu.report.date.to_upper()+"    /    "+("ИТОГИ СЕЗОНА" if menu.previous else "ПРОГНОЗ"),96,11,338,25,14,game.GOLD,game.strong)
+	game.label(host,"Караванные пути",94,32,338,43,28,game.MILK,game.bold)
+	totals(host)
 	game.button(host,"К прогнозу" if menu.previous else "Итоги сезона",632,22,177,43,start.bind(not menu.previous,active),"book","flat","Сравнить с прошлым сезоном",sim.previous_budget.is_empty())
 	game.button(host,"Путь Шу",820,22,181,43,menu.select_tab.bind(menu.previous,false,true),"trade","flat")
 	game.button(host,"",1019,22,44,43,menu.close,"close","flat","На карту   ·   Esc")
@@ -164,7 +211,7 @@ func layout() -> void:
 		var status: String="Без сделки"
 		var tint: Color=game.MUTED
 		if leg:
-			status="+%d"%leg.amount if leg.amount>0 else "Нет рейса"
+			status="+%d"%leg.amount if leg.amount>0 else ("Срыв  ·  %d" if menu.previous else "Риск  ·  %d")%leg.face
 			tint=game.GREEN if leg.amount else game.RED
 		game.art(b,Crests.plates[Crests.landmark(id)],5,2,36,36)
 		game.label(b,Markets.name_of(id),47,2,145,36,18,game.MILK,game.strong)
@@ -181,12 +228,15 @@ func layout() -> void:
 	paper.add_child(pins)
 	pins.draw.connect(paint.bind(pins))
 	game.panel(paper,12,12,340,33,Color("0d2424d9"),game.DIM,3)
-	game.label(paper,"●   Партнёр       ■   Рынок       ×   Угроза",22,12,322,33,15,game.MILK,game.strong)
+	var guarded: bool=entries.has(active) and entries[active].enemy>0 and not entries[active].why
+	game.label(paper,"●   Партнёр       ■   Рынок       "+("✓   Охрана" if guarded else "×   Угроза"),22,12,322,33,15,game.MILK,game.strong)
 	info(host)
 	game.ornament(host,24,638,1040)
 	game.button(host,"Хозяйство   F3",24,666,213,49,menu.select_tab.bind(menu.previous),"gold","flat")
 	if menu.previous:
 		game.label(host,"Путь и доход на момент расчёта сезона.",276,668,757,46,18,game.GOLD)
+	elif entries.get(active,{}).get("blocked_by",-1)>=0:
+		actions(host,entries[active])
 	else:
 		game.label(host,"До перемещения соседей",259,666,319,48,16,game.TEXT)
 		game.button(host,"Переговоры",586,666,209,49,discuss,"dip","flat","Открыть совет земель",active<0)

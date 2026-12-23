@@ -8,6 +8,11 @@ msgstr ""
 "X-Source-Language: ru\n"
 
 #. Check runtime formatting or composition before enabling a translation.
+#: valley/orders.gd:699
+msgid "\n%s   ·   Рейсы %d/%d   ·   Доход %d → %d до хода соседей"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
 #: valley/battle.gd:109
 msgid "\nАвторитет %+d."
 msgstr ""
@@ -24,7 +29,7 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:249
+#: valley/orders.gd:250
 msgid "\nДальние рынки   ·   F7"
 msgstr ""
 
@@ -65,7 +70,7 @@ msgid "\nНе хватает золота   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:455
+#: valley/orders.gd:456
 msgid "\nОпыт   "
 msgstr ""
 
@@ -96,13 +101,13 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:249
+#: valley/orders.gd:250
 msgid "\nПрогноз хозяйства   ·   F3"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:249
+#: valley/orders.gd:250
 msgid "\nПродлить проход   ·   F2"
 msgstr ""
 
@@ -113,7 +118,7 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:249
+#: valley/orders.gd:250
 msgid "\nСовет земель   ·   F6"
 msgstr ""
 
@@ -124,7 +129,7 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:249
+#: valley/orders.gd:250
 msgid "\nСовет рода   ·   F2"
 msgstr ""
 
@@ -195,7 +200,7 @@ msgid "   ·   Аккала −25"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:155
+#: valley/duel_panel.gd:162
 msgid "   ·   Боевой дух наших войск  %+d %%"
 msgstr ""
 
@@ -225,7 +230,7 @@ msgid "   ·   Возвращение жителей   ·   %d / 100"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:190
+#: valley/orders.gd:191
 msgid "   ·   До конца сезона «"
 msgstr ""
 
@@ -288,7 +293,7 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:199
+#: valley/orders.gd:200
 msgid "   ·   Цели похода   ·   J"
 msgstr ""
 
@@ -525,7 +530,7 @@ msgid " передаёт власть. Собран совет знати."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:153
+#: valley/duel_panel.gd:160
 msgid " победил"
 msgstr ""
 
@@ -586,7 +591,7 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:242
+#: valley/orders.gd:243
 msgid " уходит · F6"
 msgstr ""
 
@@ -606,7 +611,7 @@ msgid "%.1f ОД"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:722
+#: valley/orders.gd:735
 msgid "%.1f ОД   /   останется %.1f   /   %s"
 msgstr ""
 
@@ -631,7 +636,7 @@ msgid "%d-я сотня"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:126
+#: valley/market_panel.gd:129
 msgid "%s     /     Противник   %d     /     Защита   %d"
 msgstr ""
 
@@ -676,12 +681,12 @@ msgid "%s   ·   −%d золота%s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:171
+#: valley/orders.gd:172
 msgid "%s · Нехватка скота %s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:174
+#: valley/orders.gd:175
 msgid "%s · Остаток скота %s, расход за сезон %s"
 msgstr ""
 
@@ -712,12 +717,12 @@ msgid "%s рода   ·   Казна %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:726
+#: valley/orders.gd:739
 msgid "%s%s    /    %.1f ОД    /    останется %.1f"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:724
+#: valley/orders.gd:737
 msgid "%s%s   /   сейчас %.1f ОД   /   в пути ещё ≈ %.1f"
 msgstr ""
 
@@ -747,8 +752,13 @@ msgid "(?<![A-Za-z0-9_])(F[1-9]|F11|Home|Пробел|[A-Z])(?![A-Za-z0-9_])"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:118
+#: valley/market_panel.gd:121
 msgid "+%d золота"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:191
+msgid "+%d из %d"
 msgstr ""
 
 #: valley/commanders.gd:10
@@ -846,7 +856,7 @@ msgstr ""
 msgid ". Охрана отступила. Условия подчинения в F6."
 msgstr ""
 
-#: valley/silk_road.gd:149
+#: valley/silk_road.gd:150
 msgid ". Платежа за рейс нет."
 msgstr ""
 
@@ -867,7 +877,7 @@ msgstr ""
 msgid ". Потрачено %d золота."
 msgstr ""
 
-#: valley/market_panel.gd:123
+#: valley/market_panel.gd:126
 msgid ". Проверьте дороги к рынку."
 msgstr ""
 
@@ -905,7 +915,7 @@ msgid "6 000 голов скота"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/duel_panel.gd:119
+#: valley/duel_panel.gd:134
 msgid "Esc   ·   вернуться к тактике"
 msgstr ""
 
@@ -935,12 +945,16 @@ msgstr ""
 msgid "». Итоги в летописи."
 msgstr ""
 
+#: valley/market_panel.gd:232
+msgid "×   Угроза"
+msgstr ""
+
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/budget_window.gd:456
 msgid "Ёмкость   %s\nНужно корма   %s\nК следующему сезону   %s"
 msgstr ""
 
-#: valley/options_window.gd:231 valley/orders.gd:70 valley/valley.gd:315
+#: valley/options_window.gd:231 valley/orders.gd:71 valley/valley.gd:315
 msgid "Авто"
 msgstr ""
 
@@ -958,12 +972,12 @@ msgid "Авто III"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:70
+#: valley/orders.gd:71
 msgid "Авто → Рельеф → Атлас   ·   M"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:408
+#: valley/orders.gd:409
 msgid "Автоматически в конце сезона. Можно продлить проход в F2."
 msgstr ""
 
@@ -1058,7 +1072,7 @@ msgstr ""
 msgid "Акжол"
 msgstr ""
 
-#: valley/economy.gd:68 valley/markets.gd:15 valley/neighbours.gd:15 valley/occupation.gd:11 valley/orders.gd:370 valley/orders.gd:465 valley/patrols.gd:257 valley/range_panel.gd:99 valley/sites.json:.0.title
+#: valley/economy.gd:68 valley/markets.gd:15 valley/neighbours.gd:15 valley/occupation.gd:11 valley/orders.gd:371 valley/orders.gd:466 valley/patrols.gd:257 valley/range_panel.gd:99 valley/sites.json:.0.title
 msgid "Аккала"
 msgstr ""
 
@@ -1180,15 +1194,15 @@ msgstr ""
 msgid "Барыс"
 msgstr ""
 
-#: valley/duel_panel.gd:88
+#: valley/duel_panel.gd:103
 msgid "Батыр"
 msgstr ""
 
-#: valley/duel_panel.gd:100
+#: valley/duel_panel.gd:115
 msgid "Батыр Аккалы"
 msgstr ""
 
-#: valley/duel_panel.gd:114
+#: valley/duel_panel.gd:129
 msgid "Батыр выступит за ханство. Командир сохранит своё место и боевые бонусы."
 msgstr ""
 
@@ -1204,7 +1218,7 @@ msgstr ""
 msgid "Без разбивки"
 msgstr ""
 
-#: valley/market_panel.gd:164
+#: valley/market_panel.gd:211
 msgid "Без сделки"
 msgstr ""
 
@@ -1283,7 +1297,7 @@ msgstr ""
 msgid "Бозжон"
 msgstr ""
 
-#: valley/economy.gd:77 valley/legacy_panel.gd:31 valley/orders.gd:370 valley/orders.gd:465 valley/patrols.gd:258 valley/roster.gd:47 valley/turn_show.gd:99
+#: valley/economy.gd:77 valley/legacy_panel.gd:31 valley/orders.gd:371 valley/orders.gd:466 valley/patrols.gd:258 valley/roster.gd:47 valley/turn_show.gd:99
 msgid "Бозтау"
 msgstr ""
 
@@ -1362,7 +1376,7 @@ msgstr ""
 msgid "Брод  +8 ОД"
 msgstr ""
 
-#: valley/duel_panel.gd:118
+#: valley/duel_panel.gd:133
 msgid "Бросить вызов"
 msgstr ""
 
@@ -1430,7 +1444,7 @@ msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
 #: valley/handbook.gd:31
-msgid "В F7 выберите соседа. Отправьте послов, поднимите отношения до 25 и предложите договор. Если поступления прервались, проверьте дорогу и появление засады. Охрана рядом способна снять блокаду."
+msgid "В F7 отправьте послов и заключите договор при отношениях от 25. При засаде нажмите «Выбрать войско». Удерживая ПКМ, ищите место внутри круга охраны, за красной чертой боя."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
@@ -1568,10 +1582,6 @@ msgstr ""
 msgid "В пути придётся продлить проход."
 msgstr ""
 
-#: valley/market_panel.gd:127
-msgid "В радиусе 9 от засады нужно хотя бы столько же бойцов, сколько у врага."
-msgstr ""
-
 #: valley/command_window.gd:80
 msgid "В резерв"
 msgstr ""
@@ -1648,7 +1658,7 @@ msgstr ""
 msgid "Ваш округ"
 msgstr ""
 
-#: valley/duel_panel.gd:78
+#: valley/duel_panel.gd:93
 msgid "Ваш участник"
 msgstr ""
 
@@ -1688,7 +1698,7 @@ msgstr ""
 msgid "Великий шёлковый путь"
 msgstr ""
 
-#: valley/orders.gd:694
+#: valley/orders.gd:707
 msgid "Верните курсор на карту или отпустите ПКМ для отмены"
 msgstr ""
 
@@ -1984,15 +1994,20 @@ msgstr ""
 msgid "Войско разбито."
 msgstr ""
 
-#: valley/battle.gd:45 valley/march.gd:962 valley/orders.gd:443
+#: valley/battle.gd:45 valley/march.gd:962 valley/orders.gd:444
 msgid "Войско хана"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:178
+msgid "Войско №%d   ·   %s. Укажите место правой кнопкой мыши."
 msgstr ""
 
 #: valley/march.gd:337
 msgid "Войску доступен обычный путь"
 msgstr ""
 
-#: valley/orders.gd:472
+#: valley/orders.gd:473
 msgid "Восстановить остаток ОД после подхода к каравану"
 msgstr ""
 
@@ -2004,7 +2019,7 @@ msgstr ""
 msgid "Восточные отроги"
 msgstr ""
 
-#: valley/orders.gd:231
+#: valley/orders.gd:232
 msgid "Впереди зима"
 msgstr ""
 
@@ -2062,7 +2077,7 @@ msgstr ""
 msgid "Вы отложили решение на сезон."
 msgstr ""
 
-#: valley/orders.gd:360
+#: valley/orders.gd:361
 msgid "Вы потеряете весь несохранённый прогресс похода."
 msgstr ""
 
@@ -2078,12 +2093,12 @@ msgstr ""
 msgid "Выберите бия"
 msgstr ""
 
-#: valley/silk_road.gd:76
+#: valley/silk_road.gd:77
 msgid "Выберите войско в поле"
 msgstr ""
 
 #: valley/budget_window.gd:233
-msgid "Выберите войско и нажмите «Сопровождать» или укажите караван правой кнопкой."
+msgid "Выберите войско и нажмите «Сопроводить караван Шу» или укажите караван правой кнопкой."
 msgstr ""
 
 #: valley/center_card.gd:100
@@ -2129,7 +2144,7 @@ msgstr ""
 msgid "Выберите мелодию"
 msgstr ""
 
-#: valley/orders.gd:686
+#: valley/orders.gd:687
 msgid "Выберите место назначения"
 msgstr ""
 
@@ -2193,8 +2208,12 @@ msgstr ""
 msgid "Выбрано  ·  "
 msgstr ""
 
-#: valley/duel_panel.gd:32
+#: valley/duel_panel.gd:47
 msgid "Выбрать воина и оценить шансы до вызова"
+msgstr ""
+
+#: valley/market_panel.gd:182
+msgid "Выбрать войско"
 msgstr ""
 
 #: valley/roster.gd:41
@@ -2210,7 +2229,7 @@ msgid "Выделить или тянуть карту"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:32
+#: valley/duel_panel.gd:47
 msgid "Вызов от воина по имени "
 msgstr ""
 
@@ -2234,7 +2253,7 @@ msgstr ""
 msgid "Выйти из игры?"
 msgstr ""
 
-#: valley/march.gd:345 valley/orders.gd:410
+#: valley/march.gd:345 valley/orders.gd:411
 msgid "Выйти из округа"
 msgstr ""
 
@@ -2300,12 +2319,12 @@ msgid "Высота обзора"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:409
+#: valley/orders.gd:410
 msgid "Выход за %.1f ОД"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:215
+#: valley/orders.gd:216
 msgid "Выход из округа · F2"
 msgstr ""
 
@@ -2378,7 +2397,7 @@ msgid "Год без сборов   ·   Преданность +8"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:166
+#: valley/orders.gd:167
 msgid "Голод · "
 msgstr ""
 
@@ -2537,7 +2556,7 @@ msgstr ""
 msgid "Дальнейший переход отменён."
 msgstr ""
 
-#: valley/market_panel.gd:110
+#: valley/market_panel.gd:113
 msgid "Дальние рынки"
 msgstr ""
 
@@ -2707,7 +2726,7 @@ msgstr ""
 msgid "Дипломат"
 msgstr ""
 
-#: valley/budget_window.gd:231 valley/center_card.gd:151 valley/diplomacy.gd:192 valley/handbook.gd:130 valley/orders.gd:68 valley/preferences.gd:41
+#: valley/budget_window.gd:231 valley/center_card.gd:151 valley/diplomacy.gd:192 valley/handbook.gd:130 valley/orders.gd:69 valley/preferences.gd:41
 msgid "Дипломатия"
 msgstr ""
 
@@ -2729,6 +2748,16 @@ msgstr ""
 
 #: valley/clan.gd:134
 msgid "Для защиты нужно 300 бойцов"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:132
+msgid "Для защиты нужны равные силы в радиусе %d от засады."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:131
+msgid "Для защиты пути   ·   ещё %s в радиусе %d. Прогноз при удержании ПКМ."
 msgstr ""
 
 #: valley/march.gd:253
@@ -2764,7 +2793,7 @@ msgstr ""
 msgid "Для присяги нужны отношения 55 и авторитет 50"
 msgstr ""
 
-#: valley/silk_road.gd:77
+#: valley/silk_road.gd:78
 msgid "Для проводки нужен мир с Аккалой"
 msgstr ""
 
@@ -2789,7 +2818,7 @@ msgid "Для уступок займите столицу."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:132
+#: valley/market_panel.gd:137
 msgid "До +%d золота"
 msgstr ""
 
@@ -2806,8 +2835,8 @@ msgid "До весны трава не отрастёт."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:483
-msgid "До каравана и ворот %.1f ОД. Остаток резервируется до смены сезона."
+#: valley/orders.gd:484
+msgid "До каравана и ворот Аккалы %.1f ОД. Остаток до смены сезона уйдёт на проводку. Плата за доставку 5 золота."
 msgstr ""
 
 #: valley/frontier.gd:151 valley/land_window.gd:326
@@ -2831,7 +2860,7 @@ msgstr ""
 msgid "До освобождения города рынок закрыт."
 msgstr ""
 
-#: valley/market_panel.gd:191
+#: valley/market_panel.gd:241
 msgid "До перемещения соседей"
 msgstr ""
 
@@ -2896,7 +2925,7 @@ msgstr ""
 msgid "Договор уже заключён"
 msgstr ""
 
-#: valley/market_panel.gd:139
+#: valley/market_panel.gd:144
 msgid "Договоров с дальними землями нет."
 msgstr ""
 
@@ -2988,7 +3017,7 @@ msgstr ""
 msgid "Дозор нейтрален. Нужна отдельная декларация войны."
 msgstr ""
 
-#: valley/orders.gd:687
+#: valley/orders.gd:688
 msgid "Дозор нейтрален. Объявление войны требует подтверждения."
 msgstr ""
 
@@ -3073,7 +3102,7 @@ msgstr ""
 msgid "Дорога занята. Дозор остался на месте."
 msgstr ""
 
-#: valley/market_panel.gd:122
+#: valley/market_panel.gd:125
 msgid "Дорога свободна. Выбран ближайший открытый рынок."
 msgstr ""
 
@@ -3154,7 +3183,7 @@ msgstr ""
 msgid "Если пасти здесь"
 msgstr ""
 
-#: valley/duel_panel.gd:114
+#: valley/duel_panel.gd:129
 msgid "Если полководец выбыл, его бонусы сразу пропадут. Войско поведёт старший."
 msgstr ""
 
@@ -3183,7 +3212,7 @@ msgid "Жанибек"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:240
+#: valley/orders.gd:241
 msgid "Ждут защиты · F6"
 msgstr ""
 
@@ -3196,12 +3225,12 @@ msgstr ""
 msgid "Ждёт защиты"
 msgstr ""
 
-#: valley/battle_window.gd:73 valley/duel_panel.gd:31 valley/handbook.gd:27
+#: valley/battle_window.gd:73 valley/duel_panel.gd:46 valley/handbook.gd:27
 msgid "Жекпе-жек"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:135
+#: valley/duel_panel.gd:154
 msgid "Жекпе-жек   ·   "
 msgstr ""
 
@@ -3264,7 +3293,7 @@ msgstr ""
 msgid "За сопровождение  ·  5 золота"
 msgstr ""
 
-#: valley/orders.gd:358
+#: valley/orders.gd:359
 msgid "Забрать всю охрану?"
 msgstr ""
 
@@ -3284,7 +3313,7 @@ msgstr ""
 msgid "Завершить игру и вернуться на рабочий стол."
 msgstr ""
 
-#: valley/handbook.gd:119 valley/orders.gd:73 valley/preferences.gd:38
+#: valley/handbook.gd:119 valley/orders.gd:74 valley/preferences.gd:38
 msgid "Завершить сезон"
 msgstr ""
 
@@ -3398,7 +3427,7 @@ msgid "Заново"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:244
+#: valley/orders.gd:245
 msgid "Занят город · F6"
 msgstr ""
 
@@ -3455,7 +3484,7 @@ msgid "Запись не прошла проверку"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/markets.gd:101
+#: valley/markets.gd:155
 msgid "Засада   ·   "
 msgstr ""
 
@@ -3562,7 +3591,7 @@ msgstr ""
 msgid "Зима без стоянки"
 msgstr ""
 
-#: valley/orders.gd:231
+#: valley/orders.gd:232
 msgid "Зима без укрытия"
 msgstr ""
 
@@ -3645,7 +3674,7 @@ msgstr ""
 msgid "ИТОГИ"
 msgstr ""
 
-#: valley/market_panel.gd:149
+#: valley/market_panel.gd:197
 msgid "ИТОГИ СЕЗОНА"
 msgstr ""
 
@@ -3693,16 +3722,16 @@ msgid "Интерфейс"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:237
+#: valley/orders.gd:238
 msgid "Истекает выпас · F6"
 msgstr ""
 
-#: valley/orders.gd:225
+#: valley/orders.gd:226
 msgid "Истекает право выпаса"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:212
+#: valley/orders.gd:213
 msgid "Истекает проход · F2"
 msgstr ""
 
@@ -3731,7 +3760,7 @@ msgstr ""
 msgid "Итоги в летописи   ·   B"
 msgstr ""
 
-#: valley/budget_window.gd:155 valley/market_panel.gd:153 valley/treasury_panel.gd:194
+#: valley/budget_window.gd:155 valley/market_panel.gd:200 valley/treasury_panel.gd:194
 msgid "Итоги сезона"
 msgstr ""
 
@@ -3747,11 +3776,11 @@ msgstr ""
 msgid "К Жайлау"
 msgstr ""
 
-#: valley/march.gd:735 valley/orders.gd:616
+#: valley/march.gd:735 valley/orders.gd:617
 msgid "К воротам"
 msgstr ""
 
-#: valley/orders.gd:616
+#: valley/orders.gd:617
 msgid "К деревне"
 msgstr ""
 
@@ -3809,7 +3838,7 @@ msgstr ""
 msgid "К концу сезона поголовье "
 msgstr ""
 
-#: valley/orders.gd:616
+#: valley/orders.gd:617
 msgid "К кочевью"
 msgstr ""
 
@@ -3853,8 +3882,12 @@ msgstr ""
 msgid "К присяге призывают роды"
 msgstr ""
 
-#: valley/budget_window.gd:230 valley/market_panel.gd:153 valley/treasury_panel.gd:194
+#: valley/budget_window.gd:230 valley/market_panel.gd:200 valley/treasury_panel.gd:194
 msgid "К прогнозу"
+msgstr ""
+
+#: valley/market_panel.gd:180
+msgid "К противнику"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -3875,7 +3908,7 @@ msgstr ""
 msgid "К ставке  /  Север вверх"
 msgstr ""
 
-#: valley/duel_panel.gd:117
+#: valley/duel_panel.gd:132
 msgid "К тактике"
 msgstr ""
 
@@ -3987,7 +4020,7 @@ msgstr ""
 msgid "Как провести первый бой"
 msgstr ""
 
-#: valley/orders.gd:361
+#: valley/orders.gd:362
 msgid "Какое хозяйство будет снабжать объединённое войско?"
 msgstr ""
 
@@ -4043,17 +4076,22 @@ msgstr ""
 msgid "Караван"
 msgstr ""
 
-#: valley/orders.gd:685
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/orders.gd:725
+msgid "Караван Шу   ·   %.1f ОД до ворот   /   при доставке +5 золота"
+msgstr ""
+
+#: valley/orders.gd:686
 msgid "Караван можно осмотреть левой кнопкой"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/silk_road.gd:149
+#: valley/silk_road.gd:150
 msgid "Караван остановлен. "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/silk_road.gd:146
+#: valley/silk_road.gd:147
 msgid "Караван прибыл. Доход ханства +%d золота."
 msgstr ""
 
@@ -4063,7 +4101,7 @@ msgstr ""
 msgid "Караван прибыл. Торговый доход +%d золота. Подробности в F3."
 msgstr ""
 
-#: valley/market_panel.gd:150
+#: valley/market_panel.gd:198
 msgid "Караванные пути"
 msgstr ""
 
@@ -4149,7 +4187,7 @@ msgid "Колодцы"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:36
+#: valley/duel_panel.gd:51
 msgid "Командует   ·   "
 msgstr ""
 
@@ -4162,11 +4200,11 @@ msgid "Конница"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:446
+#: valley/orders.gd:447
 msgid "Конница  ·  "
 msgstr ""
 
-#: valley/orders.gd:443
+#: valley/orders.gd:444
 msgid "Конница хана"
 msgstr ""
 
@@ -4365,7 +4403,7 @@ msgid "Летопись   ·   B"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:69
+#: valley/orders.gd:70
 msgid "Летопись · B"
 msgstr ""
 
@@ -4389,16 +4427,16 @@ msgstr ""
 msgid "Люди уже вернулись"
 msgstr ""
 
-#: valley/silk_road.gd:91
+#: valley/silk_road.gd:92
 msgid "Мало ОД для подхода к каравану и проводки до ворот"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:166
+#: valley/orders.gd:167
 msgid "Мало еды · "
 msgstr ""
 
-#: valley/orders.gd:223
+#: valley/orders.gd:224
 msgid "Мало корма на выпасе"
 msgstr ""
 
@@ -4419,12 +4457,12 @@ msgid "Мастерские"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:90
+#: valley/duel_panel.gd:105
 msgid "Мастерство   %d / 5      Победы   %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:102
+#: valley/duel_panel.gd:117
 msgid "Мастерство   %d / 5    Победы   %d"
 msgstr ""
 
@@ -4453,7 +4491,7 @@ msgid "Меню"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:72
+#: valley/orders.gd:73
 msgid "Меню   ·   Esc"
 msgstr ""
 
@@ -4536,7 +4574,7 @@ msgstr ""
 msgid "Может дать   %d"
 msgstr ""
 
-#: valley/market_panel.gd:137
+#: valley/market_panel.gd:142
 msgid "Можно заключить договор. Поставки начнутся в этом сезоне."
 msgstr ""
 
@@ -4548,15 +4586,15 @@ msgstr ""
 msgid "Можно примирять советников раз в год"
 msgstr ""
 
-#: valley/orders.gd:721
+#: valley/orders.gd:734
 msgid "Можно разбить лагерь"
 msgstr ""
 
-#: valley/geography.gd:99 valley/routes.gd:298 valley/silk_road.gd:71
+#: valley/geography.gd:99 valley/routes.gd:298 valley/silk_road.gd:72
 msgid "Мост"
 msgstr ""
 
-#: valley/budget_window.gd:201 valley/markets.gd:133 valley/silk_road.gd:156 valley/silk_road.gd:34
+#: valley/budget_window.gd:201 valley/markets.gd:187 valley/silk_road.gd:157 valley/silk_road.gd:34
 msgid "Мост перекрыт"
 msgstr ""
 
@@ -4592,7 +4630,7 @@ msgstr ""
 msgid "На год освобождены от выплат. Преданность +8."
 msgstr ""
 
-#: valley/market_panel.gd:193
+#: valley/market_panel.gd:181 valley/market_panel.gd:243
 msgid "На карте"
 msgstr ""
 
@@ -4601,7 +4639,7 @@ msgid "На карте укажите правой кнопкой на враж�
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/market_panel.gd:155 valley/range_panel.gd:118
+#: valley/market_panel.gd:202 valley/range_panel.gd:118
 msgid "На карту   ·   Esc"
 msgstr ""
 
@@ -4716,7 +4754,7 @@ msgstr ""
 msgid "Назначить"
 msgstr ""
 
-#: valley/orders.gd:455
+#: valley/orders.gd:456
 msgid "Назначить полководца всему войску"
 msgstr ""
 
@@ -4803,7 +4841,7 @@ msgstr ""
 msgid "Натиск увеличивает силу и риск потерь."
 msgstr ""
 
-#: valley/orders.gd:396
+#: valley/orders.gd:397
 msgid "Начало похода · весна 1465 года"
 msgstr ""
 
@@ -4828,7 +4866,7 @@ msgstr ""
 msgid "Начать заново"
 msgstr ""
 
-#: valley/orders.gd:358
+#: valley/orders.gd:359
 msgid "Начать заново?"
 msgstr ""
 
@@ -4899,7 +4937,7 @@ msgstr ""
 msgid "Не хватает %s золота. Войска и семьи несут потери."
 msgstr ""
 
-#: valley/orders.gd:221 valley/provisions.gd:49
+#: valley/orders.gd:222 valley/provisions.gd:49
 msgid "Не хватает золота"
 msgstr ""
 
@@ -5000,8 +5038,12 @@ msgstr ""
 msgid "Нет готовой сотни"
 msgstr ""
 
-#: valley/frontier.gd:163 valley/markets.gd:113 valley/treaties.gd:59
+#: valley/frontier.gd:163 valley/markets.gd:167 valley/treaties.gd:59
 msgid "Нет договора"
+msgstr ""
+
+#: valley/market_panel.gd:188
+msgid "Нет договоров"
 msgstr ""
 
 #: valley/budget_window.gd:201 valley/silk_road.gd:24
@@ -5012,7 +5054,7 @@ msgstr ""
 msgid "Нет доступа к папке сохранений"
 msgstr ""
 
-#: valley/duel_panel.gd:30
+#: valley/duel_panel.gd:45
 msgid "Нет доступных участников"
 msgstr ""
 
@@ -5033,7 +5075,7 @@ msgid "Нет общего пути"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:219
+#: valley/orders.gd:220
 msgid "Нет поставки · F7"
 msgstr ""
 
@@ -5061,15 +5103,11 @@ msgstr ""
 msgid "Нет пути к этой точке"
 msgstr ""
 
-#: valley/market_panel.gd:167
-msgid "Нет рейса"
-msgstr ""
-
 #: valley/markets.gd:16
 msgid "Нет рынка"
 msgstr ""
 
-#: valley/markets.gd:117
+#: valley/markets.gd:171
 msgid "Нет рынка у пути"
 msgstr ""
 
@@ -5101,7 +5139,7 @@ msgstr ""
 msgid "Нет файла настроек"
 msgstr ""
 
-#: valley/orders.gd:465
+#: valley/orders.gd:466
 msgid "Нет центра"
 msgstr ""
 
@@ -5165,7 +5203,7 @@ msgstr ""
 msgid "Нужен выпас в F6   ·   "
 msgstr ""
 
-#: valley/silk_road.gd:129
+#: valley/silk_road.gd:130
 msgid "Нужен выход из округа"
 msgstr ""
 
@@ -5209,7 +5247,7 @@ msgstr ""
 msgid "Нужна более новая версия игры"
 msgstr ""
 
-#: valley/market_panel.gd:134
+#: valley/market_panel.gd:139
 msgid "Нужна встреча с правителем"
 msgstr ""
 
@@ -5349,7 +5387,7 @@ msgstr ""
 msgid "Нужны отношения от +85"
 msgstr ""
 
-#: valley/market_panel.gd:124
+#: valley/market_panel.gd:127
 msgid "Нужны ставка на тракте или собственный город."
 msgstr ""
 
@@ -5425,12 +5463,12 @@ msgid "Обзор"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:68
+#: valley/orders.gd:69
 msgid "Обзор отношений между фракциями · F2"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:73
+#: valley/orders.gd:74
 msgid "Обновить очки движения · T"
 msgstr ""
 
@@ -5455,7 +5493,7 @@ msgstr ""
 msgid "Обоз Бозтау"
 msgstr ""
 
-#: valley/orders.gd:233
+#: valley/orders.gd:234
 msgid "Обоз без выпаса"
 msgstr ""
 
@@ -5659,11 +5697,11 @@ msgstr ""
 msgid "Ораз"
 msgstr ""
 
-#: valley/orders.gd:880
+#: valley/orders.gd:912
 msgid "Орда"
 msgstr ""
 
-#: valley/orders.gd:232
+#: valley/orders.gd:233
 msgid "Орда без охраны"
 msgstr ""
 
@@ -5770,7 +5808,7 @@ msgstr ""
 msgid "От нехватки корма часть стада гибнет."
 msgstr ""
 
-#: valley/duel_panel.gd:31
+#: valley/duel_panel.gd:46
 msgid "Ответить на вызов"
 msgstr ""
 
@@ -5787,7 +5825,7 @@ msgstr ""
 msgid "Отделено %d. Обе части сохранили долю хода."
 msgstr ""
 
-#: valley/orders.gd:487
+#: valley/orders.gd:488
 msgid "Отделить выбранных"
 msgstr ""
 
@@ -5820,7 +5858,7 @@ msgstr ""
 msgid "Отказаться от штурма"
 msgstr ""
 
-#: valley/duel_panel.gd:117
+#: valley/duel_panel.gd:132
 msgid "Отклонить вызов"
 msgstr ""
 
@@ -5843,7 +5881,7 @@ msgstr ""
 msgid "Открытый луг"
 msgstr ""
 
-#: valley/market_panel.gd:192
+#: valley/market_panel.gd:242
 msgid "Открыть совет земель"
 msgstr ""
 
@@ -5855,7 +5893,7 @@ msgstr ""
 msgid "Открыть торговлю"
 msgstr ""
 
-#: valley/orders.gd:175
+#: valley/orders.gd:176
 msgid "Открыть ярмарку"
 msgstr ""
 
@@ -5863,16 +5901,16 @@ msgstr ""
 msgid "Отложить решение"
 msgstr ""
 
-#: valley/court_window.gd:155 valley/diplomacy.gd:223 valley/land_window.gd:395 valley/options_window.gd:125 valley/options_window.gd:196 valley/options_window.gd:329 valley/options_window.gd:338 valley/orders.gd:377 valley/session_menu.gd:398 valley/union_panel.gd:186
+#: valley/court_window.gd:155 valley/diplomacy.gd:223 valley/land_window.gd:395 valley/options_window.gd:125 valley/options_window.gd:196 valley/options_window.gd:329 valley/options_window.gd:338 valley/orders.gd:378 valley/session_menu.gd:398 valley/union_panel.gd:186
 msgid "Отмена"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:375 valley/orders.gd:377
+#: valley/orders.gd:376 valley/orders.gd:378
 msgid "Отмена   ·   Esc"
 msgstr ""
 
-#: valley/orders.gd:478
+#: valley/orders.gd:479
 msgid "Отменить"
 msgstr ""
 
@@ -5880,11 +5918,11 @@ msgstr ""
 msgid "Отменить или закрыть"
 msgstr ""
 
-#: valley/center_card.gd:161 valley/orders.gd:478
+#: valley/center_card.gd:161 valley/orders.gd:479
 msgid "Отменить переход"
 msgstr ""
 
-#: valley/orders.gd:472
+#: valley/orders.gd:473
 msgid "Отменить сопровождение"
 msgstr ""
 
@@ -5913,7 +5951,7 @@ msgid "Отношения"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:134
+#: valley/market_panel.gd:139
 msgid "Отношения   ·   %d     /     Нужно 25 для торговли"
 msgstr ""
 
@@ -5962,7 +6000,7 @@ msgstr ""
 msgid "Отправьте послов или подведите войско"
 msgstr ""
 
-#: valley/market_panel.gd:135
+#: valley/market_panel.gd:140
 msgid "Отправьте послов или подведите войско к воротам."
 msgstr ""
 
@@ -6070,7 +6108,7 @@ msgid "Охрана каравана"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/silk_road.gd:113
+#: valley/silk_road.gd:114
 msgid "Охрана каравана · %s. До ворот %.1f ОД. При доставке +%d золота."
 msgstr ""
 
@@ -6095,7 +6133,7 @@ msgstr ""
 msgid "Охрана разбита"
 msgstr ""
 
-#: valley/orders.gd:339
+#: valley/orders.gd:340
 msgid "Охрана сопровождает караван через Шу"
 msgstr ""
 
@@ -6107,7 +6145,7 @@ msgstr ""
 msgid "Охрана ставки"
 msgstr ""
 
-#: valley/silk_road.gd:78
+#: valley/silk_road.gd:79
 msgid "Охрана уже назначена"
 msgstr ""
 
@@ -6119,7 +6157,7 @@ msgstr ""
 msgid "Ошибка состояния похода. Прежняя запись сохранена."
 msgstr ""
 
-#: valley/market_panel.gd:158
+#: valley/market_panel.gd:205
 msgid "ПАРТНЁРЫ   /   PGUP   PGDN"
 msgstr ""
 
@@ -6174,7 +6212,7 @@ msgstr ""
 msgid "ПОХОДЫ ХАНСТВА"
 msgstr ""
 
-#: valley/market_panel.gd:149 valley/treasury_panel.gd:188
+#: valley/market_panel.gd:197 valley/treasury_panel.gd:188
 msgid "ПРОГНОЗ"
 msgstr ""
 
@@ -6245,11 +6283,11 @@ msgstr ""
 msgid "Перевал   ·   защита +35 %"
 msgstr ""
 
-#: valley/budget_window.gd:201 valley/markets.gd:134 valley/silk_road.gd:158 valley/silk_road.gd:37
+#: valley/budget_window.gd:201 valley/markets.gd:188 valley/silk_road.gd:159 valley/silk_road.gd:38
 msgid "Перевал перекрыт"
 msgstr ""
 
-#: valley/market_panel.gd:192
+#: valley/market_panel.gd:179 valley/market_panel.gd:242
 msgid "Переговоры"
 msgstr ""
 
@@ -6259,7 +6297,7 @@ msgid "Переговоры   ·   F2"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:459
+#: valley/orders.gd:460
 msgid "Переговоры   ·   F6"
 msgstr ""
 
@@ -6338,7 +6376,7 @@ msgstr ""
 msgid "Пережито зим"
 msgstr ""
 
-#: valley/march.gd:724 valley/orders.gd:718
+#: valley/march.gd:724 valley/orders.gd:731
 msgid "Перейти"
 msgstr ""
 
@@ -6383,7 +6421,7 @@ msgid "Переход   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:477
+#: valley/orders.gd:478
 msgid "Переход в конце "
 msgstr ""
 
@@ -6418,7 +6456,7 @@ msgstr ""
 msgid "Пехота уже набрана в этом сезоне"
 msgstr ""
 
-#: valley/orders.gd:443
+#: valley/orders.gd:444
 msgid "Пехота хана"
 msgstr ""
 
@@ -6557,11 +6595,11 @@ msgid "Под защитой хана ещё "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:118
+#: valley/market_panel.gd:121
 msgid "Под угрозой   ·   %d"
 msgstr ""
 
-#: valley/market_panel.gd:136
+#: valley/market_panel.gd:141
 msgid "Подарок на совете земель улучшит отношения с правителем."
 msgstr ""
 
@@ -6613,7 +6651,7 @@ msgstr ""
 msgid "Подробности торговли   ·   F3, «Путь»"
 msgstr ""
 
-#: valley/diplomacy.gd:247 valley/diplomacy.gd:254 valley/land_window.gd:396 valley/orders.gd:378 valley/union_panel.gd:187
+#: valley/diplomacy.gd:247 valley/diplomacy.gd:254 valley/land_window.gd:396 valley/orders.gd:379 valley/union_panel.gd:187
 msgid "Подтвердить"
 msgstr ""
 
@@ -6629,7 +6667,7 @@ msgstr ""
 msgid "Подчинить род"
 msgstr ""
 
-#: valley/silk_road.gd:66
+#: valley/silk_road.gd:67
 msgid "Подъезд к мосту занят"
 msgstr ""
 
@@ -6658,6 +6696,10 @@ msgstr ""
 msgid "Показать заново"
 msgstr ""
 
+#: valley/market_panel.gd:181
+msgid "Показать место засады"
+msgstr ""
+
 #: valley/land_window.gd:180
 msgid "Показать на карте"
 msgstr ""
@@ -6670,7 +6712,7 @@ msgstr ""
 msgid "Показать путь"
 msgstr ""
 
-#: valley/market_panel.gd:193
+#: valley/market_panel.gd:243
 msgid "Показать путь или место засады"
 msgstr ""
 
@@ -6683,7 +6725,7 @@ msgid "Покупать без резерва"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:88 valley/orders.gd:452
+#: valley/duel_panel.gd:103 valley/orders.gd:453
 msgid "Полководец   "
 msgstr ""
 
@@ -6691,11 +6733,11 @@ msgstr ""
 msgid "Полководец не может участвовать"
 msgstr ""
 
-#: valley/duel_panel.gd:94
+#: valley/duel_panel.gd:109
 msgid "Полководца можно назначить в карточке"
 msgstr ""
 
-#: valley/orders.gd:456
+#: valley/orders.gd:457
 msgid "Полководцы"
 msgstr ""
 
@@ -6729,12 +6771,12 @@ msgid "Помочь скотом"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:175
+#: valley/orders.gd:176
 msgid "Помощь Бозтау · F2"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:175
+#: valley/orders.gd:176
 msgid "Помощь роду · F6"
 msgstr ""
 
@@ -6797,7 +6839,7 @@ msgstr ""
 msgid "После снятия командование примет "
 msgstr ""
 
-#: valley/orders.gd:359
+#: valley/orders.gd:360
 msgid "После ухода отрядов ставку некому будет защищать."
 msgstr ""
 
@@ -6878,7 +6920,7 @@ msgid "Поставки продовольствия в город"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:121
+#: valley/market_panel.gd:124
 msgid "Поставок   ·   %d     /     Путь   ·   %d ОД без снега"
 msgstr ""
 
@@ -6919,7 +6961,7 @@ msgid "Потеря последнего города завершит похо�
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/market_panel.gd:118
+#: valley/market_panel.gd:121
 msgid "Потеряно   ·   %d"
 msgstr ""
 
@@ -6958,7 +7000,7 @@ msgstr ""
 msgid "Поход на владение хана. "
 msgstr ""
 
-#: valley/orders.gd:124 valley/resources.gd:144 valley/valley.gd:382
+#: valley/orders.gd:125 valley/resources.gd:144 valley/valley.gd:382
 msgid "Поход окончен"
 msgstr ""
 
@@ -7237,7 +7279,7 @@ msgstr ""
 msgid "Примирить дома   ·   24"
 msgstr ""
 
-#: valley/duel_panel.gd:118
+#: valley/duel_panel.gd:133
 msgid "Принять вызов"
 msgstr ""
 
@@ -7301,7 +7343,7 @@ msgid "Присяга города"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:236
+#: valley/orders.gd:237
 msgid "Присяга рода · F2"
 msgstr ""
 
@@ -7333,7 +7375,7 @@ msgid "Пробел"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/duel_panel.gd:136
+#: valley/duel_panel.gd:155
 msgid "Пробел или Esc"
 msgstr ""
 
@@ -7429,7 +7471,7 @@ msgstr ""
 msgid "Пропуск показа и караван"
 msgstr ""
 
-#: valley/duel_panel.gd:136 valley/options_window.gd:257
+#: valley/duel_panel.gd:155 valley/options_window.gd:257
 msgid "Пропустить"
 msgstr ""
 
@@ -7460,7 +7502,7 @@ msgid "Просьба закрыта"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:79
+#: valley/orders.gd:80
 msgid "Просьба к хану   ·   F8"
 msgstr ""
 
@@ -7468,7 +7510,7 @@ msgstr ""
 msgid "Противник   ·   Владения Аккалы"
 msgstr ""
 
-#: valley/duel_panel.gd:29
+#: valley/duel_panel.gd:44
 msgid "Противник уже выступал в этом сезоне"
 msgstr ""
 
@@ -7553,7 +7595,7 @@ msgstr ""
 msgid "Путь %.1f ОД   ·   "
 msgstr ""
 
-#: valley/market_panel.gd:154
+#: valley/market_panel.gd:201
 msgid "Путь Шу"
 msgstr ""
 
@@ -7562,15 +7604,19 @@ msgstr ""
 msgid "Путь ещё закрыт  ·  F7"
 msgstr ""
 
-#: valley/markets.gd:129
+#: valley/orders.gd:697
+msgid "Путь закрыт"
+msgstr ""
+
+#: valley/markets.gd:183
 msgid "Путь занят"
 msgstr ""
 
-#: valley/market_panel.gd:126
+#: valley/market_panel.gd:129
 msgid "Путь защищён"
 msgstr ""
 
-#: valley/market_panel.gd:189
+#: valley/market_panel.gd:237
 msgid "Путь и доход на момент расчёта сезона."
 msgstr ""
 
@@ -7579,7 +7625,7 @@ msgstr ""
 msgid "Путь к стоянке   ·   "
 msgstr ""
 
-#: valley/silk_road.gd:68
+#: valley/silk_road.gd:69
 msgid "Путь каравана недоступен"
 msgstr ""
 
@@ -7587,7 +7633,7 @@ msgstr ""
 msgid "Путь на Жайлау"
 msgstr ""
 
-#: valley/budget_window.gd:199
+#: valley/budget_window.gd:199 valley/orders.gd:697
 msgid "Путь открыт"
 msgstr ""
 
@@ -7641,11 +7687,11 @@ msgstr ""
 msgid "Развёрнутое окно"
 msgstr ""
 
-#: valley/orders.gd:487
+#: valley/orders.gd:488
 msgid "Разделить армию"
 msgstr ""
 
-#: valley/orders.gd:487
+#: valley/orders.gd:488
 msgid "Разделить на месте"
 msgstr ""
 
@@ -7671,11 +7717,11 @@ msgid "Ранен   ·   ещё "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/duel_panel.gd:110
+#: valley/duel_panel.gd:125
 msgid "Ранение  %d %%      Гибель  %d %%"
 msgstr ""
 
-#: valley/duel_panel.gd:116
+#: valley/duel_panel.gd:131
 msgid "Раненый пропустит два сезона. Гибель необратима. Поединок можно провести только один раз."
 msgstr ""
 
@@ -7722,6 +7768,11 @@ msgstr ""
 msgid "Рейсы"
 msgstr ""
 
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:192
+msgid "Рейсы   %d из %d"
+msgstr ""
+
 #: valley/routes.gd:110
 msgid "Река · выберите мост или брод"
 msgstr ""
@@ -7754,12 +7805,17 @@ msgstr ""
 msgid "Решения хана"
 msgstr ""
 
-#: valley/duel_panel.gd:109
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:214
+msgid "Риск  ·  %d"
+msgstr ""
+
+#: valley/duel_panel.gd:124
 msgid "Риск для проигравшего"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:242
+#: valley/orders.gd:243
 msgid "Риск раскола · F6"
 msgstr ""
 
@@ -7768,7 +7824,7 @@ msgid "Риск раскола! Снимите угрозу до конца се
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:236
+#: valley/orders.gd:237
 msgid "Риск ухода · F2"
 msgstr ""
 
@@ -7800,7 +7856,7 @@ msgid "Род восстал."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:236
+#: valley/orders.gd:237
 msgid "Род готов уйти · F2"
 msgstr ""
 
@@ -7903,7 +7959,7 @@ msgstr ""
 msgid "Рынок закрыт из-за оккупации"
 msgstr ""
 
-#: valley/budget_window.gd:201 valley/silk_road.gd:157 valley/silk_road.gd:35
+#: valley/budget_window.gd:201 valley/silk_road.gd:158 valley/silk_road.gd:36
 msgid "Рынок занят"
 msgstr ""
 
@@ -7915,7 +7971,7 @@ msgstr ""
 msgid "Рынок на Шёлковом пути"
 msgstr ""
 
-#: valley/budget_window.gd:201 valley/budget_window.gd:236 valley/markets.gd:110 valley/silk_road.gd:157 valley/silk_road.gd:36
+#: valley/budget_window.gd:201 valley/budget_window.gd:236 valley/markets.gd:164 valley/silk_road.gd:158 valley/silk_road.gd:37
 msgid "Рынок опустел"
 msgstr ""
 
@@ -8045,7 +8101,7 @@ msgstr ""
 msgid "Свадьба. "
 msgstr ""
 
-#: valley/market_panel.gd:140
+#: valley/market_panel.gd:145
 msgid "Сведения о прежних рейсах доступны после заключения договора."
 msgstr ""
 
@@ -8071,6 +8127,10 @@ msgstr ""
 
 #: valley/ambitions.gd:11
 msgid "Свободный поход"
+msgstr ""
+
+#: valley/market_panel.gd:175
+msgid "Свободных войск в поле нет. Выведите отряд из охраны или измените прежний приказ."
 msgstr ""
 
 #: valley/resources.gd:127
@@ -8216,7 +8276,7 @@ msgstr ""
 msgid "Сила +%d %%   ·   %s"
 msgstr ""
 
-#: valley/duel_panel.gd:112
+#: valley/duel_panel.gd:127
 msgid "Сила войск в этом бою      ·      победа  +15 %      /      поражение  −15 %"
 msgstr ""
 
@@ -8368,16 +8428,16 @@ msgstr ""
 msgid "Смешанное войско"
 msgstr ""
 
-#: valley/budget_window.gd:269 valley/budget_window.gd:463 valley/orders.gd:76
+#: valley/budget_window.gd:269 valley/budget_window.gd:463 valley/orders.gd:77
 msgid "Снабжение"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:465
+#: valley/orders.gd:466
 msgid "Снабжение   ·   "
 msgstr ""
 
-#: valley/orders.gd:358
+#: valley/orders.gd:359
 msgid "Снабжение армии"
 msgstr ""
 
@@ -8394,7 +8454,7 @@ msgstr ""
 msgid "Сначала выберите своё знамя"
 msgstr ""
 
-#: valley/silk_road.gd:79
+#: valley/silk_road.gd:80
 msgid "Сначала выйдите из округа"
 msgstr ""
 
@@ -8414,7 +8474,7 @@ msgstr ""
 msgid "Сначала завершите выборы"
 msgstr ""
 
-#: valley/clan.gd:100 valley/court.gd:112 valley/march.gd:132 valley/march.gd:350 valley/silk_road.gd:75 valley/treaties.gd:38
+#: valley/clan.gd:100 valley/court.gd:112 valley/march.gd:132 valley/march.gd:350 valley/silk_road.gd:76 valley/treaties.gd:38
 msgid "Сначала завершите действие"
 msgstr ""
 
@@ -8611,7 +8671,7 @@ msgid "Содержать 300 бойцов четыре сезона"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:492
+#: valley/orders.gd:493
 msgid "Соединить с отрядом · %d"
 msgstr ""
 
@@ -8635,11 +8695,11 @@ msgstr ""
 msgid "Соль"
 msgstr ""
 
-#: valley/court.gd:56 valley/duel_panel.gd:79
+#: valley/court.gd:56 valley/duel_panel.gd:94
 msgid "Соперник"
 msgstr ""
 
-#: valley/duel_panel.gd:119
+#: valley/duel_panel.gd:134
 msgid "Соперник вправе отказаться"
 msgstr ""
 
@@ -8647,24 +8707,19 @@ msgstr ""
 msgid "Соперники примирились."
 msgstr ""
 
-#: valley/orders.gd:594
+#: valley/orders.gd:485
+msgid "Сопроводить караван Шу   ·   +5"
+msgstr ""
+
+#: valley/orders.gd:595
 msgid "Сопровождать"
-msgstr ""
-
-#. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:712
-msgid "Сопровождать   ·   %.1f ОД до ворот   /   при доставке +5 золота"
-msgstr ""
-
-#: valley/orders.gd:484
-msgid "Сопровождать   ·   +5 золота"
 msgstr ""
 
 #: valley/budget_window.gd:228
 msgid "Сопровождение не назначено"
 msgstr ""
 
-#: valley/silk_road.gd:123
+#: valley/silk_road.gd:124
 msgid "Сопровождение отменено. Подход к каравану оплачен движением."
 msgstr ""
 
@@ -8731,7 +8786,7 @@ msgid "Союз"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:196
+#: valley/orders.gd:197
 msgid "Союз   ·   Роды %d / 3"
 msgstr ""
 
@@ -8797,7 +8852,7 @@ msgstr ""
 msgid "Сравнить расчёты"
 msgstr ""
 
-#: valley/market_panel.gd:153 valley/treasury_panel.gd:194
+#: valley/market_panel.gd:200 valley/treasury_panel.gd:194
 msgid "Сравнить с прошлым сезоном"
 msgstr ""
 
@@ -8829,6 +8884,11 @@ msgstr ""
 
 #: valley/petitions.gd:18
 msgid "Срок мира"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:214
+msgid "Срыв  ·  %d"
 msgstr ""
 
 #: valley/budget_window.gd:385 valley/march.gd:242 valley/markets.gd:14 valley/resources.gd:120
@@ -8907,7 +8967,7 @@ msgstr ""
 msgid "Старший жуз"
 msgstr ""
 
-#: valley/orders.gd:452
+#: valley/orders.gd:453
 msgid "Старший отряда"
 msgstr ""
 
@@ -9161,7 +9221,7 @@ msgid "Торговля"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/orders.gd:198
+#: valley/orders.gd:199
 msgid "Торговля   ·   %d / 8"
 msgstr ""
 
@@ -9207,6 +9267,11 @@ msgstr ""
 
 #: valley/treaties.gd:121
 msgid "Торговый договор. За доставку каждая сторона получит 3 золота, если Орда стоит у дороги."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:179
+msgid "Торговый партнёр   ·   "
 msgstr ""
 
 #: valley/budget_window.gd:218 valley/households.gd:19
@@ -9319,12 +9384,12 @@ msgid "Угроза набега"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:210
+#: valley/orders.gd:211
 msgid "Угроза набега · F2"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:240
+#: valley/orders.gd:241
 msgid "Угроза набега · F6"
 msgstr ""
 
@@ -9348,6 +9413,10 @@ msgstr ""
 
 #: valley/handbook.gd:39
 msgid "Удержать округ"
+msgstr ""
+
+#: valley/market_panel.gd:163
+msgid "Удерживайте ПКМ в круге охраны. Красный маршрут означает бой."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
@@ -9449,7 +9518,7 @@ msgid "Управление"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/orders.gd:71
+#: valley/orders.gd:72
 msgid "Управление   ·   F1"
 msgstr ""
 
@@ -9488,7 +9557,7 @@ msgid "Условия мира"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/land_window.gd:327
+#: valley/land_window.gd:327 valley/market_panel.gd:180
 msgid "Условия мира   ·   "
 msgstr ""
 
@@ -9590,7 +9659,7 @@ msgstr ""
 msgid "Хан разрешил уход. Отозвано бойцов — %d."
 msgstr ""
 
-#: valley/budget_window.gd:385 valley/diplomacy.gd:236 valley/economy.gd:68 valley/orders.gd:370 valley/orders.gd:465 valley/sites.json:.3.title
+#: valley/budget_window.gd:385 valley/diplomacy.gd:236 valley/economy.gd:68 valley/orders.gd:371 valley/orders.gd:466 valley/sites.json:.3.title
 msgid "Ханская ставка"
 msgstr ""
 
@@ -9647,7 +9716,7 @@ msgid "Хозяйство"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/market_panel.gd:187
+#: valley/market_panel.gd:235
 msgid "Хозяйство   F3"
 msgstr ""
 
@@ -9682,7 +9751,7 @@ msgid "Цели похода"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/chronicle_panel.gd:66 valley/field_guide.gd:159 valley/orders.gd:194 valley/orders.gd:80
+#: valley/chronicle_panel.gd:66 valley/field_guide.gd:159 valley/orders.gd:195 valley/orders.gd:81
 msgid "Цели похода   ·   J"
 msgstr ""
 
@@ -9711,7 +9780,7 @@ msgstr ""
 msgid "Чем проживём зиму"
 msgstr ""
 
-#: valley/orders.gd:612
+#: valley/orders.gd:613
 msgid "Через брод"
 msgstr ""
 
@@ -9720,7 +9789,7 @@ msgstr ""
 msgid "Через год хан передаст власть. Подготовьте совет в F4."
 msgstr ""
 
-#: valley/orders.gd:612
+#: valley/orders.gd:613
 msgid "Через мост"
 msgstr ""
 
@@ -9763,7 +9832,7 @@ msgstr ""
 msgid "Шанс   ·   %d %%     Преданность   ·   %d"
 msgstr ""
 
-#: valley/duel_panel.gd:105
+#: valley/duel_panel.gd:120
 msgid "Шанс победы"
 msgstr ""
 
@@ -9859,7 +9928,7 @@ msgstr ""
 msgid "в конце сезона за оставшиеся ОД."
 msgstr ""
 
-#: valley/orders.gd:476
+#: valley/orders.gd:477
 msgid "весны"
 msgstr ""
 
@@ -9875,7 +9944,7 @@ msgstr ""
 msgid "воинов"
 msgstr ""
 
-#: valley/duel_panel.gd:95
+#: valley/duel_panel.gd:110
 msgid "войска до начала сражения."
 msgstr ""
 
@@ -9916,7 +9985,7 @@ msgstr ""
 msgid "жителя"
 msgstr ""
 
-#: valley/orders.gd:476
+#: valley/orders.gd:477
 msgid "зимы"
 msgstr ""
 
@@ -9928,7 +9997,7 @@ msgstr ""
 msgid "или отправьте послов."
 msgstr ""
 
-#: valley/orders.gd:476
+#: valley/orders.gd:477
 msgid "лета"
 msgstr ""
 
@@ -9944,7 +10013,7 @@ msgstr ""
 msgid "никто из советников"
 msgstr ""
 
-#: valley/orders.gd:476
+#: valley/orders.gd:477
 msgid "осени"
 msgstr ""
 
@@ -9989,8 +10058,13 @@ msgstr ""
 msgid "−15 % к потерям"
 msgstr ""
 
-#: valley/market_panel.gd:184
-msgid "●   Партнёр       ■   Рынок       ×   Угроза"
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/market_panel.gd:232
+msgid "●   Партнёр       ■   Рынок       "
+msgstr ""
+
+#: valley/market_panel.gd:232
+msgid "✓   Охрана"
 msgstr ""
 
 #: valley/petitions.ru.json:artisan.body
