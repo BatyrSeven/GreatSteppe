@@ -9,11 +9,18 @@ using System.Windows.Forms;
 
 internal static class Study
 {
-    private const string WinterHash = "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7";
-#if WINTER
-    private static readonly bool Winter = true;
+#if RELATIONS
+    private static readonly string Scenario = "relations";
+    private const string SeedFile = "relations-1465.json";
+    private const string SeedHash = Build.RelationsHash;
+#elif WINTER
+    private static readonly string Scenario = "winter";
+    private const string SeedFile = "winter-1470.json";
+    private const string SeedHash = "CCAC1DEEEC2D4F124893AC42211DCFEEB3FCEFCC33EE9BD7428753D1CCAC5DA7";
 #else
-    private static readonly bool Winter = false;
+    private static readonly string Scenario = "start";
+    private const string SeedFile = "";
+    private const string SeedHash = "";
 #endif
 
     private static void CheckFile(string path, string expected)
@@ -31,7 +38,7 @@ internal static class Study
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string exe = Path.Combine(root, "game", Build.Game);
         CheckFile(exe, Build.Hash);
-        string scenario = Winter ? "winter" : "start";
+        string scenario = Scenario;
         string folder = (check ? "check-" : "play-") + scenario + "-" +
             DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) +
             "-" + Guid.NewGuid().ToString("N").Substring(0, 8);
@@ -41,11 +48,11 @@ internal static class Study
         string settings = Path.Combine(profile, "GreatSteppe");
         string saves = Path.Combine(settings, "campaigns");
         string quick = Path.Combine(saves, "quick.json");
-        if (Winter)
+        if (scenario != "start")
         {
             Directory.CreateDirectory(saves);
-            File.Copy(Path.Combine(root, "winter-1470.json"), quick, false);
-            CheckFile(quick, WinterHash);
+            File.Copy(Path.Combine(root, SeedFile), quick, false);
+            CheckFile(quick, SeedHash);
         }
 
         var start = new ProcessStartInfo(exe);
@@ -91,7 +98,7 @@ internal static class Study
         if (code != 0 || !loaded || !clean) throw new IOException("Проверьте журнал игры. " + log);
         if (check)
         {
-            if (Winter) CheckFile(quick, WinterHash);
+            if (scenario != "start") CheckFile(quick, SeedHash);
             else if (File.Exists(quick)) throw new IOException("В новом профиле обнаружено сохранение.");
         }
         return 0;

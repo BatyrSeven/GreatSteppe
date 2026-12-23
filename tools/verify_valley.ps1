@@ -10,6 +10,7 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 -Godot overrides GODOT_BIN, the sibling Godot 4.7.2 install and PATH, in that order.
 -TimeoutSeconds applies to each suite. By default the game executable is read as data.
 -Native with -Pack -View campaign -Resolution 1280x720 exercises the V9.8 executable.
+-Study with -View campaign replays and checks the four concurrent relations in the participant slot.
 The older ambitions, reign, farmtrial, sortie and defeattrial replays use their original campaign rules.
 -View opens an actual window and checks render dimensions, new captures, errors and completion.
 #>
@@ -20,6 +21,7 @@ param(
     [ValidateSet('campaign','sortie','farmtrial','defeattrial','wintertrial','recovery','councils','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','refocus','reign','ambitions','stories','grievance','occupation','provisions','markets','patrol','winterlease','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [switch] $Native,
+    [switch] $Study,
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
 
@@ -45,6 +47,7 @@ if ($Pack) {
 }
 $traceView=$Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720'
 $campaignView=$Pack -and $View -eq 'campaign' -and $Resolution -eq '1280x720'
+if ($Study -and $View -ne 'campaign') { throw 'Use -Study with -View campaign' }
 if ($Native -and !($traceView -or $campaignView)) {
     throw '-Native requires -Pack -View campaign, ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720'
 }
@@ -91,7 +94,8 @@ if ($View) {
     if ($View -in @('options','defeattrial','wintertrial','recovery','councils','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
     if ($View -eq 'campaign') { $suites = [ordered]@{ campaign_views = '(?m)^Campaign views: [1-9]\d* checks, ok\r?$' } }
     $viewArgs = @()
-    if ($View -eq 'campaign') { $viewArgs += @('--all-words','--portraits') }
+    if ($Study) { $viewArgs += '--study'; $run += '-study' }
+    elseif ($View -eq 'campaign') { $viewArgs += @('--all-words','--portraits') }
     elseif ($View -ne 'full') { $viewArgs += "--$View" }
     $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]
     if ($sizeArg) { $viewArgs += $sizeArg }
@@ -130,6 +134,7 @@ foreach ($suite in $suites.Keys) {
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
     if ($View) {
+        if ($Study) { $info.EnvironmentVariables['GREAT_STEPPE_STUDY_SEED'] = (Join-Path $project 'docs/playtest/relations-1465.json').Replace('\','/') }
         $info.EnvironmentVariables['GREAT_STEPPE_QA_DIR'] = $captures
         $info.EnvironmentVariables['GREAT_STEPPE_QA_TYPE'] = Join-Path $project 'tests/typography.gd'
         if ($View -in @('archive','options')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $builds $baseRun).Replace('\','/') }
@@ -187,8 +192,18 @@ foreach ($suite in $suites.Keys) {
 if ($failed) { throw "Failed suites $($failed -join ', '). See $builds\$run-*.log" }
 if ($Native -and $campaignView) {
     if ($packHash -cne (Get-FileHash -LiteralPath $Pack).Hash) {throw 'Pack changed during UI validation'}
-    & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack
-    & (Join-Path $PSScriptRoot 'verify_finales.ps1') -Pack $Pack -Godot $editor
+    if ($Study) {
+        $entries=Get-Content -LiteralPath (Join-Path $captures 'samples.json') -Raw -Encoding utf8 | ConvertFrom-Json
+        if ($entries.relations.sha256 -cne (Get-FileHash -LiteralPath (Join-Path $project 'docs/playtest/relations-1465.json')).Hash) {
+            throw 'Study slot has changed'
+        }
+        [ordered]@{suite='relations';sha256=$packHash;samples=$entries} | ConvertTo-Json -Depth 6 |
+            Set-Content -LiteralPath (Join-Path $captures 'review.json') -Encoding utf8
+        & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack -ReviewDirectory $captures
+    } else {
+        & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable $Pack
+        & (Join-Path $PSScriptRoot 'verify_finales.ps1') -Pack $Pack -Godot $editor
+    }
 }
 if ($traceView) {
     $recordings=[ordered]@{}

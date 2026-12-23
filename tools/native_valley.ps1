@@ -895,7 +895,12 @@ if ($ReviewDirectory) {
     if (!$samples.StartsWith("$project\builds\",[StringComparison]::OrdinalIgnoreCase)) {throw 'Expected a local review folder'}
     $manifest=Get-Content -LiteralPath (Join-Path $samples 'review.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
     if ($manifest.sha256 -cne $binary) {throw 'Review binary mismatch'}
-    if ($manifest['suite'] -eq 'role-outcomes') {
+    if ($manifest['suite'] -eq 'relations') {
+        $phases=@('relations')
+        $checks=@('isolated-manual-slot','load-and-compare-except-view','preserve-manual')
+        $reference=Join-Path $project 'docs/playtest/relations-1465.json'
+        if (!$realms -or $manifest.samples.relations.sha256 -cne (Get-FileHash -LiteralPath $reference).Hash) {throw 'Unexpected study save'}
+    } elseif ($manifest['suite'] -eq 'role-outcomes') {
         $phases=@('ending-100-1','ending-100-2')+@(foreach ($seat in 101,102,12,29,24,27,28,15,31,32) { "ending-$seat-3" })
         $checks=@('isolated-manual-slot','load-and-compare-except-view','all-twelve-victories','continue-every-mandate','compare-on-continue','preserve-manual')
         foreach ($tag in $phases) {

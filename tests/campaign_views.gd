@@ -50,6 +50,10 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.visible and menu.front,"Title not visible"): return
+	if "--study" in args:
+		if not await study_relations(): return
+		finish()
+		return
 	if not await compare_roles(): return
 	if not "--talk" in args and not await map_and_office(): return
 	if not "--talk" in args and not await goals(): return
@@ -61,6 +65,9 @@ func run() -> void:
 	if not await obligations(): return
 	if not "--talk" in args and not await peace_after_war(): return
 	if "--portraits" in args: await poses()
+	finish()
+
+func finish() -> void:
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
 	print("Campaign views: %d checks, %s"%[checks,"failed" if failed else "ok"])
@@ -639,6 +646,81 @@ func court_session() -> bool:
 	if not verify(meeting.session.stage==meeting.session.RECEIPT and meeting.session.quiet,"End dialogue cannot dismiss receipt"): return false
 	if not tap("Revise",meeting) or not verify(meeting.session.stage==meeting.session.DESK and meeting.session.d.rows[0].amount==100 and not meeting.session.submitted,"Revise without retyping refused terms"): return false
 	key(KEY_F2)
+	return true
+
+# The participant slot must be reachable without modifying a treasury, a
+# relation or the outcome roll. Ask for a counterprice when one is needed.
+func study_relations() -> bool:
+	const Archive=preload("res://valley/archives.gd")
+	const S=preload("res://valley/diplomatic_status.gd")
+	sim.campaign(1465,100,100)
+	for detail: Array in [[6,"trade"],[6,"pass"],[101,"defence"],[102,"war"]]:
+		var draft:=N.draft(sim,detail[0],detail[1],detail[1]!="pass")
+		var ticket:=N.review(sim,draft)
+		if not verify(not ticket.error,"Cannot offer %s · %s"%[detail[1],ticket.error]): return false
+		if not ticket.single and ticket.chance<100:
+			var counter:=N.counter(sim,draft)
+			if not verify(not counter.is_empty(),"Could not meet counterprice for "+detail[1]): return false
+			ticket=N.review(sim,counter)
+		var response:=N.send(sim,ticket)
+		if not verify(response.status in ["signed","action"],"Offer "+str(response)): return false
+		print("Study · ",detail," · ",response.status," · ",sim.realm.gold)
+	var generated: String=menu.saves.path(1)
+	if not verify(menu.saves.store(1,sim),"Record ordinary study position"): return false
+	var source:=OS.get_environment("GREAT_STEPPE_STUDY_SEED")
+	var entry:=Archive.read_one(source)
+	if not verify(entry.has("state") and entry.state==Archive.read_one(generated).state,"Replayed relations differ from participant save"): return false
+	var folder:=directory.path_join("relations")
+	var path:=folder.path_join("campaign-1.json")
+	if not verify(DirAccess.make_dir_recursive_absolute(folder)==OK and DirAccess.copy_absolute(source,path)==OK,"Copy the study slot"): return false
+	var sample:={"season":entry.state.core.season,"sha256":FileAccess.get_sha256(path).to_upper(),
+		"campaign":Archive.Codec.new().write(entry.state).sha256_text().to_upper()}
+	if not verify(Archive.write_file(directory.path_join("samples.json"),JSON.stringify({"relations":sample})),"Save sample identifiers"): return false
+	menu.saves.folder=folder
+	menu.load_from(1)
+	await process_frame
+	if not verify(not menu.visible and game.banner.line.text.contains("Керей"),"Study resume"): return false
+	var who:=[102,101,6,6]
+	var ties:=S.parties(sim,100)
+	for i in who.size():
+		var b:=find(game.hud,"Ties"+str(i))
+		if not verify(b and ties[i]==[who[i]] and b.tooltip_text.contains(P.title(who[i])) and b.tooltip_text.contains(S.CATEGORIES[i]),"Wrong banner "+str(ties)): return false
+	if not verify(S.direction(sim,100,6,3)=="←" and S.direction(sim,6,100,3)=="→","Who granted passage"): return false
+	await shot("study-banner")
+	key(KEY_F2)
+	var table: Control=game.diplomacy.gathering
+	if not verify(table.actor==100 and table.towards,"Our relationships"): return false
+	await shot("study-all")
+	key(KEY_F2)
+	for i in who.size():
+		if not tap("Ties"+str(i)): return false
+		table=game.diplomacy.gathering
+		if not verify(game.diplomacy.visible and table.actor==who[i],"Wrong participant opened from banner"): return false
+		if i==3:
+			await shot("study-access")
+			if not tap("Reasons",table): return false
+			await shot("study-reasons")
+			key(KEY_ESCAPE)
+		key(KEY_F2)
+		await process_frame
+	if not verify(FileAccess.get_sha256(path).to_upper()==sample.sha256 and Archive.State.capture(sim)==entry.state,"Inspection changed the study"): return false
+	# One freely conceded gold piece does not imply a whole free treasury.
+	# The next bargain can still be edited from either side of the table.
+	var ask:=N.draft(sim,6,"gold",false)
+	ask.rows[0].amount=1
+	if not verify(N.send(sim,N.review(sim,ask)).status=="signed","One voluntary gift"): return false
+	ask=N.draft(sim,6,"gold",false)
+	ask.rows[0].amount=3
+	game.foreign_affairs(6)
+	table=game.diplomacy.gathering
+	table.start(ask)
+	if not verify(table.session.quote.chance==0 and table.session.response.text.contains("3 зол."),"Explain unequal second request"): return false
+	await shot("study-shortfall")
+	if not tap("Add0",table) or not tap("Group1",table) or not await scroll_tap("Term_grain",table) or not tap("AddTerm",table): return false
+	if not verify(table.session.quote.chance>0 and not table.session.quote.has("shortfall") and table.session.response.text.contains("Обмен возможен"),"A genuine swap can proceed"): return false
+	await shot("study-swap")
+	if not tap("Review",table) or not tap("CancelReview",table): return false
+	if not verify(sim.realm.gold==entry.state.centres.gold+1 and FileAccess.get_sha256(path).to_upper()==sample.sha256,"No payment after cancelling swap"): return false
 	return true
 
 func obligations() -> bool:
