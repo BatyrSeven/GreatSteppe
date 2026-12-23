@@ -840,9 +840,20 @@ func home_force() -> Dictionary:
 	Squads.assign_rows(unit,reserve)
 	return unit
 
+# Garrison leaders may share a name with a patrol commander. The post
+# distinguishes the two in the council, a siege and a battle report.
+func chief_at(id: int) -> Dictionary:
+	if id in Frontier.SEATS:
+		var chief:=Commanders.Duel.fighter(Frontier.leader(id),3,(id*2+1)%9)
+		chief.post=id
+		return chief
+	if id==Homes.CITY and realm.owned and accords.governor=="Ораз":
+		return Commanders.Duel.fighter(accords.governor,3,3)
+	return Commanders.chief(id)
+
 func post_force(id: int) -> Dictionary:
 	var unit:={"id":-id,"foreign":false,"p":realm.place(id),"leader":Commanders.NONE}
-	unit.captain=Commanders.chief(id) if id in [Homes.CITY,Homes.TRIBE] else Commanders.Duel.fighter(Frontier.leader(id),3,(id*2+1)%9)
+	unit.captain=chief_at(id)
 	Squads.assign_rows(unit,stationed(id))
 	return unit
 
@@ -897,7 +908,7 @@ func contact_halt(u: Dictionary,order: Dictionary) -> void:
 	if region>=0:
 		rows=realm.lands.seats[region].rows
 		point=realm.lands.gate(region)
-		rival=Commanders.Duel.fighter(Frontier.leader(region),3,(region*2+1)%9)
+		rival=chief_at(region)
 	encounter=Battle.new(u,Battle.KIN if kin else order.enemy,rows,(nav.terrain[Routes.cell(point)]&Routes.HIGH)!=0,leaders.leading(u),rival)
 	if region>=0:
 		encounter.region=region

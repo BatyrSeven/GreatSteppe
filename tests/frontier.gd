@@ -37,6 +37,9 @@ func caravans() -> bool:
 	var lands:=m.realm.lands
 	expect(m.total()==800 and m.realm.total(m.realm.population)==3000,"No double count of vassals")
 	expect(lands.seats.size()==11 and lands.seats[12].known,"Talas market")
+	for site: int in March.Frontier.SEATS:
+		var chief: Dictionary=m.chief_at(site)
+		expect(chief.post==site and chief.name==March.Frontier.leader(site) and m.post_force(site).captain==chief,"Stable governor and garrison "+str(site))
 	expect(not lands.act(m,12,"trade") and not lands.act(m,15,"gift"),"Contact and confidence required")
 	expect(lands.act(m,12,"gift") and not lands.act(m,12,"gift"),"Once a season")
 	expect(lands.act(m,12,"trade") and not lands.act(m,12,"trade"),"Taraz trade")

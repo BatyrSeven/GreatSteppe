@@ -390,7 +390,7 @@ func army_controls(host: Panel) -> void:
 	host.visible=true
 	game.label(host,name_text,16,9,285,33,22,game.MILK,game.bold)
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
-	game.art(host,Faces.get_face(captain.portrait),14,46,54,54)
+	Faces.show(game,host,captain,14,46,54)
 	game.label(host,captain.name,77,45,137,29,18,game.GOLD,game.strong)
 	var rank: String="Старший отряда" if u.leader<0 else "Полководец   "+March.Commanders.RANK[captain.level]
 	game.label(host,rank,77,72,140,24,15,game.MUTED)

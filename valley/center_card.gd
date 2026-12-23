@@ -239,7 +239,7 @@ func armies(host: Panel,site: int,y: int) -> int:
 	var total:=March.Squads.amount(rows)
 	var title: String="Гарнизон" if site==Homes.CITY or site in World.CAPITALS else "Охрана"
 	if total>0 and not (site==Homes.CITY and r.occupied):
-		title+="  ·  "+(March.Frontier.leader(site) if site in March.Frontier.SEATS else March.Commanders.chief(site).name)
+		title+="  ·  "+sim.chief_at(site).name
 	game.label(host,"%s  ·  %d"%[title,total],16,y,219 if sim.marked else 327,30,15 if sim.marked else 16,game.GOLD,game.strong)
 	if mine and not sim.marked.is_empty():
 		game.button(host,"Сбросить",232,y,111,30,game.orders.list.toggle.bind(-1),"","bare")

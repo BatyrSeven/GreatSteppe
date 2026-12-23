@@ -47,6 +47,7 @@ func capture() -> void:
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--skip" in args: await fast_duels()
+	elif "--people" in args: await people()
 	elif "--signs" in args: await signs()
 	elif "--guide" in args: await lesson()
 	elif "--welcome" in args: await portrait()
@@ -628,6 +629,118 @@ func signs() -> void:
 	verify(text.sign_at(city)==12 and game.orders.pick(city)==-1,"Army under a city seal must not steal clicks")
 	click(city)
 	verify(text.selected==12,"Click through a deployed army")
+
+func wearing(panel: Node,sheet: Texture2D,span: int,tile: int) -> bool:
+	for item: Node in panel.find_children("*","TextureRect",true,false):
+		if item.texture!=sheet or not item.is_visible_in_tree() or item.is_queued_for_deletion(): continue
+		if not item.material is ShaderMaterial: continue
+		var uv: Vector4=item.material.get_shader_parameter("square")
+		if roundi(uv.x*span)+span*roundi(uv.y*span)==tile and is_equal_approx(uv.w*span,1.): return true
+	return false
+
+func people() -> void:
+	var faces: GDScript=load("res://valley/portraits.gd")
+	var m: RefCounted=game.march
+	var officers: GDScript=m.Commanders
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	m.reset()
+	game.select(-1)
+	var board:=Control.new()
+	game.hud.add_child(board)
+	board.size=Vector2(1180,716)
+	board.position=((root.get_visible_rect().size-board.size)*.5).round()
+	var bg: Panel=game.panel(board,0,0,1180,716,game.DEEP,game.GOLD,8)
+	var rows: Array=[m.leaders.people[0],m.leaders.people[1],m.leaders.people[2],m.forces[1].captain,m.forces[2].captain,m.chief_at(6),m.leaders.champions[0],m.leaders.champions[1],m.leaders.rival_champion]
+	for seat: int in m.Frontier.SEATS+[10,9]: rows.append(m.chief_at(seat))
+	for i in 3: rows.append({"name":m.Court.SPOUSES[i]})
+	for i in 16: rows.append(officers.officer(i+17,true))
+	var sheets: Array=[faces.LEADERS,faces.ESTATES,faces.CAPTAINS]
+	var seen: Array[Vector3i]=[]
+	for i in rows.size():
+		var p: Dictionary=rows[i]
+		var family:=0 if i<9 else 1 if i<25 else 2
+		var index: int=i-[0,9,25][family]
+		var count:=3 if i<9 else 4
+		var x: int=12+(i%9)*128
+		var y: int=11+floori(i/9.)*139
+		var badge: TextureRect
+		if i in [22,23,24]: badge=faces.medal(game,bg,faces.ESTATES,4,index,x+12,y,106)
+		else: badge=faces.show(game,bg,p,x+12,y,106)
+		game.label(bg,p.name,x,y+106,128,27,15,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
+		var uv: Vector4=badge.material.get_shader_parameter("square")
+		var pos:=Vector3i(sheets.find(badge.texture),roundi(uv.x*count),roundi(uv.y*count))
+		verify(pos.x==family and pos.z*count+pos.y==index,"Identity "+p.name+" "+str(pos))
+		verify(not pos in seen,"Portrait unexpectedly reused")
+		seen.append(pos)
+	await shot("cast")
+	board.queue_free()
+	await process_frame
+	await process_frame
+	key(KEY_F6)
+	for i in m.Frontier.SEATS.size():
+		var id: int=m.Frontier.SEATS[i]
+		game.land_window.pick(id)
+		await RenderingServer.frame_post_draw
+		verify(wearing(game.land_window.panel,faces.ESTATES,4,i),"Representative "+str(id))
+		if id in [15,27]: await shot("council-"+str(id))
+	key(KEY_ESCAPE)
+	await process_frame
+	key(KEY_F2)
+	await shot("envoys")
+	verify(wearing(game.diplomacy.panel,faces.LEADERS,3,5) and wearing(game.diplomacy.panel,faces.ESTATES,4,11),"Local communities")
+	key(KEY_ESCAPE)
+	await process_frame
+	game.orders.choose(1)
+	await RenderingServer.frame_post_draw
+	if not on_panel(game.detail,"Полководцы"): return
+	await shot("generals")
+	for i in 3:
+		verify(wearing(game.command_window.panel,faces.LEADERS,3,i),"Command profile "+str(i))
+	if not on_panel(game.command_window.panel,"Назначить"): return
+	m.treaty(true)
+	var rng:=RandomNumberGenerator.new()
+	for seed_value in range(1,3000):
+		rng.seed=seed_value
+		var win:=rng.randi_range(1,100)<=58
+		var injury:=rng.randi_range(1,100)
+		if win and injury>=6 and injury<=35:
+			m.duel_rng.seed=seed_value
+			print("Recovery example ",seed_value)
+			break
+	game.orders.join(2)
+	var fight: Control=game.battle_window
+	for j in 600:
+		if fight.panel: break
+		await process_frame
+	if not verify(fight.panel!=null,"Battle ready"): return
+	await process_frame
+	if not on_panel(fight.panel,"Жекпе-жек"): return
+	await shot("riders")
+	if not verify(wearing(fight.panel,faces.LEADERS,3,4),"Mansur at challenge"): return
+	if not on_panel(fight.panel,"Бросить вызов"): return
+	await process_frame
+	key(KEY_SPACE)
+	await shot("relief")
+	var replacement: Dictionary=m.forces[2].captain
+	print("Acting commander ",replacement.name)
+	var rank: int=faces.regular(replacement)
+	if not verify(rank>=0 and wearing(fight.panel,faces.CAPTAINS,4,rank) and not wearing(fight.panel,faces.LEADERS,3,4),"Alternate at battle"): return
+	if not on_panel(fight.panel,"Вступить в бой"): return
+	await RenderingServer.frame_post_draw
+	if not on_panel(fight.panel,"К карте"): return
+	await RenderingServer.frame_post_draw
+	for i in 2:
+		m.end_season()
+		verify(m.season==i+1,"Next season "+str(i))
+		game.orders.choose(2,true)
+		await RenderingServer.frame_post_draw
+		if i==0: verify(wearing(game.detail,faces.CAPTAINS,4,rank),"Relief still on duty")
+	await shot("recovered")
+	verify(m.forces[2].captain.name=="Мансур" and wearing(game.detail,faces.LEADERS,3,4),"Restored portrait")
+	print("Officer returned at ",m.date())
 
 func rendering_load() -> Array:
 	return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),

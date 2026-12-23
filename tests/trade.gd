@@ -111,7 +111,10 @@ func peace_terms() -> bool:
 		expect(m.accords.sign(m,terms) and not m.accords.sign(m,terms),"Peace only once")
 		expect(not m.war and not m.realm.occupied and m.realm.owned==(terms==Pact.ANNEX),"Title follows the terms")
 		expect(m.realm.total(m.realm.population)==(5000 if terms==Pact.ANNEX else 3000),"Keep local residents separate")
-		if terms==Pact.ANNEX: continue
+		if terms==Pact.ANNEX:
+			expect(m.post_force(6).captain.name=="Ораз" and m.chief_at(6).name==m.accords.governor,"Military governor on the banner")
+			continue
+		expect(m.chief_at(6).name=="Бекзат","Non-transfer leaves the governor in place")
 		var q:=m.forecast()
 		var before:=m.realm.city_treasury
 		expect(q.tribute==Pact.PAYMENTS[terms] and q.gold==143+q.tribute,"Payment forecast")
@@ -138,6 +141,7 @@ func unification() -> bool:
 	m.realm.authority=60
 	var expected: int=m.realm.livestock[Homes.CAMP]+m.realm.livestock[Homes.CITY]
 	expect(a.act(m,"union") and m.realm.owned and a.governor and not a.trade,"Civil accession")
+	expect(a.governor=="Бекзат" and m.post_force(6).captain.name==a.governor,"The council keeps its defender")
 	expect(m.total()==1200 and m.realm.city_share==0 and m.realm.total(m.realm.livestock)==expected,"Retained garrison and patrol")
 	expect(not a.act(m,"union") and not m.treaty(true),"No second annexation")
 	return true

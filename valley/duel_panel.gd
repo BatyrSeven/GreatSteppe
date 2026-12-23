@@ -83,7 +83,7 @@ func pick_list(panel: Panel) -> void:
 		var card: Button=game.button(panel,"",24,148+93*i,421,85,select.bind(i),"","active" if i==chosen else "flat",why,not why.is_empty())
 		card.name="Fighter%d"%i
 		card.set_meta("title",person.name)
-		game.art(card,Faces.get_face(person.portrait),11,8,68,68,Color.WHITE if not why else Color("858585"))
+		Faces.show(game,card,person,11,8,68,Color.WHITE if not why else Color("858585"))
 		game.label(card,person.name,92,8,162,33,20,game.MILK,game.bold)
 		var rank: String="Полководец   "+game.march.Commanders.RANK[person.level] if person.id>=0 else "Батыр"
 		game.label(card,rank,231,9,173,32,15,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -95,7 +95,7 @@ func pick_list(panel: Panel) -> void:
 		game.label(panel,"войска до начала сражения.",26,372,420,30,16,game.MUTED)
 	var enemy:=duel.rival
 	var box: Panel=game.panel(panel,465,148,423,271,game.DARK,game.DIM,6)
-	game.art(box,Faces.get_face(enemy.portrait),12,10,105,105)
+	Faces.show(game,box,enemy,12,10,105)
 	game.label(box,enemy.name,130,10,280,35,22,window.OCHRE,game.bold)
 	var role: String="Батыр Аккалы" if enemy==game.march.leaders.rival_champion else game.march.encounter.theirs.title
 	game.label(box,role,130,45,283,27,16,game.MILK)

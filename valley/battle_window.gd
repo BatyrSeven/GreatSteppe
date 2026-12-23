@@ -93,7 +93,7 @@ func formation(side: Dictionary,x: int,color: Color) -> void:
 	var box: Panel=game.panel(panel,x,113,424,211,game.DARK,game.DIM,5)
 	var officer: Dictionary=side.commander
 	var bonus:=March.Commanders.bonus(officer,fight.siege or fight.rescue>=0)
-	game.art(box,Faces.get_face(officer.portrait),12,7,60,60)
+	Faces.show(game,box,officer,12,7,60)
 	game.label(box,side.title,82,3,235,32,20,color,game.bold)
 	game.label(box,game.num(side.count),317,3,91,32,23,game.MILK,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var signature: String=bonus if bonus else "Старший   ·   "+officer.name

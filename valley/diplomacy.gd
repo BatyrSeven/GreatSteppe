@@ -7,7 +7,8 @@ const CITY:=1
 const TRIBE:=2
 const NAMES:=["Казахское ханство","Владения Аккалы","Род Бозтау"]
 const SITES:=[9,6,10]
-const GLYPHS:=["tent","city","flag"]
+const Crests=preload("res://valley/insignia.gd")
+const Faces=preload("res://valley/portraits.gd")
 const TINT:=[Color("64d0bd"),Color("ebb469"),Color("c5b9f1")]
 var game: Node
 var sim: March
@@ -164,7 +165,10 @@ func banner(host: Control,id: int,x: float,y: float,width: float) -> Button:
 	var accent:=color_for(id)
 	var edge: Color=accent if active else game.LINE
 	cell.add_theme_stylebox_override("normal",game.box(Color("1c4743") if active else Color("102526f9"),edge,6))
-	game.icon(cell,GLYPHS[id],14,17,32,accent)
+	if width>=350 and id!=KHAN:
+		Faces.show(game,cell,sim.chief_at(SITES[id]),6,10,46)
+	else:
+		game.art(cell,Crests.plates[Crests.landmark(SITES[id])],7,10,46,46)
 	game.label(cell,title_for(id),58,4,width-62,32,18,game.MILK,game.strong)
 	if width>=350 and sim.rivals.active and ((id==CITY and not sim.realm.owned) or (id==TRIBE and not sim.realm.clan.joined)):
 		var motive: String=sim.Neighbours.MOTIVES[sim.rivals.city if id==CITY else sim.rivals.clan]
@@ -199,9 +203,9 @@ func layout() -> void:
 	var resources:=preload("res://valley/resources.gd").new()
 	resources.setup(game,sim,self,430,w-240,18,true)
 	var key: Panel=game.panel(self,(w+413-590)*.5,size.y-75,590,50,Color("0c2122f6"),game.LINE,6)
-	game.icon(key,"city",17,12,25,color_for(CITY))
+	game.art(key,Crests.plates[Crests.AKKALA],13,8,33,33)
 	game.label(key,"Граница владений",53,6,197,38,16,game.MILK,game.strong)
-	game.icon(key,"tent",259,12,25,TINT[KHAN])
+	game.art(key,Crests.plates[Crests.CAMP],255,8,33,33)
 	game.label(key,"Ставки кочевых фракций",298,6,277,38,16,game.MILK,game.strong)
 	game.field.land.set_shader_parameter("relations",3 if sim.war else (2 if sim.passage else 1))
 	place_chips()

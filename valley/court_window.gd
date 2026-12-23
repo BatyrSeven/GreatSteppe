@@ -219,7 +219,7 @@ func advisers() -> void:
 		var h: Dictionary=people[i]
 		var card: Button=game.button(panel,"",24,169+i*133,340,122,select_officer.bind(i),"","active" if i==hero else "flat")
 		card.name="Adviser%d"%i
-		game.art(card,Faces.get_face(h.portrait),14,17,83,83)
+		Faces.show(game,card,h,14,17,83)
 		game.label(card,h.name,113,12,189,32,22,game.MILK,game.bold)
 		game.label(card,"Погиб" if not Court.alive(sim,i) else ("Старший полководец" if court.senior==i else court.mandate(sim,i)),113,45,211,27,16,game.GOLD,game.strong)
 		game.label(card,"Голосов   %d   ·   %s"%[court.voice(sim,i),court.princes[court.supporters[i]].name],113,77,218,26,15,game.TEXT)
@@ -232,7 +232,11 @@ func advisers() -> void:
 	line("Поддерживает   ·   "+sponsor,614,184,424,32,17,game.GOLD,true,RIGHT)
 	line("Слава %d     /     Преданность %d     /     Победы %d"%[advisor.fame,advisor.loyalty,advisor.wins],402,219,621,29,17)
 	var marriage: String="Дом свободен для брачного союза" if court.alliances[hero]<0 else "Супруга — "+court.marriages[hero].bride+"    /    "+Court.HOUSES[court.alliances[hero]]+"    /    "+sim.calendar(court.marriages[hero].turn)
-	line(marriage,402,259,627,29,16,game.MUTED)
+	if court.alliances[hero]>=0:
+		Faces.medal(game,panel,Faces.ESTATES,4,13+hero,398,253,46)
+		line(marriage,455,258,593,34,16,game.TEXT)
+	else:
+		line(marriage,402,259,627,29,16,game.MUTED)
 	for i in 3:
 		var p: Dictionary=court.princes[court.candidates[i]]
 		var pick: Button=game.button(panel,p.name,382+i*232,323,219,43,choose.bind(p.id),"","active" if p.id==target else "flat")

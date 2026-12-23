@@ -1,5 +1,7 @@
 extends Control
 ## The same diplomatic menu is reachable from the atlas, a seat or F2.
+const Faces=preload("res://valley/portraits.gd")
+const Crests=preload("res://valley/insignia.gd")
 const March=preload("res://valley/march.gd")
 const Frontier=March.Frontier
 const World=March.World
@@ -150,7 +152,7 @@ func layout() -> void:
 	game.label(panel,"СОВЕТ ЗЕМЕЛЬ    /    "+sim.date().to_upper(),96,14,538,20,14,game.GOLD,game.strong)
 	game.label(panel,"Союзы родов" if councils else "Города и кочевья",94,32,395,44,29,game.MILK,game.bold)
 	game.button(panel,"Договоры" if councils else "Жузы",482,22,175,47,change_page,"dip" if councils else "authority","active","Сменить вкладку земель")
-	game.icon(panel,"gold",704,30,25,game.GOLD)
+	game.art(panel,Crests.plates[Crests.GOLD],696,23,37,37)
 	game.label(panel,game.num(sim.realm.gold),738,22,111,43,21,game.MILK,game.strong)
 	game.label(panel,"Авторитет   %d"%sim.realm.authority,855,22,195,43,18,game.TEXT,game.strong,END)
 	game.button(panel,"",1091,22,45,44,close,"close","flat","На карту   ·   Esc или F6")
@@ -168,7 +170,7 @@ func layout() -> void:
 			offset+=32
 		var b: Button=game.button(panel,"",22,101+offset,322,40,pick.bind(id),"","active" if id==active else "flat")
 		b.set_meta("land",id)
-		game.icon(b,"tent" if kin else "city",11,9,23,tint(id))
+		game.art(b,Crests.plates[Crests.landmark(id)],6,3,34,34)
 		game.label(b,Frontier.name_of(id),45,2,116,36,18,game.MILK,game.strong)
 		game.label(b,land.status(id),149,2,159,36,15,tint(id),game.strong,END)
 		if id==active: chosen=b
@@ -205,9 +207,10 @@ func draw_seat() -> void:
 	var d: Dictionary=World.info[active]
 	var kin:=active in World.KIN
 	var title: String=("Род " if kin else "")+d.title
-	game.label(panel,title,387,104,339,50,31,game.MILK,game.bold)
+	Faces.show(game,panel,sim.chief_at(active),387,105,76)
+	game.label(panel,title,477,104,276,48,29,game.MILK,game.bold)
 	var note: String=World.REGIONS[d.zone] if kin else d.land
-	game.label(panel,note+"   /   "+land.status(active),389,156,388,27,16,tint(active),game.strong)
+	game.label(panel,note+"   /   "+land.status(active),480,149,289,32,15,tint(active),game.strong)
 	var head_name: String=("Бий   " if kin else "Наместник   ")+Frontier.leader(active)
 	game.label(panel,head_name,389,187,249,31,18,game.TEXT,game.strong)
 	if not s.attached and s.known:
@@ -248,7 +251,8 @@ func draw_seat() -> void:
 	for i in 4:
 		var x:=185*i
 		if i: game.stripe(strip,x,13,1,42,game.DIM)
-		game.icon(strip,["people","herd","horse" if kin else "foot","gold"][i],x+16,20,29,game.GOLD)
+		var emblem: int=[Crests.PEOPLE,Crests.HERD,Crests.HORSE if kin else Crests.FOOT,Crests.GOLD][i]
+		game.art(strip,Crests.plates[emblem],x+10,13,42,42)
 		game.label(strip,["Жители","Скот","Охрана" if kin else "Гарнизон","Казна хана" if s.attached else "Местная казна"][i],x+58,6,124,22,14,game.MUTED)
 		game.label(strip,game.num(metrics[i]),x+58,28,116,33,20,game.MILK,game.strong)
 
@@ -361,7 +365,7 @@ func decisions() -> void:
 		game.label(b,HEAD[task],15,4,253,28,17,game.RED if task in ["war","release","cede"] else game.MILK,game.strong)
 		if price:
 			game.label(b,str(price),275,4,45,28,18,game.GOLD,game.strong,END)
-			game.icon(b,"gold",329,9,20,game.GOLD)
+			game.art(b,Crests.plates[Crests.GOLD],325,6,26,26)
 		game.label(b,why if why else hint(task),15,33,339,26,15,game.MUTED if why else game.TEXT)
 	if kin and land.unions.has(World.info[active].zone) and not pending:
 		var g: Dictionary=land.unions[World.info[active].zone]

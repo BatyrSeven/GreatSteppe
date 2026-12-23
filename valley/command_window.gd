@@ -101,7 +101,7 @@ func choice(person: Dictionary) -> void:
 	btn.set_meta("title",person.name)
 	btn.name="Leader%d"%id
 	btn.tooltip_text=person.name+"   ·   "+person.effect
-	game.art(btn,Faces.get_face(person.portrait),11,14,80,80)
+	Faces.show(game,btn,person,11,14,80)
 	game.label(btn,person.name,104,9,144,31,21,game.MILK,game.bold)
 	game.label(btn,Officers.RANK[person.level],243,9,49,31,18,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.label(btn,person.trait,104,40,203,27,15,game.TEXT)
@@ -109,7 +109,7 @@ func choice(person: Dictionary) -> void:
 
 func profile(hero: Dictionary) -> void:
 	var box: Panel=game.panel(panel,351,111,521,344,game.DARK,game.DIM,5)
-	game.art(box,Faces.get_face(hero.portrait),16,13,126,126)
+	Faces.show(game,box,hero,16,13,126)
 	game.label(box,hero.name,158,12,180,42,27,game.MILK,game.bold)
 	game.label(box,"Уровень  "+Officers.RANK[hero.level],335,16,164,34,17,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	var next: int=mini(Officers.MAX_XP,(hero.level+1)*100)

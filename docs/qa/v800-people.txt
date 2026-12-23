@@ -1,0 +1,69 @@
+32 captures, 532 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+cast (1280, 720) labels 0 time 5525
+council-15 (1280, 720) labels 0 time 6126
+council-27 (1280, 720) labels 0 time 6726
+envoys (1280, 720) labels 0 time 7465
+generals (1280, 720) labels 0 time 8044
+Recovery example 3
+riders (1280, 720) labels 0 time 10106
+relief (1280, 720) labels 0 time 10583
+Acting commander Арман
+recovered (1280, 720) labels 0 time 11580
+Officer returned at Осень 1465
+Options 133 checks, process 16864
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+cast (1920, 1080) labels 0 time 5591
+council-15 (1920, 1080) labels 0 time 6358
+council-27 (1920, 1080) labels 0 time 7142
+envoys (1920, 1080) labels 0 time 8203
+generals (1920, 1080) labels 0 time 8995
+Recovery example 3
+riders (1920, 1080) labels 0 time 10710
+relief (1920, 1080) labels 0 time 11415
+Acting commander Арман
+recovered (1920, 1080) labels 0 time 12532
+Officer returned at Осень 1465
+Options 133 checks, process 9284
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+cast (2560, 1080) labels 0 time 5860
+council-15 (2560, 1080) labels 0 time 6929
+council-27 (2560, 1080) labels 0 time 8011
+envoys (2560, 1080) labels 0 time 9406
+generals (2560, 1080) labels 0 time 10513
+Recovery example 3
+riders (2560, 1080) labels 0 time 12565
+relief (2560, 1080) labels 0 time 13639
+Acting commander Арман
+recovered (2560, 1080) labels 0 time 15041
+Officer returned at Осень 1465
+Options 133 checks, process 16312
+Options captures complete, failed false
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+cast (3840, 2160) labels 0 time 7147
+council-15 (3840, 2160) labels 0 time 8999
+council-27 (3840, 2160) labels 0 time 10870
+envoys (3840, 2160) labels 0 time 13797
+generals (3840, 2160) labels 0 time 15765
+Recovery example 3
+riders (3840, 2160) labels 0 time 18708
+relief (3840, 2160) labels 0 time 20623
+Acting commander Арман
+recovered (3840, 2160) labels 0 time 23666
+Officer returned at Осень 1465
+Options 133 checks, process 13920
+Options captures complete, failed false
