@@ -60,7 +60,7 @@ func watch() -> void:
 	var edge: Color=game.RED if sim.encounter or (sim.rivals.warning>=0 and card.site==March.Homes.CITY) else game.GOLD
 	panel=game.panel(self,0,0,928,103,Color("0b2022fa"),edge,6)
 	place()
-	game.art(panel,game.SEAL,20,19,61,61)
+	game.art(panel,game.BADGE,20,19,61,61)
 	game.label(panel,card.title,97,8,268,38,25,game.MILK,game.bold)
 	game.label(panel,"ХОД СОСЕДЕЙ    ·    "+card.motive.to_upper(),361,11,319,30,15,edge,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
 	game.label(panel,card.reason,97,49,610,34,17,game.TEXT,game.sans)

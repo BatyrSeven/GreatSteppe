@@ -146,7 +146,7 @@ func layout() -> void:
 	game.panel(self,0,0,size.x,size.y,Color("041312b9"))
 	var origin:=((size-SIZE)*.5).round()
 	panel=game.panel(self,origin.x,origin.y,SIZE.x,SIZE.y,game.DEEP,game.GOLD,8)
-	game.art(panel,game.SEAL,23,17,57,57)
+	game.art(panel,game.BADGE,23,17,57,57)
 	game.label(panel,"СОВЕТ ЗЕМЕЛЬ    /    "+sim.date().to_upper(),96,14,538,20,14,game.GOLD,game.strong)
 	game.label(panel,"Союзы родов" if councils else "Города и кочевья",94,32,395,44,29,game.MILK,game.bold)
 	game.button(panel,"Договоры" if councils else "Жузы",482,22,175,47,change_page,"dip" if councils else "authority","active","Сменить вкладку земель")

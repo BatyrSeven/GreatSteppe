@@ -106,7 +106,7 @@ func item(host: Panel,i: int) -> void:
 
 func layout() -> void:
 	var host: Panel=menu.panel
-	game.art(host,game.SEAL,23,16,57,57)
+	game.art(host,game.BADGE,23,16,57,57)
 	game.label(host,"СТАВКА    /    "+sim.date().to_upper(),96,11,420,25,14,game.GOLD,game.strong)
 	game.label(host,"Сезонные пастбища",94,32,496,45,29,game.MILK,game.bold)
 	game.icon(host,"herd",586,26,35,game.GOLD)

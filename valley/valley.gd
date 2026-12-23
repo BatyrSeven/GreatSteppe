@@ -1,5 +1,6 @@
 extends "res://ui/kit.gd"
 
+const BADGE=preload("res://valley/art/seal.png")
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
 var preferences:=preload("res://valley/preferences.gd").new()
@@ -228,7 +229,7 @@ func layout() -> void:
 	var w:=rect.x
 	var h:=rect.y
 	var plaque:=panel(hud,20,18,235,68,Color("0d2525f7"),GOLD,6)
-	art(plaque,SEAL,11,9,50,50)
+	art(plaque,BADGE,11,9,50,50)
 	region_label=label(plaque,"Долина Шу",69,3,161,34,19,MILK,bold)
 	month_button=button(plaque,"",64,34,161,30,toggle_season,"spring","bare","Завершить сезон   ·   T")
 	month_button.alignment=HORIZONTAL_ALIGNMENT_LEFT

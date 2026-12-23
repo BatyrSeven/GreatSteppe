@@ -122,7 +122,7 @@ func layout() -> void:
 		node.queue_free()
 	game.panel(self,0,0,size.x,size.y,Color("061715c8"))
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-H)*.5),W,H,game.DEEP,game.GOLD,8)
-	game.art(panel,game.SEAL,25,17,62,62)
+	game.art(panel,game.BADGE,25,17,62,62)
 	game.label(panel,"Выборы хана" if court.pending else "Ханский совет",105,12,454,43,29,game.MILK,game.bold)
 	line("%s   ·   Хан %s"%[sim.date(),court.title],106,51,480,26,16,game.GOLD,true)
 	line("КАЗНА    %s      /      АВТОРИТЕТ    %d"%[game.num(sim.realm.gold),sim.realm.authority],575,27,357,38,16,game.GOLD,true,RIGHT)

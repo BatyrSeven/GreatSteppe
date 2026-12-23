@@ -116,7 +116,7 @@ func layout() -> void:
 	if ranges:
 		survey.layout()
 		return
-	game.art(panel,game.SEAL,24,15,58,58)
+	game.art(panel,game.BADGE,24,15,58,58)
 	var caption: String=report.date.to_upper()+("    /    ИТОГИ СЕЗОНА" if previous else "    /    ПРОГНОЗ НА КОНЕЦ СЕЗОНА")
 	game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
 	game.label(panel,"Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)

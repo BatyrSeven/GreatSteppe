@@ -263,7 +263,7 @@ func layout() -> void:
 
 func frame(w: int,h: int,caption: String,heading: String) -> void:
 	panel=game.panel(self,roundf((size.x-w)/2.),roundf((size.y-h)/2.),w,h,game.DEEP,game.GOLD,8)
-	game.art(panel,game.SEAL,24,19,58,58)
+	game.art(panel,game.BADGE,24,19,58,58)
 	game.label(panel,caption,100,15,w-200,24,14,game.GOLD,game.strong)
 	game.label(panel,heading,98,37,w-174,40,28,game.MILK,game.bold)
 	game.button(panel,"",w-65,20,44,42,back,"close","bare","Назад   ·   Esc")
@@ -284,7 +284,7 @@ func show_title() -> void:
 	var x:=roundf(clampf(size.x*.073,66.,166.))
 	var y:=roundf((size.y-664.)*.5)
 	var w:=414
-	var crest: TextureRect=game.art(self,game.SEAL,x+158,y,98,98)
+	var crest: TextureRect=game.art(self,game.BADGE,x+158,y,98,98)
 	crest.modulate=Color(1.,.96,.9)
 	game.label(self,"Великая",x-40,y+104,w+80,97,81,game.MILK,game.bold,CENTER)
 	game.label(self,"степь",x-40,y+177,w+80,111,96,game.MILK,game.bold,CENTER)

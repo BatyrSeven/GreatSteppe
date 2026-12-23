@@ -1393,6 +1393,126 @@
         "approved_by": null,
         "evidence": "docs/qa/v700-ink.txt"
       }
+    },
+    {
+      "id": "logotype-png",
+      "path": "valley/art/logotype.png",
+      "role": "Embossed Cyrillic opening title and date",
+      "status": "tested in Godot",
+      "sha256": "D70BB14ED3626C7CF143FD2946C7A4612C3317AD4A724F741FBC5ED9E8FDA0B6",
+      "bytes": 2262091,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          2240,
+          1472
+        ],
+        "alpha": true,
+        "mipmaps": true,
+        "pass": "48 samples"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/letters.py, tools/art/mint.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
+    },
+    {
+      "id": "seal-png",
+      "path": "valley/art/seal.png",
+      "role": "Enamel game emblem, window and native executable badge",
+      "status": "tested in Godot",
+      "sha256": "2DD4A4613374C7935EBCEF7C5A4C8465413B4D692CFCFEFADB43D586CB5044A6",
+      "bytes": 533543,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          576,
+          576
+        ],
+        "alpha": true,
+        "mipmaps": true,
+        "pass": "64 samples"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Blender 5.3.0, Cycles OptiX",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/letters.py, tools/art/mint.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
+    },
+    {
+      "id": "opening-png",
+      "path": "valley/art/opening.png",
+      "role": "Boot plate rendered in-engine from the opening title and woven shader",
+      "status": "tested in Godot",
+      "sha256": "EE65C395200A4EB634E1B05D97071C0AD1400E7E4A8CEFA84AAA582E0094C06C",
+      "bytes": 2238077,
+      "technical": {
+        "format": "PNG",
+        "dimensions": [
+          1920,
+          1080
+        ],
+        "alpha": false,
+        "mipmaps": false,
+        "pass": "1080p GL Compatibility"
+      },
+      "visual_locks": [
+        "shanyrak",
+        "negative space",
+        "warm brass",
+        "patina"
+      ],
+      "source": {
+        "kind": "Original 3D lettering and ornament, AI-assisted authoring",
+        "url_or_tool": "Godot 4.7.2",
+        "creator": "Great Steppe project with OpenAI Codex",
+        "created_at": "2026-12-23",
+        "license": "Project source. No third-party assets as input. Distribution subject to owner review.",
+        "attribution": "No external asset credits",
+        "prompt_or_source_record": "tools/art/cover.gd, valley/frontispiece.gd, valley/art/logotype.png, valley/art/loom.gdshader, valley/art/glint.gdshader"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": null,
+        "evidence": "docs/qa/v800-seal.txt"
+      }
     }
   ]
 }

@@ -145,7 +145,7 @@ func info(host: Panel) -> void:
 
 func layout() -> void:
 	var host: Panel=menu.panel
-	game.art(host,game.SEAL,23,16,57,57)
+	game.art(host,game.BADGE,23,16,57,57)
 	game.label(host,menu.report.date.to_upper()+"    /    "+("ИТОГИ СЕЗОНА" if menu.previous else "ПРОГНОЗ"),96,11,387,25,14,game.GOLD,game.strong)
 	game.label(host,"Караванные пути",94,32,376,43,28,game.MILK,game.bold)
 	game.icon(host,"gold",465,29,30,game.GOLD)

@@ -59,7 +59,7 @@ func layout() -> void:
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-H)*.5),W,H,game.DEEP,game.GOLD,8)
 	var unit: Dictionary=sim.forces[banner]
 	var current: Dictionary=sim.leaders.leading(unit)
-	game.art(panel,game.SEAL,23,16,58,58)
+	game.art(panel,game.BADGE,23,16,58,58)
 	game.label(panel,"Полководцы ханства",96,11,606,39,27,game.MILK,game.bold)
 	game.label(panel,"Войско   ·   %d бойцов      /      Командует   ·   %s"%[March.number(unit),current.name],97,48,704,25,16,game.MUTED)
 	game.button(panel,"",827,22,44,44,close,"close","flat","Вернуться без изменений   ·   Esc")

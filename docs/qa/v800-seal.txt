@@ -1,0 +1,27 @@
+Great Steppe • 2026-12-23 • interim Windows campaign export before menu redesign
+Blender 5.3, Cycles OptiX. Dark rim self-intersection below the leg of К on the first pass.
+Reduced local offset, confirmed open counter including 2240 × 1472 inspection.
+GPU plate captured by tools/art/cover.gd on Godot 4.7.2 GL Compatibility, RTX 3060.
+Primary boot image reviewed at 1920 × 1080, seal PNG at 576 × 576.
+
+GreatSteppe-crest-preview.exe
+SHA-256 50CE886B3B78F838A77D22D849813B78E75C1ADB5ACE93A5DA5686BF53786FD4
+FileVersion 0.8.0.0, ProductVersion 0.8.0.0
+ProductName Великая степь
+FileDescription Великая степь — 1465
+System.Drawing.Icon.ExtractAssociatedIcon → v800-seal-32.png, 32 × 32, inspected
+Native game, windowed 1280 × 720, ten frames then 120 frames in separate launches, both exited 0.
+OpenGL 3.3.0 NVIDIA 610.88, Shu valley loaded V7.0 3072 intervals (old map banner)
+PrintWindow on the hidden OpenGL surface returned black even during gameplay.
+The OS presentation of the pre-scene frame could not be checked by that method.
+
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-crest-preview.exe -Masters
+321 files, 201047227 bytes. 63 sources, 52 checked imports including 20 textures,
+two embedded raw PNGs for bootstrap checked against the project originals.
+16 animations. Original recordings and instrument library verified.
+
+pwsh -File tools/verify_valley.ps1 -Pack builds/GreatSteppe-crest-preview.exe -View archive -Resolution 1280x720
+16616 start, pause with new seal, manual write, total 3 captures
+12732 continue, slots, loaded, restore, quick, recovered, total 6 captures
+Restored from Осень 1465. Council save, pause, load and election agree, Бурундук.
+Both pack runs completed, failed false.

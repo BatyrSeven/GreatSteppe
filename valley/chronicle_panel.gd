@@ -49,7 +49,7 @@ func render() -> void:
 	if page==3:
 		legacy.finish(accolade)
 		return
-	game.art(panel,game.SEAL,20,15,54,54)
+	game.art(panel,game.BADGE,20,15,54,54)
 	game.label(panel,"Летопись",85,15,215,34,26,game.MILK,game.bold)
 	game.label(panel,sim.date(),86,45,206,25,16,game.GOLD,game.strong)
 	game.button(panel,"Записи",349,21,170,45,show.bind(0),"book","active" if page==0 else "flat")

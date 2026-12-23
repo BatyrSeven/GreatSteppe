@@ -183,7 +183,7 @@ func layout() -> void:
 	anchors.clear()
 	var w:=size.x
 	panel=game.panel(self,24,24,389,782 if selection==TRIBE else (768 if selection==CITY else 590),Color("0c2122f9"),game.GOLD,7)
-	game.art(panel,game.SEAL,19,18,57,57)
+	game.art(panel,game.BADGE,19,18,57,57)
 	game.label(panel,"Дипломатия",88,12,293,43,28,game.MILK,game.bold)
 	game.label(panel,sim.date().to_upper()+"    /    ДОЛИНА ШУ",90,53,277,22,14,game.GOLD,game.strong)
 	game.ornament(panel,18,90,353)

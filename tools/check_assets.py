@@ -207,7 +207,7 @@ def check_pack(pack, assets, counts, tracked):
             same(local(target), pack[target]["sha256"], pack[target]["bytes"])
             row["import_sha256"] = pack[target]["sha256"]
             counts["imports_checked"] += 1
-        if path.suffix in DIRECT or name == "art/seal.svg":
+        if path.suffix in DIRECT or name in {"valley/art/seal.png", "valley/art/opening.png"}:
             require(name in pack and pack[name]["sha256"] == row["sha256"], f"Raw data differs {name}")
             allowed.add(name)
     for name in sorted(tracked):

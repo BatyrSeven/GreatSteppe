@@ -81,7 +81,7 @@ func draw_window() -> void:
 	fade.gradient.colors=PackedColorArray([game.DEEP,Color(game.DEEP,.0)])
 	game.art(panel,fade,W-424,2,223,94).stretch_mode=TextureRect.STRETCH_SCALE
 	game.stripe(panel,2,95,W-4,1,game.LINE)
-	game.art(panel,game.SEAL,23,16,62,62)
+	game.art(panel,game.BADGE,23,16,62,62)
 	game.label(panel,caption.to_upper(),102,11,470,26,14,game.GOLD,game.strong)
 	game.label(panel,title,100,32,468,52,32,game.RED if report and not fight.result.won else game.MILK,game.bold)
 	if report: draw_report()
