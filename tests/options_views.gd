@@ -46,7 +46,8 @@ func capture() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
-	if "--welcome" in args: await portrait()
+	if "--guide" in args: await lesson()
+	elif "--welcome" in args: await portrait()
 	elif "--return-options" in args: await returning()
 	else: await setup()
 	await game.sounds.drain()
@@ -344,3 +345,151 @@ func portrait() -> void:
 	verify(not menu.front and not menu.visible and m.season==0 and not game.winter and game.hud.visible,"New campaign from pause")
 	verify(check==FileAccess.get_sha256(menu.saves.path(0)),"Quick slot preserved")
 	print("Opening plate, listening room, winter campaign and safe return verified")
+
+func hint(step: int,photo: String="") -> bool:
+	await process_frame
+	await process_frame
+	var card: Panel=game.guide.box
+	if not verify(card.visible and game.guide.step==step,"Wanted hint %d, got %d"%[step,game.guide.step]): return false
+	if not verify(Rect2(Vector2.ZERO,game.hud.size).encloses(card.get_rect()) and not (game.detail.visible and card.get_rect().intersects(game.detail.get_rect())),"Unobstructed hint"): return false
+	for item in card.get_children():
+		if not verify(Rect2(Vector2.ZERO,card.size).encloses(item.get_rect()),"Guide clipping "+str(item.get_rect())): return false
+		if item is Label and item.autowrap_mode!=TextServer.AUTOWRAP_OFF:
+			if not verify(item.get_visible_line_count()==item.get_line_count(),"Hidden line in "+item.text): return false
+		if item is Label and item.autowrap_mode==TextServer.AUTOWRAP_OFF:
+			var width: float=item.get_theme_font("font").get_string_size(item.text,HORIZONTAL_ALIGNMENT_LEFT,-1,item.get_theme_font_size("font_size")).x
+			if not verify(width<=item.size.x+1.,"Guide line clipped "+item.text): return false
+	if photo: await shot("guide-"+photo)
+	return true
+
+func guide_button(which: String="Go") -> void:
+	var b: Button=game.guide.box.get_node(which)
+	if verify(b.is_visible_in_tree() and not b.disabled,"Guide button "+which): click(b.get_global_rect().get_center())
+
+func on_panel(panel: Panel,title: String) -> bool:
+	for b: Node in panel.get_children():
+		if b is Button and b.text.begins_with(title) and not b.is_queued_for_deletion():
+			if not verify(b.is_visible_in_tree() and not b.disabled,"Visible "+title): return false
+			click(b.get_global_rect().get_center())
+			return true
+	return verify(false,"Missing command "+title)
+
+func lesson() -> void:
+	var advice: RefCounted=game.guide
+	var m: RefCounted=game.march
+	var orders: Control=game.orders
+	btn("Новый поход")
+	if not await hint(advice.CAMP,"first"): return
+	var initial: Dictionary=menu.Archives.State.capture(m)
+	guide_button("Dismiss")
+	await process_frame
+	verify(not advice.box.visible and not advice.step,"Dismiss manual guide")
+	verify(initial==menu.Archives.State.capture(m),"No simulation changes on dismiss")
+	key(KEY_F1)
+	await book()
+	if not on_panel(game.help,"Первые шаги"): return
+	if not await hint(advice.CAMP): return
+	guide_button()
+	if not await hint(advice.SURVEY,"camp"): return
+	guide_button()
+	await process_frame
+	await process_frame
+	if not verify(game.budget_window.visible and game.budget_window.ranges and not advice.box.visible,"Pasture forecast without overlay"): return
+	await shot("guide-survey")
+	key(KEY_ESCAPE)
+	if not await hint(advice.FOLD,"fold"): return
+	if not on_panel(game.detail,"Свернуть ставку"): return
+	if not await hint(advice.MARCH): return
+	guide_button()
+	await create_timer(.92).timeout
+	if not await hint(advice.MARCH,"packed"): return
+	if not verify(m.selected==0 and m.realm.packed and game.map_text.targets.has(4),"Wagon with summer label in view"): return
+	var target: Vector2=game.map_text.targets[4].get_center()
+	var button:=InputEventMouseButton.new()
+	button.position=target
+	button.button_index=MOUSE_BUTTON_RIGHT
+	button.pressed=true
+	root.push_input(button,true)
+	if not verify(orders.aiming and orders.last_order.has("pitch") and not orders.last_order.pitch and orders.last_order.after>=10.,"A legal preview with room to pitch "+str(orders.last_order.get("error"))): return
+	print("Summer meadow route ",orders.last_order.cost," remaining ",orders.last_order.after)
+	await shot("guide-price")
+	key(KEY_ESCAPE)
+	button.pressed=false
+	root.push_input(button,true)
+	if not verify(m.realm.camp==m.Homes.START and not orders.aiming,"Cancelled with Escape before moving"): return
+	click(game.map_text.targets[4].get_center(),MOUSE_BUTTON_RIGHT)
+	if not await hint(advice.PITCH,"arrived"): return
+	if not on_panel(game.detail,"Разбить лагерь"): return
+	if not await hint(advice.ACCOUNTS,"pitched"): return
+	verify(not m.realm.packed and m.realm.pasture(m.realm.camp)==1 and m.guard==600,"Free camp reached the summer meadow")
+	key(KEY_F5)
+	var saved: Dictionary=menu.saves.find(0)
+	if not verify(saved.has("state") and saved.state.view.advice==advice.ACCOUNTS,"Save includes coaching progress"): return
+	guide_button("Dismiss")
+	key(KEY_F9)
+	btn("Загрузить")
+	if not await hint(advice.ACCOUNTS): return
+	guide_button()
+	await process_frame
+	await process_frame
+	if not verify(game.budget_window.visible and not game.budget_window.ranges,"Inspect own accounts"): return
+	key(KEY_ESCAPE)
+	if not await hint(advice.TROOPS): return
+	key(KEY_Q)
+	if not await hint(advice.ORDER,"army"): return
+	if not verify(m.selected==1,"Field army"): return
+	await create_timer(.78).timeout
+	var before: Vector2=m.forces[1].p
+	var point: Vector2=game.view.unproject_position(game.field.point(-13.,18.))
+	print("Order ",point," over map ",orders.over_map(point))
+	click(point,MOUSE_BUTTON_RIGHT)
+	if not await hint(advice.NEIGHBOURS): return
+	verify(m.forces[1].p.distance_to(before)>3.,"Committed movement")
+	guide_button()
+	await process_frame
+	await process_frame
+	verify(game.diplomacy.visible and not advice.box.visible,"First negotiation")
+	key(KEY_ESCAPE)
+	if not await hint(advice.GOALS): return
+	guide_button()
+	await process_frame
+	await process_frame
+	verify(orders.open_book and orders.chronicle.page==2,"Optional objectives")
+	key(KEY_ESCAPE)
+	if not await hint(advice.SEASON): return
+	verify(m.season==0 and m.ambitions.chosen==0 and not m.war,"No forced end turn, goal or war")
+	key(KEY_T)
+	key(KEY_SPACE)
+	if not await hint(advice.FINISH,"summer"): return
+	verify(m.season==1,"First turn completed")
+	guide_button("Skip")
+	await process_frame
+	verify(advice.step==0 and not advice.box.visible,"Guide complete")
+	print("Packed, previewed, cancelled, moved, pitched, saved, restored and gave a field order at ",m.date())
+
+func book() -> void:
+	var library: RefCounted=game.handbook
+	for i in library.TOPICS.size():
+		if i: key(KEY_PAGEDOWN)
+		await process_frame
+		await process_frame
+		if not verify(library.page==i and game.help.visible,"Handbook chapter "+str(i)): return
+		var box: Panel=game.help
+		for element in box.get_children():
+			if not element is Label: continue
+			var font: Font=element.get_theme_font("font")
+			var fs: int=element.get_theme_font_size("font_size")
+			var label: Label=element
+			if label.autowrap_mode==TextServer.AUTOWRAP_OFF:
+				var width:=font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
+				verify(width<=element.size.x+1.,"Clipped handbook label "+label.text+" "+str(width))
+			elif str(label.name).begins_with("Text"):
+				if not verify(label.get_line_count()==label.get_visible_line_count() and label.size.y<=112.,"Passage overflow "+label.text): return
+			verify(Rect2(Vector2.ZERO,box.size).encloses(element.get_rect()),"Handbook frame "+str(element.get_rect()))
+		if i in [0,2,4,8]: await shot("handbook" if not i else "handbook-"+str(i))
+	key(KEY_PAGEDOWN)
+	verify(library.page==0,"Cycle to controls")
+	key(KEY_PAGEUP)
+	verify(library.page==library.TOPICS.size()-1,"Cycle in reverse")
+	if not on_panel(game.help,"Управление"): return
+	verify(library.page==0,"Select by mouse")

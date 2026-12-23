@@ -92,7 +92,7 @@ func view_state() -> Dictionary:
 	var cam: Camera3D=game.view
 	return {"goal":cam.goal,"zoom":cam.zoom_goal,"tilt":cam.tilt_goal,"yaw":cam.yaw_goal,
 		"site":game.map_text.selected,"layer":game.layer,"borders":game.edges,
-		"trade":game.route_mode,"labels":game.map_text.show_names}
+		"trade":game.route_mode,"labels":game.map_text.show_names,"advice":game.guide.step}
 
 func refresh_slots() -> void:
 	list=saves.catalogue()
@@ -202,9 +202,11 @@ func new_campaign() -> void:
 	else: ask("new")
 
 func begin() -> void:
+	var first: bool=front and recent<0 and not game.guide.dismissed
 	sim.campaign(randi())
 	saves.last_turn=-1
 	return_to_map({},"Весна 1465 года   ·   У берегов Шу")
+	if first: game.guide.start()
 
 func leave_campaign() -> void:
 	# Do not build an intermediate playable map. Drop moving units and old
@@ -225,6 +227,7 @@ func return_to_map(v: Dictionary,notice: String) -> void:
 	game.orders.conclusion()
 
 func restore_scene(v: Dictionary) -> void:
+	game.guide.restore(v.get("advice",0))
 	pending_auto=false
 	game.follow=false
 	game.orders.delivering=false

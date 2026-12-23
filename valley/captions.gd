@@ -355,6 +355,7 @@ func _draw() -> void:
 	targets.clear()
 	badges.clear()
 	if game.detail.visible: shapes.append(game.detail.get_rect())
+	if game.guide.box.visible: shapes.append(game.guide.box.get_rect())
 	if game.orders.alert.visible: shapes.append(game.orders.alert.get_rect())
 	# Keep nearby village labels off the tents after pitching close to Kumdal.
 	if game.places.models[3].visible and game.view.size<48.:

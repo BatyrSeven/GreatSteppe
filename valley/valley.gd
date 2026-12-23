@@ -3,6 +3,8 @@ extends "res://ui/kit.gd"
 const BADGE=preload("res://valley/art/seal.png")
 const Surface=preload("res://valley/surface.gd")
 const Orbit=preload("res://valley/orbit.gd")
+var handbook:=preload("res://valley/handbook.gd").new()
+var guide:=preload("res://valley/field_guide.gd").new()
 var preferences:=preload("res://valley/preferences.gd").new()
 var presentation:=preload("res://valley/presentation.gd").new()
 var soundscape:=preload("res://valley/audio/soundscape.gd").new()
@@ -119,6 +121,7 @@ func daylight() -> void:
 
 func _process(dt: float) -> void:
 	presentation.mix(dt)
+	guide.tick()
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
@@ -258,12 +261,13 @@ func layout() -> void:
 	button(nav,"",111,6,47,40,zoom_view.bind(.8),"plus","flat","Приблизить")
 	detail=panel(hud,20,102,359,88,Color("0e2325f4"),LINE,5)
 	orders.layout(w,h)
+	guide.layout(self)
 	show_detail()
 	curtain=panel(hud,0,0,w,h,Color("0615157a"))
 	curtain.visible=false
-	help=panel(curtain,(w-520)/2,(h-516)/2,520,516,DEEP,GOLD,7)
+	help=panel(curtain,roundf((w-handbook.WIDTH)/2),roundf((h-handbook.HEIGHT)/2),handbook.WIDTH,handbook.HEIGHT,DEEP,GOLD,7)
 	help.visible=false
-	if keep_help: toggle_help()
+	if keep_help: toggle_help(true)
 	if diplomacy.visible: diplomacy.layout()
 	if battle_window.panel: battle_window.draw_window()
 	if command_window.visible: command_window.layout()
@@ -446,41 +450,16 @@ func cycle_layer() -> void:
 func toggle_season() -> void:
 	orders.next_season()
 
-func toggle_help(is_menu:=false) -> void:
+func toggle_help(keep_page:=false) -> void:
 	view.drag=0
 	orders.cancel_aim()
 	help.visible=not help.visible
 	curtain.visible=help.visible
-	if not help.visible: return
-	for old in help.get_children(): old.queue_free()
-	label(help,"Долина Шу" if is_menu else "Управление",26,15,385,46,26,MILK,bold)
-	label(help,"ОБЛИК И ЗВУК    /    V7.0",27,64,400,24,14,GOLD,strong)
-	button(help,"",455,19,43,40,toggle_help,"close","bare")
-	ornament(help,24,98,472)
-	var rows: Array=[
-		["ЛКМ / W A S D","Выбор / сдвиг  ·  Shift ускоряет"],
-		["Средняя кнопка","Вращение и наклон"],
-		["Колесо","Масштаб к курсору"],
-		["Удерживать ПКМ","Путь  ·  отпустить для перехода"],
-		["ЛКМ по отрядам","Выбор для отправки  ·  Esc отмена"],
-		["Q / B / F2 / F3","Войска / Записи / Дипл. / Казна"],
-		["1  /  2  /  3  /  4","Высота обзора"],
-		["Home  /  N  /  V","Ставка  /  Север  /  Пастбища"],
-		["T  /  M","Конец сезона  /  Оформление"],
-		["G  /  P  /  L","Границы  /  Путь  /  Подписи"],
-		["H  /  F11","Скрыть панели  /  Полный экран"],
-		["F4 / F6 / F5 / F9","Двор / Земли / Запись / Загрузка"],
-		["Пробел / F7 / F8 / J","Пропуск / Рынки / Просители / Цели"]]
-	for j in rows.size():
-		var keys:=label(help,rows[j][0],26,108+j*26,188,28,16,GOLD,strong)
-		if j==6:
-			keys.text="  /  ".join([preferences.key_for("near"),preferences.key_for("valley"),preferences.key_for("region"),preferences.key_for("overview")])
-		if strong.get_string_size(keys.text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x>183:
-			keys.text=keys.text.replace("  "," ")
-			keys.add_theme_font_size_override("font_size",14)
-		label(help,rows[j][1],212,108+j*26,288,28,16)
-	button(help,"Вернуться к карте",25,455,263,42,toggle_help,"","active")
-	button(help,"Меню похода",304,455,190,42,menu,"","flat")
+	if help.visible: handbook.open(self,keep_page)
+
+func guide_start() -> void:
+	toggle_help()
+	guide.start()
 
 func menu() -> void:
 	session.open()
@@ -530,6 +509,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key==KEY_ESCAPE: diplomacy.back()
 			elif key==KEY_F2: diplomacy.close()
 			elif key==KEY_F6: land_window.open()
+			return
+		if help.visible and key in [KEY_PAGEUP,KEY_PAGEDOWN]:
+			handbook.turn(1 if key==KEY_PAGEDOWN else -1)
 			return
 		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
 			if key==KEY_J:

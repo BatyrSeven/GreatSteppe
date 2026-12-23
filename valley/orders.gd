@@ -326,16 +326,14 @@ func accept() -> void:
 	match warning:
 		"last": execute(pending_action,true)
 		"reset":
-			if sim.rivals.active: sim.campaign(randi())
-			else: sim.reset()
+			warning=""
+			if sim.rivals.active:
+				game.session.begin()
+				return
+			sim.reset()
 			game.session.saves.last_turn=-1
-			game.session.pending_auto=false
-			figures.finish()
-			game.winter=false
-			delivering=false
-			game.places.caravan.restart()
-			game.home_view()
-			figures.refresh()
+			game.session.restore_scene({})
+			game.sync()
 			updated("Начало похода · весна 1465 года")
 
 func divide() -> void:
@@ -554,6 +552,7 @@ func execute(action: Dictionary,confirmed:=false) -> void:
 	if order.has("error"):
 		updated(order.error,true)
 		return
+	game.guide.ordered(order.actor)
 	game.map_text.selected=-1
 	center_card.page=Center.TROOPS
 	game.sounds.play("horse" if order.mounted else "foot")
