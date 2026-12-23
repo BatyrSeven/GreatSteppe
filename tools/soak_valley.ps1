@@ -6,13 +6,16 @@ Compare continuous and save/load campaigns with a full 200-season horizon.
 pwsh -File tools/soak_valley.ps1 -Pack builds/GreatSteppe-Valley-9.7.exe
 .EXAMPLE
 pwsh -File tools/soak_valley.ps1 -Cases 'trade-15,trade-1024,siege-20'
+.EXAMPLE
+pwsh -File tools/soak_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe -Offices
 #>
 [CmdletBinding()]
 param(
     [string] $Pack,
     [string] $Godot=$env:GODOT_BIN,
-    [ValidatePattern('^[a-z]+-[0-9]{1,8}(,[a-z]+-[0-9]{1,8})*$')]
+    [ValidatePattern('^(?:[a-z]+|office[0-9]{2,3})-[0-9]{1,8}(,(?:[a-z]+|office[0-9]{2,3})-[0-9]{1,8})*$')]
     [string] $Cases='trade-0,oath-1223,border-326,siege-477,wait-192,petitions-55,relief-192,lastchance-192',
+    [switch] $Offices,
     [ValidateRange(10,7200)][int] $TimeoutSeconds=1200
 )
 Set-StrictMode -Version Latest
@@ -21,6 +24,7 @@ $project=Split-Path -Parent $PSScriptRoot
 if (!$Godot) { $Godot=Join-Path (Split-Path -Parent $project) 'Godot/Godot_v4.7.2-stable_mono_win64_console.exe' }
 $editor=(Get-Command $Godot -CommandType Application -ErrorAction Stop).Source
 $test=Join-Path $project 'tests/endurance.gd'
+if ($Offices) { $Cases=(100,12,29,101,24,27,28,102,15,31,32 | ForEach-Object { "office$_-1465" }) -join ',' }
 $selected=$Cases.Split(',')
 if (($selected|Sort-Object -Unique|Measure-Object).Count -ne $selected.Count) { throw 'Duplicate scenario' }
 $target='source'

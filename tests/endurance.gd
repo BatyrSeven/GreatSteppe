@@ -8,6 +8,9 @@ const Saves=preload("res://valley/archives.gd")
 const State=Saves.State
 const H=March.Homes
 const C=March.Councils
+const P=March.Sovereignty
+const N=March.Negotiations
+const OFFICES:={"office100":100,"office12":12,"office29":29,"office101":101,"office24":24,"office27":27,"office28":28,"office102":102,"office15":15,"office31":31,"office32":32}
 const COUNCILS:=["levy","steward","rotation"]
 const Cases:=COUNCILS+["trade","oath","border","siege","wait","petitions","relief","lastchance"]
 var main:=March.new()
@@ -40,7 +43,7 @@ func _initialize() -> void:
 		request=PackedStringArray(["trade-0","oath-1223","border-326","siege-477","wait-192","petitions-55","relief-192","lastchance-192"])
 	for spec in request:
 		var parts:=spec.split("-")
-		if parts.size()!=2 or parts[0] not in Cases or not parts[1].is_valid_int():
+		if parts.size()!=2 or (parts[0] not in Cases and parts[0] not in OFFICES) or not parts[1].is_valid_int():
 			push_error("Invalid case "+spec)
 			quit(1)
 			return
@@ -86,7 +89,17 @@ func run_case() -> void:
 	if strategy=="border": totals.fronts={}
 	bench={"summary":totals,"history":[]}
 	if strategy in COUNCILS: bench.orders=[]
-	for m: March in [main,replay]: m.campaign(key_id)
+	var nation:=0
+	var office: int=OFFICES.get(strategy,-1)
+	if office>=0:
+		for state: int in P.STATES:
+			if office in P.offices(state): nation=state
+		if not check(nation>0,"unknown start"): return
+		totals.nation=nation
+		totals.office=office
+		totals.succession=0
+		totals.letters=0
+	for m: March in [main,replay]: m.campaign(key_id,nation,office)
 	desk=Saves.new(folder)
 	if check(State.capture(main)==State.capture(replay),"different starts"):
 		stream()
@@ -136,7 +149,7 @@ func stream() -> void:
 		# Verify a real selection and navigation budget in the disposable copy.
 		for id: int in replay.forces:
 			var unit: Dictionary=replay.forces[id]
-			if unit.foreign or unit.share<=0 or March.number(unit)<=0: continue
+			if unit.foreign or unit.has("duty") or unit.share<=0 or March.number(unit)<=0: continue
 			replay.choose(id)
 			if not check(replay.own() and March.left(replay.movers())>0,"field orders unavailable"): return
 			totals.active_orders+=1
@@ -201,19 +214,35 @@ func add_budget(b: Dictionary) -> void:
 	totals.trade_sum+=int(b.trade)
 	totals.purchases+=int(b.get("purchase_cost",0))
 
+func difference(a: Variant,b: Variant) -> String:
+	if a is Dictionary and b is Dictionary:
+		for k: Variant in a:
+			if not b.has(k): return "/"+str(k)+" missing on replay"
+			if a[k]!=b[k]: return "/"+str(k)+difference(a[k],b[k])
+		for k: Variant in b:
+			if not a.has(k): return "/"+str(k)+" only on replay"
+	if a is Array and b is Array:
+		if a.size()!=b.size(): return " length %d versus %d"%[a.size(),b.size()]
+		for i in a.size():
+			if a[i]!=b[i]: return "/"+str(i)+difference(a[i],b[i])
+	return " %s versus %s"%[str(a).left(72),str(b).left(72)]
+
 func same(a: Dictionary,b: Dictionary,why: String) -> bool:
-	if a==b: return check(true,why)
-	for k: String in a:
-		if not b.has(k) or a[k]!=b[k]:
-			return check(false,why+" "+k)
-	return check(false,why)
+	return check(a==b,why if a==b else why+" "+difference(a,b))
 
 func audit(m: March) -> bool:
 	var r:=m.realm
 	var q:=m.previous_budget
 	if not check(r.gold>=0 and r.authority>=0,"negative treasury or prestige"): return false
 	if not check(q.income==q.trade+q.taxes+q.crafts+q.market+q.tribute,"income ledger"): return false
-	if not check(q.gold_delta==q.income-q.upkeep-q.get("purchase_cost",0)+q.gold_gap,"expense ledger"): return false
+	if not check(q.gold_delta==q.income-q.upkeep-q.get("purchase_cost",0)+q.gold_gap+q.get("contracts",0),"expense ledger"): return false
+	if strategy in OFFICES:
+		var p:=m.politics
+		if not check(p.active and p.office==totals.office and p.owner(p.office)==p.state,"lost office"): return false
+		if not check(p.gold(m,p.office)==r.gold and p.purses.values().min()>=0,"treasury of office"): return false
+		for id: int in P.SEATS:
+			var subject: bool=(id==p.office) if p.local else (p.owner(id)==p.state)
+			if not check(r.controls(id)==subject,"wrong household "+str(id)): return false
 	if not check(H.Treasury.recorded(m)==r.gold,"unreconciled treasury balance"): return false
 	if not check(H.Treasury.net(r.accounts)==r.seasonal_gold,"seasonal accounts diverged"): return false
 	var sites: Dictionary={}
@@ -295,11 +324,38 @@ func after_council() -> bool:
 		totals.council.revised+=1
 	return true
 
+func govern(m: March) -> bool:
+	var p:=m.politics
+	if p.local and p.mandate.choice>=0:
+		if not check(action(m,p.inheritance(m,true)),"succession"): return false
+		if m==main: totals.succession+=1
+	if m.season==0:
+		action(m,March.Economy.Provisions.cycle(m))
+		if p.office!=6:
+			var trade:=N.review(m,N.draft(m,6,"trade"))
+			if not trade.error: action(m,N.send(m,trade).status=="signed")
+	if p.local:
+		if P.tribe(p.office):
+			if m.season%4 in [0,2]:
+				var ride:=p.journey(m,-2 if m.season%4==0 else -1,true)
+				action(m,not ride.has("error"))
+		elif m.realm.lands.seats[p.office].level<6 and not m.realm.lands.error(m,p.office,"build"):
+			action(m,m.realm.lands.act(m,p.office,"build"))
+	for letter: Dictionary in p.inbox.duplicate():
+		var offer:=N.review(m,letter)
+		if not offer.error and offer.firm:
+			var result:=N.send(m,offer)
+			if not check(action(m,result.status in ["signed","action","vote"]),"signed letter "+str(result)): return false
+			if m==main: totals.letters+=1
+	for ballot: Dictionary in p.votes.duplicate(): action(m,m.Covenants.ballot(m,ballot.id,true))
+	return true
+
 func prepare(m: March) -> bool:
 	if m.ambitions.pending: m.ambitions.continue_reign()
 	if m.court.pending:
 		var leader: Dictionary=m.court.ranking(m)[0]
 		if not check(action(m,m.court.elect(m,leader.id)),"illegal election"): return false
+	if strategy in OFFICES: return govern(m)
 	var r:=m.realm
 	var lands:=r.lands
 	if m.season==0:
