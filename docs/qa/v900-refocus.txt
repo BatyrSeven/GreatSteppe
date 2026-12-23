@@ -1,0 +1,76 @@
+verify-valley-source-20261223-100737-15820-refocus-1280x720-valley_views.log
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type home-0 checked 57 issues 0
+home-0 (1280, 720) labels [9, 11] draws 300
+Returns 8 nodes 4731.0 objects 11196.0 resources 648.0
+Type home-15 checked 42 issues 0
+home-15 (1280, 720) labels [6] draws 285
+Returns 16 nodes 4731.0 objects 11199.0 resources 648.0
+Returns 24 nodes 4731.0 objects 11199.0 resources 648.0
+Type home-24 checked 57 issues 0
+home-24 (1280, 720) labels [9, 11] draws 300
+Type home-31 checked 42 issues 0
+home-31 (1280, 720) labels [6] draws 285
+Returns 32 nodes 4731.0 objects 11199.0 resources 648.0
+Diplomacy and Home 32 returns, 2529 frames, mean 656.0625 ms, worst 878 ms, at least 1100 ms 0
+Refocus captures complete, failed false
+verify-valley-source-20261223-100817-6228-refocus-1920x1080-valley_views.log
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type home-0 checked 57 issues 0
+home-0 (1920, 1080) labels [9, 11] draws 300
+Returns 8 nodes 4731.0 objects 11201.0 resources 648.0
+Type home-15 checked 42 issues 0
+home-15 (1920, 1080) labels [6] draws 285
+Returns 16 nodes 4731.0 objects 11203.0 resources 648.0
+Returns 24 nodes 4731.0 objects 11203.0 resources 648.0
+Type home-24 checked 57 issues 0
+home-24 (1920, 1080) labels [9, 11] draws 300
+Type home-31 checked 42 issues 0
+home-31 (1920, 1080) labels [6] draws 285
+Returns 32 nodes 4731.0 objects 11203.0 resources 648.0
+Diplomacy and Home 32 returns, 2539 frames, mean 658.34375 ms, worst 877 ms, at least 1100 ms 0
+Refocus captures complete, failed false
+verify-valley-source-20261223-100900-14888-refocus-2560x1080-valley_views.log
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type home-0 checked 57 issues 0
+home-0 (2560, 1080) labels [9, 11, 0] draws 362
+Returns 8 nodes 4731.0 objects 11201.0 resources 648.0
+Type home-15 checked 42 issues 0
+home-15 (2560, 1080) labels [6, 8, 0] draws 345
+Returns 16 nodes 4731.0 objects 11203.0 resources 648.0
+Returns 24 nodes 4731.0 objects 11203.0 resources 648.0
+Type home-24 checked 57 issues 0
+home-24 (2560, 1080) labels [9, 11, 0] draws 362
+Type home-31 checked 42 issues 0
+home-31 (2560, 1080) labels [6, 8, 0] draws 345
+Returns 32 nodes 4731.0 objects 11203.0 resources 648.0
+Diplomacy and Home 32 returns, 2175 frames, mean 662.53125 ms, worst 901 ms, at least 1100 ms 0
+Refocus captures complete, failed false
+verify-valley-source-20261223-100943-14864-refocus-3840x2160-valley_views.log
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V8.0 3072 intervals
+Type home-0 checked 57 issues 0
+home-0 (3840, 2160) labels [9, 11] draws 300
+Returns 8 nodes 4731.0 objects 11195.0 resources 648.0
+Type home-15 checked 42 issues 0
+home-15 (3840, 2160) labels [6] draws 285
+Returns 16 nodes 4731.0 objects 11199.0 resources 648.0
+Returns 24 nodes 4731.0 objects 11199.0 resources 648.0
+Type home-24 checked 57 issues 0
+home-24 (3840, 2160) labels [9, 11] draws 300
+Type home-31 checked 42 issues 0
+home-31 (3840, 2160) labels [6] draws 285
+Returns 32 nodes 4731.0 objects 11199.0 resources 648.0
+Diplomacy and Home 32 returns, 1719 frames, mean 659.0625 ms, worst 887 ms, at least 1100 ms 0
+Refocus captures complete, failed false

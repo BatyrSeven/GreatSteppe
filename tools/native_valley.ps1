@@ -9,6 +9,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-8.0.exe
 .NOTES
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
+A reign recording continues through 200 seasons, including all council votes.
 Requires the unpacked Windows game under builds. Uses only the created process
 and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
@@ -96,10 +97,13 @@ function Read-CampaignProof {
             if ($record.time -gt $After) {
                 $state=$record.body | ConvertFrom-Json -AsHashtable -Depth 100
                 if ($state.core.season -ne $Season) { throw "$Name season $($state.core.season), expected $Season" }
+                $game.Refresh()
                 $timeline.Add([ordered]@{
                     event=$Name; process=$game.Id; season=$Season; schema=$record.version
                     gold=$state.centres.gold; forces=$state.core.forces.Count; guide=$state.view.advice
                     seed=$state.petitions.seed; ms=$stepTime.ElapsedMilliseconds
+                    working_bytes=$game.WorkingSet64; committed_bytes=$game.PrivateMemorySize64
+                    handles=$game.HandleCount; threads=$game.Threads.Count
                     hash=(Get-FileHash -LiteralPath $Path).Hash
                 })
                 Write-Host "$Name season $Season, gold $($state.centres.gold), advice $($state.view.advice)"
@@ -159,7 +163,9 @@ function Invoke-CampaignInputs {
     $final=$record.body|ConvertFrom-Json -AsHashtable -Depth 100
     $aim=if ($phase -eq 'oath') {'~1'} else {'~2'}
     $won=$final.ambitions.earned[$aim]
-    if (!$won -or $won.season -ne ($season-1)) { throw "Win and continue $phase" }
+    $target=if ($longRun) {200} elseif ($phase -eq 'oath') {25} else {15}
+    if (!$won -or $season -ne $target -or $won.season -ge $season -or (!$longRun -and $won.season -ne ($season-1))) { throw "Win and continue $phase" }
+    if ($longRun -and $final.court.decisions -lt 4) { throw "Expected at least four successions $phase" }
     # Camera and viewing options may differ between a live Windows session and the editor.
     $reference=$Case.result|ConvertFrom-Json -AsHashtable -Depth 100
     [void]$final.Remove('view')
@@ -171,17 +177,20 @@ function Invoke-CampaignInputs {
     Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"
 }
 
+$longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
 if ($TraceDirectory) {
     $trace=(Get-Item -LiteralPath $TraceDirectory -ErrorAction Stop).FullName
-    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or !$trace.EndsWith('-ambitions-1280x720')) {
-        throw 'Expected the output folder from -Pack -View ambitions -Resolution 1280x720'
+    $longRun=$trace.EndsWith('-reign-1280x720')
+    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or (!$longRun -and !$trace.EndsWith('-ambitions-1280x720'))) {
+        throw 'Expected the output folder from -Pack -View ambitions or reign in 1280x720'
     }
     $tag=Get-Content -LiteralPath (Join-Path $trace 'campaigns.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
     if ($tag.sha256 -cne $binary) { throw 'Campaign recordings do not match this binary' }
     $phases=@('oath','trade')
     $checks=@('oath','trade','autosave-after-every-season','continue-after-each-victory')
+    if ($longRun) { $checks+='200-season-reigns' }
 }
 foreach ($phase in $phases) {
     $roaming=$dir

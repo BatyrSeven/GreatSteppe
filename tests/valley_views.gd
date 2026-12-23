@@ -1716,7 +1716,29 @@ func refocus_check() -> void:
 			print("Returns ",cycle+1," nodes ",Performance.get_monitor(Performance.OBJECT_NODE_COUNT)," objects ",Performance.get_monitor(Performance.OBJECT_COUNT)," resources ",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
 	print("Diplomacy and Home 32 returns, ",frames," frames, mean ",elapsed/32.," ms, worst ",peak," ms, at least 1100 ms ",slowest)
 
-func ambitions_check() -> void:
+func continue_to_1515() -> bool:
+	var m: Archives.March=demo.march
+	if m.realm.provision<0:
+		key(KEY_F3)
+		button_in(demo.budget_window.panel,"Ярмарка")
+		for tap in 2:
+			if not tagged(demo.budget_window.panel,"supply",true): return false
+		key(KEY_ESCAPE)
+	if not verify(m.realm.provision==0,"Treasurer must keep households fed"): return false
+	while true:
+		if m.court.pending:
+			if not verify(demo.court_window.visible,"Council failed to open at "+str(m.season)): return false
+			button_in(demo.court_window.panel,"Провозгласить ханом")
+			if not verify(not m.court.pending,"Succession at "+str(m.season)): return false
+		if m.season%50==0:
+			await shot("season-%d-%d"%[m.petitions.seed,m.season])
+			print("Year ",m.date()," seed ",m.petitions.seed," elections ",m.court.decisions," nodes ",Performance.get_monitor(Performance.OBJECT_NODE_COUNT)," objects ",Performance.get_monitor(Performance.OBJECT_COUNT)," resources ",Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)," texture bytes ",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED))
+		if m.season>=200: break
+		if not verify(not m.encounter and not m.realm.defeated and not m.ambitions.pending,"Unexpected decision at "+str(m.season)): return false
+		if not await step_campaign(m.season+1): return false
+	return verify(m.season==200 and m.court.decisions>=4 and m.ambitions.earned.size()==1,"Fifty years under successive rulers")
+
+func ambitions_check(long_run:=false) -> void:
 	var m: Archives.March=demo.march
 	for seed: int in [1223,0]:
 		m.campaign(seed)
@@ -1729,6 +1751,7 @@ func ambitions_check() -> void:
 		if not trace_start(seed): return
 		if seed==1223 and not await court_path(): return
 		if seed==0 and not await city_path(): return
+		if long_run and not await continue_to_1515(): return
 		if not trace_save(): return
 
 func capture() -> void:
@@ -1811,8 +1834,8 @@ func capture() -> void:
 		print("Refocus captures complete, failed ",failed)
 		await finish()
 		return
-	if OS.get_cmdline_user_args().has("--ambitions"):
-		await ambitions_check()
+	if OS.get_cmdline_user_args().has("--ambitions") or OS.get_cmdline_user_args().has("--reign"):
+		await ambitions_check(OS.get_cmdline_user_args().has("--reign"))
 		print("Ambitions captures complete, failed ",failed)
 		await finish()
 		return
