@@ -161,6 +161,8 @@ func audit(m: March) -> bool:
 	if not check(r.gold>=0 and r.authority>=0,"negative treasury or prestige"): return false
 	if not check(q.income==q.trade+q.taxes+q.crafts+q.market+q.tribute,"income ledger"): return false
 	if not check(q.gold_delta==q.income-q.upkeep-q.get("purchase_cost",0)+q.gold_gap,"expense ledger"): return false
+	if not check(H.Treasury.recorded(m)==r.gold,"unreconciled treasury balance"): return false
+	if not check(H.Treasury.net(r.accounts)==r.seasonal_gold,"seasonal accounts diverged"): return false
 	var sites: Dictionary={}
 	var people:=0
 	var herds:=0

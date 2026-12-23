@@ -1,5 +1,6 @@
 extends RefCounted
 ## Households and allegiances. Neither the view nor the moving token owns people.
+const Treasury=preload("res://valley/treasury.gd")
 const Routes=preload("res://valley/routes.gd")
 const Clan=preload("res://valley/clan.gd")
 const Grazing=preload("res://valley/grazing.gd")
@@ -29,6 +30,7 @@ var exchange_gold:=0
 var rent_paid:=0
 var grazing_until:=-1
 var seasonal_gold:=0
+var accounts:=Treasury.book()
 var city_treasury:=95
 var under_attack:=false
 var grain_blocked:=false

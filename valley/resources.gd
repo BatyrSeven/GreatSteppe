@@ -140,6 +140,7 @@ func refresh() -> Dictionary:
 	cells[0].tooltip_text="Общая казна   ·   с начала похода\nВ начале   %s\nНайм   %s\nПостройки   %s"%[
 		game.num(Homes.INITIAL_GOLD),game.num(-r.recruitment_cost),game.num(-r.construction_cost)]
 	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)
+	if r.accounts.raids: cells[0].tooltip_text+="\nПотери в набегах   "+game.num(-r.accounts.raids)
 	if sim.petitions.gold_delta: cells[0].tooltip_text+="\nПросители   "+game.signed_num(sim.petitions.gold_delta)
 	if r.exchange_gold: cells[0].tooltip_text+="\nЯрмарка   "+game.signed_num(r.exchange_gold)
 	if sim.accords.spent: cells[0].tooltip_text+="\nДары   "+game.num(-sim.accords.spent)
@@ -147,6 +148,8 @@ func refresh() -> Dictionary:
 	if r.clan.spent: cells[0].tooltip_text+="\nПослы и дары Бозтау   "+game.num(-r.clan.spent)
 	if r.rent_paid: cells[0].tooltip_text+="\nПраво выпаса   "+game.num(-r.rent_paid)
 	if r.seasonal_gold: cells[0].tooltip_text+="\nИтог прошедших сезонов   "+game.signed_num(r.seasonal_gold)
+	var balance:=r.gold-Homes.Treasury.recorded(sim)
+	if balance: cells[0].tooltip_text+="\nБез разбивки   "+game.signed_num(balance)
 	if plan.has("purchase_cost"): cells[0].tooltip_text+="\nЗакупки в конце сезона   −"+game.num(plan.purchase_cost)
 	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)
 	cells[1].tooltip_text=by_site(r.population,"Мирные жители")

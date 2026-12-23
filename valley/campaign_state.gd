@@ -12,7 +12,7 @@ const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
 const LANDS:="holds seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
-const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
+const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold accounts city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
 const Goals=March.Ambitions
@@ -196,6 +196,7 @@ static func troops(d: Dictionary) -> bool:
 
 static func assets(d: Dictionary) -> bool:
 	var r: Dictionary=d.centres
+	if not Homes.Treasury.valid(r.accounts,d.core.season,r.seasonal_gold,MAX_COUNT): return false
 	if not point(r.camp) or not point(r.rally) or not fraction(r.city_share) or not fraction(d.core.guard_share): return false
 	if r.provision not in March.Economy.Provisions.MODES or r.stockpile not in March.Economy.Provisions.TARGETS: return false
 	if r.gold<0 or r.authority<0 or r.authority>100 or r.city_treasury<0 or r.level<1 or r.level>10: return false

@@ -257,6 +257,7 @@ static func settle(m: RefCounted) -> Dictionary:
 	r.city_treasury+=report.freight.city-report.tribute
 	m.rivals.settle(m)
 	r.seasonal_gold+=report.gold_delta
+	Homes.Treasury.settle(r.accounts,report)
 	if report.has("purchase_cost"):
 		var helped:=PackedStringArray()
 		for site: Dictionary in report.sites:

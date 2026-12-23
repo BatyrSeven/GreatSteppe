@@ -73,6 +73,7 @@ $suites = [ordered]@{
     listening= '(?m)^Listening: [1-9]\d* checks, 0 failed\r?$'
     workshop= '(?m)^Workshop: [1-9]\d* checks, 0 failed\r?$'
     trade   = '(?m)^Trade: [1-9]\d* checks, 0 failed\r?$'
+    treasury= '(?m)^Treasury: [1-9]\d* checks, 0 failed\r?$'
     economy = '(?m)^Economy: [1-9]\d* checks, 0 failed\r?$'
     valley  = '(?m)^Valley checks [1-9]\d*, failed 0\r?$'
 }

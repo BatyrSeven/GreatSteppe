@@ -197,12 +197,14 @@ func garrison() -> bool:
 	expect(m.realm.livestock[12]==herd-420 and m.realm.livestock[31]==raised+420,"Herd transferred once")
 	m.close_report()
 	expect(State.valid(State.capture(m)),"Archive after a raid")
+	expect(State.capture(m).centres.get("accounts",{}).get("raids",0)==12,"Treasury should explain the 12 gold lost in the raid")
 	m.realm.gold=4
 	m.realm.livestock[12]=73
 	u.returning=false
 	u.share=1.
 	Patrol.move(m,s,u,[])
 	expect(not m.encounter and m.realm.gold==0 and m.realm.livestock[12]==0,"Empty gate is resolved without a fake decision")
+	expect(State.capture(m).centres.get("accounts",{}).get("raids",0)==16,"Treasury should count only the four remaining coins after a second raid")
 	u.share=1.
 	expect(Patrol.target(m,s,u).recall,"Raiders must return before another raid")
 	m.reset()

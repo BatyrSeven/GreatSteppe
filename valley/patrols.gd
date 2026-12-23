@@ -327,6 +327,7 @@ static func plunder(m: RefCounted,seat: int,raiders: Dictionary) -> String:
 	var coin:=mini(12,r.gold)
 	var herd:=mini(420,r.livestock[seat])
 	r.gold-=coin
+	r.accounts.raids+=coin
 	r.livestock[seat]-=herd
 	company.treasury+=coin
 	r.livestock[home]+=herd
