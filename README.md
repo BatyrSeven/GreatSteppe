@@ -2,9 +2,15 @@
 
 Одиночная пошаговая стратегия о Казахском ханстве. Первая кампания начинается в долине Шу. Один ход занимает сезон.
 
-## V7.0 · Облик и звук
+## V8.0 · Альфа
 
-Запустите `builds/GreatSteppe-Valley-7.0.exe` или нажмите F5 в редакторе. Для Windows x64 сборка с проверками создаётся через `pwsh -File tools/build_valley.ps1 -Profile`. Каталог builds исключён из Git.
+Запустите `builds/GreatSteppe-Valley-8.0.exe` или нажмите F5 в редакторе. Для Windows x64 сборка с проверками создаётся через `pwsh -File tools/build_valley.ps1 -Profile`. Каталог builds исключён из Git.
+
+![Великая степь](screenshots/v800-menu-opening.png)
+
+Во время [первого перехода](screenshots/v800-teaching-guide-price.png) советник поможет выбрать путь и оставить силы на разбивку лагеря. Нажмите F1, чтобы открыть книгу похода, или J, чтобы выбрать цель. Загляните в [настройки и управление](docs/INTERFACE.md). Клавиши, поведение камеры, громкость и параметры изображения сохраняются отдельно от кампании.
+
+[План релиза](docs/RELEASE_PLAN.md) · [Правила кампании](docs/VALLEY.md) · [Карта](screenshots/v800-map-domains.png) · [Полководцы](screenshots/v800-people-generals.png) · [Подготовка переводов](docs/localization/README.md)
 
 ![Весна в долине Шу](screenshots/v700-chu.png)
 

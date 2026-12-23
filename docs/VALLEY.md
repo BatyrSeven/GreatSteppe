@@ -1,4 +1,4 @@
-# V7.0 · Облик и звук
+# V8.0 · Альфа
 
 Сцена по [GDD 3.0](GREAT_STEPPE_GDD_3.0.md). Ставки и города долины Шу связаны путями со степью, Семиречьем и Сырдарьёй. Пользователь выбрал [вариант A](concepts/a-steppe.png) с упрощёнными силуэтами B, атласом C и общим планом D. Снимки ниже сделаны в Godot.
 
@@ -12,7 +12,19 @@
 
 ## Запуск
 
-Запустите `builds/GreatSteppe-Valley-7.0.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-7.0-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+Запустите `builds/GreatSteppe-Valley-8.0.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-8.0-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+
+## Первая весна
+
+![Начало похода](../screenshots/v800-menu-opening.png)
+
+При первом походе следуйте советам на карте. Выберите ханскую ставку, сверните лагерь и проведите обоз к летнему пастбищу. Зажмите правую кнопку на названии луга, чтобы узнать стоимость перехода. Оставьте 10 ОД на разбивку лагеря. Esc при зажатой кнопке отменяет приказ. Если вы уже знакомы с игрой, закройте советы крестиком. Возобновить их можно в книге похода по F1 через «Первые шаги».
+
+В «Настройках» выберите режим экрана и подтвердите его за 15 секунд. Без подтверждения вернётся прежний режим. Там же можно изменить громкость музыки, окружения и приказов, скорость камеры, показ ходов соседей и клавиши. В этом руководстве указаны исходные клавиши. Текущие назначения видны на первой странице книги похода. Для перехода между страницами нажимайте Page Up и Page Down.
+
+В разделе «Об игре» можно послушать все семь пьес из кампании. При выходе в главное меню несохранённые приказы будут потеряны. Воспользуйтесь быстрой записью или отдельной ячейкой перед выходом.
+
+[Меню, настройки и книга похода](INTERFACE.md) · [Озвучивание действий и музыка](SOUND.md) · [Реестр изображений и записей](ASSETS.md)
 
 ## Новый поход и продолжение
 
@@ -252,31 +264,18 @@ F4 или «Авторитет» открывает совет. Слева вы�
 
 Сборка одной командой из PowerShell 7 с установленными шаблонами Godot 4.7.2 и Python 3.10 или новее для проверки состава пакета. Выполните `pwsh -File .\tools\build_valley.ps1 -Profile`. [Скрипт](../tools/build_valley.ps1) запускает проверки проекта и пакета, создаёт архив и проверяет распакованную игру. Флаг `-Profile` добавляет три прогона [измерений времени кадров](../tools/profile_valley.ps1). Проверка `-Masters` дополнительно требует исходные библиотеки из [реестра](ASSETS.md). Через `-Godot` можно указать путь к консольной версии редактора.
 
-Отдельные команды и проверка графики
+Проверка каталога, правил и графики
 
 ```powershell
-$godot = 'C:\Projects\Godot\Godot_v4.7.2-stable_mono_win64_console.exe'
-& $godot --headless --path . --import
-& $godot --path . res://valley/valley.tscn
-pwsh -File .\tools\verify_valley.ps1
-pwsh -File .\tools\verify_valley.ps1 -View rivals -Resolution 1280x720
-pwsh -File .\tools\verify_valley.ps1 -View archive -Resolution 1920x1080
-pwsh -File .\tools\verify_valley.ps1 -View court -Resolution 3840x2160
-& $godot --path . --script res://tests/valley_views.gd -- --trade
-& $godot --path . --script res://tests/valley_views.gd -- --trade --4k
-& $godot --path . --script res://tests/valley_views.gd -- --economy
-& $godot --path . --script res://tests/valley_views.gd -- --economy --4k
-& $godot --path . --script res://tests/valley_views.gd
-& $godot --path . --script res://tests/valley_views.gd -- --duels
-& $godot --path . --script res://tests/valley_views.gd -- --leaders
-& $godot --path . --script res://tests/valley_views.gd -- --battles
-& $godot --path . --script res://tests/valley_views.gd -- --4k
-& $godot --path . --script res://tests/valley_views.gd -- --4k --measure
-& $godot --headless --path . --export-release 'Valley x64' builds/GreatSteppe-Valley-7.0.exe
-pwsh -File .\tools\verify_valley.ps1 -Pack .\builds\GreatSteppe-Valley-7.0.exe
-& $godot --headless --path . --script res://tools/notices.gd
-pwsh -File .\tools\audit_valley.ps1 -Pack .\builds\GreatSteppe-Valley-7.0.exe -Directory .\builds\inventory
-Compress-Archive -LiteralPath 'builds/GreatSteppe-Valley-7.0.exe','docs/VALLEY.txt','docs/CREDITS.txt','builds/Godot-licenses.txt' -DestinationPath 'builds/GreatSteppe-Valley-7.0-Windows-x64.zip' -Force
+python -B -X utf8 tools/campaign_text.py --po tests/fixtures/en.po
+python -B -X utf8 tests/test_campaign_text.py
+pwsh -File tools/verify_valley.ps1
+pwsh -File tools/verify_valley.ps1 -View guide -Resolution 1280x720
+pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-8.0.exe
+pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-8.0.exe
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-8.0.exe -Directory builds/inventory
 ```
+
+Собирайте ZIP через `build_valley.ps1`. Он включает руководство, титры, уведомления Godot и обе лицензии шрифтов. Вызов `-Pack` читает данные EXE через редактор, запуск самого EXE проверяется при упаковке. [Подготовка переводов](localization/README.md) описывает проверку PO и обновление каталога.
 
 [Автоматические проверки](../tests/valley.gd) проверяют счётчики, сезонный лимит, расходы, авторитет, работу вкладок, маршруты, цены переправ, сезонные изменения, разделение и возврат охраны, боевые исходы, путь каравана, выбор моделей при скрытых подписях, входные события, ориентацию, выбор, границы обзора, сглаживание и переключатели. [Графический прогон](../tests/valley_views.gd) проверяет движение к воротам через брод, размеры буфера и видимость подписей, сохраняет PNG в builds. Режим измерения отдельно отсчитывает по 120 кадров после прогрева каждого статичного ракурса и проверяет выбор перевала в дальнем обзоре. Эти измерения ограничены одним компьютером и не предсказывают производительность кампании с армиями и поселениями.
