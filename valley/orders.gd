@@ -135,7 +135,7 @@ func refresh_alert(q: Dictionary) -> void:
 	var v:=sim.petitions.current
 	visitor.visible=not v.is_empty() and not sim.realm.defeated and not sim.encounter and not sim.court.pending
 	if visitor.visible:
-		visitor.tooltip_text=March.Petitions.line(v.id,"title",v.site)+"   ·   До конца сезона «"+sim.calendar(v.expires)+"»"
+		visitor.tooltip_text=Chronicle.phrase(v.id,"title",v.site)+"   ·   До конца сезона «"+sim.calendar(v.expires)+"»"
 	var a:=sim.ambitions
 	goal.visible=not sim.realm.defeated and not sim.encounter and (a.chosen>0 or sim.season<4)
 	goal.position.y=144 if visitor.visible else 96

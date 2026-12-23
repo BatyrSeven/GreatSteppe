@@ -75,7 +75,7 @@ func _ready() -> void:
 	else: session.call_deferred("start")
 
 func shortcut_hint(txt: String) -> String:
-	return preferences.hint(txt)
+	return preferences.hint(tr(txt)) if txt else ""
 
 func start_profile() -> void:
 	# Scripted runs supply a separate campaign folder. Never let their

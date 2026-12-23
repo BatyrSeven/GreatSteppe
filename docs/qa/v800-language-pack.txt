@@ -1,0 +1,21 @@
+7 captures, 41 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V7.0 3072 intervals
+Type livestock-3021 checked 75 issues 0
+livestock-3021 (1280, 720) labels 0 time 5218
+Type livestock-3022 checked 75 issues 0
+livestock-3022 (1280, 720) labels 0 time 5852
+Type livestock-3011 checked 75 issues 0
+livestock-3011 (1280, 720) labels 0 time 6463
+Type livestock-3014 checked 75 issues 0
+livestock-3014 (1280, 720) labels 0 time 7101
+Type visitor-sample checked 49 issues 0
+visitor-sample (1280, 720) labels 0 time 7504
+Type decision-sample checked 47 issues 0
+decision-sample (1280, 720) labels 0 time 7896
+Type decision-ru checked 47 issues 0
+decision-ru (1280, 720) labels 0 time 8299
+Options 41 checks, process 15660
+Options captures complete, failed false

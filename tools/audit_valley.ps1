@@ -45,6 +45,8 @@ try {
         -not (Select-String -LiteralPath $console -Pattern '^Inspected \d+ resources, 0 errors$')) {
         throw "Could not read package. See $console and $log"
     }
+    & $interpreter -B -X utf8 (Join-Path $PSScriptRoot 'campaign_text.py') --po (Join-Path $project 'tests/fixtures/en.po')
+    if ($LASTEXITCODE -ne 0) { throw 'Text catalog or translation fixture failed' }
     $parameters=@('-B','-X','utf8',(Join-Path $PSScriptRoot 'check_assets.py'),'--pack',$receipt,'--report',$proof)
     if ($Masters) { $parameters+='--masters' }
     & $interpreter @parameters

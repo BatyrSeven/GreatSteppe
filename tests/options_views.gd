@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--language" in args: await language()
 	elif "--keys" in args: await shortcuts_in_play()
 	elif "--paintings" in args: await paintings()
 	elif "--people" in args: await people()
@@ -1056,3 +1057,81 @@ func margins() -> void:
 		root.size=size
 		await process_frame
 	print("Checked ",letter_check.inspected," labels and actions")
+
+func has_copy(parent: Node,line: String) -> bool:
+	for label: Label in parent.find_children("*","Label",true,false):
+		if label.is_visible_in_tree() and label.text==line: return true
+	return false
+
+func language() -> void:
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	m.reset()
+	game.select(-1)
+	m.realm.livestock[9]=3021
+	m.realm.population[9]=3002
+	m.measure()
+	game.sync()
+	key(KEY_F3)
+	var budget: Control=game.budget_window
+	if not verify(budget.visible,"Open accounts"): return
+	for amount in [3021,3022,3011,3014]:
+		m.realm.livestock[9]=amount
+		m.measure()
+		budget.select_tab(false,true)
+		await RenderingServer.frame_post_draw
+		var noun: String={3021:"голова",3022:"головы",3011:"голов",3014:"голов"}[amount]
+		var expected: String="Сейчас   "+game.num(amount)+" "+noun
+		if not verify(has_copy(budget.panel,expected),expected): return
+		await shot("livestock-"+str(amount))
+	key(KEY_ESCAPE)
+	var owner: Dictionary=m.realm.lands.seats[28]
+	owner.known=true
+	owner.attached=true
+	owner.pledged=0
+	owner.loyalty=55
+	m.petitions.issue(m,"blades",28)
+	m.measure()
+	game.sync()
+	if not verify(prefs.rebind(prefs.data,"stories",KEY_F11,true),"Remap petitions"): return
+	prefs.use_keyboard()
+	var original: Dictionary=menu.Archives.State.capture(m)
+	var book: RefCounted=game.orders.chronicle
+	var runtime_locale:=TranslationServer.get_locale()
+	var file:=OS.get_environment("GREAT_STEPPE_FIXTURES").path_join("en.po")
+	var sample:=ResourceLoader.load(file,"Translation") as Translation
+	if not verify(sample!=null and sample.locale=="en" and sample.get_message_count()==6,"QA gettext sample"): return
+	TranslationServer.add_translation(sample)
+	TranslationServer.set_locale("en")
+	# Mirror OptionsWindow.apply, which rebuilds both the HUD and shortcut labels.
+	game.layout()
+	await process_frame
+	if not verify(game.orders.visitor.text.ends_with("F11") and game.orders.visitor.tooltip_text.begins_with("Two marks on a stallion"),"Remapped HUD after language change"): return
+	key(KEY_F11)
+	await shot("visitor-sample")
+	if not verify(game.orders.open_book and book.page==1,"Petitions keyboard shortcut"): return
+	var hint_ok:=false
+	var judge: Button
+	for action: Button in book.panel.find_children("*","Button",true,false):
+		if action.tooltip_text=="Petitions   ·   F11": hint_ok=true
+		if action.get_meta("response","")=="judge": judge=action
+	if not verify(hint_ok,"Translated prompt keeps the remapped shortcut"): return
+	for caption in ["Two marks on a stallion","Elder of Karagai","Ask the elder to judge","Выкупить коня для общего табуна"]:
+		if not verify(has_copy(book.panel,caption),"Translation or fallback "+caption): return
+	if not verify(original==menu.Archives.State.capture(m),"Changing locale modified the campaign"): return
+	if not verify(is_instance_valid(judge) and not judge.disabled,"Choose a response"): return
+	click(judge.get_global_rect().get_center())
+	await shot("decision-sample")
+	var reply: String="The envoy left before the hearing. The families settled their dispute that evening."
+	if not verify(has_copy(book.panel,reply) and m.petitions.history[0].choice=="judge","Contextual reply"): return
+	var after: Dictionary=menu.Archives.State.capture(m)
+	TranslationServer.remove_translation(sample)
+	TranslationServer.set_locale(runtime_locale)
+	book.render()
+	await shot("decision-ru")
+	if not verify(has_copy(book.panel,"Бий рода Карагай") and has_copy(book.panel,"Поручить суд бию"),"Russian replay"): return
+	verify(after==menu.Archives.State.capture(m),"Different save for Russian replay")
+	key(KEY_ESCAPE)

@@ -20,6 +20,13 @@ var selected:=-1
 var scroll: ScrollContainer
 var offset:=0
 
+## Translate in the view. Historical choices remain their stable id and site.
+static func phrase(id: String,part: String,site: int) -> String:
+	var key:=id+"."+part
+	var line:=String(TranslationServer.translate(Stories.ru[key],"story."+key))
+	if not line.contains("{site}"): return line
+	return line.replace("{site}",String(TranslationServer.translate(Markets.name_of(site))))
+
 func _init(o: Control) -> void:
 	host=o
 	game=host.game
@@ -96,7 +103,7 @@ func select(index: int) -> void:
 	render()
 
 func heading(parent: Control,words: String,x: int,y: int,w: int) -> void:
-	game.label(parent,words.to_upper(),x,y,w,27,15,game.GOLD,game.strong)
+	game.label(parent,String(TranslationServer.translate(words)).to_upper(),x,y,w,27,15,game.GOLD,game.strong)
 
 func paragraph(parent: Control,words: String,x: int,y: int,w: int,h: int,fs:=19) -> void:
 	var label: Label=game.label(parent,words,x,y,w,h,fs,game.TEXT)
@@ -113,7 +120,7 @@ func visitors() -> void:
 	game.stripe(panel,24,234,300,2,game.GOLD)
 	var due: String="Новых просьб нет"
 	if p.current:
-		due="Сейчас   ·   "+Stories.line(p.current.id,"title",p.current.site)
+		due="Сейчас   ·   "+phrase(p.current.id,"title",p.current.site)
 	elif p.follow: due="Ждём вестей   ·   "+sim.calendar(p.follow.due)
 	var jump: Button=game.button(panel,due,24,250,300,46,select.bind(-1),"","active" if selected==-1 else "flat",due,not p.current)
 	jump.add_theme_font_size_override("font_size",15)
@@ -122,7 +129,7 @@ func visitors() -> void:
 	scroll=choices.get_parent()
 	for i in p.history.size():
 		var log: Dictionary=p.history[i]
-		var title:=Stories.line(log.id,"title",log.site)
+		var title:=phrase(log.id,"title",log.site)
 		var b: Button=game.button(choices,"",0,0,280,60,select.bind(i),"","active" if selected==i else "flat",title)
 		b.custom_minimum_size.y=60
 		b.set_meta("entry",i)
@@ -140,10 +147,10 @@ func visitors() -> void:
 	var site: int=v.site
 	var where:=Markets.name_of(site)
 	if v.has("plot") and v.plot>=0: where=March.Homes.Grazing.names[v.plot]
-	heading(panel,where+"    /    "+sim.calendar(v.get("opened",v.get("season",0))),LEFT,107,COL)
-	game.label(panel,Stories.line(id,"title",site),LEFT,141,COL,50,32,game.MILK,game.bold)
-	game.label(panel,Stories.line(id,"voice",site),LEFT,196,COL,32,19,game.GOLD,game.strong)
-	paragraph(panel,Stories.line(id,"body",site),LEFT,243,COL-12,147,20)
+	heading(panel,String(TranslationServer.translate(where))+"    /    "+sim.calendar(v.get("opened",v.get("season",0))),LEFT,107,COL)
+	game.label(panel,phrase(id,"title",site),LEFT,141,COL,50,32,game.MILK,game.bold)
+	game.label(panel,phrase(id,"voice",site),LEFT,196,COL,32,19,game.GOLD,game.strong)
+	paragraph(panel,phrase(id,"body",site),LEFT,243,COL-12,147,20)
 	if selected<0:
 		heading(panel,"Слово хана",LEFT,393,COL)
 		for i in Stories.nodes[id].choices.size(): option(v,Stories.nodes[id].choices[i],429+86*i)
@@ -152,8 +159,8 @@ func visitors() -> void:
 	else:
 		var key: String=v.choice
 		game.stripe(panel,LEFT,391,COL,1,game.LINE)
-		game.label(panel,Stories.line(id,key+".choice",site),LEFT,409,COL,37,21,game.GOLD,game.strong)
-		paragraph(panel,Stories.line(id,key+".reply",site),LEFT,457,COL-12,99,19)
+		game.label(panel,phrase(id,key+".choice",site),LEFT,409,COL,37,21,game.GOLD,game.strong)
+		paragraph(panel,phrase(id,key+".reply",site),LEFT,457,COL-12,99,19)
 		game.label(panel,Stories.summary(v.applied),LEFT,557,COL,39,18,game.GREEN,game.strong)
 		var after: String="Решение записано в летописи."
 		if selected==0 and p.follow: after="Следующая весть   ·   "+sim.calendar(p.follow.due)
@@ -161,7 +168,7 @@ func visitors() -> void:
 
 func option(v: Dictionary,c: Dictionary,y: int) -> void:
 	var error:=sim.petitions.problem(sim,c)
-	var title:=Stories.line(v.id,c.id+".choice",v.site)
+	var title:=phrase(v.id,c.id+".choice",v.site)
 	var cost:=Stories.summary(sim.petitions.amounts(sim,c))
 	var action:=answer.bind(v.id,v.opened,c.id)
 	var b: Button=game.button(panel,"",LEFT,y,COL,77,action,"","",error if error else title,not error.is_empty())
