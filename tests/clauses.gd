@@ -73,6 +73,7 @@ func set_up(kind: String) -> Dictionary:
 			C.change_war(m,101,102,true)
 		"mercenary":
 			offer=false
+			C.change_war(m,102,100,true)
 			extra.append(T.make(m,"gold",100,101))
 		"objective":
 			C.apply(m,T.make(m,"campaign",100,101),1)

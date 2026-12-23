@@ -542,6 +542,25 @@ func obligations() -> bool:
 	if not tap("ViewDeal",meeting) or not verify(find(meeting,"Defender100")!=null,"Live allied detachment"): return false
 	await shot("relief")
 	key(KEY_F2)
+	menu.begin(100,100)
+	game.guide.stop()
+	N.C.change_war(sim,102,100,true)
+	game.foreign_affairs(101)
+	meeting=game.diplomacy.gathering
+	if not tap("Talk",meeting) or not tap("Add0",meeting) or not tap("Group1",meeting): return false
+	if not await scroll_tap("Term_gold",meeting) or not tap("AddTerm",meeting): return false
+	if not tap("Add1",meeting) or not tap("Group4",meeting) or not await scroll_tap("Term_mercenary",meeting): return false
+	if not tap("Prev_term",meeting) or not tap("AddTerm",meeting): return false
+	if meeting.session.quote.chance<100:
+		if not tap("Counter",meeting) or not tap("AdoptCounter",meeting): return false
+	if not tap("Review",meeting): return false
+	var risk:=meeting.find_child("Consequences",true,false) as Label
+	if not verify(risk!=null and risk.text.contains(P.title(101)) and risk.text.contains(P.title(102)),"The employer sees the new belligerent and the intended target"): return false
+	await shot("company")
+	if not tap("Sign",meeting): return false
+	var hired: Dictionary=sim.forces[sim.serial]
+	if not verify(hired.has("loan") and hired.share>0. and sim.politics.war(101,102),"A hired company can move on the first day"): return false
+	key(KEY_F2)
 	menu.begin(100,12)
 	game.guide.stop()
 	var p:=sim.politics

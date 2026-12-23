@@ -448,6 +448,7 @@ func service() -> bool:
 	expect(C.scheduled(m,task,task.until,{})==-fee-4,"prize only after arrival")
 	expect(State.restore(m,State.capture(m)),"save after retargeting")
 	reset()
+	C.change_war(m,102,101,true)
 	d=N.draft(m,101,"mercenary")
 	d.rows[0].site=102
 	d.rows[0].term=1
@@ -476,6 +477,35 @@ func service() -> bool:
 	m.end_season()
 	expect(m.previous_budget.get("contracts",0)==12 and not m.forces[id].has("duty"),"reward paid once before release")
 	expect(State.valid(State.capture(m)),"release ledger valid")
+	reset()
+	expect(T.next_id(m,101,100,"mercenary").is_empty(),"no covert war by hiring a host to fight a neutral nation")
+	C.change_war(m,102,100,true)
+	expect(T.next_id(m,101,100,"mercenary")==[102],"employer can hire against an actual enemy")
+	d=N.draft(m,101,"mercenary",false)
+	d.rows[0].site=102
+	d.rows[0].term=1
+	d.rows.append(T.make(m,"gold",100,101))
+	var garrison: int=-d.rows[0].unit
+	var seat: Dictionary=m.realm.lands.seats[garrison]
+	var review:=N.review(m,d)
+	seat.share=.75
+	expect(N.send(m,review).status=="stale","changes in the lender's available movement invalidate the review")
+	seat.share=0.
+	expect(N.check(m,d)!="","an exhausted garrison cannot leave on a paid mission")
+	seat.share=.75
+	play(d)
+	id=m.serial
+	m.choose(id)
+	var loan: Dictionary=m.forces[id]
+	expect(is_equal_approx(loan.share,.75) and T.invaded(m,100,102),"borrowed unit inherits real movement and the employer retains their defensive claim")
+	var destination: Vector2=m.realm.place(15)
+	var intent:=m.preview(destination,-1,false,15)
+	expect(intent.get("assault",false) and intent.get("cost",0)>0,"orders against the contracted opponent available on day one")
+	var from: Vector2=loan.p
+	expect(not m.commit(destination,-1,false,15).has("error") and loan.p!=from,"a one-season contract allows movement before returning home")
+	expect(State.restore(m,State.capture(m)),"save with a borrowed company moving on a military target")
+	m.end_season()
+	expect(not m.forces.has(id) and State.valid(State.capture(m)),"the one-season company returns after its order")
 	return true
 
 func commerce() -> bool:

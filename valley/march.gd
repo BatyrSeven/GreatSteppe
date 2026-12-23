@@ -597,16 +597,15 @@ func stationed(site: int) -> Array:
 func dispatching() -> bool:
 	return station>=0 and not marked.is_empty() and realm.service(station)
 
+func station_share(site: int) -> float:
+	if site in realm.lands.seats: return realm.lands.seats[site].share
+	if site==Homes.CITY: return realm.city_share
+	if site==Homes.TRIBE: return realm.clan.share
+	return guard_share
+
 func station_force() -> Dictionary:
-	var city:=station==Homes.CITY
-	var u:={"id":-1,"foreign":false,"p":Homes.GATE if city else (realm.camp if realm.packed else realm.rally),
-		"source":station,"share":realm.city_share if city else guard_share,"plan":{}}
-	if station in realm.lands.seats:
-		u.p=realm.lands.gate(station)
-		u.share=realm.lands.seats[station].share
-	elif station==Homes.TRIBE:
-		u.p=realm.clan.gate
-		u.share=realm.clan.share
+	var u:={"id":-1,"foreign":false,"p":realm.place(station),
+		"source":station,"share":station_share(station),"plan":{}}
 	Squads.assign_rows(u,Squads.chosen(stationed(station),marked,true))
 	return u
 

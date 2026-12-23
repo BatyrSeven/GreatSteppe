@@ -749,8 +749,14 @@ func verification() -> void:
 	var warning: String="При срыве обязательств пострадает доверие. Условия вступят в силу вместе."
 	if action: warning="Это решение вступит в силу сразу. Согласие соседа не требуется."
 	if ticket.vote: warning="Решение вступит в силу после одобрения большинством."
+	var wars:=PackedStringArray()
+	for row: Dictionary in d.rows:
+		var war:=N.intervention(m,row)
+		if war and war not in wars: wars.append(war)
+	if wars: warning=wars[0] if wars.size()==1 else "Согласие означает вступление в несколько войн. Проверьте список противников."
 	if d.threat: warning="Ультиматум ухудшит отношение. При отказе начнётся война."
-	text(center,warning,1,560,793,51,16,game.RED if action or d.threat else game.MUTED,false,CENTER)
+	var danger: bool=action or d.threat or not wars.is_empty()
+	text(center,warning,1,560,793,51,16,game.RED if danger else game.MUTED,false,CENTER).name="Consequences"
 	game.button(center,"Назад",0,624,159,55,back,"","flat","Esc").grab_focus()
 	game.button(center,"Отменить",169,624,173,55,owner.finish,"","flat").name="CancelReview"
 	var label: String="Принять условия" if ticket.firm else "Отправить предложение"

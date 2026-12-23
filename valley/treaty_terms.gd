@@ -45,7 +45,7 @@ const KINDS:={
 	"campaign":[4,"Совместный поход","Согласовать сбор войска у выбранного владения. Срок и отряд видны обеим сторонам.",2,19,"either"],
 	"protect":[4,"Защищать переправу","Выделить отряд на срок договора. Он двигается к переправе и не получает других приказов.",1,14,"either"],
 	"levy":[4,"Выделить ополчение","Передать отряд под временное командование партнёра. По окончании службы люди вернутся.",2,12,"either"],
-	"mercenary":[4,"Военная служба за плату","Аванс добавляет наниматель отдельной строкой золота. Награда в конце службы зависит от победы над указанным противником.",2,16,"either"],
+	"mercenary":[4,"Военная служба за плату","Дружина вступает в войну против врага нанимателя. Аванс укажите строкой золота. Награда полагается за победу.",2,16,"either"],
 	"objective":[4,"Изменить цель похода","Перенаправить уже участвующее войско на новую цель.",0,4,"either"],
 	"proxy":[4,"Склонить к войне","Убедить другую сторону самой выступить против выбранной державы.",0,32,"either"],
 	"mediate":[4,"Посредничество","Предложить примирение третьей стороне. Мир требует её согласия.",0,8,"either"],
@@ -162,6 +162,7 @@ static func army(m: RefCounted,a: int) -> Array:
 	else:
 		for s: int in m.politics.domains(a) if a in P.STATES else [a]:
 			if m.realm.controls(s) and (a!=s or m.politics.local): continue
+			if m.station_share(s)<=0.: continue
 			var rows: Array=m.stationed(s)
 			for row: Dictionary in rows:
 				if row.get("ready",0)<=m.season:
@@ -252,7 +253,7 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 	elif kind in THIRD:
 		for id: int in P.ACTORS:
 			if id in [a,b] or p.owner(id)!=id or id in [p.owner(a),p.owner(b)] or not contacts(m,id): continue
-			if kind in ["join_war","call","petition"] and not enemy(m,b,id): continue
+			if kind in ["join_war","call","petition","mercenary"] and not enemy(m,b,id): continue
 			if kind=="call" and not support(m,b,a,id): continue
 			if kind in ["join_war","vote_war","proxy","mercenary"] and (has(m,a,id,TRUCE) or id in league(m,a).get("members",[])): continue
 			if kind=="join_war" and enemy(m,a,id): continue
@@ -260,7 +261,7 @@ static func next_id(m: RefCounted,a: int,b: int,kind: String) -> Array:
 			if kind=="mediate" and not enemy(m,a,id): continue
 			if kind=="embargo" and not has(m,a,id,["trade"]): continue
 			if kind=="sever" and not has(m,a,id,BONDS): continue
-			if kind in ["vote_war","proxy","mercenary","coalition"] and (enemy(m,a,id) or id in league(m,a).get("members",[])): continue
+			if kind in ["vote_war","proxy","coalition"] and (enemy(m,a,id) or id in league(m,a).get("members",[])): continue
 			ids.append(id)
 	return ids
 

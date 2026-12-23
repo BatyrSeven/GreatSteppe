@@ -110,7 +110,7 @@ msgid "\nИзменение за сезон   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:317
+#: valley/bargain.gd:338
 msgid "\nИзменить или убрать"
 msgstr ""
 
@@ -125,7 +125,7 @@ msgid "\nК концу сезона"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:395
+#: valley/bargain.gd:418
 msgid "\nКорм %d   ·   нагрузка %d   ·   %s"
 msgstr ""
 
@@ -249,7 +249,7 @@ msgid "\nСовет и брачные союзы   −%d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:705
+#: valley/bargain.gd:728
 msgid "\nСогласие нужно подтвердить отдельно."
 msgstr ""
 
@@ -330,7 +330,7 @@ msgid "    ·    итого "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:401
+#: valley/bargain.gd:424
 msgid "   (%+d за сезон)"
 msgstr ""
 
@@ -346,12 +346,12 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/bargain.gd:776
+#: valley/bargain.gd:805
 msgid "   /   Рейсы в F7"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:775
+#: valley/bargain.gd:804
 msgid "   /   без срока"
 msgstr ""
 
@@ -479,7 +479,7 @@ msgid "   ·   Цели похода   ·   J"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:652
+#: valley/march.gd:651
 msgid "   ·   в строю со следующего сезона"
 msgstr ""
 
@@ -509,7 +509,7 @@ msgid "   ·   не хватает скота   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:403
+#: valley/bargain.gd:426
 msgid "   ·   при прибытии −%d"
 msgstr ""
 
@@ -524,7 +524,7 @@ msgid "   ·   ур. %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:493
+#: valley/bargain.gd:516
 msgid "  ·  %d за сезон"
 msgstr ""
 
@@ -599,7 +599,7 @@ msgid " · корм "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:333
+#: valley/negotiations.gd:367
 msgid " · остаётся %d бойцов"
 msgstr ""
 
@@ -614,7 +614,7 @@ msgid " · очередь рода "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:404
+#: valley/negotiations.gd:444
 msgid " · предложение отклонено. "
 msgstr ""
 
@@ -664,7 +664,17 @@ msgid " Действующих советов родов в державе — %
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1050
+#: valley/covenants.gd:50
+msgid " Дозор · "
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/negotiations.gd:344
+msgid " Завершение службы не означает мир."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/march.gd:1049
 msgid " Командование принял "
 msgstr ""
 
@@ -674,7 +684,7 @@ msgid " Кризис. Войска %d, авторитет %d."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:353
+#: valley/bargain.gd:376
 msgid " Нажмите «Голосование» для разбора."
 msgstr ""
 
@@ -714,7 +724,7 @@ msgid " При общем созыве каждый род теряет 6 пре
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/neighbours.gd:197
+#: valley/neighbours.gd:203
 msgid " Расход 24 золота."
 msgstr ""
 
@@ -784,7 +794,7 @@ msgid " вырос. Весь год из деревень шли припасы,
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:521
+#: valley/negotiations.gd:559
 msgid " выступает против "
 msgstr ""
 
@@ -811,17 +821,17 @@ msgid " ещё не в ханстве"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:306
+#: valley/covenants.gd:326
 msgid " завершает отдельные войны при вступлении в державу."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:496 valley/bargain.gd:550 valley/bargain.gd:557 valley/battle_window.gd:221
+#: valley/bargain.gd:519 valley/bargain.gd:573 valley/bargain.gd:580 valley/battle_window.gd:221
 msgid " золота"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:547 valley/court.gd:202 valley/court.gd:210 valley/geography.gd:88 valley/land_window.gd:252 valley/negotiations.gd:321 valley/treaty_terms.gd:399
+#: valley/bargain.gd:570 valley/court.gd:202 valley/court.gd:210 valley/geography.gd:88 valley/land_window.gd:252 valley/negotiations.gd:355 valley/treaty_terms.gd:400
 msgid " и "
 msgstr ""
 
@@ -841,7 +851,7 @@ msgid " изменил решение совета. Новый выбор — "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:321
+#: valley/negotiations.gd:355
 msgid " меняются каждый сезон. Внешние союзники не участвуют."
 msgstr ""
 
@@ -861,7 +871,7 @@ msgid " не приносит дохода"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:514
+#: valley/covenants.gd:534
 msgid " отвергает посредничество."
 msgstr ""
 
@@ -896,7 +906,7 @@ msgid " подчинён силой"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:297
+#: valley/covenants.gd:317
 msgid " покидает объединение при смене власти."
 msgstr ""
 
@@ -921,7 +931,7 @@ msgid " принимает покровительство. Новый прави
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:513
+#: valley/covenants.gd:533
 msgid " принимает предложение мира."
 msgstr ""
 
@@ -977,12 +987,12 @@ msgid " уходит · F6"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:547
+#: valley/bargain.gd:570
 msgid " чередуются"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1211
+#: valley/march.gd:1210
 msgid " через "
 msgstr ""
 
@@ -1012,17 +1022,17 @@ msgid "%d всего, погибли %d, в плену %d, отступили %d
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:326
+#: valley/treaty_terms.gd:327
 msgid "%d голов"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:332
+#: valley/treaty_terms.gd:333
 msgid "%d за размещение · "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:320
+#: valley/treaty_terms.gd:321
 msgid "%d за сезон"
 msgstr ""
 
@@ -1042,7 +1052,7 @@ msgid "%s     /     Противник   %d     /     Защита   %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:666
+#: valley/bargain.gd:689
 msgid "%s     ·     В наличии   %s     ·     К передаче   %s"
 msgstr ""
 
@@ -1057,7 +1067,7 @@ msgid "%s   ·   %d ОД за сезон"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:526
+#: valley/bargain.gd:549
 msgid "%s   ·   %d бойцов"
 msgstr ""
 
@@ -1092,17 +1102,17 @@ msgid "%s   ·   Хан %s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:652
+#: valley/march.gd:651
 msgid "%s   ·   −%d золота%s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:651
+#: valley/march.gd:650
 msgid "%s   ·   −%d, снаряжение +%d   ·   итог −%d золота"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:671
+#: valley/covenants.gd:692
 msgid "%s · %s. Доверие к %s −%d."
 msgstr ""
 
@@ -1118,13 +1128,18 @@ msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/negotiations.gd:456
+#: valley/negotiations.gd:494
 msgid "%s · встречное письмо, %s. Ответ до конца сезона в F2."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:432
+#: valley/covenants.gd:452
 msgid "%s вступает в войну на стороне %s против %s. Защита %s."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/negotiations.gd:320
+msgid "%s вступает в войну. Противник · %s."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -1134,13 +1149,18 @@ msgid "%s грозит уйти с родом %s. Срок для ответа �
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:528
+#: valley/negotiations.gd:566
 msgid "%s и %s · %s."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:328
+#: valley/treaty_terms.gd:329
 msgid "%s и %s · двор %s"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/covenants.gd:51
+msgid "%s объявляет войну. Цель · %s.%s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -1154,12 +1174,12 @@ msgid "%s передал власть. Новый хан — %s. %s Автори
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:343
+#: valley/negotiations.gd:379
 msgid "%s платит %d %s."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:591
+#: valley/negotiations.gd:629
 msgid "%s платит %d золотых за зимовку. Стадо рода %s прибудет на угодье %s · %s."
 msgstr ""
 
@@ -1174,7 +1194,7 @@ msgid "%s получает долю добычи · %d золота."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:313
+#: valley/negotiations.gd:347
 msgid "%s предоставляет защиту и получает право прохода. Первая дань · %s."
 msgstr ""
 
@@ -1184,12 +1204,12 @@ msgid "%s рода   ·   Казна %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:199
+#: valley/treaty_terms.gd:200
 msgid "%s №%d · %d из %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:380
+#: valley/treaty_terms.gd:381
 msgid "%s → %s · жителей %d, скота %d, охрана %d"
 msgstr ""
 
@@ -1209,7 +1229,7 @@ msgid "%s. %s %s. %s тактика."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1178
+#: valley/march.gd:1177
 msgid "%s. В охране %s."
 msgstr ""
 
@@ -1322,12 +1342,12 @@ msgstr ""
 msgid ". Выберите владение на карте. В карточке видны местные запасы и войско. Отдельно можно открыть найм и проверить цену отряда."
 msgstr ""
 
-#: valley/neighbours.gd:294
+#: valley/neighbours.gd:300
 msgid ". Голод ослабил охрану."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:336 valley/covenants.gd:362
+#: valley/covenants.gd:356 valley/covenants.gd:382
 msgid ". Голосов за — %d из %d."
 msgstr ""
 
@@ -1353,7 +1373,7 @@ msgstr ""
 msgid ". Готовы %d бойцов на %d сез."
 msgstr ""
 
-#: valley/march.gd:1213
+#: valley/march.gd:1212
 msgid ". Держите въезд до конца сезона, чтобы сорвать поставки."
 msgstr ""
 
@@ -1388,7 +1408,7 @@ msgstr ""
 msgid ". На ответ есть сезон. Дар или помощь доступны в F2."
 msgstr ""
 
-#: valley/neighbours.gd:284
+#: valley/neighbours.gd:290
 msgid ". На ярмарке куплено 500 голов за 12 золота."
 msgstr ""
 
@@ -1452,12 +1472,12 @@ msgid ". Проверьте дороги к рынку."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:323
+#: valley/covenants.gd:343
 msgid ". Срок — "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:274
+#: valley/covenants.gd:294
 msgid ". Хан — "
 msgstr ""
 
@@ -1552,10 +1572,6 @@ msgstr ""
 
 #: valley/sovereignty.gd:22
 msgid "Абулхаир"
-msgstr ""
-
-#: valley/treaty_terms.gd:48
-msgid "Аванс добавляет наниматель отдельной строкой золота. Награда в конце службы зависит от победы над указанным противником."
 msgstr ""
 
 #: valley/negotiations.gd:139
@@ -1708,7 +1724,7 @@ msgstr ""
 msgid "Аккала выставила 200 пеших у ворот. Снабжение берёт на себя ханство."
 msgstr ""
 
-#: valley/march.gd:1102
+#: valley/march.gd:1101
 msgid "Аккала занята. Условия мира доступны в дипломатии."
 msgstr ""
 
@@ -1739,7 +1755,7 @@ msgid "Аккала → "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/neighbours.gd:197
+#: valley/neighbours.gd:203
 msgid "Аккала. "
 msgstr ""
 
@@ -1814,7 +1830,7 @@ msgid "Арыстан предлагает присягу."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/neighbours.gd:248
+#: valley/neighbours.gd:254
 msgid "Арыстан прислал послов. Совет доступен в F2."
 msgstr ""
 
@@ -1826,7 +1842,7 @@ msgstr ""
 msgid "Асан"
 msgstr ""
 
-#: valley/march.gd:810
+#: valley/march.gd:809
 msgid "Атака"
 msgstr ""
 
@@ -1870,7 +1886,7 @@ msgstr ""
 msgid "Батыр выступит за ханство. Командир сохранит своё место и боевые бонусы."
 msgstr ""
 
-#: valley/bargain.gd:496
+#: valley/bargain.gd:519
 msgid "Без награды"
 msgstr ""
 
@@ -1878,7 +1894,7 @@ msgstr ""
 msgid "Без ограничения"
 msgstr ""
 
-#: valley/bargain.gd:552
+#: valley/bargain.gd:575
 msgid "Без ополчения"
 msgstr ""
 
@@ -1898,7 +1914,7 @@ msgstr ""
 msgid "Без сделки"
 msgstr ""
 
-#: valley/negotiations.gd:262
+#: valley/negotiations.gd:278
 msgid "Безвозмездный дар"
 msgstr ""
 
@@ -2008,7 +2024,7 @@ msgstr ""
 msgid "Бозтау готовы уйти. "
 msgstr ""
 
-#: valley/treaty_terms.gd:499
+#: valley/treaty_terms.gd:500
 msgid "Бозтау не под вашей защитой"
 msgstr ""
 
@@ -2032,15 +2048,15 @@ msgstr ""
 msgid "Бозтау свернули зимнюю стоянку. Продлите выпас в F2 или обоз вернётся на луг."
 msgstr ""
 
-#: valley/treaty_terms.gd:503
+#: valley/treaty_terms.gd:504
 msgid "Бозтау уже в ханстве"
 msgstr ""
 
-#: valley/march.gd:835
+#: valley/march.gd:834
 msgid "Бой доступен со следующего сезона"
 msgstr ""
 
-#: valley/march.gd:811
+#: valley/march.gd:810
 msgid "Бой за кочевье"
 msgstr ""
 
@@ -2053,7 +2069,7 @@ msgstr ""
 msgid "Бой за кочевье. "
 msgstr ""
 
-#: valley/march.gd:829 valley/march.gd:860
+#: valley/march.gd:828 valley/march.gd:859
 msgid "Бой с дозором"
 msgstr ""
 
@@ -2070,7 +2086,7 @@ msgstr ""
 msgid "Большинство   ·   %d из %d"
 msgstr ""
 
-#: valley/bargain.gd:781
+#: valley/bargain.gd:810
 msgid "Брак не меняет владельцев городов и кочевий."
 msgstr ""
 
@@ -2201,16 +2217,16 @@ msgid "В Орде не осталось семей. Поход окончен."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:335
+#: valley/negotiations.gd:371
 msgid "В войну против %s вступает %s. Это ответ на нападение."
 msgstr ""
 
-#: valley/march.gd:812
+#: valley/march.gd:811
 msgid "В гарнизон"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1190
+#: valley/march.gd:1189
 msgid "В гарнизоне Аккалы теперь %s."
 msgstr ""
 
@@ -2297,15 +2313,15 @@ msgid "В общей казне учтены проводка, дань и пл�
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1184
+#: valley/march.gd:1183
 msgid "В охране рода теперь %s."
 msgstr ""
 
-#: valley/march.gd:810
+#: valley/march.gd:809
 msgid "В охрану"
 msgstr ""
 
-#: valley/march.gd:812
+#: valley/march.gd:811
 msgid "В охрану рода"
 msgstr ""
 
@@ -2384,7 +2400,7 @@ msgid "В совете   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:221
+#: valley/treaty_terms.gd:222
 msgid "В совете · %s +%d. Право на титул остаётся за султанами."
 msgstr ""
 
@@ -2422,7 +2438,7 @@ msgstr ""
 msgid "В строю со следующего сезона"
 msgstr ""
 
-#: valley/bargain.gd:600
+#: valley/bargain.gd:623
 msgid "В черновик"
 msgstr ""
 
@@ -2471,7 +2487,7 @@ msgstr ""
 msgid "Вассал   ·   свободный проход"
 msgstr ""
 
-#: valley/treaty_terms.gd:525
+#: valley/treaty_terms.gd:526
 msgid "Вассал не может быть покровителем"
 msgstr ""
 
@@ -2487,7 +2503,7 @@ msgstr ""
 msgid "Вассалитет   ·   до 3 и ополчение"
 msgstr ""
 
-#: valley/treaty_terms.gd:522
+#: valley/treaty_terms.gd:523
 msgid "Вассальное обязательство уже действует"
 msgstr ""
 
@@ -2524,8 +2540,16 @@ msgstr ""
 msgid "Ваше войско перекрыло въезд"
 msgstr ""
 
-#: valley/bargain.gd:261 valley/bargain.gd:306 valley/bargain.gd:712
+#: valley/bargain.gd:250
+msgid "Ваше письмо у меня. Обсудим детали."
+msgstr ""
+
+#: valley/bargain.gd:282 valley/bargain.gd:327 valley/bargain.gd:735
 msgid "Ваше решение"
+msgstr ""
+
+#: valley/bargain.gd:241
+msgid "Ваше решение мне ясно."
 msgstr ""
 
 #: valley/field_guide.gd:159
@@ -2540,7 +2564,7 @@ msgstr ""
 msgid "Ваши решения"
 msgstr ""
 
-#: valley/bargain.gd:695
+#: valley/bargain.gd:718
 msgid "Ваши условия"
 msgstr ""
 
@@ -2548,12 +2572,12 @@ msgstr ""
 msgid "Вблизи"
 msgstr ""
 
-#: valley/bargain.gd:644
+#: valley/bargain.gd:667
 msgid "Введите положительное целое число."
 msgstr ""
 
-#: valley/bargain.gd:209
-msgid "Веди обоз. Я пошлю к лугу проводника."
+#: valley/bargain.gd:229
+msgid "Ведите обоз. Я пошлю к лугу проводника."
 msgstr ""
 
 #: valley/command_window.gd:94
@@ -2610,12 +2634,12 @@ msgstr ""
 msgid "Вернуть город   ·   6 сезонов мира"
 msgstr ""
 
-#: valley/march.gd:799
-msgid "Вернуть охрану"
+#: valley/bargain.gd:354
+msgid "Вернуть исходные условия собеседника"
 msgstr ""
 
-#: valley/bargain.gd:331
-msgid "Вернуть письмо"
+#: valley/march.gd:798
+msgid "Вернуть охрану"
 msgstr ""
 
 #: valley/treaty_terms.gd:37
@@ -2634,7 +2658,7 @@ msgstr ""
 msgid "Вернуть управление"
 msgstr ""
 
-#: valley/audience.gd:559 valley/bargain.gd:365 valley/glossary.gd:199
+#: valley/audience.gd:559 valley/bargain.gd:388 valley/glossary.gd:199
 msgid "Вернуться"
 msgstr ""
 
@@ -2669,7 +2693,7 @@ msgstr ""
 msgid "Вернуться к сводке   ·   Esc"
 msgstr ""
 
-#: valley/bargain.gd:218
+#: valley/bargain.gd:238
 msgid "Вернёмся к разговору в другой сезон."
 msgstr ""
 
@@ -2817,12 +2841,12 @@ msgstr ""
 msgid "Военный союз"
 msgstr ""
 
-#: valley/treaty_terms.gd:471
+#: valley/treaty_terms.gd:472
 msgid "Военный союз уже действует"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:344
+#: valley/negotiations.gd:380
 msgid "Возврат под командование · %s, %s."
 msgstr ""
 
@@ -2839,7 +2863,7 @@ msgstr ""
 msgid "Воины в поле и охране"
 msgstr ""
 
-#: valley/neighbours.gd:225
+#: valley/neighbours.gd:231
 msgid "Воины охраняют семьи во время войны."
 msgstr ""
 
@@ -2847,7 +2871,7 @@ msgstr ""
 msgid "Воины, которых род выставляет на общую службу."
 msgstr ""
 
-#: valley/clan.gd:67 valley/covenants.gd:49 valley/diplomacy.gd:260 valley/diplomatic_status.gd:43 valley/diplomatic_status.gd:5 valley/frontier.gd:88
+#: valley/clan.gd:67 valley/covenants.gd:68 valley/diplomacy.gd:260 valley/diplomatic_status.gd:43 valley/diplomatic_status.gd:5 valley/frontier.gd:88
 msgid "Война"
 msgstr ""
 
@@ -2867,7 +2891,7 @@ msgstr ""
 msgid "Война и поход"
 msgstr ""
 
-#: valley/treaty_terms.gd:459
+#: valley/treaty_terms.gd:460
 msgid "Война невозможна"
 msgstr ""
 
@@ -2887,7 +2911,7 @@ msgstr ""
 msgid "Война с прежним покровителем"
 msgstr ""
 
-#: valley/bargain.gd:297
+#: valley/bargain.gd:318
 msgid "Война, отзыв разрешения и выход из соглашений"
 msgstr ""
 
@@ -2916,7 +2940,7 @@ msgstr ""
 msgid "Войска идут на соединение"
 msgstr ""
 
-#: valley/march.gd:1208 valley/march.gd:479
+#: valley/march.gd:1207 valley/march.gd:479
 msgid "Войска идут на соединение."
 msgstr ""
 
@@ -2929,7 +2953,7 @@ msgstr ""
 msgid "Войска соединились. В строю %d."
 msgstr ""
 
-#: valley/march.gd:780
+#: valley/march.gd:779
 msgid "Войска соединяются"
 msgstr ""
 
@@ -2951,7 +2975,7 @@ msgstr ""
 msgid "Войскам нужно"
 msgstr ""
 
-#: valley/bargain.gd:531 valley/budget_window.gd:515 valley/legacy_panel.gd:211
+#: valley/bargain.gd:554 valley/budget_window.gd:515 valley/legacy_panel.gd:211
 msgid "Войско"
 msgstr ""
 
@@ -2992,15 +3016,15 @@ msgstr ""
 msgid "Войско остаётся у города."
 msgstr ""
 
-#: valley/march.gd:1087
+#: valley/march.gd:1086
 msgid "Войско отступило."
 msgstr ""
 
-#: valley/march.gd:1087
+#: valley/march.gd:1086
 msgid "Войско разбито."
 msgstr ""
 
-#: valley/battle.gd:45 valley/march.gd:1046 valley/orders.gd:475
+#: valley/battle.gd:45 valley/march.gd:1045 valley/orders.gd:475
 msgid "Войско хана"
 msgstr ""
 
@@ -3037,6 +3061,10 @@ msgstr ""
 msgid "Восточные отроги"
 msgstr ""
 
+#: valley/bargain.gd:245
+msgid "Вот мои условия. Здесь я поставлю печать."
+msgstr ""
+
 #: valley/orders.gd:246
 msgid "Впереди зима"
 msgstr ""
@@ -3066,7 +3094,7 @@ msgstr ""
 msgid "Вручить дар"
 msgstr ""
 
-#: valley/treaty_terms.gd:199
+#: valley/treaty_terms.gd:200
 msgid "Всадники"
 msgstr ""
 
@@ -3087,7 +3115,7 @@ msgid "Всего"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:358
+#: valley/negotiations.gd:394
 msgid "Всего %d золота за %d сез. Первый платёж — %s."
 msgstr ""
 
@@ -3116,8 +3144,12 @@ msgstr ""
 msgid "Встречное предложение"
 msgstr ""
 
-#: valley/bargain.gd:273
+#: valley/bargain.gd:294
 msgid "Встречное предложение не считается согласием."
+msgstr ""
+
+#: valley/bargain.gd:211
+msgid "Встречу отряд у места сбора. Когда придёт срок, отпущу людей домой."
 msgstr ""
 
 #: valley/battle_window.gd:181
@@ -3132,13 +3164,17 @@ msgstr ""
 msgid "Вступить на стороне партнёра в войну против выбранного противника."
 msgstr ""
 
-#: valley/covenants.gd:350
+#: valley/covenants.gd:370
 msgid "Вступление отменено. У кандидата другой союз."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:198
+#: valley/treaty_terms.gd:199
 msgid "Всё войско · %d бойцов"
+msgstr ""
+
+#: valley/bargain.gd:262
+msgid "Вы говорите от имени своих людей. О чём они просят хана?"
 msgstr ""
 
 #: valley/field_guide.gd:154
@@ -3207,11 +3243,11 @@ msgstr ""
 msgid "Выберите дом султана"
 msgstr ""
 
-#: valley/march.gd:794
+#: valley/march.gd:793
 msgid "Выберите другой отряд"
 msgstr ""
 
-#: valley/march.gd:784
+#: valley/march.gd:783
 msgid "Выберите другую цель"
 msgstr ""
 
@@ -3264,7 +3300,7 @@ msgstr ""
 msgid "Выберите своё войско в поле"
 msgstr ""
 
-#: valley/march.gd:792
+#: valley/march.gd:791
 msgid "Выберите ставку"
 msgstr ""
 
@@ -3407,7 +3443,7 @@ msgstr ""
 msgid "Вынести мир с противником на голосование союзников."
 msgstr ""
 
-#: valley/bargain.gd:735
+#: valley/bargain.gd:764
 msgid "Вынести на голосование"
 msgstr ""
 
@@ -3492,7 +3528,7 @@ msgstr ""
 msgid "Выпас уже оплачен."
 msgstr ""
 
-#: valley/treaty_terms.gd:500
+#: valley/treaty_terms.gd:501
 msgid "Выпас уже разрешён"
 msgstr ""
 
@@ -3517,12 +3553,12 @@ msgstr ""
 msgid "Выход за %.1f ОД"
 msgstr ""
 
-#: valley/covenants.gd:440
+#: valley/covenants.gd:460
 msgid "Выход из объединения"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:392
+#: valley/treaty_terms.gd:393
 msgid "Выход из объединения · "
 msgstr ""
 
@@ -3539,7 +3575,7 @@ msgstr ""
 msgid "Выход продолжится в следующем сезоне"
 msgstr ""
 
-#: valley/covenants.gd:288
+#: valley/covenants.gd:308
 msgid "Выход участника"
 msgstr ""
 
@@ -3563,11 +3599,11 @@ msgstr ""
 msgid "Гарантирована автономия."
 msgstr ""
 
-#: valley/treaty_terms.gd:512
+#: valley/treaty_terms.gd:513
 msgid "Гарантирована самостоятельность"
 msgstr ""
 
-#: valley/treaty_terms.gd:519
+#: valley/treaty_terms.gd:520
 msgid "Гарантию даёт покровитель"
 msgstr ""
 
@@ -3575,7 +3611,7 @@ msgstr ""
 msgid "Гарантию даёт покровитель вассалу"
 msgstr ""
 
-#: valley/treaty_terms.gd:517
+#: valley/treaty_terms.gd:518
 msgid "Гарантию предоставляет держава"
 msgstr ""
 
@@ -3587,7 +3623,7 @@ msgstr ""
 msgid "Гарантия дополняет вассалитет"
 msgstr ""
 
-#: valley/covenants.gd:482 valley/treaty_terms.gd:56
+#: valley/covenants.gd:502 valley/treaty_terms.gd:56
 msgid "Гарантия самостоятельности"
 msgstr ""
 
@@ -3596,7 +3632,7 @@ msgid "Гарнизон"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1001
+#: valley/march.gd:1000
 msgid "Гарнизон "
 msgstr ""
 
@@ -3626,7 +3662,7 @@ msgstr ""
 msgid "Гарнизон содержит ханство."
 msgstr ""
 
-#: valley/march.gd:1102
+#: valley/march.gd:1101
 msgid "Гарнизон удержал Аккалу."
 msgstr ""
 
@@ -3648,7 +3684,7 @@ msgid "Глава   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:385
+#: valley/treaty_terms.gd:386
 msgid "Глава %s остаётся. Стройки и охрана остаются на месте."
 msgstr ""
 
@@ -3664,7 +3700,7 @@ msgstr ""
 msgid "Глава рода"
 msgstr ""
 
-#: valley/bargain.gd:227
+#: valley/bargain.gd:247
 msgid "Говорите. Я передам ваше решение."
 msgstr ""
 
@@ -3707,22 +3743,22 @@ msgstr ""
 msgid "Голосов   %d   ·   %s"
 msgstr ""
 
-#: valley/bargain.gd:260
+#: valley/bargain.gd:281
 msgid "Голосование"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:344
+#: valley/covenants.gd:364
 msgid "Голосование отменено · "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:284 valley/covenants.gd:333
+#: valley/covenants.gd:304 valley/covenants.gd:353
 msgid "Голосование отменено · изменился состав объединения. "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:301
+#: valley/covenants.gd:321
 msgid "Голосование отменено · смена власти. "
 msgstr ""
 
@@ -3764,11 +3800,11 @@ msgstr ""
 msgid "Город и округ"
 msgstr ""
 
-#: valley/neighbours.gd:120
+#: valley/neighbours.gd:126
 msgid "Город объявил войну ослабевшему ханству."
 msgstr ""
 
-#: valley/neighbours.gd:104
+#: valley/neighbours.gd:109
 msgid "Город отозвал угрозу набега."
 msgstr ""
 
@@ -3851,10 +3887,6 @@ msgstr ""
 msgid "Горожане и совет"
 msgstr ""
 
-#: valley/bargain.gd:262
-msgid "Готов подписать"
-msgstr ""
-
 #: valley/preparation.gd:9
 msgid "Готовим карту"
 msgstr ""
@@ -3910,10 +3942,6 @@ msgstr ""
 msgid "Давление после войны повышает риск восстания."
 msgstr ""
 
-#: valley/bargain.gd:225
-msgid "Дайте взглянуть, чего вы просите сверх нашего предложения."
-msgstr ""
-
 #: valley/council_panel.gd:232
 msgid "Дайте городу послабление или оставьте в гарнизоне хотя бы 100 бойцов до конца сезона."
 msgstr ""
@@ -3963,7 +3991,7 @@ msgstr ""
 msgid "Дальше решаете вы"
 msgstr ""
 
-#: valley/treaty_terms.gd:506
+#: valley/treaty_terms.gd:507
 msgid "Дана гарантия самостоятельности"
 msgstr ""
 
@@ -3984,11 +4012,11 @@ msgstr ""
 msgid "Дань   ·   до 5 за сезон"
 msgstr ""
 
-#: valley/bargain.gd:550
+#: valley/bargain.gd:573
 msgid "Дань за сезон"
 msgstr ""
 
-#: valley/covenants.gd:568
+#: valley/covenants.gd:589
 msgid "Дар"
 msgstr ""
 
@@ -4093,7 +4121,7 @@ msgstr ""
 msgid "Двор и браки"
 msgstr ""
 
-#: valley/bargain.gd:512
+#: valley/bargain.gd:535
 msgid "Двор супругов"
 msgstr ""
 
@@ -4136,7 +4164,7 @@ msgid "Деревни  ·  "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:383
+#: valley/treaty_terms.gd:384
 msgid "Деревни · %s и %s. За сезон · налог %d, ремесло %d, рынок %d."
 msgstr ""
 
@@ -4182,7 +4210,7 @@ msgstr ""
 msgid "Дипломатия   ·   отношение к нам   ·   F2"
 msgstr ""
 
-#: valley/treaty_terms.gd:483
+#: valley/treaty_terms.gd:484
 msgid "Для Бозтау доступен обмен скотом"
 msgstr ""
 
@@ -4238,7 +4266,7 @@ msgstr ""
 msgid "Для мирного присоединения Аккалы нужны отношения от 85, авторитет от 60 и четыре совместные поставки по действующему договору. Состояние отношений смотрите в F2."
 msgstr ""
 
-#: valley/march.gd:783
+#: valley/march.gd:782
 msgid "Для обоза выберите свободную землю"
 msgstr ""
 
@@ -4279,12 +4307,12 @@ msgid "Для продажи нужно 100 жителей"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:114
+#: valley/covenants.gd:133
 msgid "Для размещения нужно %d золота"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:279
+#: valley/bargain.gd:300
 msgid "Для решения нужно %d из %d голосов."
 msgstr ""
 
@@ -4348,7 +4376,7 @@ msgstr ""
 msgid "До мира собственник не изменится."
 msgstr ""
 
-#: valley/bargain.gd:237
+#: valley/bargain.gd:258
 msgid "До морозов нужно перевести семьи. Договоримся о зимовке."
 msgstr ""
 
@@ -4373,15 +4401,11 @@ msgstr ""
 msgid "До торгового пути больше 10 единиц"
 msgstr ""
 
-#: valley/bargain.gd:215
-msgid "До холодов я не успею найти смену вашей сотне."
-msgstr ""
-
 #: valley/legacy_panel.gd:150
 msgid "До этой смены хана мало времени. Готовьте роды к следующему совету."
 msgstr ""
 
-#: valley/bargain.gd:309
+#: valley/bargain.gd:330
 msgid "Добавить"
 msgstr ""
 
@@ -4401,11 +4425,11 @@ msgstr ""
 msgid "Добиться согласия"
 msgstr ""
 
-#: valley/bargain.gd:245
+#: valley/bargain.gd:266
 msgid "Добро пожаловать. Посмотрим, что мы можем сделать друг для друга."
 msgstr ""
 
-#: valley/bargain.gd:746
+#: valley/bargain.gd:775
 msgid "Добровольная помощь   ·   отказ без штрафа"
 msgstr ""
 
@@ -4418,7 +4442,7 @@ msgid "Добровольный союз"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:340
+#: valley/negotiations.gd:376
 msgid "Добыча · %s %d %%, %s %d %%."
 msgstr ""
 
@@ -4430,7 +4454,7 @@ msgstr ""
 msgid "Доверие"
 msgstr ""
 
-#: valley/negotiations.gd:355
+#: valley/negotiations.gd:391
 msgid "Доверие снизится на 12."
 msgstr ""
 
@@ -4442,11 +4466,11 @@ msgstr ""
 msgid "Доверяют хану"
 msgstr ""
 
-#: valley/bargain.gd:19 valley/negotiations.gd:417
+#: valley/bargain.gd:19 valley/negotiations.gd:455
 msgid "Договор заключён"
 msgstr ""
 
-#: valley/covenants.gd:575
+#: valley/covenants.gd:596
 msgid "Договор и присяга"
 msgstr ""
 
@@ -4458,11 +4482,11 @@ msgstr ""
 msgid "Договор можно продлить в его последний сезон"
 msgstr ""
 
-#: valley/treaty_terms.gd:454
+#: valley/treaty_terms.gd:455
 msgid "Договор можно продлить в последний сезон"
 msgstr ""
 
-#: valley/bargain.gd:741
+#: valley/bargain.gd:770
 msgid "Договор не вступит в силу. Письмо закроется."
 msgstr ""
 
@@ -4479,7 +4503,7 @@ msgstr ""
 msgid "Договор расторгнут. Оба рода подчиняются хану напрямую."
 msgstr ""
 
-#: valley/treaty_terms.gd:450
+#: valley/treaty_terms.gd:451
 msgid "Договор уже действует"
 msgstr ""
 
@@ -4512,7 +4536,7 @@ msgid "Договоры и подати"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:695
+#: valley/covenants.gd:716
 msgid "Договоры и подати · казна %+d."
 msgstr ""
 
@@ -4554,20 +4578,20 @@ msgid "Дозор   ·   %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:741
+#: valley/march.gd:740
 msgid "Дозор  ·  "
 msgstr ""
 
-#: valley/battle.gd:46 valley/march.gd:741
+#: valley/battle.gd:46 valley/march.gd:740
 msgid "Дозор Аккалы"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/neighbours.gd:193
+#: valley/neighbours.gd:199
 msgid "Дозор атакует войско №%d."
 msgstr ""
 
-#: valley/neighbours.gd:193
+#: valley/neighbours.gd:199
 msgid "Дозор атакует ставку хана."
 msgstr ""
 
@@ -4583,7 +4607,7 @@ msgstr ""
 msgid "Дозор возвращается с добычей"
 msgstr ""
 
-#: valley/neighbours.gd:149
+#: valley/neighbours.gd:155
 msgid "Дозор встречает посольства у дороги."
 msgstr ""
 
@@ -4592,11 +4616,11 @@ msgid "Дозор готовится к набегу"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/neighbours.gd:165
+#: valley/neighbours.gd:171
 msgid "Дозор идёт на перехват войска №%d."
 msgstr ""
 
-#: valley/neighbours.gd:165
+#: valley/neighbours.gd:171
 msgid "Дозор идёт на ставку хана."
 msgstr ""
 
@@ -4604,11 +4628,11 @@ msgstr ""
 msgid "Дозор мешает ремесленникам."
 msgstr ""
 
-#: valley/neighbours.gd:150
+#: valley/neighbours.gd:156
 msgid "Дозор наблюдает за бродом."
 msgstr ""
 
-#: valley/march.gd:795
+#: valley/march.gd:794
 msgid "Дозор нейтрален. Нужна отдельная декларация войны."
 msgstr ""
 
@@ -4616,15 +4640,15 @@ msgstr ""
 msgid "Дозор нейтрален. Объявление войны требует подтверждения."
 msgstr ""
 
-#: valley/neighbours.gd:127
+#: valley/neighbours.gd:133
 msgid "Дозор отозван. Угроза миновала."
 msgstr ""
 
-#: valley/march.gd:1087
+#: valley/march.gd:1086
 msgid "Дозор отступил."
 msgstr ""
 
-#: valley/neighbours.gd:149
+#: valley/neighbours.gd:155
 msgid "Дозор охраняет караванный путь."
 msgstr ""
 
@@ -4645,15 +4669,15 @@ msgstr ""
 msgid "Дозор прерывает подвоз зерна."
 msgstr ""
 
-#: valley/neighbours.gd:143 valley/patrols.gd:248
+#: valley/neighbours.gd:149 valley/patrols.gd:248
 msgid "Дозор прикрывает подход к воротам."
 msgstr ""
 
-#: valley/neighbours.gd:150
+#: valley/neighbours.gd:156
 msgid "Дозор прикрывает рынок."
 msgstr ""
 
-#: valley/march.gd:1107
+#: valley/march.gd:1106
 msgid "Дозор разбит."
 msgstr ""
 
@@ -4681,7 +4705,7 @@ msgstr ""
 msgid "Доля за совместную торговлю исчезнет."
 msgstr ""
 
-#: valley/bargain.gd:494
+#: valley/bargain.gd:517
 msgid "Доля нанимателя"
 msgstr ""
 
@@ -4710,7 +4734,7 @@ msgstr ""
 msgid "Дорога городов"
 msgstr ""
 
-#: valley/neighbours.gd:194
+#: valley/neighbours.gd:200
 msgid "Дорога занята. Дозор остался на месте."
 msgstr ""
 
@@ -4758,7 +4782,7 @@ msgstr ""
 msgid "Доступно сейчас"
 msgstr ""
 
-#: valley/bargain.gd:458
+#: valley/bargain.gd:481
 msgid "Доступных условий нет."
 msgstr ""
 
@@ -4803,8 +4827,12 @@ msgstr ""
 msgid "Других договоров на эти сезоны нет."
 msgstr ""
 
+#: valley/treaty_terms.gd:48
+msgid "Дружина вступает в войну против врага нанимателя. Аванс укажите строкой золота. Награда полагается за победу."
+msgstr ""
+
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:274
+#: valley/covenants.gd:294
 msgid "Единая держава · "
 msgstr ""
 
@@ -4849,11 +4877,11 @@ msgstr ""
 msgid "Если поручить бию спор о жеребце, он решит дело без участия хана.\n"
 msgstr ""
 
-#: valley/bargain.gd:238
+#: valley/bargain.gd:259
 msgid "Если придёт чужое войско, встретим его вместе."
 msgstr ""
 
-#: valley/treaty_terms.gd:462
+#: valley/treaty_terms.gd:463
 msgid "Есть обязательство защиты"
 msgstr ""
 
@@ -4873,7 +4901,7 @@ msgstr ""
 msgid "Жайлау"
 msgstr ""
 
-#: valley/bargain.gd:493
+#: valley/bargain.gd:516
 msgid "Жалованье"
 msgstr ""
 
@@ -4891,6 +4919,10 @@ msgstr ""
 
 #: valley/court.gd:14 valley/sovereignty.gd:16
 msgid "Жанибек"
+msgstr ""
+
+#: valley/bargain.gd:283
+msgid "Ждут вашей подписи"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
@@ -4917,11 +4949,11 @@ msgid "Жекпе-жек   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1049
+#: valley/march.gd:1048
 msgid "Жекпе-жек. %s и %s. "
 msgstr ""
 
-#: valley/bargain.gd:510
+#: valley/bargain.gd:533
 msgid "Жених"
 msgstr ""
 
@@ -4988,7 +5020,7 @@ msgstr ""
 msgid "За нарушение защиты авторитет −10."
 msgstr ""
 
-#: valley/bargain.gd:495
+#: valley/bargain.gd:518
 msgid "За победу"
 msgstr ""
 
@@ -5004,15 +5036,15 @@ msgstr ""
 msgid "За пределами карты"
 msgstr ""
 
-#: valley/bargain.gd:495
+#: valley/bargain.gd:518
 msgid "За прибытие"
 msgstr ""
 
-#: valley/bargain.gd:557
+#: valley/bargain.gd:580
 msgid "За сезон"
 msgstr ""
 
-#: valley/bargain.gd:495
+#: valley/bargain.gd:518
 msgid "За сезон пути"
 msgstr ""
 
@@ -5025,7 +5057,7 @@ msgstr ""
 msgid "За стоянку Аккала получит %d золота."
 msgstr ""
 
-#: valley/bargain.gd:237
+#: valley/bargain.gd:258
 msgid "За траву вы заплатите. А кто сбережёт наши обозы у переправы?"
 msgstr ""
 
@@ -5050,7 +5082,7 @@ msgid "Завершите текущее действие"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:397
+#: valley/treaty_terms.gd:398
 msgid "Завершится отдельная война · %s и %s. Войны державы сохраняются."
 msgstr ""
 
@@ -5226,7 +5258,7 @@ msgstr ""
 msgid "Запас   %s"
 msgstr ""
 
-#: valley/treaty_terms.gd:556
+#: valley/treaty_terms.gd:557
 msgid "Запас исчерпан"
 msgstr ""
 
@@ -5284,11 +5316,11 @@ msgstr ""
 msgid "Запросить выпас · "
 msgstr ""
 
-#: valley/bargain.gd:453
+#: valley/bargain.gd:476
 msgid "Запросить проход"
 msgstr ""
 
-#: valley/negotiations.gd:439
+#: valley/negotiations.gd:477
 msgid "Запрошено больше, чем готовы уступить. Измените обмен."
 msgstr ""
 
@@ -5329,7 +5361,7 @@ msgstr ""
 msgid "Защита при нападении и проход на 4 сезона"
 msgstr ""
 
-#: valley/covenants.gd:467
+#: valley/covenants.gd:487
 msgid "Защита семей"
 msgstr ""
 
@@ -5498,7 +5530,7 @@ msgstr ""
 msgid "Зимовка с запасом корма"
 msgstr ""
 
-#: valley/treaty_terms.gd:498
+#: valley/treaty_terms.gd:499
 msgid "Зимовка уже оплачена"
 msgstr ""
 
@@ -5522,11 +5554,11 @@ msgstr ""
 msgid "Знать"
 msgstr ""
 
-#: valley/bargain.gd:662 valley/budget_window.gd:435 valley/budget_window.gd:517 valley/treaty_terms.gd:16
+#: valley/bargain.gd:685 valley/budget_window.gd:435 valley/budget_window.gd:517 valley/treaty_terms.gd:16
 msgid "Золото"
 msgstr ""
 
-#: valley/bargain.gd:564
+#: valley/bargain.gd:587
 msgid "Золото за сезон"
 msgstr ""
 
@@ -5584,7 +5616,7 @@ msgstr ""
 msgid "Изменение стада"
 msgstr ""
 
-#: valley/bargain.gd:691
+#: valley/bargain.gd:714
 msgid "Изменения выделены золотом"
 msgstr ""
 
@@ -5605,7 +5637,7 @@ msgstr ""
 msgid "Изменить налог"
 msgstr ""
 
-#: valley/bargain.gd:802
+#: valley/bargain.gd:831
 msgid "Изменить условия"
 msgstr ""
 
@@ -5630,7 +5662,7 @@ msgid "Исключить участника"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:688
+#: valley/covenants.gd:709
 msgid "Исполнено · "
 msgstr ""
 
@@ -5710,7 +5742,7 @@ msgstr ""
 msgid "К владению  /  Север вверх"
 msgstr ""
 
-#: valley/march.gd:810 valley/orders.gd:650
+#: valley/march.gd:809 valley/orders.gd:650
 msgid "К воротам"
 msgstr ""
 
@@ -5735,7 +5767,7 @@ msgstr ""
 msgid "К договору  ›"
 msgstr ""
 
-#: valley/bargain.gd:805
+#: valley/bargain.gd:834
 msgid "К договору на карте"
 msgstr ""
 
@@ -5743,7 +5775,7 @@ msgstr ""
 msgid "К договору с родом"
 msgstr ""
 
-#: valley/march.gd:833
+#: valley/march.gd:832
 msgid "К дозору"
 msgstr ""
 
@@ -5770,7 +5802,7 @@ msgstr ""
 msgid "К карте   ·   Esc или F3"
 msgstr ""
 
-#: valley/bargain.gd:805
+#: valley/bargain.gd:834
 msgid "К карте связей"
 msgstr ""
 
@@ -5845,6 +5877,10 @@ msgstr ""
 msgid "К переговорам"
 msgstr ""
 
+#: valley/bargain.gd:354
+msgid "К письму"
+msgstr ""
+
 #: valley/frontier.gd:172
 msgid "К присяге призывают роды"
 msgstr ""
@@ -5888,7 +5924,7 @@ msgstr ""
 msgid "К целям"
 msgstr ""
 
-#: valley/bargain.gd:438
+#: valley/bargain.gd:461
 msgid "К черновику"
 msgstr ""
 
@@ -5934,7 +5970,7 @@ msgid "Казна"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:404 valley/resources.gd:104
+#: valley/bargain.gd:427 valley/resources.gd:104
 msgid "Казна   ·   "
 msgstr ""
 
@@ -5958,7 +5994,7 @@ msgid "Казна %s   ·   Стадо %s"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:360
+#: valley/negotiations.gd:396
 msgid "Казна · %s   %d → %d"
 msgstr ""
 
@@ -5966,7 +6002,7 @@ msgstr ""
 msgid "Казна города, гарнизон, строительство и рынок."
 msgstr ""
 
-#: valley/bargain.gd:753
+#: valley/bargain.gd:782
 msgid "Казна и действующие договоры остались без изменений."
 msgstr ""
 
@@ -6022,6 +6058,10 @@ msgstr ""
 msgid "Как провести первый бой"
 msgstr ""
 
+#: valley/bargain.gd:259
+msgid "Как скоро ваши люди придут на помощь?"
+msgstr ""
+
 #: valley/handbook.gd:61
 msgid "Какие решения за вами"
 msgstr ""
@@ -6074,7 +6114,7 @@ msgstr ""
 msgid "Канат"
 msgstr ""
 
-#: valley/treaty_terms.gd:465
+#: valley/treaty_terms.gd:466
 msgid "Кандидат враждует с союзником или стал зависимым"
 msgstr ""
 
@@ -6082,7 +6122,7 @@ msgstr ""
 msgid "Карабулак"
 msgstr ""
 
-#: valley/covenants.gd:653 valley/covenants.gd:654 valley/sites.json:.5.title valley/terms.gd:58
+#: valley/covenants.gd:674 valley/covenants.gd:675 valley/sites.json:.5.title valley/terms.gd:58
 msgid "Караван"
 msgstr ""
 
@@ -6210,7 +6250,7 @@ msgstr ""
 msgid "Коалиция"
 msgstr ""
 
-#: valley/treaty_terms.gd:472
+#: valley/treaty_terms.gd:473
 msgid "Коалиция не обязывает воевать"
 msgstr ""
 
@@ -6226,6 +6266,10 @@ msgstr ""
 msgid "Когда недовольство достигнет 70, бий пригрозит выходом из ханства."
 msgstr ""
 
+#: valley/bargain.gd:218
+msgid "Кого оставить в охране, если отряд уйдёт с вами?"
+msgstr ""
+
 #: valley/geography.gd:61 valley/regions.json:districts.4.name valley/regions.json:grazing.4.area
 msgid "Коксу"
 msgstr ""
@@ -6234,7 +6278,7 @@ msgstr ""
 msgid "Колесо"
 msgstr ""
 
-#: valley/bargain.gd:564
+#: valley/bargain.gd:587
 msgid "Количество"
 msgstr ""
 
@@ -6256,7 +6300,7 @@ msgstr ""
 msgid "Комплект для найма отряда. При найме казначей вернёт 6 золота."
 msgstr ""
 
-#: valley/bargain.gd:665
+#: valley/bargain.gd:688
 msgid "Комплектов снаряжения"
 msgstr ""
 
@@ -6353,7 +6397,7 @@ msgid "Корм на два сезона   ·   %d %% → %d %%"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:330
+#: valley/negotiations.gd:364
 msgid "Корм на угодье %d · предел стада %d"
 msgstr ""
 
@@ -6484,7 +6528,7 @@ msgid "Купцы и вьючные животные на торговом пу�
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/neighbours.gd:139
+#: valley/neighbours.gd:145
 msgid "Купцы предлагают договор в F2. По 3 золота за рейс."
 msgstr ""
 
@@ -6549,7 +6593,7 @@ msgstr ""
 msgid "Летом род уходит на жайлау"
 msgstr ""
 
-#: valley/audience.gd:101 valley/bargain.gd:804 valley/chronicle_panel.gd:63 valley/handbook.gd:153 valley/preferences.gd:39
+#: valley/audience.gd:101 valley/bargain.gd:833 valley/chronicle_panel.gd:63 valley/handbook.gd:153 valley/preferences.gd:39
 msgid "Летопись"
 msgstr ""
 
@@ -6728,7 +6772,7 @@ msgstr ""
 msgid "Место недоступно"
 msgstr ""
 
-#: valley/bargain.gd:491
+#: valley/bargain.gd:514
 msgid "Место сбора"
 msgstr ""
 
@@ -6736,11 +6780,11 @@ msgstr ""
 msgid "Мешает брачный союз с другой ветвью"
 msgstr ""
 
-#: valley/negotiations.gd:429
+#: valley/negotiations.gd:467
 msgid "Мешают прежние обиды. Нужны уступки."
 msgstr ""
 
-#: valley/bargain.gd:665
+#: valley/bargain.gd:688
 msgid "Мешков зерна"
 msgstr ""
 
@@ -6773,7 +6817,7 @@ msgstr ""
 msgid "Мирные жители"
 msgstr ""
 
-#: valley/covenants.gd:53 valley/covenants.gd:54
+#: valley/covenants.gd:72 valley/covenants.gd:73
 msgid "Мирный договор"
 msgstr ""
 
@@ -6789,6 +6833,10 @@ msgstr ""
 msgid "Младший жуз"
 msgstr ""
 
+#: valley/bargain.gd:213
+msgid "Мне нужны эти люди дома."
+msgstr ""
+
 #: valley/sovereignty.gd:18
 msgid "Могулистан"
 msgstr ""
@@ -6802,7 +6850,7 @@ msgid "Могулистану"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:351
+#: valley/negotiations.gd:387
 msgid "Может выступить против вас · "
 msgstr ""
 
@@ -6815,7 +6863,7 @@ msgstr ""
 msgid "Можно выбрать другой выпас."
 msgstr ""
 
-#: valley/treaty_terms.gd:473
+#: valley/treaty_terms.gd:474
 msgid "Можно выйти из объединения"
 msgstr ""
 
@@ -6847,7 +6895,7 @@ msgstr ""
 msgid "Мои армии"
 msgstr ""
 
-#: valley/bargain.gd:219
+#: valley/bargain.gd:239
 msgid "Мои всадники уже в седле."
 msgstr ""
 
@@ -6864,15 +6912,15 @@ msgstr ""
 msgid "Мои земли и жузы"
 msgstr ""
 
-#: valley/bargain.gd:214
+#: valley/bargain.gd:234
 msgid "Мои люди знают свою очередь."
 msgstr ""
 
-#: valley/bargain.gd:231
+#: valley/bargain.gd:251
 msgid "Мои люди помнят потери. Чем вы готовы заплатить за тишину?"
 msgstr ""
 
-#: valley/bargain.gd:230
+#: valley/bargain.gd:250
 msgid "Мои условия перед вами. Ответ нужен до конца сезона."
 msgstr ""
 
@@ -6884,11 +6932,11 @@ msgstr ""
 msgid "Мост перекрыт"
 msgstr ""
 
-#: valley/budget_window.gd:242 valley/field_service.gd:27 valley/treaty_terms.gd:297
+#: valley/budget_window.gd:242 valley/field_service.gd:27 valley/treaty_terms.gd:298
 msgid "Мост через Шу"
 msgstr ""
 
-#: valley/bargain.gd:217
+#: valley/bargain.gd:237
 msgid "Моя печать рядом с вашей. Пусть свидетели запомнят наш уговор."
 msgstr ""
 
@@ -6896,7 +6944,7 @@ msgstr ""
 msgid "Моя роль"
 msgstr ""
 
-#: valley/bargain.gd:213
+#: valley/bargain.gd:233
 msgid "Моя стража пропустит ваших послов."
 msgstr ""
 
@@ -6932,12 +6980,12 @@ msgstr ""
 msgid "На год освобождены от выплат. Преданность +8."
 msgstr ""
 
-#: valley/negotiations.gd:417
+#: valley/negotiations.gd:455
 msgid "На голосовании"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:323
+#: valley/covenants.gd:343
 msgid "На голосовании · "
 msgstr ""
 
@@ -6965,6 +7013,10 @@ msgstr ""
 
 #: valley/sovereignty.gd:235
 msgid "На момент загрузки"
+msgstr ""
+
+#: valley/bargain.gd:219
+msgid "На нас напали. Пришлите людей, пока враг не подошёл к ставке."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -7005,7 +7057,7 @@ msgstr ""
 msgid "На службе у каравана до конца сезона"
 msgstr ""
 
-#: valley/bargain.gd:533
+#: valley/bargain.gd:556
 msgid "На службу"
 msgstr ""
 
@@ -7018,7 +7070,11 @@ msgstr ""
 msgid "На четыре сезона вы поручились за безопасность рода. Отношения %+d."
 msgstr ""
 
-#: valley/negotiations.gd:432
+#: valley/bargain.gd:235
+msgid "На этих условиях я не пущу чужие стада на луг."
+msgstr ""
+
+#: valley/negotiations.gd:470
 msgid "На этом лугу мало корма."
 msgstr ""
 
@@ -7030,11 +7086,11 @@ msgstr ""
 msgid "Набег на деревни"
 msgstr ""
 
-#: valley/march.gd:1115
+#: valley/march.gd:1114
 msgid "Набег отбит."
 msgstr ""
 
-#: valley/patrols.gd:107
+#: valley/patrols.gd:106
 msgid "Набег отменён. Не хватает бойцов."
 msgstr ""
 
@@ -7064,7 +7120,7 @@ msgstr ""
 msgid "Нажмите новую клавишу"
 msgstr ""
 
-#: valley/ascension.gd:70 valley/audience.gd:692 valley/banner.gd:303 valley/bargain.gd:165 valley/bargain.gd:599 valley/bargain.gd:731 valley/bargain.gd:747 valley/council.gd:52 valley/council.gd:86 valley/credits.gd:56 valley/domestic.gd:148 valley/options_window.gd:125 valley/options_window.gd:196 valley/session_menu.gd:399
+#: valley/ascension.gd:70 valley/audience.gd:692 valley/banner.gd:303 valley/bargain.gd:165 valley/bargain.gd:622 valley/bargain.gd:760 valley/bargain.gd:776 valley/council.gd:52 valley/council.gd:86 valley/credits.gd:56 valley/domestic.gd:148 valley/options_window.gd:125 valley/options_window.gd:196 valley/session_menu.gd:399
 msgid "Назад"
 msgstr ""
 
@@ -7139,7 +7195,7 @@ msgstr ""
 msgid "Найм, стройка и разбивка лагеря удерживают Орду на месте. Нажмите «Завершить сезон» или пропустите переезд."
 msgstr ""
 
-#: valley/audience.gd:101 valley/audience.gd:507 valley/bargain.gd:333
+#: valley/audience.gd:101 valley/audience.gd:507 valley/bargain.gd:352
 msgid "Найти партнёра"
 msgstr ""
 
@@ -7179,7 +7235,7 @@ msgstr ""
 msgid "Налоги с провинций"
 msgstr ""
 
-#: valley/bargain.gd:239
+#: valley/bargain.gd:260
 msgid "Нам нужны безопасный путь и надёжная охрана караванов."
 msgstr ""
 
@@ -7207,7 +7263,7 @@ msgstr ""
 msgid "Наместник возглавит гарнизон и получит ещё %d голоса на выборах хана."
 msgstr ""
 
-#: valley/negotiations.gd:438
+#: valley/negotiations.gd:476
 msgid "Наниматель сомневается в цене службы."
 msgstr ""
 
@@ -7236,7 +7292,7 @@ msgid "Направление платежа показано стрелкой. 
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:685
+#: valley/covenants.gd:706
 msgid "Нарушение · "
 msgstr ""
 
@@ -7252,7 +7308,7 @@ msgstr ""
 msgid "Натиск увеличивает силу и риск потерь."
 msgstr ""
 
-#: valley/covenants.gd:51
+#: valley/covenants.gd:70
 msgid "Начало войны"
 msgstr ""
 
@@ -7311,9 +7367,17 @@ msgstr ""
 msgid "Наши в плену   ·   "
 msgstr ""
 
+#: valley/bargain.gd:230
+msgid "Наши купцы уже собирают тюки."
+msgstr ""
+
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/battle_window.gd:158
 msgid "Наши потери   %d    /    %d"
+msgstr ""
+
+#: valley/bargain.gd:255
+msgid "Наши семьи ищут луг. Какое стадо выдержит ваша земля?"
 msgstr ""
 
 #: valley/treasury_panel.gd:10
@@ -7332,7 +7396,7 @@ msgstr ""
 msgid "Не отслеживать"
 msgstr ""
 
-#: valley/bargain.gd:229
+#: valley/bargain.gd:249
 msgid "Не стану обещать того, что не смогу исполнить."
 msgstr ""
 
@@ -7377,7 +7441,7 @@ msgstr ""
 msgid "Не хватает золота"
 msgstr ""
 
-#: valley/covenants.gd:116
+#: valley/covenants.gd:135
 msgid "Не хватает золота для размещения"
 msgstr ""
 
@@ -7393,7 +7457,7 @@ msgstr ""
 msgid "Не хватает скота"
 msgstr ""
 
-#: valley/bargain.gd:508
+#: valley/bargain.gd:531
 msgid "Невеста"
 msgstr ""
 
@@ -7426,7 +7490,7 @@ msgstr ""
 msgid "Независимое племя"
 msgstr ""
 
-#: valley/covenants.gd:485 valley/treaty_terms.gd:57
+#: valley/covenants.gd:505 valley/treaty_terms.gd:57
 msgid "Независимость"
 msgstr ""
 
@@ -7466,6 +7530,10 @@ msgstr ""
 msgid "Некому пасти скот"
 msgstr ""
 
+#: valley/bargain.gd:214
+msgid "Нельзя оставить своих без охраны."
+msgstr ""
+
 #: valley/negotiations.gd:156
 msgid "Нельзя присоединить автономное владение"
 msgstr ""
@@ -7490,7 +7558,7 @@ msgstr ""
 msgid "Нет бойцов"
 msgstr ""
 
-#: valley/treaty_terms.gd:527
+#: valley/treaty_terms.gd:528
 msgid "Нет вассальной зависимости"
 msgstr ""
 
@@ -7554,7 +7622,7 @@ msgstr ""
 msgid "Нет обещанного запаса"
 msgstr ""
 
-#: valley/treaty_terms.gd:548
+#: valley/treaty_terms.gd:549
 msgid "Нет общего луга"
 msgstr ""
 
@@ -7562,31 +7630,31 @@ msgstr ""
 msgid "Нет общего пути"
 msgstr ""
 
-#: valley/treaty_terms.gd:475
+#: valley/treaty_terms.gd:476
 msgid "Нет общей войны"
 msgstr ""
 
-#: valley/treaty_terms.gd:550
+#: valley/treaty_terms.gd:551
 msgid "Нет осады"
 msgstr ""
 
-#: valley/treaty_terms.gd:495
+#: valley/treaty_terms.gd:496
 msgid "Нет отдельного договора прохода"
 msgstr ""
 
-#: valley/treaty_terms.gd:467
+#: valley/treaty_terms.gd:468
 msgid "Нет открытого объединения"
 msgstr ""
 
-#: valley/treaty_terms.gd:554
+#: valley/treaty_terms.gd:555
 msgid "Нет пленных"
 msgstr ""
 
-#: valley/treaty_terms.gd:535
+#: valley/treaty_terms.gd:536
 msgid "Нет поддержанного претендента"
 msgstr ""
 
-#: valley/treaty_terms.gd:456
+#: valley/treaty_terms.gd:457
 msgid "Нет подходящей цели"
 msgstr ""
 
@@ -7594,7 +7662,7 @@ msgstr ""
 msgid "Нет подходящих сторон. Проверьте действующие договоры и свои полномочия, отправьте послов к незнакомым соседям."
 msgstr ""
 
-#: valley/bargain.gd:287
+#: valley/bargain.gd:308
 msgid "Нет посольства"
 msgstr ""
 
@@ -7647,7 +7715,7 @@ msgstr ""
 msgid "Нет свободного города"
 msgstr ""
 
-#: valley/treaty_terms.gd:455
+#: valley/treaty_terms.gd:456
 msgid "Нет свободного отряда"
 msgstr ""
 
@@ -7655,7 +7723,7 @@ msgstr ""
 msgid "Нет связи"
 msgstr ""
 
-#: valley/treaty_terms.gd:552
+#: valley/treaty_terms.gd:553
 msgid "Нет совместного похода"
 msgstr ""
 
@@ -7708,12 +7776,12 @@ msgstr ""
 msgid "Новое ополчение — "
 msgstr ""
 
-#: valley/covenants.gd:541
+#: valley/covenants.gd:562
 msgid "Новые полномочия"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:310
+#: valley/negotiations.gd:342
 msgid "Новые условия · "
 msgstr ""
 
@@ -7755,7 +7823,7 @@ msgstr ""
 msgid "Новых просьб нет"
 msgstr ""
 
-#: valley/negotiations.gd:219
+#: valley/negotiations.gd:233
 msgid "Нрав правителя"
 msgstr ""
 
@@ -7763,7 +7831,7 @@ msgstr ""
 msgid "Нужен авторитет 60"
 msgstr ""
 
-#: valley/treaty_terms.gd:529
+#: valley/treaty_terms.gd:530
 msgid "Нужен вассал"
 msgstr ""
 
@@ -7785,7 +7853,7 @@ msgstr ""
 msgid "Нужен город шестого уровня"
 msgstr ""
 
-#: valley/treaty_terms.gd:560
+#: valley/treaty_terms.gd:561
 msgid "Нужен двор со стадом"
 msgstr ""
 
@@ -7793,11 +7861,11 @@ msgstr ""
 msgid "Нужен доступный отряд"
 msgstr ""
 
-#: valley/treaty_terms.gd:531
+#: valley/treaty_terms.gd:532
 msgid "Нужен другой покровитель"
 msgstr ""
 
-#: valley/treaty_terms.gd:437
+#: valley/treaty_terms.gd:438
 msgid "Нужен другой собеседник"
 msgstr ""
 
@@ -7826,11 +7894,11 @@ msgstr ""
 msgid "Нужен проход через округ Аккалы"
 msgstr ""
 
-#: valley/treaty_terms.gd:464
+#: valley/treaty_terms.gd:465
 msgid "Нужен свободный кандидат"
 msgstr ""
 
-#: valley/treaty_terms.gd:486
+#: valley/treaty_terms.gd:487
 msgid "Нужен свободный чужой рынок"
 msgstr ""
 
@@ -7846,11 +7914,11 @@ msgstr ""
 msgid "Нужен союз или вассалитет"
 msgstr ""
 
-#: valley/treaty_terms.gd:490
+#: valley/treaty_terms.gd:491
 msgid "Нужен торговый договор"
 msgstr ""
 
-#: valley/treaty_terms.gd:470
+#: valley/treaty_terms.gd:471
 msgid "Нужен участник объединения"
 msgstr ""
 
@@ -7867,7 +7935,7 @@ msgstr ""
 msgid "Нужна одна клавиша. Подойдут буквы, цифры, F1–F12 или пробел."
 msgstr ""
 
-#: valley/neighbours.gd:140
+#: valley/neighbours.gd:146
 msgid "Нужна охрана каравана. Награда за проводку — 5 золота."
 msgstr ""
 
@@ -7959,7 +8027,7 @@ msgstr ""
 msgid "Нужно пастбище"
 msgstr ""
 
-#: valley/treaty_terms.gd:488
+#: valley/treaty_terms.gd:489
 msgid "Нужно полномочие хана"
 msgstr ""
 
@@ -7971,7 +8039,7 @@ msgstr ""
 msgid "Нужно разбить охрану ставки."
 msgstr ""
 
-#: valley/treaty_terms.gd:505
+#: valley/treaty_terms.gd:506
 msgid "Нужно самостоятельное владение"
 msgstr ""
 
@@ -7983,15 +8051,15 @@ msgstr ""
 msgid "Нужно удержать место войском"
 msgstr ""
 
-#: valley/treaty_terms.gd:561
+#: valley/treaty_terms.gd:562
 msgid "Нужно хотя бы 100 голов"
 msgstr ""
 
-#: valley/treaty_terms.gd:545
+#: valley/treaty_terms.gd:546
 msgid "Нужны два рода одной державы в одном крае"
 msgstr ""
 
-#: valley/treaty_terms.gd:511
+#: valley/treaty_terms.gd:512
 msgid "Нужны две самостоятельные державы"
 msgstr ""
 
@@ -8027,7 +8095,7 @@ msgstr ""
 msgid "Нужны отношения от +85"
 msgstr ""
 
-#: valley/treaty_terms.gd:509
+#: valley/treaty_terms.gd:510
 msgid "Нужны победа, вассалитет или приглашение совета"
 msgstr ""
 
@@ -8035,7 +8103,7 @@ msgstr ""
 msgid "Нужны ставка на тракте или собственный город."
 msgstr ""
 
-#: valley/bargain.gd:259
+#: valley/bargain.gd:280
 msgid "Нужны условия"
 msgstr ""
 
@@ -8106,11 +8174,11 @@ msgstr ""
 msgid "Обе деревни отрезаны"
 msgstr ""
 
-#: valley/treaty_terms.gd:376
+#: valley/treaty_terms.gd:377
 msgid "Обе казны и запасы соединяются. Местные главы остаются. Отдельные соглашения дворов прекращаются."
 msgstr ""
 
-#: valley/bargain.gd:484 valley/bargain.gd:712 valley/diplomatic_status.gd:49 valley/negotiations.gd:298
+#: valley/bargain.gd:507 valley/bargain.gd:735 valley/diplomatic_status.gd:49 valley/negotiations.gd:330
 msgid "Обе стороны"
 msgstr ""
 
@@ -8139,7 +8207,7 @@ msgid "Обещание верности правителю."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:686
+#: valley/covenants.gd:707
 msgid "Обещание нарушено · "
 msgstr ""
 
@@ -8196,7 +8264,7 @@ msgstr ""
 msgid "Обоз прибыл на зимнюю стоянку."
 msgstr ""
 
-#: valley/neighbours.gd:243
+#: valley/neighbours.gd:249
 msgid "Обоз продолжает путь к пастбищу."
 msgstr ""
 
@@ -8297,11 +8365,11 @@ msgid "Общий мир"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:375
+#: valley/treaty_terms.gd:376
 msgid "Общий престол · %s, %s. Вы продолжите за этого хана. Условия победы сохраняются."
 msgstr ""
 
-#: valley/covenants.gd:273 valley/treaty_terms.gd:61
+#: valley/covenants.gd:293 valley/treaty_terms.gd:61
 msgid "Объединение держав"
 msgstr ""
 
@@ -8309,11 +8377,11 @@ msgstr ""
 msgid "Объединение прекращает отдельные договоры двух дворов"
 msgstr ""
 
-#: valley/treaty_terms.gd:392
+#: valley/treaty_terms.gd:393
 msgid "Объединение распадётся."
 msgstr ""
 
-#: valley/march.gd:799
+#: valley/march.gd:798
 msgid "Объединить"
 msgstr ""
 
@@ -8333,7 +8401,7 @@ msgstr ""
 msgid "Объявить войну…"
 msgstr ""
 
-#: valley/covenants.gd:50
+#: valley/covenants.gd:69
 msgid "Объявление войны"
 msgstr ""
 
@@ -8354,7 +8422,7 @@ msgid "Обычный"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:336
+#: valley/negotiations.gd:372
 msgid "Обязательная защита. Отказ или пропуск срока · доверие −%d."
 msgstr ""
 
@@ -8362,11 +8430,11 @@ msgstr ""
 msgid "Обязательная передача части дохода другой стороне."
 msgstr ""
 
-#: valley/bargain.gd:323
+#: valley/bargain.gd:344
 msgid "Обязательства обеих сторон"
 msgstr ""
 
-#: valley/bargain.gd:505
+#: valley/bargain.gd:528
 msgid "Обязательство"
 msgstr ""
 
@@ -8375,7 +8443,7 @@ msgid "Обязательство помогать друг другу на ог
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:552
+#: valley/bargain.gd:575
 msgid "Один отряд на %d сез."
 msgstr ""
 
@@ -8411,7 +8479,7 @@ msgstr ""
 msgid "Одностороннее решение подтверждается отдельно"
 msgstr ""
 
-#: valley/bargain.gd:297
+#: valley/bargain.gd:318
 msgid "Односторонние решения"
 msgstr ""
 
@@ -8482,11 +8550,11 @@ msgstr ""
 msgid "Олжас"
 msgstr ""
 
-#: valley/patrols.gd:98
+#: valley/patrols.gd:97
 msgid "Опасность миновала. Дозор остался у своих земель."
 msgstr ""
 
-#: valley/bargain.gd:561
+#: valley/bargain.gd:584
 msgid "Оплата выпаса"
 msgstr ""
 
@@ -8515,7 +8583,7 @@ msgstr ""
 msgid "Опыт   %d / %d"
 msgstr ""
 
-#: valley/commanders.gd:16 valley/march.gd:935 valley/regions.json:clans.5.biy valley/treaties.gd:147
+#: valley/commanders.gd:16 valley/march.gd:934 valley/regions.json:clans.5.biy valley/treaties.gd:147
 msgid "Ораз"
 msgstr ""
 
@@ -8531,7 +8599,7 @@ msgstr ""
 msgid "Орда в пути"
 msgstr ""
 
-#: valley/march.gd:669
+#: valley/march.gd:668
 msgid "Орда в пути. Для новой стоянки оставьте 10 ОД."
 msgstr ""
 
@@ -8543,7 +8611,7 @@ msgstr ""
 msgid "Орда на зимовке свернёт лагерь."
 msgstr ""
 
-#: valley/march.gd:683
+#: valley/march.gd:682
 msgid "Орда на стоянке"
 msgstr ""
 
@@ -8551,7 +8619,7 @@ msgstr ""
 msgid "Орда на стоянке  ·  3 000 жителей"
 msgstr ""
 
-#: valley/march.gd:1125
+#: valley/march.gd:1124
 msgid "Орда пленена. Ханство сохраняет Аккалу."
 msgstr ""
 
@@ -8560,7 +8628,7 @@ msgid "Орда разбила лагерь"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:700
+#: valley/march.gd:699
 msgid "Орда разбила лагерь   ·   "
 msgstr ""
 
@@ -8576,7 +8644,7 @@ msgstr ""
 msgid "Освободите ворота или заключите мир, чтобы совет возобновил работу."
 msgstr ""
 
-#: valley/march.gd:825
+#: valley/march.gd:824
 msgid "Освободить город"
 msgstr ""
 
@@ -8601,7 +8669,7 @@ msgstr ""
 msgid "Осень"
 msgstr ""
 
-#: valley/negotiations.gd:217
+#: valley/negotiations.gd:231
 msgid "Основа"
 msgstr ""
 
@@ -8626,16 +8694,12 @@ msgstr ""
 msgid "Оставить режим экрана?"
 msgstr ""
 
-#: valley/bargain.gd:706
+#: valley/bargain.gd:729
 msgid "Оставить свои условия"
 msgstr ""
 
 #: valley/provisions.gd:79
 msgid "Оставлять 24 золота"
-msgstr ""
-
-#: valley/bargain.gd:224
-msgid "Оставь всадников ещё на сезон. Тогда договоримся."
 msgstr ""
 
 #: valley/frontier.gd:193
@@ -8646,7 +8710,11 @@ msgstr ""
 msgid "Оставьте разовые условия. После присоединения отдельный договор утратит силу"
 msgstr ""
 
-#: valley/treaty_terms.gd:392
+#: valley/bargain.gd:244
+msgid "Оставьте стражу ещё на сезон. Тогда договоримся."
+msgstr ""
+
+#: valley/treaty_terms.gd:393
 msgid "Остальные участники сохранят союз."
 msgstr ""
 
@@ -8707,15 +8775,19 @@ msgstr ""
 msgid "Отвести дозор от занятого города, сохранив прочие условия войны."
 msgstr ""
 
-#: valley/bargain.gd:270
+#: valley/bargain.gd:291
 msgid "Ответ до конца сезона"
 msgstr ""
 
-#: valley/negotiations.gd:262
+#: valley/negotiations.gd:401
+msgid "Ответ на просьбу о помощи дайте отдельно до конца сезона в разделе «Письма»."
+msgstr ""
+
+#: valley/negotiations.gd:278
 msgid "Ответ собеседника"
 msgstr ""
 
-#: valley/negotiations.gd:385
+#: valley/negotiations.gd:425
 msgid "Ответ уже получен."
 msgstr ""
 
@@ -8736,7 +8808,7 @@ msgid "Отдать по 100 голов за долю в возмещение у
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:722
+#: valley/march.gd:721
 msgid "Отделено %d. Обе части сохранили долю хода."
 msgstr ""
 
@@ -8765,20 +8837,20 @@ msgstr ""
 msgid "Отзовите охрану каравана перед назначением"
 msgstr ""
 
-#: valley/covenants.gd:504
+#: valley/covenants.gd:524
 msgid "Отзыв поддержки"
 msgstr ""
 
-#: valley/covenants.gd:669
+#: valley/covenants.gd:690
 msgid "Отказ в защите"
 msgstr ""
 
-#: valley/covenants.gd:669
+#: valley/covenants.gd:690
 msgid "Отказ в подкреплении"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:744
+#: valley/bargain.gd:773
 msgid "Отказ в подкреплении   ·   доверие −%d"
 msgstr ""
 
@@ -8802,7 +8874,7 @@ msgstr ""
 msgid "Отказаться от штурма"
 msgstr ""
 
-#: valley/bargain.gd:748
+#: valley/bargain.gd:777
 msgid "Отклонить"
 msgstr ""
 
@@ -8810,7 +8882,7 @@ msgstr ""
 msgid "Отклонить вызов"
 msgstr ""
 
-#: valley/bargain.gd:295
+#: valley/bargain.gd:316
 msgid "Отклонить письмо"
 msgstr ""
 
@@ -8906,7 +8978,7 @@ msgstr ""
 msgid "Отмена   ·   Esc"
 msgstr ""
 
-#: valley/bargain.gd:732 valley/orders.gd:510
+#: valley/bargain.gd:761 valley/orders.gd:510
 msgid "Отменить"
 msgstr ""
 
@@ -8927,7 +8999,7 @@ msgid "Отменить сопровождение"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:394
+#: valley/treaty_terms.gd:395
 msgid "Отменяется голосование · "
 msgstr ""
 
@@ -8955,12 +9027,12 @@ msgstr ""
 msgid "Отметьте строки в карточке и укажите путь. Только выбранные люди выйдут в поле. При сближении со своим войском можно объединить силы. Скорость смешанного войска задают пешие."
 msgstr ""
 
-#: valley/audience.gd:545 valley/negotiations.gd:218
+#: valley/audience.gd:545 valley/negotiations.gd:232
 msgid "Отношение к вам"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:287
+#: valley/bargain.gd:308
 msgid "Отношение к вам   %+d"
 msgstr ""
 
@@ -8970,7 +9042,7 @@ msgid "Отношение к вам   ·   %+d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:756
+#: valley/bargain.gd:785
 msgid "Отношение к вам   ·   %+d → %+d"
 msgstr ""
 
@@ -9045,7 +9117,7 @@ msgstr ""
 msgid "Отправить послов   ·   −3"
 msgstr ""
 
-#: valley/bargain.gd:733
+#: valley/bargain.gd:762
 msgid "Отправить предложение"
 msgstr ""
 
@@ -9089,20 +9161,20 @@ msgstr ""
 msgid "Отряд ждёт на берегу при нехватке ОД"
 msgstr ""
 
-#: valley/bargain.gd:483
+#: valley/bargain.gd:506
 msgid "Отряд и цель"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/march.gd:774
+#: valley/march.gd:773
 msgid "Отряд исполняет договор. Подробности в F2"
 msgstr ""
 
-#: valley/march.gd:158 valley/march.gd:776
+#: valley/march.gd:158 valley/march.gd:775
 msgid "Отряд на договорной службе"
 msgstr ""
 
-#: valley/bargain.gd:530 valley/treaty_terms.gd:197
+#: valley/bargain.gd:553 valley/treaty_terms.gd:198
 msgid "Отряд недоступен"
 msgstr ""
 
@@ -9111,15 +9183,15 @@ msgstr ""
 msgid "Отряд охраны   ·   №%d"
 msgstr ""
 
-#: valley/march.gd:837
+#: valley/march.gd:836
 msgid "Отряд уже здесь"
 msgstr ""
 
-#: valley/covenants.gd:471 valley/treaty_terms.gd:38
+#: valley/covenants.gd:491 valley/treaty_terms.gd:38
 msgid "Отсрочка подати"
 msgstr ""
 
-#: valley/treaty_terms.gd:542
+#: valley/treaty_terms.gd:543
 msgid "Отсрочку даёт свой хан"
 msgstr ""
 
@@ -9131,7 +9203,7 @@ msgstr ""
 msgid "Отступить"
 msgstr ""
 
-#: valley/march.gd:1063
+#: valley/march.gd:1062
 msgid "Отступление без боя. Приказ отменён."
 msgstr ""
 
@@ -9148,7 +9220,7 @@ msgid "Охрана"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/economy.gd:154 valley/march.gd:1001
+#: valley/economy.gd:154 valley/march.gd:1000
 msgid "Охрана "
 msgstr ""
 
@@ -9167,7 +9239,7 @@ msgid "Охрана  ·  300 всадников"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:529
+#: valley/bargain.gd:552
 msgid "Охрана · "
 msgstr ""
 
@@ -9190,7 +9262,7 @@ msgid "Охрана Орды   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1199
+#: valley/march.gd:1198
 msgid "Охрана вернулась. Теперь в ставке %d."
 msgstr ""
 
@@ -9207,12 +9279,12 @@ msgstr ""
 msgid "Охрана отошла."
 msgstr ""
 
-#: valley/march.gd:1094
+#: valley/march.gd:1093
 msgid "Охрана отстояла кочевье."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/march.gd:1094
+#: valley/march.gd:1093
 msgid "Охрана отступила. Предложите роду мир или подчинение в F2."
 msgstr ""
 
@@ -9244,7 +9316,7 @@ msgstr ""
 msgid "Охрана уже назначена"
 msgstr ""
 
-#: valley/negotiations.gd:434
+#: valley/negotiations.gd:472
 msgid "Охрану учли. Продлите службу или предложите больше золота."
 msgstr ""
 
@@ -9252,11 +9324,11 @@ msgstr ""
 msgid "Охраны нет"
 msgstr ""
 
-#: valley/treaty_terms.gd:547
+#: valley/treaty_terms.gd:548
 msgid "Очередь выпаса уже определена"
 msgstr ""
 
-#: valley/bargain.gd:335
+#: valley/bargain.gd:356
 msgid "Очистить"
 msgstr ""
 
@@ -9395,7 +9467,7 @@ msgstr ""
 msgid "Первый по поддержке — "
 msgstr ""
 
-#: valley/bargain.gd:545
+#: valley/bargain.gd:568
 msgid "Первым пасёт"
 msgstr ""
 
@@ -9476,7 +9548,7 @@ msgstr ""
 msgid "Перед отъездом"
 msgstr ""
 
-#: valley/bargain.gd:214
+#: valley/bargain.gd:234
 msgid "Передайте пастухам, когда вести стада."
 msgstr ""
 
@@ -9575,7 +9647,7 @@ msgstr ""
 msgid "Перезимовать на угодьях с кормом и сохранить поддержку семей"
 msgstr ""
 
-#: valley/march.gd:799 valley/orders.gd:765
+#: valley/march.gd:798 valley/orders.gd:765
 msgid "Перейти"
 msgstr ""
 
@@ -9592,7 +9664,7 @@ msgstr ""
 msgid "Переключить вид   ·   M"
 msgstr ""
 
-#: valley/march.gd:813
+#: valley/march.gd:812
 msgid "Перекочевать"
 msgstr ""
 
@@ -9668,7 +9740,7 @@ msgid "Переход отменён. "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1211
+#: valley/march.gd:1210
 msgid "Переход%s. Израсходовано %s ОД."
 msgstr ""
 
@@ -9676,7 +9748,7 @@ msgstr ""
 msgid "Переходы камеры"
 msgstr ""
 
-#: valley/bargain.gd:228
+#: valley/bargain.gd:248
 msgid "Перечтём договор при свидетелях."
 msgstr ""
 
@@ -9684,7 +9756,7 @@ msgstr ""
 msgid "Песчаный яр"
 msgstr ""
 
-#: valley/battle_window.gd:106 valley/center_card.gd:299 valley/treaty_terms.gd:199
+#: valley/battle_window.gd:106 valley/center_card.gd:299 valley/treaty_terms.gd:200
 msgid "Пехота"
 msgstr ""
 
@@ -9756,7 +9828,7 @@ msgstr ""
 msgid "Пленные"
 msgstr ""
 
-#: valley/bargain.gd:665
+#: valley/bargain.gd:688
 msgid "Пленных"
 msgstr ""
 
@@ -9802,7 +9874,7 @@ msgstr ""
 msgid "По согласию"
 msgstr ""
 
-#: valley/covenants.gd:517
+#: valley/covenants.gd:537
 msgid "По требованию соседа"
 msgstr ""
 
@@ -9833,7 +9905,7 @@ msgid "Победа снимет оккупацию. Затем город мо�
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1134
+#: valley/march.gd:1133
 msgid "Победа. "
 msgstr ""
 
@@ -9873,7 +9945,7 @@ msgstr ""
 msgid "Под защитой"
 msgstr ""
 
-#: valley/neighbours.gd:226
+#: valley/neighbours.gd:232
 msgid "Под защитой Аккалы род держится своих земель."
 msgstr ""
 
@@ -9942,15 +10014,15 @@ msgstr ""
 msgid "Поддержка меняется после боёв, назначений, свадеб и вступления родов."
 msgstr ""
 
-#: valley/negotiations.gd:315
+#: valley/negotiations.gd:349
 msgid "Поддержка на совете +6. Хан сохраняет свой голос."
 msgstr ""
 
-#: valley/negotiations.gd:316
+#: valley/negotiations.gd:350
 msgid "Поддержка на совете −6. Претендент остаётся в списке."
 msgstr ""
 
-#: valley/covenants.gd:492 valley/covenants.gd:493 valley/treaty_terms.gd:59
+#: valley/covenants.gd:512 valley/covenants.gd:513 valley/treaty_terms.gd:59
 msgid "Поддержка независимости"
 msgstr ""
 
@@ -9971,7 +10043,7 @@ msgstr ""
 msgid "Поддержка совета   ·   "
 msgstr ""
 
-#: valley/treaty_terms.gd:534
+#: valley/treaty_terms.gd:535
 msgid "Поддержка уже обещана"
 msgstr ""
 
@@ -10026,7 +10098,7 @@ msgstr ""
 msgid "Подтвердить «против»"
 msgstr ""
 
-#: valley/bargain.gd:734
+#: valley/bargain.gd:763
 msgid "Подтвердить решение"
 msgstr ""
 
@@ -10034,11 +10106,11 @@ msgstr ""
 msgid "Подчинение"
 msgstr ""
 
-#: valley/treaty_terms.gd:387
+#: valley/treaty_terms.gd:388
 msgid "Подчинение силой. Лояльность снизится, уцелевшая охрана города вернётся к семьям."
 msgstr ""
 
-#: valley/treaty_terms.gd:387
+#: valley/treaty_terms.gd:388
 msgid "Подчинение силой. Род может восстать."
 msgstr ""
 
@@ -10067,7 +10139,11 @@ msgstr ""
 msgid "Поединок перед боем"
 msgstr ""
 
-#: valley/bargain.gd:231
+#: valley/bargain.gd:211
+msgid "Позову старших. Пусть знают, под чьим знаменем им служить."
+msgstr ""
+
+#: valley/bargain.gd:251
 msgid "Пока мы говорим, пусть копья останутся у входа."
 msgstr ""
 
@@ -10128,7 +10204,7 @@ msgstr ""
 msgid "Показать стороны   ·   "
 msgstr ""
 
-#: valley/treaty_terms.gd:521
+#: valley/treaty_terms.gd:522
 msgid "Покровителем может стать держава"
 msgstr ""
 
@@ -10178,7 +10254,7 @@ msgstr ""
 msgid "Полномочия и преемство"
 msgstr ""
 
-#: valley/treaty_terms.gd:540
+#: valley/treaty_terms.gd:541
 msgid "Полномочия уже даны"
 msgstr ""
 
@@ -10193,6 +10269,10 @@ msgstr ""
 
 #: valley/council_panel.gd:196
 msgid "Половина налога, совет не уйдёт"
+msgstr ""
+
+#: valley/bargain.gd:375
+msgid "Положение изменилось. Собеседнику нужно заново одобрить условия."
 msgstr ""
 
 #: valley/legacy_panel.gd:107
@@ -10232,15 +10312,15 @@ msgstr ""
 msgid "Помощь Бозтау · F2"
 msgstr ""
 
-#: valley/bargain.gd:778
+#: valley/bargain.gd:807
 msgid "Помощь добровольна. Принятие новых сторон решает большинство."
 msgstr ""
 
-#: valley/negotiations.gd:353
+#: valley/negotiations.gd:389
 msgid "Помощь добровольная, отказ без штрафа."
 msgstr ""
 
-#: valley/negotiations.gd:336
+#: valley/negotiations.gd:372
 msgid "Помощь коалиции добровольная. Отказ без штрафа."
 msgstr ""
 
@@ -10249,7 +10329,7 @@ msgid "Помощь после джута"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:353
+#: valley/negotiations.gd:389
 msgid "Помощь при нападении · один отряд на два сезона. Отказ или просрочка · доверие −%d."
 msgstr ""
 
@@ -10258,11 +10338,11 @@ msgstr ""
 msgid "Помощь роду · F6"
 msgstr ""
 
-#: valley/covenants.gd:422
+#: valley/covenants.gd:442
 msgid "Помощь семьям"
 msgstr ""
 
-#: valley/treaty_terms.gd:478
+#: valley/treaty_terms.gd:479
 msgid "Помощь уже в пути"
 msgstr ""
 
@@ -10292,7 +10372,7 @@ msgid "Поражение"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/march.gd:1134
+#: valley/march.gd:1133
 msgid "Поражение. "
 msgstr ""
 
@@ -10391,7 +10471,7 @@ msgstr ""
 msgid "Последний сезон выпаса   ·   "
 msgstr ""
 
-#: valley/march.gd:1125
+#: valley/march.gd:1124
 msgid "Последняя Орда пленена. Поход окончен."
 msgstr ""
 
@@ -10441,6 +10521,14 @@ msgstr ""
 msgid "Посмотреть условия договора"
 msgstr ""
 
+#: valley/bargain.gd:245
+msgid "Посмотрим, что вы просите взамен."
+msgstr ""
+
+#: valley/bargain.gd:217
+msgid "Посмотрите на мои условия. Столько стоит служба моих людей."
+msgstr ""
+
 #: valley/diplomacy.gd:383 valley/frontier.gd:589
 msgid "Посольство"
 msgstr ""
@@ -10449,7 +10537,7 @@ msgstr ""
 msgid "Посольство открывает переговоры о торговле и присяге.\nМожно сэкономить на послах, если подвести войско или Орду к воротам."
 msgstr ""
 
-#: valley/treaty_terms.gd:439
+#: valley/treaty_terms.gd:440
 msgid "Посольство уже открыто"
 msgstr ""
 
@@ -10479,7 +10567,7 @@ msgstr ""
 msgid "Поставок   ·   %d     /     Путь   ·   %d ОД без снега"
 msgstr ""
 
-#: valley/bargain.gd:769
+#: valley/bargain.gd:798
 msgid "Поставьте ставку у тракта"
 msgstr ""
 
@@ -10558,7 +10646,7 @@ msgstr ""
 msgid "Поход восстановлен. "
 msgstr ""
 
-#: valley/bargain.gd:501
+#: valley/bargain.gd:524
 msgid "Поход завершён"
 msgstr ""
 
@@ -10571,7 +10659,7 @@ msgstr ""
 msgid "Поход на владение хана. "
 msgstr ""
 
-#: valley/negotiations.gd:354
+#: valley/negotiations.gd:390
 msgid "Поход обязателен после голосования. При равенстве голосов сохраняется мир."
 msgstr ""
 
@@ -10604,7 +10692,7 @@ msgstr ""
 msgid "Пошлина за рейс   ·   4"
 msgstr ""
 
-#: valley/bargain.gd:217
+#: valley/bargain.gd:237
 msgid "Пошлём гонцов. Пусть в стане знают, что мы обещали."
 msgstr ""
 
@@ -10625,7 +10713,7 @@ msgstr ""
 msgid "Правитель — "
 msgstr ""
 
-#: valley/negotiations.gd:436
+#: valley/negotiations.gd:474
 msgid "Правителя беспокоит цена будущей войны."
 msgstr ""
 
@@ -10666,7 +10754,7 @@ msgstr ""
 msgid "Право выпаса утрачено. Орда свернула лагерь у пастбища «"
 msgstr ""
 
-#: valley/treaty_terms.gd:492
+#: valley/treaty_terms.gd:493
 msgid "Право дано действующим договором"
 msgstr ""
 
@@ -10686,7 +10774,7 @@ msgstr ""
 msgid "Право прохода истекло. Оставшиеся в округе войска выйдут автоматически."
 msgstr ""
 
-#: valley/covenants.gd:693
+#: valley/covenants.gd:714
 msgid "Превышен предел стада"
 msgstr ""
 
@@ -10766,7 +10854,7 @@ msgstr ""
 msgid "Предел"
 msgstr ""
 
-#: valley/bargain.gd:564
+#: valley/bargain.gd:587
 msgid "Предел стада"
 msgstr ""
 
@@ -10787,7 +10875,7 @@ msgid "Предложение отклонено"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:465
+#: valley/negotiations.gd:503
 msgid "Предложение отклонено · "
 msgstr ""
 
@@ -10795,7 +10883,7 @@ msgstr ""
 msgid "Предложения от соседей и решения союзников"
 msgstr ""
 
-#: valley/negotiations.gd:438
+#: valley/negotiations.gd:476
 msgid "Предложите жалованье или прибавьте награду."
 msgstr ""
 
@@ -10803,7 +10891,7 @@ msgstr ""
 msgid "Предложите обмен в переговорах. Цена зависит от условий договора."
 msgstr ""
 
-#: valley/negotiations.gd:435
+#: valley/negotiations.gd:473
 msgid "Предложите охрану переправы или прибавьте золота."
 msgstr ""
 
@@ -10827,7 +10915,7 @@ msgstr ""
 msgid "Предмет договора больше недоступен"
 msgstr ""
 
-#: valley/treaty_terms.gd:533
+#: valley/treaty_terms.gd:534
 msgid "Предмет решает ханский совет"
 msgstr ""
 
@@ -10893,7 +10981,7 @@ msgid "Прекратить торговый договор с другим со
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:309 valley/treaty_terms.gd:399
+#: valley/negotiations.gd:341 valley/treaty_terms.gd:400
 msgid "Прекращается · "
 msgstr ""
 
@@ -10918,16 +11006,16 @@ msgstr ""
 msgid "При желании сохранитесь (F5). Нажмите Q и откройте «Полководцы». Айбар усиливает всадников. По умолчанию войско ведёт старший отряда. Решение о войне принимает хан. На карте F2 проверьте, кто защитит цель."
 msgstr ""
 
-#: valley/bargain.gd:552
+#: valley/bargain.gd:575
 msgid "При нападении"
 msgstr ""
 
-#: valley/bargain.gd:777
+#: valley/bargain.gd:806
 msgid "При нападении можно призвать союзника. Общий поход требует отдельного согласия."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:314
+#: valley/negotiations.gd:348
 msgid "При нападении покровитель вправе призвать один отряд. Отказ · доверие −%d."
 msgstr ""
 
@@ -10939,12 +11027,17 @@ msgstr ""
 msgid "При оккупации совет не заседает."
 msgstr ""
 
-#: valley/bargain.gd:299
+#: valley/bargain.gd:320
 msgid "При отказе начнётся война"
 msgstr ""
 
-#: valley/bargain.gd:736
+#: valley/bargain.gd:765
 msgid "При отказе объявить войну"
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/negotiations.gd:369
+msgid "При передаче доступно %d %% хода"
 msgstr ""
 
 #: valley/session_menu.gd:397
@@ -10963,7 +11056,7 @@ msgstr ""
 msgid "При поддержке одного султана союз даёт каждому +2 голоса, соперничество отнимает 2"
 msgstr ""
 
-#: valley/bargain.gd:561
+#: valley/bargain.gd:584
 msgid "При подписании"
 msgstr ""
 
@@ -10992,15 +11085,15 @@ msgid "При равной силе побеждает защитник."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:326
+#: valley/negotiations.gd:360
 msgid "При размещении · %d золота. Без оплаты стадо не сможет встать на луг. Смена пути не списывает деньги."
 msgstr ""
 
-#: valley/bargain.gd:561
+#: valley/bargain.gd:584
 msgid "При размещении стада"
 msgstr ""
 
-#: valley/bargain.gd:726
+#: valley/bargain.gd:749
 msgid "При срыве обязательств пострадает доверие. Условия вступят в силу вместе."
 msgstr ""
 
@@ -11028,7 +11121,7 @@ msgid "Прибытие  ·  "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:329
+#: valley/negotiations.gd:363
 msgid "Прибытие Бозтау · %s. По договору на выпас отведено %d сез."
 msgstr ""
 
@@ -11070,11 +11163,11 @@ msgstr ""
 msgid "Приказ №%d отменён. Право прохода истекло."
 msgstr ""
 
-#: valley/bargain.gd:224
+#: valley/bargain.gd:244
 msgid "Прикинем, сколько людей останется при семьях."
 msgstr ""
 
-#: valley/march.gd:816
+#: valley/march.gd:815
 msgid "Прикрыть деревню"
 msgstr ""
 
@@ -11086,16 +11179,16 @@ msgstr ""
 msgid "Примирить дома   ·   24"
 msgstr ""
 
-#: valley/bargain.gd:232
+#: valley/bargain.gd:252
 msgid "Примите условия, иначе я двину войско."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:362
+#: valley/covenants.gd:382
 msgid "Принято · "
 msgstr ""
 
-#: valley/bargain.gd:707
+#: valley/bargain.gd:730
 msgid "Принять в черновик"
 msgstr ""
 
@@ -11115,7 +11208,7 @@ msgstr ""
 msgid "Принять присягу"
 msgstr ""
 
-#: valley/bargain.gd:733
+#: valley/bargain.gd:762
 msgid "Принять условия"
 msgstr ""
 
@@ -11219,7 +11312,7 @@ msgstr ""
 msgid "Пробел или Esc"
 msgstr ""
 
-#: valley/bargain.gd:336
+#: valley/bargain.gd:357
 msgid "Проверить условия"
 msgstr ""
 
@@ -11239,7 +11332,7 @@ msgstr ""
 msgid "Проверьте направление, срок и кому разрешён переход. Пропуск семей не даёт прохода войскам."
 msgstr ""
 
-#: valley/bargain.gd:259
+#: valley/bargain.gd:280
 msgid "Проверьте обмен"
 msgstr ""
 
@@ -11273,7 +11366,7 @@ msgid "Прогноз   ·   Поражение"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:776
+#: valley/bargain.gd:805
 msgid "Прогноз доставки   ·   +%d золота"
 msgstr ""
 
@@ -11299,7 +11392,7 @@ msgstr ""
 msgid "Продать"
 msgstr ""
 
-#: valley/covenants.gd:391
+#: valley/covenants.gd:411
 msgid "Продление"
 msgstr ""
 
@@ -11317,7 +11410,7 @@ msgid "Продлить"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:454
+#: valley/bargain.gd:477
 msgid "Продлить   ·   "
 msgstr ""
 
@@ -11325,7 +11418,7 @@ msgstr ""
 msgid "Продолжается выход из округа."
 msgstr ""
 
-#: valley/march.gd:1169
+#: valley/march.gd:1168
 msgid "Продолжение пути запланировано на конец следующего сезона."
 msgstr ""
 
@@ -11404,7 +11497,7 @@ msgstr ""
 msgid "Просьба закрыта"
 msgstr ""
 
-#: valley/treaty_terms.gd:539
+#: valley/treaty_terms.gd:540
 msgid "Просьба к своему правителю"
 msgstr ""
 
@@ -11483,7 +11576,7 @@ msgstr ""
 msgid "Проход охраны до ворот и обратно"
 msgstr ""
 
-#: valley/treaty_terms.gd:493
+#: valley/treaty_terms.gd:494
 msgid "Проход уже действует"
 msgstr ""
 
@@ -11507,35 +11600,35 @@ msgstr ""
 msgid "Пустая ячейка"
 msgstr ""
 
-#: valley/bargain.gd:239
+#: valley/bargain.gd:260
 msgid "Пустим купцов на наши рынки. Торг принесёт прибыль обоим."
 msgstr ""
 
-#: valley/bargain.gd:227
+#: valley/bargain.gd:247
 msgid "Пусть всё будет сказано при свидетелях."
 msgstr ""
 
-#: valley/bargain.gd:221
+#: valley/bargain.gd:241
 msgid "Пусть гонцы передадут мой приказ."
 msgstr ""
 
-#: valley/bargain.gd:220
+#: valley/bargain.gd:240
 msgid "Пусть каждый скажет своё слово."
 msgstr ""
 
-#: valley/bargain.gd:213
+#: valley/bargain.gd:233
 msgid "Пусть люди возвращаются к семьям."
 msgstr ""
 
-#: valley/bargain.gd:212
+#: valley/bargain.gd:232
 msgid "Пусть новый дом крепнет с каждым годом."
 msgstr ""
 
-#: valley/bargain.gd:210
+#: valley/bargain.gd:230
 msgid "Пусть первый караван отправляется в путь."
 msgstr ""
 
-#: valley/bargain.gd:211
+#: valley/bargain.gd:231
 msgid "Пусть соседи знают о нашем союзе."
 msgstr ""
 
@@ -11609,7 +11702,7 @@ msgid "Путь открыт   ·   Ханству +%d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:487
+#: valley/treaty_terms.gd:488
 msgid "Путь уже открыт · "
 msgstr ""
 
@@ -11687,7 +11780,7 @@ msgid "Размер окна"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:118
+#: valley/covenants.gd:137
 msgid "Размещение стада · %s. Уплачено %d золота."
 msgstr ""
 
@@ -11715,7 +11808,7 @@ msgstr ""
 msgid "Разрешение пересечь чужую границу."
 msgstr ""
 
-#: valley/bargain.gd:453
+#: valley/bargain.gd:476
 msgid "Разрешить проход"
 msgstr ""
 
@@ -11723,11 +11816,11 @@ msgstr ""
 msgid "Разрешить проход обоза со стадами через границу, сохранив ограничения для войск."
 msgstr ""
 
-#: valley/bargain.gd:780
+#: valley/bargain.gd:809
 msgid "Разрешён проход семей с обозом. Для войск нужно отдельное разрешение."
 msgstr ""
 
-#: valley/covenants.gd:447
+#: valley/covenants.gd:467
 msgid "Разрыв соглашения"
 msgstr ""
 
@@ -11787,7 +11880,7 @@ msgstr ""
 msgid "Расторгнуть договор"
 msgstr ""
 
-#: valley/covenants.gd:444
+#: valley/covenants.gd:464
 msgid "Расторжение"
 msgstr ""
 
@@ -11874,7 +11967,7 @@ msgid "Реплики"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:321
+#: valley/negotiations.gd:355
 msgid "Решает "
 msgstr ""
 
@@ -11882,7 +11975,7 @@ msgstr ""
 msgid "Решает глава владения"
 msgstr ""
 
-#: valley/treaty_terms.gd:442 valley/treaty_terms.gd:480
+#: valley/treaty_terms.gd:443 valley/treaty_terms.gd:481
 msgid "Решает правитель державы"
 msgstr ""
 
@@ -11890,11 +11983,11 @@ msgstr ""
 msgid "Решение вступило в силу"
 msgstr ""
 
-#: valley/bargain.gd:728
+#: valley/bargain.gd:751
 msgid "Решение вступит в силу после одобрения большинством."
 msgstr ""
 
-#: valley/negotiations.gd:426
+#: valley/negotiations.gd:464
 msgid "Решение вступит в силу после подтверждения."
 msgstr ""
 
@@ -11907,11 +12000,11 @@ msgid "Решение на сезон"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/covenants.gd:336
+#: valley/covenants.gd:356
 msgid "Решение отклонено · "
 msgstr ""
 
-#: valley/banner.gd:95 valley/covenants.gd:505
+#: valley/banner.gd:95 valley/covenants.gd:525
 msgid "Решение совета"
 msgstr ""
 
@@ -12012,7 +12105,7 @@ msgstr ""
 msgid "Род покинул ханство."
 msgstr ""
 
-#: valley/treaty_terms.gd:502
+#: valley/treaty_terms.gd:503
 msgid "Род присягает хану"
 msgstr ""
 
@@ -12021,7 +12114,7 @@ msgstr ""
 msgid "Род присягнул хану. Преданность %d."
 msgstr ""
 
-#: valley/neighbours.gd:227
+#: valley/neighbours.gd:233
 msgid "Род следует договорённости с ханом."
 msgstr ""
 
@@ -12057,7 +12150,7 @@ msgstr ""
 msgid "Родственные семьи со своим главой, стадами и воинами."
 msgstr ""
 
-#: valley/court_window.gd:183 valley/covenants.gd:495 valley/covenants.gd:496 valley/negotiations.gd:253
+#: valley/court_window.gd:183 valley/covenants.gd:515 valley/covenants.gd:516 valley/negotiations.gd:267
 msgid "Родство"
 msgstr ""
 
@@ -12074,7 +12167,7 @@ msgstr ""
 msgid "Родство первых султанов основано на исторических сведениях. Браки, состав совета, сроки правления\nи последующие поколения зависят от сценария и решений в вашей партии."
 msgstr ""
 
-#: valley/treaty_terms.gd:222
+#: valley/treaty_terms.gd:223
 msgid "Родство сблизит оба двора. Права на землю и титул сохранятся."
 msgstr ""
 
@@ -12120,7 +12213,7 @@ msgid "Рынок   ·   %s     /     +%d за сезон     /     Постав
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:775
+#: valley/bargain.gd:804
 msgid "Рынок · "
 msgstr ""
 
@@ -12157,7 +12250,7 @@ msgstr ""
 msgid "Рынок на Шёлковом пути"
 msgstr ""
 
-#: valley/bargain.gd:769
+#: valley/bargain.gd:798
 msgid "Рынок недоступен"
 msgstr ""
 
@@ -12193,7 +12286,7 @@ msgstr ""
 msgid "С вами останутся жители и скот,"
 msgstr ""
 
-#: valley/bargain.gd:236
+#: valley/bargain.gd:257
 msgid "С вашими всадниками у моста будет спокойнее. Обсудим срок их службы."
 msgstr ""
 
@@ -12291,7 +12384,7 @@ msgid "Сбор %d золота   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:339
+#: valley/negotiations.gd:375
 msgid "Сбор · %s. Жалованье · %s, сейчас %d за сезон."
 msgstr ""
 
@@ -12333,7 +12426,7 @@ msgstr ""
 msgid "Сведения о прежних рейсах доступны после заключения договора."
 msgstr ""
 
-#: valley/bargain.gd:228
+#: valley/bargain.gd:248
 msgid "Сверим имена, плату и сроки."
 msgstr ""
 
@@ -12354,7 +12447,7 @@ msgstr ""
 msgid "Свернуть ставку"
 msgstr ""
 
-#: valley/march.gd:665
+#: valley/march.gd:664
 msgid "Свернуть ставку можно со следующего сезона."
 msgstr ""
 
@@ -12458,7 +12551,7 @@ msgstr ""
 msgid "Северный брод"
 msgstr ""
 
-#: valley/bargain.gd:218
+#: valley/bargain.gd:238
 msgid "Сегодня мы не договорились. Дорога к нашему порогу открыта."
 msgstr ""
 
@@ -12478,7 +12571,7 @@ msgstr ""
 msgid "Сезонные платежи"
 msgstr ""
 
-#: valley/bargain.gd:541
+#: valley/bargain.gd:564
 msgid "Сезонов"
 msgstr ""
 
@@ -12510,7 +12603,7 @@ msgid "Сейчас   ·   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:309
+#: valley/negotiations.gd:341
 msgid "Сейчас · "
 msgstr ""
 
@@ -12568,7 +12661,7 @@ msgstr ""
 msgid "Семьи, стада, стоянки и дружина."
 msgstr ""
 
-#: valley/treaty_terms.gd:558
+#: valley/treaty_terms.gd:559
 msgid "Семья уже связана браком"
 msgstr ""
 
@@ -12621,12 +12714,16 @@ msgstr ""
 msgid "Синий — своя держава, красный — война, ? — нет сведений.\nСтрелка вправо — выбранная сторона платит или открывает границу."
 msgstr ""
 
-#: valley/bargain.gd:229
-msgid "Скажите прямо, могу ли я ждать помощи?"
+#: valley/bargain.gd:214
+msgid "Скажите прямо, ждать ли нам подмоги?"
 msgstr ""
 
 #: valley/treaty_terms.gd:50
 msgid "Склонить к войне"
+msgstr ""
+
+#: valley/bargain.gd:255
+msgid "Сколько голов вы приведёте и надолго ли?"
 msgstr ""
 
 #: valley/options_window.gd:251
@@ -12653,7 +12750,7 @@ msgstr ""
 msgid "Скот ставки"
 msgstr ""
 
-#: valley/bargain.gd:659 valley/budget_window.gd:464
+#: valley/bargain.gd:682 valley/budget_window.gd:464
 msgid "Скот, голов"
 msgstr ""
 
@@ -12771,15 +12868,15 @@ msgstr ""
 msgid "Смена бия  ·  "
 msgstr ""
 
-#: valley/covenants.gd:218
+#: valley/covenants.gd:238
 msgid "Смена владельца рынка"
 msgstr ""
 
-#: valley/covenants.gd:385
+#: valley/covenants.gd:405
 msgid "Смена власти"
 msgstr ""
 
-#: valley/covenants.gd:240 valley/sovereignty.gd:456 valley/sovereignty.gd:457
+#: valley/covenants.gd:260 valley/sovereignty.gd:456 valley/sovereignty.gd:457
 msgid "Смена покровителя"
 msgstr ""
 
@@ -12850,7 +12947,7 @@ msgstr ""
 msgid "Снабжение войск"
 msgstr ""
 
-#: valley/bargain.gd:483
+#: valley/bargain.gd:506
 msgid "Снабжение и добыча"
 msgstr ""
 
@@ -12868,7 +12965,7 @@ msgstr ""
 msgid "Снаряжение +%d   ·   итог −%d золота"
 msgstr ""
 
-#: valley/march.gd:777
+#: valley/march.gd:776
 msgid "Сначала выберите своё знамя"
 msgstr ""
 
@@ -12876,7 +12973,7 @@ msgstr ""
 msgid "Сначала выйдите из округа"
 msgstr ""
 
-#: valley/march.gd:779
+#: valley/march.gd:778
 msgid "Сначала выйдите из округа или продлите проход"
 msgstr ""
 
@@ -12888,7 +12985,7 @@ msgstr ""
 msgid "Сначала договоритесь с предводителем"
 msgstr ""
 
-#: valley/treaty_terms.gd:513
+#: valley/treaty_terms.gd:514
 msgid "Сначала завершите войны обеих держав"
 msgstr ""
 
@@ -12896,7 +12993,7 @@ msgstr ""
 msgid "Сначала завершите выборы"
 msgstr ""
 
-#: valley/treaty_terms.gd:514
+#: valley/treaty_terms.gd:515
 msgid "Сначала завершите голосования и выйдите из объединений"
 msgstr ""
 
@@ -12904,7 +13001,7 @@ msgstr ""
 msgid "Сначала завершите действие"
 msgstr ""
 
-#: valley/march.gd:771
+#: valley/march.gd:770
 msgid "Сначала завершите сражение"
 msgstr ""
 
@@ -12916,11 +13013,11 @@ msgstr ""
 msgid "Сначала займите Аккалу"
 msgstr ""
 
-#: valley/clan.gd:114 valley/frontier.gd:146 valley/march.gd:287 valley/treaties.gd:40 valley/treaty_terms.gd:447
+#: valley/clan.gd:114 valley/frontier.gd:146 valley/march.gd:287 valley/treaties.gd:40 valley/treaty_terms.gd:448
 msgid "Сначала заключите мир"
 msgstr ""
 
-#: valley/treaty_terms.gd:468
+#: valley/treaty_terms.gd:469
 msgid "Сначала нужен мир со всеми участниками"
 msgstr ""
 
@@ -12945,11 +13042,11 @@ msgstr ""
 msgid "Сначала откройте проход"
 msgstr ""
 
-#: valley/march.gd:778
+#: valley/march.gd:777
 msgid "Сначала отмените сопровождение каравана"
 msgstr ""
 
-#: valley/treaty_terms.gd:441
+#: valley/treaty_terms.gd:442
 msgid "Сначала отправьте послов"
 msgstr ""
 
@@ -12965,7 +13062,7 @@ msgstr ""
 msgid "Сначала предложите защиту или присягу"
 msgstr ""
 
-#: valley/negotiations.gd:380
+#: valley/negotiations.gd:420
 msgid "Сначала проверьте условия."
 msgstr ""
 
@@ -12981,7 +13078,7 @@ msgstr ""
 msgid "Сначала разрешите казначейству покупки."
 msgstr ""
 
-#: valley/treaty_terms.gd:460
+#: valley/treaty_terms.gd:461
 msgid "Сначала расторгните соглашение"
 msgstr ""
 
@@ -13013,7 +13110,7 @@ msgstr ""
 msgid "Снять отметку"
 msgstr ""
 
-#: valley/bargain.gd:299
+#: valley/bargain.gd:320
 msgid "Снять ультиматум"
 msgstr ""
 
@@ -13034,12 +13131,16 @@ msgstr ""
 msgid "Собеседник · "
 msgstr ""
 
-#: valley/negotiations.gd:398
+#: valley/negotiations.gd:438
 msgid "Собеседник изменил условия."
 msgstr ""
 
-#: valley/negotiations.gd:428
+#: valley/negotiations.gd:466
 msgid "Собеседник склоняется к согласию. Решение ещё не принято."
+msgstr ""
+
+#: valley/bargain.gd:219
+msgid "Собираю войско. Сколько бойцов вы можете выставить?"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -13106,7 +13207,7 @@ msgstr ""
 msgid "Совет города"
 msgstr ""
 
-#: valley/treaty_terms.gd:515
+#: valley/treaty_terms.gd:516
 msgid "Совет ещё выбирает хана"
 msgstr ""
 
@@ -13162,7 +13263,7 @@ msgid "Совет передаст округ ханству."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/neighbours.gd:139
+#: valley/neighbours.gd:145
 msgid "Совет предлагает оборонительный союз в F2."
 msgstr ""
 
@@ -13225,11 +13326,15 @@ msgid "Согласие"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:263
+#: valley/bargain.gd:284
 msgid "Согласие   %d %%"
 msgstr ""
 
-#: valley/negotiations.gd:425
+#: valley/bargain.gd:756
+msgid "Согласие означает вступление в несколько войн. Проверьте список противников."
+msgstr ""
+
+#: valley/negotiations.gd:463
 msgid "Согласие получено. Осталась ваша подпись."
 msgstr ""
 
@@ -13237,11 +13342,11 @@ msgstr ""
 msgid "Согласиться"
 msgstr ""
 
-#: valley/bargain.gd:271
+#: valley/bargain.gd:292
 msgid "Согласия второй стороны не требуется"
 msgstr ""
 
-#: valley/covenants.gd:574
+#: valley/covenants.gd:595
 msgid "Согласованные условия"
 msgstr ""
 
@@ -13257,7 +13362,7 @@ msgstr ""
 msgid "Соглашение об обмене товарами между владениями."
 msgstr ""
 
-#: valley/negotiations.gd:348
+#: valley/negotiations.gd:384
 msgid "Соглашения прекратятся. Сосед вправе призвать своих союзников."
 msgstr ""
 
@@ -13347,7 +13452,7 @@ msgstr ""
 msgid "Состав войска изменился. Выберите отряд заново"
 msgstr ""
 
-#: valley/bargain.gd:278
+#: valley/bargain.gd:299
 msgid "Состав союза изменился."
 msgstr ""
 
@@ -13355,7 +13460,7 @@ msgstr ""
 msgid "Состояние владения"
 msgstr ""
 
-#: valley/bargain.gd:564
+#: valley/bargain.gd:587
 msgid "Сотни голов"
 msgstr ""
 
@@ -13388,7 +13493,7 @@ msgstr ""
 msgid "Сохраните ставку и развитый город. Два года без голода, долгов и перекрытий на Шу, с поставками от трёх дальних партнёров."
 msgstr ""
 
-#: valley/bargain.gd:600 valley/options_window.gd:197 valley/session_menu.gd:404
+#: valley/bargain.gd:623 valley/options_window.gd:197 valley/session_menu.gd:404
 msgid "Сохранить"
 msgstr ""
 
@@ -13454,7 +13559,7 @@ msgstr ""
 msgid "Союз уже голосует по этому вопросу"
 msgstr ""
 
-#: valley/march.gd:775
+#: valley/march.gd:774
 msgid "Союзная дружина служит отдельным отрядом"
 msgstr ""
 
@@ -13462,7 +13567,7 @@ msgstr ""
 msgid "Союзник"
 msgstr ""
 
-#: valley/treaty_terms.gd:477
+#: valley/treaty_terms.gd:478
 msgid "Союзник защищает только при нападении"
 msgstr ""
 
@@ -13567,7 +13672,7 @@ msgstr ""
 msgid "Срок   ·   "
 msgstr ""
 
-#: valley/covenants.gd:689
+#: valley/covenants.gd:710
 msgid "Срок истёк"
 msgstr ""
 
@@ -13583,7 +13688,7 @@ msgstr ""
 msgid "Срок ответа истёк"
 msgstr ""
 
-#: valley/covenants.gd:669
+#: valley/covenants.gd:690
 msgid "Срок ответа пропущен"
 msgstr ""
 
@@ -13596,11 +13701,11 @@ msgstr ""
 msgid "Срыв  ·  %d"
 msgstr ""
 
-#: valley/covenants.gd:523
+#: valley/covenants.gd:543
 msgid "Срыв договора"
 msgstr ""
 
-#: valley/budget_window.gd:416 valley/field_service.gd:28 valley/march.gd:279 valley/markets.gd:14 valley/resources.gd:63 valley/terms.gd:37 valley/treaty_terms.gd:298
+#: valley/budget_window.gd:416 valley/field_service.gd:28 valley/march.gd:279 valley/markets.gd:14 valley/resources.gd:63 valley/terms.gd:37 valley/treaty_terms.gd:299
 msgid "Ставка"
 msgstr ""
 
@@ -13621,7 +13726,7 @@ msgstr ""
 msgid "Ставка у дороги"
 msgstr ""
 
-#: valley/march.gd:786 valley/range_panel.gd:58
+#: valley/march.gd:785 valley/range_panel.gd:58
 msgid "Ставка утрачена"
 msgstr ""
 
@@ -13642,7 +13747,7 @@ msgid "Стада и помощь рода зависят от выпаса и �
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/neighbours.gd:243
+#: valley/neighbours.gd:249
 msgid "Стада перешли на лучший выпас. "
 msgstr ""
 
@@ -13667,7 +13772,7 @@ msgstr ""
 msgid "Стадом распоряжается предводитель рода."
 msgstr ""
 
-#: valley/neighbours.gd:222
+#: valley/neighbours.gd:228
 msgid "Стаду достаточно корма. Род остаётся на месте."
 msgstr ""
 
@@ -13750,11 +13855,11 @@ msgid "Столица округа"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:550
+#: valley/negotiations.gd:588
 msgid "Столкновение дозоров · %s и %s. Выбыло бойцов — %d."
 msgstr ""
 
-#: valley/bargain.gd:517
+#: valley/bargain.gd:540
 msgid "Сторона"
 msgstr ""
 
@@ -13762,7 +13867,7 @@ msgstr ""
 msgid "Стороны"
 msgstr ""
 
-#: valley/treaty_terms.gd:448
+#: valley/treaty_terms.gd:449
 msgid "Стороны в мире"
 msgstr ""
 
@@ -13800,7 +13905,7 @@ msgid "Строительство"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/bargain.gd:547
+#: valley/bargain.gd:570
 msgid "Судья · "
 msgstr ""
 
@@ -13923,7 +14028,7 @@ msgstr ""
 msgid "Теперь он под защитой Аккалы."
 msgstr ""
 
-#: valley/bargain.gd:219
+#: valley/bargain.gd:239
 msgid "Теперь спор решит войско."
 msgstr ""
 
@@ -13939,8 +14044,12 @@ msgstr ""
 msgid "Тихая балка"
 msgstr ""
 
-#: valley/bargain.gd:215
-msgid "Тогда поведу семьи к южному броду."
+#: valley/bargain.gd:235
+msgid "Тогда придётся искать другую стоянку."
+msgstr ""
+
+#: valley/bargain.gd:213
+msgid "Тогда придётся искать помощь в другом месте."
 msgstr ""
 
 #: valley/households.gd:122
@@ -13963,7 +14072,7 @@ msgstr ""
 msgid "Только от голода"
 msgstr ""
 
-#: valley/treaty_terms.gd:537
+#: valley/treaty_terms.gd:538
 msgid "Только после поражения державы"
 msgstr ""
 
@@ -14014,7 +14123,7 @@ msgstr ""
 msgid "Торговля идёт"
 msgstr ""
 
-#: valley/treaty_terms.gd:482
+#: valley/treaty_terms.gd:483
 msgid "Торговля уже открыта"
 msgstr ""
 
@@ -14030,7 +14139,7 @@ msgstr ""
 msgid "Торговые договоры"
 msgstr ""
 
-#: valley/covenants.gd:412 valley/terms.gd:61 valley/treaty_terms.gd:18
+#: valley/covenants.gd:432 valley/terms.gd:61 valley/treaty_terms.gd:18
 msgid "Торговый договор"
 msgstr ""
 
@@ -14117,10 +14226,6 @@ msgstr ""
 msgid "Тулпар"
 msgstr ""
 
-#: valley/bargain.gd:241
-msgid "Ты пришёл от своих людей. О чём они просят хана?"
-msgstr ""
-
 #: valley/regions.json:grazing.0.sites.1.0
 msgid "Тёплый яр"
 msgstr ""
@@ -14152,11 +14257,11 @@ msgid "У ворот дозор принял 200 пеших."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/neighbours.gd:140
+#: valley/neighbours.gd:146
 msgid "У ворот ждут послов. Проход на четыре сезона в F2."
 msgstr ""
 
-#: valley/bargain.gd:220
+#: valley/bargain.gd:240
 msgid "У всех участников есть голос."
 msgstr ""
 
@@ -14164,7 +14269,7 @@ msgstr ""
 msgid "У входа в ставку тихо"
 msgstr ""
 
-#: valley/treaty_terms.gd:523
+#: valley/treaty_terms.gd:524
 msgid "У города уже есть покровитель"
 msgstr ""
 
@@ -14196,7 +14301,7 @@ msgstr ""
 msgid "У рода уже есть покровитель"
 msgstr ""
 
-#: valley/covenants.gd:342
+#: valley/covenants.gd:362
 msgid "У участника есть договор с целью похода или изменилось подданство"
 msgstr ""
 
@@ -14209,7 +14314,7 @@ msgstr ""
 msgid "Убрать подсказки   ·   Вернуть через F1"
 msgstr ""
 
-#: valley/bargain.gd:598
+#: valley/bargain.gd:621
 msgid "Убрать условие"
 msgstr ""
 
@@ -14230,11 +14335,11 @@ msgstr ""
 msgid "Уговорить можно раз в год"
 msgstr ""
 
-#: valley/bargain.gd:517
+#: valley/bargain.gd:540
 msgid "Угодье"
 msgstr ""
 
-#: valley/bargain.gd:232
+#: valley/bargain.gd:252
 msgid "Угроза дорого обойдётся нам обоим."
 msgstr ""
 
@@ -14253,12 +14358,12 @@ msgid "Угроза набега · F6"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/patrols.gd:104
+#: valley/patrols.gd:103
 msgid "Угроза набега. Защитите владения или договоритесь в F6."
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/neighbours.gd:123
+#: valley/neighbours.gd:129
 msgid "Угроза набега. Усильте охрану или заключите договор в F2."
 msgstr ""
 
@@ -14303,7 +14408,7 @@ msgstr ""
 msgid "Уже дан полный срок"
 msgstr ""
 
-#: valley/treaty_terms.gd:449
+#: valley/treaty_terms.gd:450
 msgid "Уже есть объединение"
 msgstr ""
 
@@ -14343,7 +14448,7 @@ msgstr ""
 msgid "Узнать условия, нагрузку и верность"
 msgstr ""
 
-#: valley/bargain.gd:329
+#: valley/bargain.gd:350
 msgid "Узнать цену согласия. Предложение ещё не отправлено."
 msgstr ""
 
@@ -14400,15 +14505,15 @@ msgstr ""
 msgid "Улучшить город"
 msgstr ""
 
-#: valley/bargain.gd:299 valley/negotiations.gd:250 valley/negotiations.gd:391 valley/negotiations.gd:405
+#: valley/bargain.gd:320 valley/negotiations.gd:264 valley/negotiations.gd:431 valley/negotiations.gd:445
 msgid "Ультиматум"
 msgstr ""
 
-#: valley/negotiations.gd:361
+#: valley/negotiations.gd:397
 msgid "Ультиматум · доверие −10. При отказе начнётся война."
 msgstr ""
 
-#: valley/negotiations.gd:294
+#: valley/negotiations.gd:326
 msgid "Ультиматум · отношение −10 даже при согласии. Отказ немедленно начинает войну."
 msgstr ""
 
@@ -14417,11 +14522,11 @@ msgid "Ультиматум отвергнут. Война"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/negotiations.gd:394
+#: valley/negotiations.gd:434
 msgid "Ультиматум отвергнут. Война · "
 msgstr ""
 
-#: valley/bargain.gd:729
+#: valley/bargain.gd:757
 msgid "Ультиматум ухудшит отношение. При отказе начнётся война."
 msgstr ""
 
@@ -14481,12 +14586,12 @@ msgstr ""
 msgid "Условие изменилось. Соберите предложение заново"
 msgstr ""
 
-#: valley/bargain.gd:323
+#: valley/bargain.gd:344
 msgid "Условий пока нет"
 msgstr ""
 
-#: valley/bargain.gd:209
-msgid "Условились. До холодов семьи доберутся до стоянки."
+#: valley/bargain.gd:229
+msgid "Условились. Семьям будет где поставить юрты."
 msgstr ""
 
 #: valley/field_guide.gd:170
@@ -14506,7 +14611,7 @@ msgstr ""
 msgid "Условия изменились. Голосование уже закрыто."
 msgstr ""
 
-#: valley/negotiations.gd:384
+#: valley/negotiations.gd:424
 msgid "Условия изменились. Проверьте их ещё раз."
 msgstr ""
 
@@ -14544,7 +14649,7 @@ msgstr ""
 msgid "Условия поставки"
 msgstr ""
 
-#: valley/bargain.gd:352
+#: valley/bargain.gd:373
 msgid "Условия предложил собеседник. Ответ до конца сезона."
 msgstr ""
 
@@ -14552,11 +14657,11 @@ msgstr ""
 msgid "Условия присяги"
 msgstr ""
 
-#: valley/bargain.gd:695
+#: valley/bargain.gd:718
 msgid "Условия собеседника"
 msgstr ""
 
-#: valley/negotiations.gd:257
+#: valley/negotiations.gd:274
 msgid "Условия совета выполнены"
 msgstr ""
 
@@ -14565,7 +14670,7 @@ msgstr ""
 msgid "Условия сохранены · Esc"
 msgstr ""
 
-#: valley/negotiations.gd:427
+#: valley/negotiations.gd:465
 msgid "Условия устраивают собеседника."
 msgstr ""
 
@@ -14618,7 +14723,7 @@ msgstr ""
 msgid "Утрачена ханская ставка"
 msgstr ""
 
-#: valley/bargain.gd:779
+#: valley/bargain.gd:808
 msgid "Участники защищают друг друга. Общую войну решают голосованием."
 msgstr ""
 
@@ -14683,7 +14788,7 @@ msgstr ""
 msgid "Хан опирается на оставшиеся владения."
 msgstr ""
 
-#: valley/march.gd:1125
+#: valley/march.gd:1124
 msgid "Хан опирается на оставшиеся кочевья и города."
 msgstr ""
 
@@ -14808,7 +14913,7 @@ msgstr ""
 msgid "Цели похода   ·   J"
 msgstr ""
 
-#: valley/bargain.gd:517
+#: valley/bargain.gd:540
 msgid "Цель"
 msgstr ""
 
@@ -14854,7 +14959,7 @@ msgstr ""
 msgid "Частота кадров"
 msgstr ""
 
-#: valley/bargain.gd:243
+#: valley/bargain.gd:264
 msgid "Чем будет жить мой род, если я приму эти условия?"
 msgstr ""
 
@@ -14888,7 +14993,7 @@ msgstr ""
 msgid "Что вам нужно?"
 msgstr ""
 
-#: valley/bargain.gd:329
+#: valley/bargain.gd:350
 msgid "Что вас устроит?"
 msgstr ""
 
@@ -14896,8 +15001,16 @@ msgstr ""
 msgid "Что дать взамен"
 msgstr ""
 
+#: valley/bargain.gd:217
+msgid "Что изменилось со дня моего письма?"
+msgstr ""
+
 #: valley/handbook.gd:57
 msgid "Что обещано союзникам"
+msgstr ""
+
+#: valley/bargain.gd:249
+msgid "Что передать моим людям?"
 msgstr ""
 
 #: valley/land_window.gd:412
@@ -14909,7 +15022,7 @@ msgstr ""
 msgid "Чтобы освободить город в бою, выберите войско и нажмите ПКМ по городу. До конца указанного сезона ещё можно заключить мир. "
 msgstr ""
 
-#: valley/bargain.gd:554
+#: valley/bargain.gd:577
 msgid "Чтобы сохранить самостоятельность, добавьте гарантию от покровителя."
 msgstr ""
 
@@ -14942,7 +15055,7 @@ msgstr ""
 msgid "Шанс победы"
 msgstr ""
 
-#: valley/bargain.gd:267
+#: valley/bargain.gd:288
 msgid "Шанс принятия всех условий сразу"
 msgstr ""
 
@@ -14958,11 +15071,11 @@ msgstr ""
 msgid "Шолпан"
 msgstr ""
 
-#: valley/battle.gd:35 valley/march.gd:811
+#: valley/battle.gd:35 valley/march.gd:810
 msgid "Штурм Аккалы"
 msgstr ""
 
-#: valley/march.gd:1063
+#: valley/march.gd:1062
 msgid "Штурм отменён. Город остался у владельца."
 msgstr ""
 
@@ -15009,7 +15122,7 @@ msgstr ""
 msgid "Эти настройки сохранены в более новой версии игры."
 msgstr ""
 
-#: valley/bargain.gd:459
+#: valley/bargain.gd:482
 msgid "Эти решения требуют отдельного подтверждения."
 msgstr ""
 
@@ -15033,7 +15146,7 @@ msgstr ""
 msgid "Это последняя свободная Орда"
 msgstr ""
 
-#: valley/bargain.gd:727
+#: valley/bargain.gd:750
 msgid "Это решение вступит в силу сразу. Согласие соседа не требуется."
 msgstr ""
 
@@ -15053,44 +15166,24 @@ msgstr ""
 msgid "Юнус"
 msgstr ""
 
-#: valley/bargain.gd:210
-msgid "Я велю открыть ворота для ваших купцов."
-msgstr ""
-
-#: valley/bargain.gd:246
+#: valley/bargain.gd:267
 msgid "Я говорю за своих людей. Давайте договоримся о том, что нужно обеим сторонам."
 msgstr ""
 
-#: valley/bargain.gd:238
-msgid "Я должен знать, когда ваши люди придут на помощь."
-msgstr ""
-
-#: valley/bargain.gd:225
-msgid "Я изменил условия. На такую сделку согласен."
-msgstr ""
-
-#: valley/bargain.gd:244
+#: valley/bargain.gd:265
 msgid "Я отвечаю за ворота и рынок Аккалы. Что вы предлагаете?"
 msgstr ""
 
-#: valley/bargain.gd:212
+#: valley/bargain.gd:232
 msgid "Я позову старейшин на свадьбу."
 msgstr ""
 
-#: valley/bargain.gd:242
+#: valley/bargain.gd:263
 msgid "Я помню наши разногласия. Говорите, я выслушаю."
 msgstr ""
 
-#: valley/bargain.gd:211
+#: valley/bargain.gd:231
 msgid "Я пошлю гонцов. О наших обязательствах узнают все."
-msgstr ""
-
-#: valley/bargain.gd:230
-msgid "Я прочёл ваше письмо. Обсудим детали."
-msgstr ""
-
-#: valley/bargain.gd:221
-msgid "Я услышал ваше решение."
 msgstr ""
 
 #: valley/budget_window.gd:184
@@ -15106,7 +15199,7 @@ msgstr ""
 msgid "без маршрута"
 msgstr ""
 
-#: valley/treaty_terms.gd:323
+#: valley/treaty_terms.gd:324
 msgid "без ополчения"
 msgstr ""
 
@@ -15139,7 +15232,7 @@ msgstr ""
 msgid "в конце сезона за оставшиеся ОД."
 msgstr ""
 
-#: valley/treaty_terms.gd:302
+#: valley/treaty_terms.gd:303
 msgid "весну"
 msgstr ""
 
@@ -15147,7 +15240,7 @@ msgstr ""
 msgid "весны"
 msgstr ""
 
-#: valley/treaty_terms.gd:332
+#: valley/treaty_terms.gd:333
 msgid "внесено"
 msgstr ""
 
@@ -15168,7 +15261,7 @@ msgid "войска до начала сражения."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:338 valley/treaty_terms.gd:340
+#: valley/treaty_terms.gd:339 valley/treaty_terms.gd:341
 msgid "войско №%d"
 msgstr ""
 
@@ -15216,7 +15309,7 @@ msgid "городу "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:322
+#: valley/treaty_terms.gd:323
 msgid "дань %d за сезон"
 msgstr ""
 
@@ -15229,7 +15322,7 @@ msgid "джут(?:а|у|ом|е)?"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:329
+#: valley/treaty_terms.gd:330
 msgid "до %d голов"
 msgstr ""
 
@@ -15238,7 +15331,7 @@ msgid "добровольн(?:ый|ого|ому|ым|ом|ые|ых|ыми) с�
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:333
+#: valley/treaty_terms.gd:334
 msgid "договор №%d"
 msgstr ""
 
@@ -15274,28 +15367,28 @@ msgstr ""
 msgid "жуз(?:а|у|ом|е|ы|ов|ам|ами|ах)?"
 msgstr ""
 
-#: valley/audience.gd:686 valley/bargain.gd:282
+#: valley/audience.gd:686 valley/bargain.gd:303
 msgid "за"
 msgstr ""
 
-#: valley/negotiations.gd:342
+#: valley/negotiations.gd:378
 msgid "за достижение цели"
 msgstr ""
 
-#: valley/negotiations.gd:342
+#: valley/negotiations.gd:378
 msgid "за каждый сезон доставки"
 msgstr ""
 
-#: valley/negotiations.gd:342
+#: valley/negotiations.gd:378
 msgid "за победу над противником"
 msgstr ""
 
-#: valley/bargain.gd:395
+#: valley/bargain.gd:418
 msgid "запаса хватит"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:632
+#: valley/treaty_terms.gd:635
 msgid "защита/%d/%d/%d"
 msgstr ""
 
@@ -15307,7 +15400,7 @@ msgstr ""
 msgid "зимовку."
 msgstr ""
 
-#: valley/treaty_terms.gd:302
+#: valley/treaty_terms.gd:303
 msgid "зиму"
 msgstr ""
 
@@ -15331,7 +15424,7 @@ msgstr ""
 msgid "коалици(?:я|и|ю|ей|й|ям|ями|ях)"
 msgstr ""
 
-#: valley/bargain.gd:395
+#: valley/bargain.gd:418
 msgid "корма не хватит"
 msgstr ""
 
@@ -15339,7 +15432,7 @@ msgstr ""
 msgid "лета"
 msgstr ""
 
-#: valley/treaty_terms.gd:302
+#: valley/treaty_terms.gd:303
 msgid "лето"
 msgstr ""
 
@@ -15355,7 +15448,7 @@ msgstr ""
 msgid "не изменится"
 msgstr ""
 
-#: valley/treaty_terms.gd:396
+#: valley/treaty_terms.gd:397
 msgid "неизвестная сторона"
 msgstr ""
 
@@ -15368,7 +15461,7 @@ msgid "никто из советников"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:334
+#: valley/treaty_terms.gd:335
 msgid "новая цель · "
 msgstr ""
 
@@ -15376,7 +15469,7 @@ msgstr ""
 msgid "нужно"
 msgstr ""
 
-#: valley/treaty_terms.gd:332
+#: valley/treaty_terms.gd:333
 msgid "ожидается"
 msgstr ""
 
@@ -15385,7 +15478,7 @@ msgid "ополчени(?:е|я|ю|ем|и|й|ям|ями|ях)"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:323
+#: valley/treaty_terms.gd:324
 msgid "ополчение на %d сез."
 msgstr ""
 
@@ -15393,22 +15486,22 @@ msgstr ""
 msgid "осени"
 msgstr ""
 
-#: valley/treaty_terms.gd:302
+#: valley/treaty_terms.gd:303
 msgid "осень"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:338
+#: valley/treaty_terms.gd:339
 msgid "отряд №%d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:324
+#: valley/treaty_terms.gd:325
 msgid "первым "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:302
+#: valley/treaty_terms.gd:303
 msgid "по %s %d"
 msgstr ""
 
@@ -15424,7 +15517,7 @@ msgstr ""
 msgid "подчинения на совете."
 msgstr ""
 
-#: valley/treaty_terms.gd:331
+#: valley/treaty_terms.gd:332
 msgid "при размещении стада"
 msgstr ""
 
@@ -15432,7 +15525,7 @@ msgstr ""
 msgid "присяг(?:а|и|у|е|ой|ами|ам)"
 msgstr ""
 
-#: valley/audience.gd:686 valley/bargain.gd:282
+#: valley/audience.gd:686 valley/bargain.gd:303
 msgid "против"
 msgstr ""
 
@@ -15471,7 +15564,7 @@ msgstr ""
 msgid "сезонов"
 msgstr ""
 
-#: valley/negotiations.gd:357
+#: valley/negotiations.gd:393
 msgid "сейчас"
 msgstr ""
 
@@ -15499,12 +15592,12 @@ msgstr ""
 msgid "ставк(?:а|и|у|е|ой|ам|ами|ах)"
 msgstr ""
 
-#: valley/treaty_terms.gd:341
+#: valley/treaty_terms.gd:342
 msgid "стадо Бозтау"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/treaty_terms.gd:330
+#: valley/treaty_terms.gd:331
 msgid "стадо рода %s · %s"
 msgstr ""
 

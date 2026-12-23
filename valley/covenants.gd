@@ -170,7 +170,8 @@ static func dispatch(m: RefCounted,row: Dictionary) -> void:
 		for item: Dictionary in T.contingent(m,row):
 			if item.get("ready",0)>m.season: continue
 			troops.erase(item)
-			var id: int=m.deploy(m.realm.place(seat),[item],false,0.)
+			if m.station==seat: m.marked.erase(item.id)
+			var id: int=m.deploy(m.realm.place(seat),[item],false,m.station_share(seat))
 			m.forces[id].source=seat if m.realm.controls(seat) else m.realm.support()
 			m.forces[id].loan=row.id
 			row.serving=id
@@ -540,7 +541,8 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 					group.members.erase(a)
 					league_change(m,group)
 			p.change(m,row.site,a,-18,"Срыв договора")
-		"join_war","proxy","mercenary": change_war(m,a,row.site,true,k=="proxy")
+		"join_war","proxy","mercenary":
+			if not T.enemy(m,a,row.site): change_war(m,a,row.site,true,k=="proxy")
 		"withdraw":
 			if b==p.office:
 				m.Occupation.truce(m,a)

@@ -183,6 +183,8 @@ static func pledge(m: RefCounted,d: Dictionary) -> String:
 			if r.unit>0 and m.forces.has(r.unit):
 				var u: Dictionary=m.forces[r.unit]
 				part+="/"+str([u.p,u.horse,u.foot,u.share,u.leader])
+			elif r.unit<0:
+				part+="/"+str(m.station_share(-r.unit))
 		parts.append(part)
 	parts.sort()
 	return str(hash([d.a,d.b,d.threat,parts,m.season,p.owner(d.a),p.owner(d.b),p.leader(m,d.a),
@@ -313,6 +315,10 @@ static func awaiting_aid(m: RefCounted,letter: Dictionary,d: Dictionary) -> bool
 		if term.kind==request.kind and term.giver==request.giver and term.site==request.site: return false
 	return true
 
+static func intervention(m: RefCounted,row: Dictionary) -> String:
+	if row.kind not in ["mercenary","proxy","join_war","call"] or T.enemy(m,row.giver,row.site): return ""
+	return "%s вступает в войну. Противник · %s."%[P.title(row.giver),P.title(row.site)]
+
 static func summary(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	var lines:=PackedStringArray()
@@ -334,6 +340,8 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		for old: Dictionary in previous:
 			lines.append(("Сейчас · " if k==old.kind else "Прекращается · ")+T.describe(m,old))
 		lines.append(("Новые условия · " if previous and k==previous.front().kind else "")+side+" · "+T.describe(m,row))
+		var war:=intervention(m,row)
+		if war: lines.append(war+(" Завершение службы не означает мир." if k in T.SOLDIERS else ""))
 		if k=="marriage": lines.append(T.wedding(m,row))
 		if k=="vassal":
 			lines.append("%s предоставляет защиту и получает право прохода. Первая дань · %s."%[P.title(row.taker),m.calendar(m.season+1)])
@@ -357,6 +365,8 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k in T.SOLDIERS:
 			var remaining: int=(m.number(m.forces[row.unit]) if row.unit>0 else P.Squads.amount(m.stationed(-row.unit)))-P.Squads.amount(T.contingent(m,row))
 			lines.append(T.company_label(m,row)+" · остаётся %d бойцов"%remaining)
+			if row.unit<0:
+				lines.append("При передаче доступно %d %% хода"%roundi(100.*m.station_share(-row.unit)))
 		if k=="call":
 			lines.append("В войну против %s вступает %s. Это ответ на нападение."%[P.title(row.site),P.title(row.giver)])
 			lines.append("Обязательная защита. Отказ или пропуск срока · доверие −%d."%T.REFUSAL if T.support(m,row.taker,row.giver,row.site)==2 else "Помощь коалиции добровольная. Отказ без штрафа.")
