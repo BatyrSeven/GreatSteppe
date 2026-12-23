@@ -18,7 +18,9 @@ Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -AutumnTrial rehearses a busy autosave and resumes an actual V9.0 checkpoint.
 -WinterTrial checks the optional 1470 playtest save, losses and the fair.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
-the two-session quicksave check. Each trace begins with a clean seeded save.
+the two-session quicksave check. The farmtrial recording starts all three choices
+from the same autumn save with raiders at Sarybulak. Other recordings start
+with a clean seeded save.
 Make fresh recordings after changes to the replay format. Each recorded season
 requires the SHA-256 of all simulation fields, with only the view set to {}.
 A sortie recording includes a real-time duel and post-battle inspection.
@@ -301,10 +303,19 @@ function Get-CampaignFingerprint {
 
 function Invoke-CampaignInputs {
     param([hashtable] $Case)
-    $codes=@{Escape=0x1B; Home=0x24; Space=0x20; F2=0x71; F3=0x72; F6=0x75; J=0x4A; T=0x54}
+    $codes=@{Escape=0x1B; Home=0x24; Space=0x20; F2=0x71; F3=0x72; F6=0x75; J=0x4A; T=0x54; '2'=0x32}
     $prior=Get-Content -LiteralPath $quick -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
     $inputs=0
-    $season=0
+    $season=$startTurn
+    if ($farms) {
+        # The load notice can temporarily move or hide a caption near the top.
+        # Match the settled camera and HUD used to record the coordinates.
+        Wait-CampaignPresentation 2750
+        $ledger=$prior.body|ConvertFrom-Json -AsHashtable -Depth 100
+        if ($ledger.core.season -ne 14 -or $ledger.centres.livestock['~6'] -ne 2118 -or $ledger.centres.city_loyalty -ne 94 -or $ledger.centres.gold -ne 271) {
+            throw 'Invalid autumn situation'
+        }
+    }
     foreach ($event in $Case.events) {
         if ($game.HasExited) { throw "Game closed at $phase, $inputs inputs" }
         if (!$event.Contains('turn')) {
@@ -365,6 +376,15 @@ function Invoke-CampaignInputs {
         if ($season -ne 128 -or $final.centres.population['~9'] -ne 1 -or $final.court.decisions -ne 3 -or
             $final.centres.gold -ne 143 -or $final.centres.livestock['~9'] -ne 0) { throw 'Did not reach the last household' }
         $won=$null
+    } elseif ($farms) {
+        $i=$farmNames.IndexOf($phase)
+        $won=[ordered]@{herd=$final.centres.livestock['~6'];support=$final.centres.city_loyalty;gold=$final.centres.gold
+            troops=$final.core.previous_budget.troops; battles=$final.ambitions.battles; losses=$final.ambitions.losses}
+        if ($season -ne 16 -or $i -lt 0 -or $won.herd -ne @(1897,2142,2152)[$i] -or $won.support -ne @(92,98,98)[$i] -or
+            $won.troops -ne @(1400,1400,1310)[$i] -or $won.gold -ne @(305,295,311)[$i] -or
+            $won.battles -ne @(0,0,1)[$i] -or $won.losses -ne @(0,0,90)[$i]) {
+            throw "Wrong outcome for $phase"
+        }
     } elseif ($phase -eq 'sortie') {
         if ($season -ne 1 -or $final.ambitions.battles -ne 1) {throw 'Missing first battle'}
         $won=[ordered]@{battles=$final.ambitions.battles;wins=$final.ambitions.wins
@@ -383,8 +403,9 @@ function Invoke-CampaignInputs {
     $check=($final|ConvertTo-Json -Depth 100 -Compress)
     $expected=($reference|ConvertTo-Json -Depth 100 -Compress)
     Compare-CampaignProof $phase @{body=$expected} @{body=$check}
-    $timeline.Add([ordered]@{ event="$phase-end"; inputs=$inputs; autosaves=$season; earned=$won; compared='all campaign data except view' })
+    $timeline.Add([ordered]@{ event="$phase-end"; inputs=$inputs; autosaves=($season-$startTurn); earned=$won; compared='all campaign data except view' })
     if ($phase -eq 'last-family') { Invoke-LastHousehold $Case $record }
+    elseif ($farms) {Write-Host "$phase reached spring at $season after $inputs inputs"}
     elseif ($phase -eq 'sortie') {Write-Host "Field battle and summer $season, $inputs inputs"}
     else {Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"}
 }
@@ -709,14 +730,25 @@ if ($TraceDirectory) {
     $trace=(Get-Item -LiteralPath $TraceDirectory -ErrorAction Stop).FullName
     $longRun=$trace.EndsWith('-reign-1280x720')
     $defeat=$trace.EndsWith('-defeattrial-1280x720')
+    $farms=$trace.EndsWith('-farmtrial-1280x720')
+    $startTurn=if ($farms) {14} else {0}
     $sortie=$trace.EndsWith('-sortie-1280x720')
-    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or (!$longRun -and !$sortie -and !$defeat -and !$trace.EndsWith('-ambitions-1280x720'))) {
-        throw 'Expected the output folder from -Pack -View ambitions, reign, sortie or defeattrial in 1280x720'
+    if (!$trace.StartsWith("$project\builds\verify-valley-pack-",[StringComparison]::OrdinalIgnoreCase) -or (!$longRun -and !$farms -and !$sortie -and !$defeat -and !$trace.EndsWith('-ambitions-1280x720'))) {
+        throw 'Expected the output folder from -Pack -View ambitions, reign, farmtrial, sortie or defeattrial in 1280x720'
     }
     $tag=Get-Content -LiteralPath (Join-Path $trace 'campaigns.json') -Raw -Encoding utf8|ConvertFrom-Json -AsHashtable
     if ($tag.sha256 -cne $binary) { throw 'Campaign recordings do not match this binary' }
     $phases=@('oath','trade')
     $checks=@('oath','trade','autosave-after-every-season','continue-after-each-victory')
+    if ($farms) {
+        $farmNames=@('wait','truce','counterattack')
+        $phases=$farmNames
+        $checks=@('one-autumn-checkpoint','hold-village','buy-peace','dispatch-two-companies','victory','three-springs')
+        if ($tag.files['start-301/quick.json'] -cne $tag.files['start-302/quick.json'] -or $tag.files['start-301/quick.json'] -cne $tag.files['start-303/quick.json']) {
+            throw 'Branches must all start from the same autumn save'
+        }
+        $timeline.Add([ordered]@{event='shared-checkpoint'; sha256=$tag.files['start-301/quick.json']; season=14})
+    }
     if ($longRun) { $checks+='200-season-reigns' }
     if ($defeat) {
         $phases=@('last-family')
@@ -748,7 +780,7 @@ foreach ($phase in $phases) {
         if ((Get-FileHash -LiteralPath $manual).Hash -cne $sample.sha256) { throw "Wrong manual slot $phase" }
     }
     if ($TraceDirectory) {
-        $seed=if ($phase -eq 'oath') {1223} elseif ($sortie) {1465} elseif ($defeat) {192} else {0}
+        $seed=if ($farms) {301+$farmNames.IndexOf($phase)} elseif ($phase -eq 'oath') {1223} elseif ($sortie) {1465} elseif ($defeat) {192} else {0}
         $start=Join-Path $trace "start-$seed"
         foreach ($leaf in 'inputs.json','quick.json') {
             if ((Get-FileHash -LiteralPath (Join-Path $start $leaf)).Hash -cne $tag.files["start-$seed/$leaf"]) {
@@ -757,7 +789,7 @@ foreach ($phase in $phases) {
         }
         $case=Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $start 'inputs.json')|ConvertFrom-Json -AsHashtable
         $turns=@($case.events|Where-Object {$_.Contains('turn')})
-        if ($turns.Count -ne $case.season -or ($turns|Where-Object {!$_.Contains('campaign') -or $_.campaign -notmatch '^[a-f0-9]{64}$'})) {
+        if ($turns.Count -ne ($case.season-$startTurn) -or ($turns|Where-Object {!$_.Contains('campaign') -or $_.campaign -notmatch '^[a-f0-9]{64}$'})) {
             throw 'Repeat -View to record per-season campaign checksums'
         }
         if ($case.width -ne 1280 -or $case.height -ne 720 -or !$case.events.Count) { throw "Wrong capture $start" }

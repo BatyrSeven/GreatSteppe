@@ -9,14 +9,14 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 .NOTES
 -Godot overrides GODOT_BIN, the sibling Godot 4.7.2 install and PATH, in that order.
 -TimeoutSeconds applies to each suite. By default the game executable is read as data.
--Native with a local -Pack -View ambitions, reign, sortie or defeattrial -Resolution 1280x720 also launches the game in isolated profiles on Windows.
+-Native with a local -Pack -View ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720 also launches the game in isolated profiles on Windows.
 -View opens an actual window and checks render dimensions, new captures, errors and completion.
 #>
 [CmdletBinding()]
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
-    [ValidateSet('sortie','defeattrial','wintertrial','recovery','councils','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','refocus','reign','ambitions','stories','grievance','occupation','provisions','markets','patrol','winterlease','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
+    [ValidateSet('sortie','farmtrial','defeattrial','wintertrial','recovery','councils','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome','options','duels','refocus','reign','ambitions','stories','grievance','occupation','provisions','markets','patrol','winterlease','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [switch] $Native,
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
@@ -42,10 +42,10 @@ if ($Pack) {
     $Pack = (Get-Item -LiteralPath $Pack).FullName
     $mode = 'pack'
 }
-if ($Native -and (!$Pack -or $View -notin @('ambitions','reign','sortie','defeattrial') -or $Resolution -ne '1280x720')) {
-    throw '-Native requires -Pack -View ambitions, reign, sortie or defeattrial -Resolution 1280x720'
+if ($Native -and (!$Pack -or $View -notin @('ambitions','reign','sortie','farmtrial','defeattrial') -or $Resolution -ne '1280x720')) {
+    throw '-Native requires -Pack -View ambitions, reign, farmtrial, sortie or defeattrial -Resolution 1280x720'
 }
-if ($Pack -and $View -in @('ambitions','reign','sortie','defeattrial') -and $Resolution -eq '1280x720') {
+if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
     $packHash=(Get-FileHash -LiteralPath $Pack).Hash
 }
 $run = "verify-valley-$mode-$(Get-Date -Format yyyyMMdd-HHmmss)-$PID"
@@ -80,7 +80,7 @@ $suites = [ordered]@{
 }
 if ($View) {
     $run = "$run-$View-$Resolution"
-    $suites = [ordered]@{ valley_views = '(?m)^(?:Duels|Sortie|Refocus|Ambitions|Stories|Grievance|Occupation|Provisions|Markets|Patrol|Winter lease|Grazing|Unions|Lands|World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
+    $suites = [ordered]@{ valley_views = '(?m)^(?:Duels|Sortie|Farms|Refocus|Ambitions|Stories|Grievance|Occupation|Provisions|Markets|Patrol|Winter lease|Grazing|Unions|Lands|World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
     if ($View -in @('options','defeattrial','wintertrial','recovery','councils','treasury','relief','language','keys','paintings','margins','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
     $viewArgs = @()
     if ($View -ne 'full') { $viewArgs += "--$View" }
@@ -176,9 +176,9 @@ foreach ($suite in $suites.Keys) {
 }
 }
 if ($failed) { throw "Failed suites $($failed -join ', '). See $builds\$run-*.log" }
-if ($Pack -and $View -in @('ambitions','reign','sortie','defeattrial') -and $Resolution -eq '1280x720') {
+if ($Pack -and $View -in @('ambitions','reign','sortie','farmtrial','defeattrial') -and $Resolution -eq '1280x720') {
     $recordings=[ordered]@{}
-    $seeds=if ($View -eq 'sortie') {1465} elseif ($View -eq 'defeattrial') {192} else {1223,0}
+    $seeds=if ($View -eq 'farmtrial') {301,302,303} elseif ($View -eq 'sortie') {1465} elseif ($View -eq 'defeattrial') {192} else {1223,0}
     foreach ($seed in $seeds) {
         foreach ($leaf in 'inputs.json','quick.json') {
             $key="start-$seed/$leaf"

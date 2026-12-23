@@ -1886,6 +1886,116 @@ func continue_to_1515() -> bool:
 		if not await step_campaign(m.season+1): return false
 	return verify(m.season==200 and m.court.decisions>=4 and m.ambitions.earned.size()==1,"Fifty years under successive rulers")
 
+# A legal autumn checkpoint, with no edits to the treasury, troops, RNG,
+# ownership, positions or seasons. The same save starts all three replays.
+func district_start(m: Archives.March) -> bool:
+	m.campaign(3)
+	var r:=m.realm
+	for t in 14:
+		if m.ambitions.pending: m.ambitions.continue_reign()
+		if m.court.pending: m.court.elect(m,m.court.ranking(m)[0].id)
+		if t==0:
+			r.provision=0
+			if not verify(m.accords.act(m,"trade"),"Open trade"): return false
+			m.choose(1)
+			if not verify(not m.commit(Vector2.ZERO,-1,true).has("error"),"Return riders"): return false
+		if not r.owned:
+			if m.accords.standing<85: m.accords.act(m,"gift")
+			if not m.accords.error(m,"union"): m.accords.act(m,"union")
+		if r.owned:
+			for uid: int in m.forces.keys():
+				var u: Dictionary=m.forces[uid]
+				if u.foreign or u.share<.5 or u.source!=6: continue
+				m.choose(uid)
+				if not verify(not m.commit(Vector2.ZERO,-1,false,6).has("error"),"Patrol back behind the walls"): return false
+		if t==10 and not verify(r.lands.act(m,12,"war"),"War on Taraz"): return false
+		m.end_season()
+		if not verify(not m.encounter and m.season==t+1 and m.Villages.raider(m,7)==(3 if t==13 else -1),"First raid "+str(t)): return false
+	m.choose(-1)
+	if not verify(r.livestock[6]==2118 and r.city_loyalty==94 and r.gold==271 and m.total()==1400,"One starting ledger"): return false
+	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
+	var archive:=Archives.new(folder.path_join("start-301"))
+	var view:={"goal":Vector2(20.,5.),"zoom":58.,"tilt":47.,"yaw":0.,"site":-1,
+		"layer":0,"borders":0,"trade":0,"labels":true,"advice":0}
+	if not verify(archive.store(Archives.QUICK,m,view),"Save the village decision"): return false
+	var source:=archive.path(Archives.QUICK)
+	for scenario in [302,303]:
+		var copy:=folder.path_join("start-"+str(scenario))
+		if not verify(DirAccess.make_dir_absolute(copy)==OK and DirAccess.copy_absolute(source,copy.path_join("quick.json"))==OK,"Copy shared checkpoint"): return false
+	return true
+
+func sortie_at_farm(m: Archives.March) -> bool:
+	var o: Control=demo.orders
+	if not verify(demo.map_text.targets.has(6),"Akkala plaque visible"): return false
+	click(demo.map_text.targets[6].get_center())
+	if not verify(m.station==6 and o.list.scroll,"City roster available"): return false
+	await RenderingServer.frame_post_draw
+	for i in 2:
+		var row: Button=o.list.scroll.get_child(0).get_child(i)
+		click(row.get_global_rect().get_center())
+		await process_frame
+	if not verify(m.marked.size()==2,"Select two infantry companies"): return false
+	key(KEY_2)
+	pointer_log.append({"wait":1650})
+	await create_timer(1.3).timeout
+	await RenderingServer.frame_post_draw
+	if not verify(m.marked.size()==2 and o.badges.has(3),"Raiding column in range"): return false
+	await shot("sortie-raiders")
+	click(o.badges[3].get_center(),MOUSE_BUTTON_RIGHT)
+	pointer_log.append({"wait":2200})
+	await create_timer(2.).timeout
+	var win: Control=demo.battle_window
+	if not verify(win.visible and m.encounter and not m.encounter.siege,"Intercept at the village entrance"): return false
+	await shot("sortie-village")
+	button_in(win.panel,"Вступить в бой")
+	await shot("sortie-losses")
+	if not verify(m.encounter.result and m.encounter.result.won,"Sortie wins"): return false
+	button_in(win.panel,"К карте")
+	pointer_log.append({"wait":950})
+	await create_timer(.84).timeout
+	return verify(m.Villages.raider(m,7)<0 and not m.encounter,"Reopen the road in the same season")
+
+func farm_trial() -> void:
+	var m: Archives.March=demo.march
+	if not district_start(m): return
+	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
+	for i in 3:
+		var branch: String=["wait","treaty","counter"][i]
+		trace_out=folder.path_join("start-"+str(301+i))
+		pointer_log.clear()
+		var archive:=Archives.new(trace_out)
+		var loaded:=archive.resume(Archives.QUICK,m)
+		if not verify(loaded.has("view") and not loaded.backup,"Load autumn"): return
+		demo.session.restore_scene(loaded.view)
+		demo.select(-1)
+		demo.orders.updated()
+		demo.sync()
+		await create_timer(.85).timeout
+		if not verify(m.season==14 and m.Villages.raider(m,7)==3,"Same live patrol "+branch): return
+		if i==0: await shot("village-autumn")
+		if i==1:
+			key(KEY_F6)
+			if not tagged(demo.land_window.panel,"land",12): return
+			await shot("village-truce")
+			if not tagged(demo.land_window.panel,"treaty","peace"): return
+			key(KEY_ESCAPE)
+			if not verify(not m.realm.lands.seats[12].war and m.realm.gold==261,"Pay for peace"): return
+		if i==2 and not await sortie_at_farm(m): return
+		if not await step_campaign(15): return
+		await create_timer(.42).timeout
+		if not verify(m.previous_budget.sites[1].village==(0 if not i else 80),"Winter wheat "+branch): return
+		if not await step_campaign(16): return
+		await create_timer(.48).timeout
+		var r:=m.realm
+		if not verify(r.livestock[6]==[1897,2142,2152][i] and r.gold==[305,295,311][i],"Spring receipts "+branch+" "+str([r.livestock[6],r.gold])): return
+		if not verify(m.total()==[1400,1400,1310][i] and r.city_loyalty==[92,98,98][i],"Spring losses "+branch): return
+		if not verify(trace_save(),"Final save "+branch): return
+		print("Sarybulak ",branch," herd ",r.livestock[6]," treasury ",r.gold," troops ",m.total()," support ",r.city_loyalty)
+		key(KEY_F3)
+		button_in(demo.budget_window.panel,"Итоги сезона")
+		await shot("spring-"+branch)
+		key(KEY_ESCAPE)
+
 func battle_path() -> void:
 	# Nothing below changes the starting army, location or combat rolls.
 	# All commands after the fresh save go through the actual interface.
@@ -2090,6 +2200,11 @@ func capture() -> void:
 	if OS.get_cmdline_user_args().has("--refocus"):
 		await refocus_check()
 		print("Refocus captures complete, failed ",failed)
+		await finish()
+		return
+	if OS.get_cmdline_user_args().has("--farmtrial"):
+		await farm_trial()
+		print("Farms captures complete, failed ",failed)
 		await finish()
 		return
 	if OS.get_cmdline_user_args().has("--sortie"):
