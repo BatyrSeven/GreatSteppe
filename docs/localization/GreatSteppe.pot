@@ -539,7 +539,7 @@ msgid "  ·  %s и %s скота."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:341
+#: valley/captions.gd:350
 msgid "  ·  блокада"
 msgstr ""
 
@@ -564,7 +564,7 @@ msgid "  ·  нужна преданность 55"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:342 valley/captions.gd:343
+#: valley/captions.gd:351 valley/captions.gd:352
 msgid "  ·  оккупация"
 msgstr ""
 
@@ -789,7 +789,7 @@ msgid " вернётся в резерв."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:250
+#: valley/captions.gd:259
 msgid " включ."
 msgstr ""
 
@@ -826,7 +826,7 @@ msgid " грозит расколом. Уладьте спор на вкладк
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:223
+#: valley/captions.gd:232
 msgid " ед. корма"
 msgstr ""
 
@@ -976,7 +976,7 @@ msgid " сохраняет полномочия до следующего сов
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:241
+#: valley/captions.gd:250
 msgid " стада"
 msgstr ""
 
@@ -2562,7 +2562,7 @@ msgstr ""
 msgid "Ваша очередь · "
 msgstr ""
 
-#: valley/captions.gd:238 valley/range_panel.gd:59
+#: valley/captions.gd:247 valley/range_panel.gd:59
 msgid "Ваша стоянка"
 msgstr ""
 
@@ -3504,7 +3504,7 @@ msgid "Выпас   V"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:250
+#: valley/captions.gd:259
 msgid "Выпас   ·   "
 msgstr ""
 
@@ -3558,7 +3558,7 @@ msgstr ""
 msgid "Выпас на зимовке оплачивается отдельно."
 msgstr ""
 
-#: valley/captions.gd:204
+#: valley/captions.gd:213
 msgid "Выпас разрешён"
 msgstr ""
 
@@ -3634,7 +3634,7 @@ msgstr ""
 msgid "ГОРОДСКИЕ ОКРУГА"
 msgstr ""
 
-#: valley/captions.gd:472
+#: valley/captions.gd:481
 msgid "ГОРОДСКОЙ ОКРУГ"
 msgstr ""
 
@@ -4276,7 +4276,7 @@ msgstr ""
 msgid "Для второго стада нужно %d золота"
 msgstr ""
 
-#: valley/captions.gd:235
+#: valley/captions.gd:244
 msgid "Для выпаса нужна свободная Орда."
 msgstr ""
 
@@ -4386,7 +4386,7 @@ msgid "Для уступок займите столицу."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:182
+#: valley/captions.gd:191
 msgid "До "
 msgstr ""
 
@@ -4446,7 +4446,7 @@ msgstr ""
 msgid "До перемещения соседей"
 msgstr ""
 
-#: valley/captions.gd:245
+#: valley/captions.gd:254
 msgid "До расхода на жителей и войско."
 msgstr ""
 
@@ -4917,7 +4917,7 @@ msgstr ""
 msgid "Если остановиться, выпаса не будет."
 msgstr ""
 
-#: valley/captions.gd:238
+#: valley/captions.gd:247
 msgid "Если пасти здесь"
 msgstr ""
 
@@ -5210,7 +5210,7 @@ msgstr ""
 msgid "Закрепить   ·   Щелчок или Enter         Подробнее   ·   F1"
 msgstr ""
 
-#: valley/budget_window.gd:502 valley/captions.gd:181
+#: valley/budget_window.gd:502 valley/captions.gd:190
 msgid "Закрыто"
 msgstr ""
 
@@ -5320,7 +5320,7 @@ msgstr ""
 msgid "Запас исчерпан"
 msgstr ""
 
-#: valley/captions.gd:212
+#: valley/captions.gd:221
 msgid "Запас корма"
 msgstr ""
 
@@ -5490,7 +5490,7 @@ msgid "Земли ханства"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:251
+#: valley/captions.gd:260
 msgid "Земли ханства   ·   "
 msgstr ""
 
@@ -5675,7 +5675,7 @@ msgstr ""
 msgid "Изменение казны"
 msgstr ""
 
-#: valley/captions.gd:243
+#: valley/captions.gd:252
 msgid "Изменение стада"
 msgstr ""
 
@@ -5900,11 +5900,11 @@ msgstr ""
 msgid "К налогам"
 msgstr ""
 
-#: valley/captions.gd:220
+#: valley/captions.gd:229
 msgid "К началу весны"
 msgstr ""
 
-#: valley/captions.gd:220
+#: valley/captions.gd:229
 msgid "К началу зимы"
 msgstr ""
 
@@ -5912,11 +5912,11 @@ msgstr ""
 msgid "К началу карты"
 msgstr ""
 
-#: valley/captions.gd:220
+#: valley/captions.gd:229
 msgid "К началу лета"
 msgstr ""
 
-#: valley/captions.gd:220
+#: valley/captions.gd:229
 msgid "К началу осени"
 msgstr ""
 
@@ -5991,7 +5991,7 @@ msgstr ""
 msgid "К черновику"
 msgstr ""
 
-#: valley/captions.gd:472
+#: valley/captions.gd:481
 msgid "КАЗАХСКОЕ ХАНСТВО"
 msgstr ""
 
@@ -6407,12 +6407,12 @@ msgid "Корм"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:195
+#: valley/captions.gd:204
 msgid "Корм "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:190
+#: valley/captions.gd:199
 msgid "Корм  "
 msgstr ""
 
@@ -6432,7 +6432,7 @@ msgid "Корм %d %%"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:185
+#: valley/captions.gd:194
 msgid "Корм %s   /   %s"
 msgstr ""
 
@@ -6480,7 +6480,7 @@ msgstr ""
 msgid "Корма на два сезона не хватит. Проверьте условия зимовки."
 msgstr ""
 
-#: valley/captions.gd:240
+#: valley/captions.gd:249
 msgid "Корма хватит на"
 msgstr ""
 
@@ -7735,7 +7735,7 @@ msgstr ""
 msgid "Нет поставки · F7"
 msgstr ""
 
-#: valley/captions.gd:190 valley/captions.gd:204
+#: valley/captions.gd:199 valley/captions.gd:213
 msgid "Нет права выпаса"
 msgstr ""
 
@@ -8810,7 +8810,7 @@ msgstr ""
 msgid "Остаток"
 msgstr ""
 
-#: valley/captions.gd:218
+#: valley/captions.gd:227
 msgid "Остаток корма"
 msgstr ""
 
@@ -9572,7 +9572,7 @@ msgid "Переговоры"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:230
+#: valley/captions.gd:239
 msgid "Переговоры   ·   "
 msgstr ""
 
@@ -9586,7 +9586,7 @@ msgstr ""
 msgid "Переговоры   ·   F6"
 msgstr ""
 
-#: valley/captions.gd:255
+#: valley/captions.gd:264
 msgid "Переговоры с Аккалой"
 msgstr ""
 
@@ -9602,7 +9602,7 @@ msgstr ""
 msgid "Перед войной"
 msgstr ""
 
-#: valley/captions.gd:223
+#: valley/captions.gd:232
 msgid "Перед зимой трава не отрастает."
 msgstr ""
 
@@ -9748,7 +9748,7 @@ msgstr ""
 msgid "Перекочуйте на летние угодья и вернитесь с запасом корма. В начале весны нужны снабжение и преданность от 55."
 msgstr ""
 
-#: valley/banner.gd:197 valley/captions.gd:228 valley/domestic.gd:75
+#: valley/banner.gd:197 valley/captions.gd:237 valley/domestic.gd:75
 msgid "Перекочёвка"
 msgstr ""
 
@@ -10435,7 +10435,7 @@ msgid "Понятия и правила игры"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:223
+#: valley/captions.gd:232
 msgid "Пополнение   ·   "
 msgstr ""
 
@@ -10539,7 +10539,7 @@ msgid "Последний свободный город не отделится"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:258 valley/diplomacy.gd:222
+#: valley/captions.gd:267 valley/diplomacy.gd:222
 msgid "Последний сезон выпаса   ·   "
 msgstr ""
 
@@ -10802,12 +10802,12 @@ msgstr ""
 msgid "Правление"
 msgstr ""
 
-#: valley/captions.gd:255 valley/land_window.gd:12
+#: valley/captions.gd:264 valley/land_window.gd:12
 msgid "Право выпаса"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/captions.gd:249
+#: valley/captions.gd:258
 msgid "Право выпаса   ·   "
 msgstr ""
 
@@ -12339,19 +12339,19 @@ msgstr ""
 msgid "Рядом стойбище рода"
 msgstr ""
 
-#: valley/captions.gd:493
+#: valley/captions.gd:502
 msgid "С"
 msgstr ""
 
-#: valley/captions.gd:466
+#: valley/captions.gd:475
 msgid "С А Р Ы А Р К А"
 msgstr ""
 
-#: valley/captions.gd:467
+#: valley/captions.gd:476
 msgid "С Е М И Р Е Ч Ь Е"
 msgstr ""
 
-#: valley/captions.gd:468
+#: valley/captions.gd:477
 msgid "С Ы Р Д А Р Ь Я"
 msgstr ""
 
@@ -12376,7 +12376,7 @@ msgstr ""
 msgid "С примирением   ·   авторитет %+d, противники %+d"
 msgstr ""
 
-#: valley/captions.gd:470
+#: valley/captions.gd:479
 msgid "СВОБОДНАЯ СТЕПЬ"
 msgstr ""
 
@@ -12537,7 +12537,7 @@ msgstr ""
 msgid "Свободен"
 msgstr ""
 
-#: valley/captions.gd:181
+#: valley/captions.gd:190
 msgid "Свободно"
 msgstr ""
 
@@ -12680,7 +12680,7 @@ msgstr ""
 msgid "Сейчас · "
 msgstr ""
 
-#: valley/captions.gd:216
+#: valley/captions.gd:225
 msgid "Сейчас на выпасе"
 msgstr ""
 
@@ -14040,11 +14040,11 @@ msgstr ""
 msgid "Сырым"
 msgstr ""
 
-#: valley/captions.gd:469
+#: valley/captions.gd:478
 msgid "Т А Л А С"
 msgstr ""
 
-#: valley/captions.gd:473
+#: valley/captions.gd:482
 msgid "Т Я Н Ь - Ш А Н Ь"
 msgstr ""
 
@@ -14312,7 +14312,7 @@ msgstr ""
 msgid "У Аккалы   ·   %+d"
 msgstr ""
 
-#: valley/captions.gd:235
+#: valley/captions.gd:244
 msgid "У Орды нет скота."
 msgstr ""
 
