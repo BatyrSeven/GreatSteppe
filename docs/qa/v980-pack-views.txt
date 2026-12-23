@@ -1,0 +1,45 @@
+Godot 4.7.2 · Export 3440762 SHA-256 0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17 · Windows 1280x720
+Repeat with tools/verify_valley.ps1 -Pack builds/GreatSteppe-Valley-9.8.exe -View <name> -Resolution 1280x720
+name  images  typography_checks  labels_and_buttons  log
+campaign  90  90  3732  v980-modes7-campaign.txt
+sortie  10  10  372  v980-modes7-sortie.txt
+farmtrial  11  11  619  v980-modes7-farmtrial.txt
+defeattrial  8  8  190  v980-modes7-defeattrial.txt
+wintertrial  8  8  424  v980-modes7-wintertrial.txt
+recovery  11  11  1067  v980-modes7-recovery.txt
+councils  29  29  1597  v980-modes7-councils.txt
+treasury  11  11  1073  v980-modes7-treasury.txt
+relief  11  11  440  v980-modes7-relief.txt
+language  7  7  310  v980-modes7-language.txt
+keys  5  5  96  v980-modes7-keys.txt
+paintings  8  110  3149  v980-modes7-paintings.txt
+margins  8  33  1410  v980-modes7-margins.txt
+skip  3  3  44  v980-modes7-skip.txt
+people  8  8  363  v980-modes7-people.txt
+signs  10  10  176  v980-modes7-signs.txt
+guide  19  19  843  v980-modes7-guide.txt
+welcome  6  6  84  v980-modes7-welcome.txt
+options  12  12  319  v980-modes7-options.txt
+duels  8  8  260  v980-modes7-duels.txt
+refocus  4  4  122  v980-modes7-refocus.txt
+reign  12  12  242  v980-modes7-reign.txt
+ambitions  4  4  149  v980-modes7-ambitions.txt
+stories  6  6  181  v980-modes7-stories.txt
+grievance  2  2  137  v980-modes7-grievance.txt
+occupation  10  10  503  v980-modes7-occupation.txt
+provisions  7  7  690  v980-modes7-provisions.txt
+markets  11  11  415  v980-modes7-markets.txt
+patrol  8  8  283  v980-modes7-patrol.txt
+winterlease  11  11  540  v980-modes7-winterlease.txt
+grazing  8  8  505  v980-modes7-grazing.txt
+unions  8  8  429  v980-modes7-unions.txt
+lands  11  11  775  v980-modes7-lands.txt
+world  10  10  132  v980-modes7-world.txt
+archive  9  9  159  v980-modes7-archive.txt
+court  8  8  376  v980-modes7-court.txt
+rivals  11  11  295  v980-modes7-rivals.txt
+clans  12  12  567  v980-modes7-clans.txt
+trade  10  10  389  v980-modes7-trade.txt
+economy  11  11  712  v980-modes7-economy.txt
+full  62  62  2057  v980-modes7-full.txt
+41 modes  518 captures  645 clean typography checks  26226 labels and buttons

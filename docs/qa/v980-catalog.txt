@@ -1,0 +1,12 @@
+Catalog 3956 Russian messages including 252 story entries
+6 entries supplied, 6 translated without fuzzy flag
+test_date_and_credits_do_not_replace_keys (__main__.CampaignText.test_date_and_credits_do_not_replace_keys) ... ok
+test_rejects_unsafe_translation (__main__.CampaignText.test_rejects_unsafe_translation) ... ok
+test_skips_fuzzy (__main__.CampaignText.test_skips_fuzzy) ... ok
+test_translated (__main__.CampaignText.test_translated) ... ok
+test_untranslated (__main__.CampaignText.test_untranslated) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
