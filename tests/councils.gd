@@ -174,7 +174,12 @@ func weakness() -> void:
 		var u: Dictionary=m.forces[reserve]
 		expect(not u.foreign and u.rows[0].id==first and u.source==CAMP and u.p==r.place(CITY),"Preserve veterans at the gate")
 	expect(not m.passage and not m.nav.allowed and m.accords.status==March.Treaties.WHITE,"Close access")
-	expect(State.valid(State.capture(m)),"After independence")
+	var history:=State.capture(m)
+	if not expect(State.valid(history) and history.core.previous_budget.get("departed")==CITY,"After independence"): return
+	for invalid: Variant in [9,12,27,"6",false]:
+		var bad:=history.duplicate(true)
+		bad.core.previous_budget.departed=invalid
+		expect(not State.valid(bad),"Invalid history of secession")
 
 func recovery() -> void:
 	discontent()

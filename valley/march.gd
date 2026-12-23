@@ -461,6 +461,7 @@ func continue_season() -> Array:
 	note(detail)
 	if had_camp and realm.lost_camp: dissolve_camp()
 	var departed:=Councils.resolve(self,winter_council)
+	if departed: b.departed=winter_council
 	winter_council=-1
 	ending=false
 	season+=1

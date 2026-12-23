@@ -1,0 +1,46 @@
+8 captures, 70 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type long-keys checked 29 issues 0
+long-keys (1280, 720) labels 0 time 5964
+Type long-budget checked 131 issues 0
+long-budget (1280, 720) labels 0 time 6390
+Type long-court checked 70 issues 0
+long-court (1280, 720) labels 0 time 6792
+Type long-envoys checked 45 issues 0
+long-envoys (1280, 720) labels 0 time 7332
+Type long-goals checked 56 issues 0
+long-goals (1280, 720) labels 0 time 7768
+Type long-help checked 109 issues 0
+long-help (1280, 720) labels 0 time 8298
+Type help-1 checked 54 issues 0
+Type help-2 checked 54 issues 0
+Type help-3 checked 54 issues 0
+Type help-4 checked 54 issues 0
+Type help-5 checked 54 issues 0
+Type help-6 checked 54 issues 0
+Type help-7 checked 54 issues 0
+Type help-8 checked 54 issues 0
+Type help-9 checked 54 issues 0
+Type help-10 checked 54 issues 0
+Type long-zoom checked 109 issues 0
+long-zoom (1280, 720) labels 0 time 8998
+Type wealth checked 29 issues 0
+wealth (1280, 720) labels 0 time 9569
+Type funds-1000000000 checked 29 issues 0
+Type funds-99999999 checked 29 issues 0
+Type funds-95000 checked 29 issues 0
+Type funds-10001 checked 28 issues 0
+Type funds-9000 checked 28 issues 0
+Type funds-670 checked 29 issues 0
+Type narrow-borders checked 29 issues 0
+Type narrow-help-borders checked 109 issues 0
+Type narrow-up checked 29 issues 0
+Type narrow-help-up checked 109 issues 0
+Type narrow-court checked 29 issues 0
+Type narrow-help-court checked 109 issues 0
+Checked 1704 labels and actions
+Options 70 checks, process 7504
+Options captures complete, failed false

@@ -79,7 +79,14 @@ func display(host: Panel,site: int) -> void:
 		kind=("%.1f / 40 ОД   ·   Обоз"%March.left(sim.forces[0])).replace(".",",") if caravan else "Стоянка   ·   "+Homes.Grazing.names[maxi(0,zone)]
 	host.visible=true
 	host.size.y=635
-	game.label(host,name_text,16,8,191 if site==Homes.CAMP else 289,34,22,game.MILK,game.bold)
+	var council:=mine and March.Councils.city(site) and site not in r.lands.holds
+	game.label(host,name_text,16,8,176 if council else 191 if site==Homes.CAMP else 289,34,22,game.MILK,game.bold)
+	if council:
+		var trust:=March.Councils.loyalty(r,site)
+		var urgent:=March.Councils.danger(sim)==site
+		var hint: String=March.Councils.warning(site) if urgent else "Поддержка жителей   %d / 100\n"%trust+March.Councils.NAMES[March.Councils.rate(r,site)+1]
+		var btn: Button=game.button(host,"Совет  ·  %d"%trust,194,8,107,34,game.budget_window.open_councils.bind(site),"","war" if urgent else "active",hint)
+		btn.name="CouncilCard"
 	if site==Homes.CAMP: game.button(host,"Выпас   V",202,8,99,34,game.budget_window.plan_ranges,"","active","Пастбища и права выпаса")
 	game.button(host,"",307,7,40,35,game.select.bind(-1),"close","bare")
 	game.label(host,kind,17,43,326,23,15,game.RED if (city and r.occupied) or site in r.lands.holds else game.GOLD,game.strong)
@@ -119,7 +126,7 @@ func display(host: Panel,site: int) -> void:
 			var why:=r.lands.error(sim,site,task)
 			var action:=("Конная сотня" if kin else "Пеший отряд") if hiring else "Расширить город"
 			game.label(host,action,16,y,280,36,20,game.MILK,game.bold)
-			var text:=("100 жителей   ·   100 ОД" if kin else "200 жителей   ·   60 ОД") if hiring else "Налоги +1   ·   Рынок +2 за сезон"
+			var text:=("100 жителей   ·   100 ОД" if kin else "200 жителей   ·   60 ОД") if hiring else "Базовый налог +1   ·   Рынок +2"
 			game.label(host,text,16,y+44,326,27,16,game.TEXT)
 			game.label(host,why if why else ("В строю со следующего сезона" if hiring else "Повысить уровень округа"),16,y+75,326,29,15,game.RED if why else game.MUTED)
 			game.button(host,("Нанять" if hiring else "Улучшить")+"   ·   %d"%r.lands.cost(site,task),15,y+114,329,43,local_purchase.bind(site,task),"gold","active",why,why!="")
@@ -227,7 +234,7 @@ func buildings(host: Panel,site: int,y: int) -> int:
 		for i in 10: game.stripe(host,16+33*i,y+38,29,5,game.GOLD if i<r.level else game.DIM)
 		var text: String="Улучшить город" if r.level<10 else "Город развит"
 		option(host,site,Homes.UPGRADE,y+60,Crests.landmark(site),text,"Уровень %d   →   %d"%[r.level,mini(10,r.level+1)] if r.level<10 else "Уровень 10 из 10","Улучшение останется в округе")
-		game.label(host,"Каждый уровень даёт +3 золота за сезон.",16,y+175,329,25,15,game.MUTED)
+		game.label(host,"За уровень   ·   базовый налог +1, рынок +2.",16,y+175,329,25,15,game.MUTED)
 		return y+211
 	game.label(host,"Переносные постройки   ·   %d из 2"%r.buildings.size(),16,y,329,31,17,game.GOLD,game.strong)
 	y+=39

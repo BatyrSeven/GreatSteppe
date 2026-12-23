@@ -15,6 +15,7 @@ var game: Node
 var sim: March
 var panel: Panel
 var contracts:=false
+var towns:=preload("res://valley/council_panel.gd").new()
 var books:=preload("res://valley/treasury_panel.gd").new(self)
 var markets:=preload("res://valley/market_panel.gd").new()
 var ranges:=false
@@ -32,6 +33,7 @@ var return_focus: Control
 func setup(root: Node,state: March) -> void:
 	game=root
 	sim=state
+	towns.setup(self)
 	survey.setup(self)
 	markets.setup(self)
 	theme=game.skin
@@ -67,6 +69,7 @@ func open_markets(id: int=-1) -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
 	if not visible: open()
 	if not visible: return
+	towns.active=-1
 	books.active=false
 	contracts=true
 	ranges=false
@@ -74,10 +77,24 @@ func open_markets(id: int=-1) -> void:
 	road=false
 	markets.start(previous,id)
 
+func open_councils(id: int=-1) -> void:
+	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
+	if March.Councils.owned(sim.realm).is_empty(): return
+	if not visible: open()
+	if not visible: return
+	books.active=false
+	contracts=false
+	ranges=false
+	fair=false
+	road=false
+	previous=false
+	towns.start(id)
+
 func plan_ranges() -> void:
 	if game.land_window.visible or sim.court.pending or sim.ending or sim.meetings: return
 	if not visible: open()
 	if not visible: return
+	towns.active=-1
 	books.active=false
 	contracts=false
 	ranges=true
@@ -89,6 +106,7 @@ func plan_ranges() -> void:
 	layout()
 
 func close() -> void:
+	towns.active=-1
 	books.active=false
 	hide()
 	game.hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
@@ -100,6 +118,7 @@ func close() -> void:
 
 func select_tab(history: bool,market:=false,freight:=false,site: int=-1) -> void:
 	if history and sim.previous_budget.is_empty(): return
+	towns.active=-1
 	books.active=false
 	contracts=false
 	ranges=false
@@ -119,7 +138,8 @@ func _input(event: InputEvent) -> void:
 	if not visible or books.active or fair or road or not event is InputEventKey or not event.pressed: return
 	if event.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		var direction: int=-1 if event.keycode==KEY_PAGEUP else 1
-		if contracts: markets.move(direction)
+		if towns.active>=0: towns.move(direction)
+		elif contracts: markets.move(direction)
 		elif ranges: survey.change(survey.area+direction)
 		else: roster.scroll_vertical+=direction*90
 		get_viewport().set_input_as_handled()
@@ -135,6 +155,9 @@ func layout() -> void:
 	var height: int=H if not fair else 333+166*shown.size()
 	if books.active: height=books.height()
 	panel=game.panel(self,roundf((size.x-W)*.5),roundf((size.y-height)*.5),W,height,game.DEEP,game.GOLD,8)
+	if towns.active>=0:
+		towns.layout()
+		return
 	if books.active:
 		books.layout()
 		return
@@ -146,8 +169,16 @@ func layout() -> void:
 		return
 	game.art(panel,game.BADGE,24,15,58,58)
 	var caption: String=report.date.to_upper()+("    /    ИТОГИ СЕЗОНА" if previous else "    /    ПРОГНОЗ НА КОНЕЦ СЕЗОНА")
-	game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
-	game.label(panel,"Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)
+	if not March.Councils.owned(sim.realm).is_empty():
+		game.label(panel,report.date.to_upper(),99,11,180,24,14,game.GOLD,game.strong)
+		game.label(panel,"Хозяйство",97,32,181,43,29,game.MILK,game.bold)
+		var risk:=March.Councils.danger(sim)
+		var hint:=March.Councils.warning(risk) if risk>=0 else "Налоги городов и поддержка жителей"
+		var entry: Button=game.button(panel,"Города",283,22,159,44,open_councils,"city","war" if risk>=0 else "flat",hint)
+		entry.name="CityCouncils"
+	else:
+		game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
+		game.label(panel,"Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)
 	var empty:=sim.previous_budget.is_empty()
 	var current: Button=game.button(panel,"Прогноз",450,22,132,44,select_tab.bind(false),"rise","flat" if previous or fair or road else "active")
 	var market: Button=game.button(panel,"Ярмарка",590,22,135,44,select_tab.bind(false,true),"herd","active" if fair else "flat","Купить или продать скот")
@@ -498,8 +529,13 @@ func army_table() -> void:
 
 func guidance() -> void:
 	var active:=camp_index()
-	var title:="Хозяйство Аккалы" if report.sites.any(func(s: Dictionary) -> bool: return s.id==March.Homes.CITY) else "Род Бозтау"
-	var advice:="Местные продукты уменьшают расход скота." if title!="Род Бозтау" else "Стада и помощь рода зависят от выпаса и преданности."
+	var district: int=-1
+	for s: Dictionary in report.sites:
+		if March.Councils.city(s.id):
+			district=s.id
+			break
+	var title:="Род Бозтау" if district<0 else ("Хозяйство Аккалы" if district==March.Homes.CITY else "Округ   ·   "+March.Occupation.title(district))
+	var advice:="Местные продукты уменьшают расход скота." if district>=0 else "Стада и помощь рода зависят от выпаса и преданности."
 	var tint: Color=game.GOLD
 	if report.crisis:
 		var gaps:=PackedStringArray()
@@ -548,6 +584,13 @@ func guidance() -> void:
 			else:
 				advice="Для возвращения семей нужен безопасный путь из деревень и запас еды."
 			tint=game.GOLD
+			break
+	if previous and report.has("departed"):
+		for s: Dictionary in report.sites:
+			if s.id!=report.departed: continue
+			title=March.Occupation.title(s.id)+"   ·   Совет вышел из ханства после расчёта"
+			advice="В итоги входит ушедший округ. В нём осталось %s и %s скота."%[Count.say(s.people,Count.PEOPLE,game.num(s.people)),Count.say(s.herd,Count.HERD,game.num(s.herd))]
+			tint=game.RED
 			break
 	var head: Label=game.label(panel,title,25,663,799,30,18,tint,game.strong)
 	head.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS

@@ -55,6 +55,7 @@ func capture() -> void:
 	elif "--wintertrial" in args: await winter_trial()
 	elif "--recovery" in args: await recovery()
 	elif "--treasury" in args: await books()
+	elif "--councils" in args: await city_governance()
 	elif "--relief" in args: await relief()
 	elif "--language" in args: await language()
 	elif "--keys" in args: await shortcuts_in_play()
@@ -509,7 +510,7 @@ func book() -> void:
 			elif str(label.name).begins_with("Text"):
 				if not verify(label.get_line_count()==label.get_visible_line_count() and label.size.y<=112.,"Passage overflow "+label.text): return
 			verify(Rect2(Vector2.ZERO,box.size).encloses(element.get_rect()),"Handbook frame "+str(element.get_rect()))
-		if i in [0,2,4,8]: await shot("handbook" if not i else "handbook-"+str(i))
+		if i in [0,2,4,8,9]: await shot("handbook" if not i else "handbook-"+str(i))
 	key(KEY_PAGEDOWN)
 	verify(library.page==0,"Cycle to controls")
 	key(KEY_PAGEUP)
@@ -1825,3 +1826,152 @@ func last_family() -> void:
 	file.store_string(JSON.stringify(path))
 	file.close()
 	print("Recorded ",path.events.size()," reaching last family, ",path.recovery.size()," recovery steps")
+
+func city_governance() -> void:
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var m: RefCounted=game.march
+	var fiscal: Control=game.budget_window
+	var councils: RefCounted=fiscal.towns
+	key(KEY_F3)
+	if not verify(not fiscal.panel.find_child("CityCouncils",true,false),"No tax button for a nomad"): return
+	key(KEY_F3)
+	m.campaign(771)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	m.accords.annex(m,true)
+	m.sync_access()
+	book_setup()
+	await shot("tax-entry")
+	if not account_click("CityCouncils"): return
+	await shot("voices")
+	if not verify(councils.active==6 and not fiscal.previous and not fiscal.fair,"Opening council for Akkala"): return
+	var initial: Dictionary=menu.saves.State.capture(m)
+	for i in 3:
+		var button: Button=fiscal.panel.find_child("Law"+str(i),true,false)
+		if not verify(button!=null and not button.disabled,"Law "+str(i)): return
+		var forecast: Dictionary=m.forecast(-1,true,{6:i-1})
+		if not verify(button.get_node("Treasury").text==game.num(forecast.gold) and button.get_node("Tax").text==str(4+4*i),"Tax preview "+str(i)): return
+		if not verify(button.get_node("Loyalty").text==str([79,69,55][i]),"Support projection"): return
+	if not account_click("Law2"): return
+	await shot("levy")
+	if not verify(m.realm.tax_orders=={6:1} and fiscal.report.taxes==12 and m.realm.gold==145 and fiscal.panel.find_child("Law2",true,false).has_focus(),"Military levy selected once"): return
+	if not account_click("BackToForecast") or not account_click("OpenBooks"): return
+	if not account_cell("Seasontaxes","+12"): return
+	key(KEY_ESCAPE)
+	if not account_click("CityCouncils") or not account_click("Law1"): return
+	if not verify(menu.saves.State.capture(m)==initial,"Free reversal before collection"): return
+	if not on_panel(fiscal.panel,"К городу"): return
+	await shot("city-council")
+	if not verify(game.map_text.selected==6 and not fiscal.visible,"Select district"): return
+	var opener: Button=game.detail.find_child("CouncilCard",true,false)
+	if not verify(opener!=null and opener.is_visible_in_tree() and opener.text.contains("65"),"Loyalty on city card"): return
+	click(opener.get_global_rect().get_center())
+	if not verify(fiscal.visible and councils.active==6,"Open directly"): return
+	key(KEY_F7)
+	if not verify(councils.active<0 and fiscal.contracts,"Switch to contracts"): return
+	key(KEY_F3)
+	if not account_click("CityCouncils"): return
+	key(KEY_V)
+	if not verify(councils.active<0 and fiscal.ranges,"Switch to pastures"): return
+	key(KEY_ESCAPE)
+	# Stress fixture with all cities, one weak incumbent and one empty market.
+	for id: int in m.World.CAPITALS:
+		var seat: Dictionary=m.realm.lands.seats[id]
+		seat.known=true
+		seat.attached=true
+		seat.pledged=0
+		seat.loyalty=32 if id==12 else 100
+		if id==15: m.realm.population[id]=33
+	book_setup()
+	if not account_click("CityCouncils"): return
+	key(KEY_PAGEUP)
+	if not verify(councils.active==24,"Reverse page wrap"): return
+	if not account_click("Town12"): return
+	await shot("all-towns")
+	if not verify(councils.active==12 and fiscal.panel.find_child("Law2",true,false).disabled,"No premature levy"): return
+	if not account_click("Law0"): return
+	key(KEY_PAGEDOWN)
+	if not verify(councils.active==15 and fiscal.panel.find_child("Law2",true,false).disabled,"Closed market"): return
+	if not account_click("Town24") or not account_click("Law2"): return
+	if not verify(m.realm.tax_orders=={12:-1,24:1},"Independent tax policy"): return
+	if not on_panel(fiscal.panel,"К городу"): return
+	await shot("distant-card")
+	if not verify(game.map_text.selected==24 and not fiscal.visible,"Travel to distant city"): return
+	opener=game.detail.find_child("CouncilCard",true,false)
+	if not verify(opener!=null and opener.text.contains("100"),"Three-digit city support"): return
+	click(opener.get_global_rect().get_center())
+	if not verify(councils.active==24 and fiscal.panel.find_child("Law2",true,false).has_focus(),"Keep prior choice on re-entry"): return
+	key(KEY_ESCAPE)
+	var enemy: Dictionary=m.realm.lands.seats[15]
+	enemy.attached=false
+	enemy.pledged=-1
+	enemy.war=true
+	enemy.motive=m.Patrols.CONQUEROR
+	var invader: Dictionary=m.forces[m.spawn(m.realm.place(6),200,0,true)]
+	invader.source=15
+	m.realm.garrison=[]
+	m.Occupation.capture(m,6,invader)
+	book_setup()
+	if not account_click("CityCouncils"): return
+	await shot("suspended")
+	for i in 3:
+		if not verify(fiscal.panel.find_child("Law"+str(i),true,false).disabled,"No orders during occupation"): return
+	key(KEY_ESCAPE)
+	# Reproduce the exact 123-season court simulation. No direct changes
+	# to people, authority, food or soldiers after peaceful annexation.
+	m.campaign(771)
+	m.rivals.start(m.Neighbours.TRADER,m.Neighbours.ENVOY)
+	m.accords.annex(m,true)
+	m.court.act(m,"marry",3,0)
+	for turn in 123:
+		m.end_season()
+		if m.court.pending: m.court.elect(m,m.court.ranking(m)[0].id)
+		if not verify(m.season==turn+1 and not m.realm.defeated,"Advance to winter "+str(turn)): return
+	game.session.restore_scene({})
+	game.select(-1)
+	game.orders.updated()
+	game.sync()
+	if not verify(m.Councils.danger(m)==6 and m.realm.population[9]==6 and m.Councils.guard(m,6)==40,"Winter 1495"): return
+	key(KEY_F5)
+	await process_frame
+	if not verify(menu.saves.find(0).has("state"),"Save winter"): return
+	await shot("council-warning")
+	if not verify(game.orders.alert.visible and game.orders.city_alert==6 and game.orders.alert.text.contains("Город"),"Winter warning takes precedence"): return
+	click(game.orders.alert.get_global_rect().get_center())
+	if not verify(fiscal.visible and councils.active==6,"Warning opens correct city"): return
+	await shot("about-to-leave")
+	if not account_click("Law0"): return
+	await shot("concession")
+	if not verify(game.orders.city_alert==-1 and fiscal.report.taxes==4,"Peace at the right price"): return
+	var projected: int=fiscal.report.gold
+	key(KEY_ESCAPE)
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	if not verify(m.season==124 and m.realm.owned and m.realm.gold==projected and m.realm.tax_orders=={6:-1},"Kept town"): return
+	await shot("council-kept")
+	key(KEY_F9)
+	btn("Загрузить")
+	await process_frame
+	if not verify(m.season==123 and m.realm.owned and game.orders.city_alert==6 and m.realm.tax_orders.is_empty(),"Recover undecided winter"): return
+	key(KEY_T)
+	if game.turn_show.visible: key(KEY_SPACE)
+	await process_frame
+	if not verify(m.season==124 and not m.realm.owned and m.realm.population[9]==5 and not m.realm.defeated,"Declined to intervene"): return
+	await shot("council-left")
+	key(KEY_F5)
+	await process_frame
+	var closed: Dictionary=menu.saves.find(0)
+	if not verify(closed.get("version")==15 and closed.state.core.previous_budget.departed==6,"Record historical tax basis"): return
+	key(KEY_F9)
+	btn("Загрузить")
+	await process_frame
+	if not verify(m.season==124 and m.previous_budget.get("departed")==6,"Preserve the council in history"): return
+	key(KEY_F3)
+	verify(not fiscal.panel.find_child("CityCouncils",true,false) and councils.active<0,"No policy button after separation")
+	if not on_panel(fiscal.panel,"Итоги сезона"): return
+	await shot("council-history")
+	verify(has_copy(fiscal.panel,"Аккала   ·   Совет вышел из ханства после расчёта"),"Explain population on historical summary")
+	key(KEY_ESCAPE)

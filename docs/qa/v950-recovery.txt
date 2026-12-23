@@ -1,0 +1,29 @@
+11 captures, 67 checks
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.4 3072 intervals
+Type silent checked 43 issues 0
+silent (1280, 720) labels 0 time 5857
+Type recover-0 checked 159 issues 0
+recover-0 (1280, 720) labels 0 time 6261
+Type closed-market checked 106 issues 0
+closed-market (1280, 720) labels 0 time 6645
+Type recover-1 checked 161 issues 0
+recover-1 (1280, 720) labels 0 time 7059
+Type recover-2 checked 161 issues 0
+recover-2 (1280, 720) labels 0 time 7591
+Type halfway checked 45 issues 0
+halfway (1280, 720) labels 3 time 8176
+Type recover-3 checked 160 issues 0
+recover-3 (1280, 720) labels 3 time 8587
+Type reopened checked 82 issues 0
+reopened (1280, 720) labels 3 time 9096
+Type previous-closure checked 82 issues 0
+previous-closure (1280, 720) labels 3 time 9580
+Type empty-district checked 81 issues 0
+empty-district (1280, 720) labels 3 time 9976
+Type district-help checked 164 issues 0
+district-help (1280, 720) labels 3 time 10391
+Options 67 checks, process 14376
+Options captures complete, failed false

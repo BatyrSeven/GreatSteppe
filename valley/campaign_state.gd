@@ -259,6 +259,8 @@ static func report(q: Dictionary,sample: March) -> bool:
 	if q.has("lease_due"): return false
 	var example:=sample.forecast()
 	if not structure(q,example) or not structure(q.freight,example.freight) or not structure(q.council,example.council): return false
+	if q.has("departed") and (not q.departed is int or not March.Councils.city(q.departed) or q.season%4!=3): return false
+	var departed:=false
 	if not q.get("regional_trade",0) is int or q.get("regional_trade",0)<0: return false
 	if q.has("links"):
 		if not q.links is Array or q.links.size()>Frontier.SEATS.size(): return false
@@ -282,6 +284,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 	var spend:=0
 	for site: Variant in q.sites:
 		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>=Homes.Grazing.COUNT: return false
+		if site.id==q.get("departed",-1): departed=true
 		if site.has("purchase"):
 			if not site.purchase is int or site.purchase!=Homes.LOT or site.has("no_purchase"): return false
 			spend+=Homes.BUY_PRICE
@@ -292,6 +295,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 			if not plot.allowed or plot.projected_growth!=site.growth: return false
 			if plot.demand<=plot.clan and site.herd>site.get("purchase",0): return false
 		elif site.id!=CAMP and site.pasture>3: return false
+	if q.has("departed") and not departed: return false
 	if not q.get("purchase_cost",0) is int or q.get("purchase_cost",0)!=spend: return false
 	for unit: Variant in q.armies:
 		if not structure(unit,March.Economy.formation("",0,[],[])): return false

@@ -42,6 +42,7 @@ var contract:=-1
 var blocked_partner:=-1
 var market_lines: Array=[]
 var occupation_alert:=-1
+var city_alert:=-1
 var raid_alert:=-1
 var lease_alert:=-1
 var land_alert:=-1
@@ -130,7 +131,9 @@ func refresh_text() -> void:
 	game.month_button.icon=Icons.get_icon(["spring","season","autumn","winter"][sim.season%4])
 
 func open_alert() -> void:
-	if occupation_alert>=0:
+	if city_alert>=0:
+		game.budget_window.open_councils(city_alert)
+	elif occupation_alert>=0:
 		game.land_window.open(sim.realm.lands.holds[occupation_alert].source)
 	elif land_alert>=0:
 		game.land_window.open(land_alert)
@@ -250,13 +253,15 @@ func refresh_alert(q: Dictionary) -> void:
 	if land_alert>=0: risks.insert(0,"Риск раскола · F6" if March.Frontier.Unions.danger(sim)>=0 else March.Frontier.name_of(land_alert)+" уходит · F6")
 	occupation_alert=March.Occupation.first(r.lands)
 	if occupation_alert>=0: risks.insert(0,"Занят город · F6")
+	city_alert=March.Councils.danger(sim)
+	if city_alert>=0: risks.insert(0,"Город уходит · F3")
 	alert.visible=not risks.is_empty() and not sim.realm.defeated and not sim.encounter
 	food_alert(q)
 	if alert.visible:
 		alert.text=game.shortcut_hint(risks[0])+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\nСовет земель   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text="\n".join(risks)+("\n"+March.Councils.warning(city_alert) if city_alert>=0 else "\nСовет земель   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
 		alert.tooltip_text=game.shortcut_hint(alert.tooltip_text)
-		alert.add_theme_color_override("font_color",game.RED if q.crisis or occupation_alert>=0 or land_alert>=0 or raid_alert>=0 else game.GOLD)
+		alert.add_theme_color_override("font_color",game.RED if q.crisis or city_alert>=0 or occupation_alert>=0 or land_alert>=0 or raid_alert>=0 else game.GOLD)
 
 func tell(message: String,bad:=false) -> void:
 	message=game.shortcut_hint(message)
