@@ -1,0 +1,30 @@
+11 captures, 615 labels and buttons inspected
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type partners checked 66 issues 0
+partners (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 646
+Type ambush checked 69 issues 0
+ambush (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 719
+Type eastern-trade checked 68 issues 0
+eastern-trade (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 713
+Type cut-road checked 30 issues 0
+cut-road (3840, 2160) labels [9, 11, 10, 12, 13, 14] draws 538
+Type escort-plan checked 46 issues 0
+escort-plan (3840, 2160) labels [9, 11, 10] draws 649
+Type escort-outside checked 46 issues 0
+escort-outside (3840, 2160) labels [9, 11, 10] draws 643
+Type escort-contact checked 46 issues 0
+escort-contact (3840, 2160) labels [9, 11, 10] draws 649
+Type escort-arrived checked 44 issues 0
+escort-arrived (3840, 2160) labels [9, 11, 10] draws 567
+Type escort checked 82 issues 0
+escort (3840, 2160) labels [9, 11, 10] draws 719
+Type contracts checked 69 issues 0
+contracts (3840, 2160) labels [9, 11, 10] draws 660
+Protected the Talas road and reopened three of five treaties worth seven gold
+Type blockade checked 49 issues 0
+blockade (3840, 2160) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 635
+Autonomous regional interdiction and recovery by treaty
+Markets captures complete, failed false
