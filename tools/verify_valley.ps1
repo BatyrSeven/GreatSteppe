@@ -15,7 +15,7 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
-    [ValidateSet('duels','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
+    [ValidateSet('options','duels','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
@@ -46,6 +46,7 @@ if ($Pack) { Write-Output "Pack $Pack" } else { Write-Output "Source $project" }
 
 $suites = [ordered]@{
     clans   = '(?m)^Clans: [1-9]\d* checks, 0 failed\r?$'
+    settings= '(?m)^Settings: [1-9]\d* checks, 0 failed\r?$'
     saves   = '(?m)^Saves: [1-9]\d* checks, 0 failed\r?$'
     rivals  = '(?m)^Rivals: [1-9]\d* checks, 0 failed\r?$'
     court   = '(?m)^Court: [1-9]\d* checks, 0 failed\r?$'
@@ -69,6 +70,7 @@ $suites = [ordered]@{
 if ($View) {
     $run = "$run-$View-$Resolution"
     $suites = [ordered]@{ valley_views = '(?m)^(?:Duels|Ambitions|Stories|Grievance|Occupation|Provisions|Markets|Patrol|Grazing|Unions|Lands|World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
+    if ($View -eq 'options') { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
     $viewArgs = @()
     if ($View -ne 'full') { $viewArgs += "--$View" }
     $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]
@@ -77,7 +79,7 @@ if ($View) {
     [void][IO.Directory]::CreateDirectory($captures)
 }
 $failed = @()
-$phases = if ($View -eq 'archive') { @('archive','resume') } else { @('single') }
+$phases = if ($View -eq 'archive') { @('archive','resume') } elseif ($View -eq 'options') { @('options','return-options') } else { @('single') }
 $baseRun = $run
 foreach ($phase in $phases) {
 if ($phase -ne 'single') {
@@ -108,7 +110,7 @@ foreach ($suite in $suites.Keys) {
     $info.RedirectStandardError = $true
     if ($View) {
         $info.EnvironmentVariables['GREAT_STEPPE_QA_DIR'] = $captures
-        if ($View -eq 'archive') { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $builds $baseRun).Replace('\','/') }
+        if ($View -in @('archive','options')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $builds $baseRun).Replace('\','/') }
         $arguments += @('--') + $viewArgs
     }
     $info.Arguments = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
