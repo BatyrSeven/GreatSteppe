@@ -3,10 +3,15 @@
 .SYNOPSIS
 Exercise an unmodified exported Windows campaign across two local sessions.
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-8.0.exe
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-8.0.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
+.EXAMPLE
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe -Upgrade
 .NOTES
+-Upgrade checks winter save migration against two recorded states from V8.
+-PaceSeconds leaves the real renderer running between each turn of a replay.
+Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
 -TraceDirectory replays the most recent supplied campaign recordings instead of
 the two-session quicksave check. Each trace begins with a clean seeded save.
 A reign recording continues through 200 seasons, including all council votes.
@@ -14,7 +19,8 @@ Requires the unpacked Windows game under builds. Uses only the created process
 and a fresh per-run application data folder. No Steam, audio or editor required.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory)
+param([Parameter(Mandatory)][string] $Executable,[string] $TraceDirectory,
+      [switch] $Upgrade, [ValidateRange(0,300)][int] $PaceSeconds=0)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $exe=Get-Item -LiteralPath $Executable
@@ -154,6 +160,17 @@ function Invoke-CampaignInputs {
             $prior=Read-CampaignProof "$phase-$season" $path $season $prior.time
             $line=$prior.body|ConvertFrom-Json -AsHashtable -Depth 100
             if ($line.centres.gold -ne $event.gold) { throw "Treasury differs at $phase $season. Observed $($line.centres.gold), expected $($event.gold)" }
+            if ($PaceSeconds) {
+                Start-Sleep -Seconds $PaceSeconds
+                if ($game.HasExited) {throw "Exit during season $season"}
+                $game.Refresh()
+                $timeline.Add([ordered]@{
+                    event="$phase-rendered-$season"; season=$season; ms=$stepTime.ElapsedMilliseconds
+                    working_bytes=$game.WorkingSet64; committed_bytes=$game.PrivateMemorySize64
+                    cpu_ms=[math]::Round($game.TotalProcessorTime.TotalMilliseconds)
+                    handles=$game.HandleCount; threads=$game.Threads.Count
+                })
+            }
             continue
         } else { throw 'Unrecognized input' }
         ++$inputs
@@ -177,9 +194,65 @@ function Invoke-CampaignInputs {
     Write-Host "$phase victory $($won.season), continued $season, $inputs inputs"
 }
 
+function Compare-UpgradedCampaign {
+    param([string] $Name,$Old,$New)
+    if ($Old.version -ne 13 -or $New.version -ne 14) { throw "Unexpected schema at $Name" }
+    $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $ledger=$b.centres.accounts
+    $posted=$ledger.taxes+$ledger.dues+$ledger.crafts+$ledger.market+$ledger.trade+$ledger.tribute-$ledger.upkeep-$ledger.purchases+$ledger.unpaid
+    if ($ledger.carry -ne 379 -or $ledger.start -ne 15 -or $ledger.carry+$posted -ne $b.centres.seasonal_gold) {
+        throw "Upgrade changed historical treasury at $Name"
+    }
+    [void]$b.centres.Remove('accounts')
+    Compare-CampaignProof $Name @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
+    $timeline.Add([ordered]@{
+        event="upgrade-$Name"; season=$b.core.season; old_schema=$Old.version; new_schema=$New.version
+        carried=$ledger.carry; posted=$posted; gold=$b.centres.gold
+        compared='all campaign and view data except the new accounts object'
+    })
+}
+
+function Invoke-CampaignUpgrade {
+    $old=Read-CampaignProof 'legacy' $quick 15
+    Send-CampaignKey 0x74 400
+    $upgraded=Read-CampaignProof 'converted' $quick 15 $old.time
+    Compare-UpgradedCampaign 'continue' $old $upgraded
+    $backup=Read-CampaignProof 'preserved' "$quick.bak" 15
+    Compare-CampaignProof 'previous quicksave' $old $backup
+    # Actual V8 trade reign inputs in 1280x720. In F3 open the fair and
+    # switch from manual to uncapped emergency purchases, then settle winter.
+    Send-CampaignKey 0x72 350
+    foreach ($point in @( @{x=737;y=84}, @{x=430;y=258}, @{x=430;y=258} )) {
+        [SteppeFrame]::Click($window,$game.Id,$point.x,$point.y)
+        Start-Sleep -Milliseconds 230
+    }
+    Send-CampaignKey 0x1b 200
+    Advance-Campaign
+    $new=Read-CampaignProof 'spring' $summer 16 $upgraded.time
+    $reference=Get-Content -LiteralPath $olderWinter -Encoding utf8 -Raw|ConvertFrom-Json -AsHashtable
+    Compare-UpgradedCampaign 'winter-replayed' $reference $new
+    if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $oldHash) { throw 'Backup must preserve original bytes' }
+}
+
 $longRun=$false
 $phases=@('start','resume')
 $checks=@('resume','backup','quickload','replay')
+if ($PaceSeconds -and !$TraceDirectory) { throw 'Pacing needs campaign inputs' }
+if ($Upgrade) {
+    if ($TraceDirectory) { throw 'Use a separate run for campaign replay' }
+    $phases=@('upgrade')
+    $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring')
+    $olderSave=Join-Path $project 'tests/fixtures/valley-v13.json'
+    $olderWinter=Join-Path $project 'tests/fixtures/valley-v13-spring.json'
+    $recording=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v800-reign.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    $oldHash=($recording.timeline | Where-Object { $_.event -eq 'trade-15' }).hash
+    if ($oldHash -cne (Get-FileHash -LiteralPath $olderSave).Hash -or
+        ($recording.timeline | Where-Object { $_.event -eq 'trade-16' }).hash -cne (Get-FileHash -LiteralPath $olderWinter).Hash) {
+        throw 'Legacy states differ from V8 Windows replays'
+    }
+    $timeline.Add([ordered]@{event='origin'; build=$recording.build; sha256=$recording.sha256; quick=$oldHash; spring=(Get-FileHash -LiteralPath $olderWinter).Hash})
+}
 if ($TraceDirectory) {
     $trace=(Get-Item -LiteralPath $TraceDirectory -ErrorAction Stop).FullName
     $longRun=$trace.EndsWith('-reign-1280x720')
@@ -214,6 +287,10 @@ foreach ($phase in $phases) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
         Copy-Item -LiteralPath (Join-Path $start 'quick.json') -Destination $quick
     }
+    if ($Upgrade) {
+        [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
+        Copy-Item -LiteralPath $olderSave -Destination $quick
+    }
     if (Test-Path -LiteralPath $log) { throw 'Launch log still exists' }
     $game=Start-Process -FilePath $exe.FullName -WindowStyle Hidden -ArgumentList '--windowed --resolution 1280x720 --audio-driver Dummy --max-fps 30 --disable-vsync' -PassThru -WorkingDirectory $exe.DirectoryName -Environment $sandbox
     $window=[IntPtr]::Zero
@@ -231,6 +308,8 @@ foreach ($phase in $phases) {
         Send-CampaignKey 0x0d 900
         if ($TraceDirectory) {
             Invoke-CampaignInputs $case
+        } elseif ($Upgrade) {
+            Invoke-CampaignUpgrade
         } elseif ($phase -eq 'start') {
             Send-CampaignKey 0x74 300
             $first=Read-CampaignProof 'spring' $quick 0
@@ -278,6 +357,6 @@ foreach ($phase in $phases) {
 if ($binary -ne (Get-FileHash -LiteralPath $exe.FullName).Hash) { throw 'Binary changed during run' }
 $report=Join-Path $dir 'verified.json'
 [ordered]@{build=$exe.Name; sha256=$binary; resolution='1280x720'; audio='Dummy'
-    checks=$checks; timeline=$timeline
+    checks=$checks; pace_seconds=$PaceSeconds; timeline=$timeline
 } |ConvertTo-Json -Depth 8|Set-Content -LiteralPath $report -Encoding utf8
 Write-Output "Native session proof $report"

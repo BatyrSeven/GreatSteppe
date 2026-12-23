@@ -7,7 +7,7 @@ pwsh -File tools/build_valley.ps1
 .NOTES
 The verified EXE and ZIP are copied out of an isolated staging folder last.
 Python 3.10+ (stdlib only) checks the asset inventory. Use -Masters to recheck the authoring libraries too.
--Native includes cold resume and both Windows campaign victories (PowerShell 7.4+).
+-Native includes cold resume, a V8 winter upgrade, and both Windows campaign victories (PowerShell 7.4+).
 Old milestones are never deleted. A repeated build uses the same versioned names.
 #>
 [CmdletBinding()]
@@ -100,7 +100,14 @@ try {
         if ((Get-FileHash -LiteralPath (Join-Path $inspect $leaf)).Hash -ne $hashes[$leaf]) { throw "Mismatched $leaf" }
     }
     $log=Join-Path $stage 'launch.log'
-    $game=Start-Process -FilePath (Join-Path $inspect "$name.exe") -ArgumentList @('--windowed','--resolution','1280x720','--quit-after','120','--log-file',('"' + $log + '"')) -WindowStyle Hidden -WorkingDirectory $inspect -PassThru
+    $launch=[Diagnostics.ProcessStartInfo]::new((Join-Path $inspect "$name.exe"))
+    $launch.UseShellExecute=$false
+    $launch.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
+    $launch.WorkingDirectory=$inspect
+    $launch.Environment['APPDATA']=Join-Path $stage 'profile'
+    $launch.Environment['LOCALAPPDATA']=$launch.Environment['APPDATA']
+    foreach ($arg in '--windowed','--resolution','1280x720','--quit-after','120','--log-file',$log) { $launch.ArgumentList.Add($arg) }
+    $game=[Diagnostics.Process]::Start($launch)
     try {
         if (-not $game.WaitForExit(90000)) { $game.Kill($true); throw 'Launch timeout' }
         $startup=Get-Content -LiteralPath $log -Raw -Encoding utf8
@@ -112,9 +119,10 @@ try {
     if ($Native) {
         $result=Join-Path $stage 'campaigns.txt'
         & (Join-Path $PSScriptRoot 'verify_valley.ps1') -Godot $engine -Pack (Join-Path $inspect "$name.exe") -View ambitions -Resolution 1280x720 -Native | Tee-Object -FilePath $result
+        & (Join-Path $PSScriptRoot 'native_valley.ps1') -Executable (Join-Path $inspect "$name.exe") -Upgrade | Tee-Object -FilePath $result -Append
         $paths=@(Get-Content -LiteralPath $result|Where-Object {$_ -like 'Native session proof *'}|ForEach-Object {$_.Substring('Native session proof '.Length)})
-        if ($paths.Count -ne 2) {throw 'Expected two native reports'}
-        foreach ($i in 0,1) {
+        if ($paths.Count -ne 3) {throw 'Expected three native reports'}
+        foreach ($i in 0,1,2) {
             $nativeReport=Get-Content -LiteralPath $paths[$i] -Raw -Encoding utf8|ConvertFrom-Json
             if ($nativeReport.sha256 -cne $hashes["$name.exe"]) {throw 'Mismatched native test result'}
             Copy-Item -LiteralPath $paths[$i] -Destination (Join-Path $stage "native-$i.json")
