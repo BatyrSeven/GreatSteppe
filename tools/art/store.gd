@@ -8,6 +8,7 @@ const WIDTHS:={
 	"vertical":Vector2i(748,896),
 	"library":Vector2i(600,900),
 	"library_header":Vector2i(920,430),
+	"library_hero":Vector2i(3840,1240),
 	"library_logo":Vector2i(1096,720),
 	"shortcut":Vector2i(256,256),
 	"app":Vector2i(184,184)
@@ -70,6 +71,25 @@ func mast(width: float,at: Vector2,compact:=false) -> void:
 	die.set_shader_parameter("stroke",minf(1.65,560./width))
 	title.material=die
 
+func small_title() -> void:
+	# Give the date enough height to survive the 120x45 list thumbnail.
+	# Regions follow the four parts of the original die in mint.py.
+	var lines:=[
+		[Rect2(0,461,2240,752),Vector2(305,102),Vector2(11,9)],
+		[Rect2(880,1236,480,190),Vector2(112,44),Vector2(107,116)],
+		[Rect2(60,1248,818,170),Vector2(89,20),Vector2(16,128)],
+		[Rect2(1362,1248,818,170),Vector2(89,20),Vector2(221,128)]
+	]
+	for line: Array in lines:
+		var region:=AtlasTexture.new()
+		region.atlas=LOGO
+		region.region=line[0]
+		var print_plate:=sprite(region,line[1],line[2])
+		var die:=ShaderMaterial.new()
+		die.shader=GLINT
+		die.set_shader_parameter("stroke",1.5)
+		print_plate.material=die
+
 func shade(small: bool) -> void:
 	# A shadow beneath the title keeps the brass legible at 120px.
 	var veil:=ColorRect.new()
@@ -81,7 +101,7 @@ func shade(small: bool) -> void:
 	uniform bool reduced;
 	void fragment(){
 		vec2 p=UV;
-		float fade=smoothstep(reduced ? 0.45 : 0.26,reduced ? 0.75 : 0.60,p.x);
+		float fade=smoothstep(reduced ? 0.59 : 0.26,reduced ? 0.75 : 0.60,p.x);
 		float height=reduced ? 1.0 : 1.0-smoothstep(0.46,0.62,p.y);
 		float alpha=(reduced ? 0.75 : 0.56)*(1.0-fade)*height;
 		COLOR=vec4(0.014,0.066,0.072,alpha);
@@ -100,6 +120,8 @@ func flat() -> void:
 
 func draw(id: String) -> void:
 	match id:
+		"library_hero":
+			scene("panorama",Vector2(.5,.5))
 		"library_logo":
 			transparent(sprite(LOGO,span,Vector2.ZERO))
 		"app":
@@ -114,7 +136,7 @@ func draw(id: String) -> void:
 		"small":
 			scene("rider",Vector2(1.,.164),1.04)
 			shade(true)
-			mast(277,Vector2(.33,.53),true)
+			small_title()
 		"main":
 			scene("rider",Vector2(.84,.16))
 			shade(false)

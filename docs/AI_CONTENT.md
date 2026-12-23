@@ -10,7 +10,7 @@
 
 ## Условия использования
 
-Для иллюстраций игры использованы описания проекта без фотографий, изобразительных референсов и чужих персонажей. Вертикальная обложка магазина опирается на созданный для проекта горизонтальный оригинал. Договорные условия для результата определяются типом учётной записи. См. [условия OpenAI для частных пользователей вне ЕЭЗ](https://openai.com/policies/row-terms-of-use/) и [соглашение о сервисах, раздел 4](https://openai.com/policies/services-agreement/). В отношениях с OpenAI клиент получает права на результат в пределах применимого права. Это не гарантия исключительности или правовой охраны. Включение в пакет проверяет правообладатель. Для этих иллюстраций нет внешних графических источников с лицензией CC0. Сведения об ИИ указываются в титрах и в анкете.
+Для иллюстраций игры использованы описания проекта без фотографий, изобразительных референсов и чужих персонажей. Вертикальная обложка магазина и панорама библиотеки опираются на созданный для проекта горизонтальный оригинал. Договорные условия для результата определяются типом учётной записи. См. [условия OpenAI для частных пользователей вне ЕЭЗ](https://openai.com/policies/row-terms-of-use/) и [соглашение о сервисах, раздел 4](https://openai.com/policies/services-agreement/). В отношениях с OpenAI клиент получает права на результат в пределах применимого права. Это не гарантия исключительности или правовой охраны. Включение в пакет проверяет правообладатель. Для этих иллюстраций нет внешних графических источников с лицензией CC0. Сведения об ИИ указываются в титрах и в анкете.
 
 ## Портреты
 
@@ -118,7 +118,7 @@ Keep the scenes separate. No lettering, captions, interface, logos, signature, m
 
 ## Оформление магазина
 
-Две картины подготовлены для Great Steppe через встроенный OpenAI image_gen, 23.12.2026. Это вымышленный всадник. Оригиналы сохранены без изменений. Они предназначены для обложек Steam и отделены от скриншотов, ролика и поставляемых файлов игры. Условия для изображений указаны выше. [Макет](../tools/art/store.gd) использует логотип и печать из самой игры. Сведения об использовании ИИ в рекламных материалах следует также включить в анкету.
+Три картины подготовлены для Great Steppe через встроенный OpenAI image_gen, 23.12.2026. Это вымышленный всадник. Оригиналы сохранены без изменений. Они предназначены для обложек Steam и отделены от скриншотов, ролика и поставляемых файлов игры. Условия для изображений указаны выше. [Макет](../tools/art/store.gd) использует логотип и печать из самой игры. Сведения об использовании ИИ в рекламных материалах следует также включить в анкету.
 
 ### Горизонтальная композиция
 
@@ -140,4 +140,14 @@ STYLE — an exceptional hand-painted historical adventure cover, fine realism b
 
 ```text
 Create the matching VERTICAL key art poster of the same historical strategy game as this reference, preserving the SAME young Kazakh leader and richly painted portrait, same dark teal, gold and russet palette and distant summer steppe with snowy mountains, small iron lamellar armour, cinematic warm light, and traditional dun horse tack. Strong 2:3 PORTRAIT format. A single illustration only, no lettering, no branding. Re-compose with the leader in three-quarter left profile with a quiet determined expression, eye and nose 62% across and 24% down, taking up much of the upper right half. His full fur-trimmed pointed hat should be present, well inside the composition. His red-orange cloak flies to the right. His dun horse, with a thin dark leather bridle and round engraved brass rosette, proud and looking left, frames the middle left around 43 percent down. The top 58% contains the subject and distant golden sunlit steppe with mountains and clouds behind him. The lower 42% is very deep near-black blue-green shadow with quiet indistinct sweeping forms of horse and richly draped cloak in shadow merging; keep plain and dark for a separate game title. Aim for authentic anatomy of a steppe horse and rider. Thin oil and opaque gouache narrative illustration, masterly brushwork, dramatic high contrast on the silhouette and fine facial and textile detail exactly like the reference. No text anywhere, no framing, no decorative borders, no watermarks, no typography, no letters.
+```
+
+### Панорама библиотеки
+
+[Оригинал panorama.png](steam/art/panorama.png), 2206 × 713, SHA-256 `06325FCA499D6E53C539ABFC1A6E148BA266048E10005E8312E7737F70FD7FC9`. Только [rider.png](steam/art/rider.png) на входе. В макете библиотеки картина занимает окно 3840 × 1240. Логотип поставляется отдельно.
+
+```text
+Paint a new very wide horizontal panorama, 3.1:1, for the Steam library background of the same historical game. Refer to the supplied art for the young Kazakh khan's features, red russet fur hat and cloak, small iron lamellar shoulder plates over dark teal, dun steppe horse and simple leather and brass bridle, palette and beautiful brushwork. Recompose everything for an extremely wide image.
+
+CRITICAL COMPOSITION. The khan is now central. Put his eye EXACTLY at the centre of the painting (50% across and 47% down). His face from brow to chin should be only one sixth of the total picture height. Allow ample turbulent sky and distant mountain ridges above his hat and to both sides. He faces three-quarter LEFT, thoughtful steady expression, rim-lit against an opening in the clouds. The dark mane and eye of his dun horse reach up from the bottom slightly to the left of the rider. His streaming red cloak unfurls across the lower centre toward the right. Luminous golden light at the centre, dark tones towards the edges. On the far right in the sunlit distance, a small procession of mounted companions follows the crest of a grassland ridge. On the left, far below, a thread of turquoise river winding through a pitched yurt camp in the sun, bands of shadow across vast tawny steppe grass, distant snowy peaks of the Tian Shan. Leave the bottom left third very dark in deep teal, natural indistinct foreground hillside for a separately positioned title. Layered depth and enormous scale. Credible anatomy, late 15th-century steppe culture, hand-painted grounded realism, opaque gouache and thin oil on textured paper with fine controlled strokes. Paint every edge of the frame. One illustration only. No text, no lettering, no logo, no frame, no black bars, no graphics or interface, no fantasy.
 ```

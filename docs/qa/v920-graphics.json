@@ -1,0 +1,111 @@
+{
+  "files": {
+    "app.jpg": {
+      "alpha": 0,
+      "sha256": "AAA8841016CF6888749D70EC827AF4AE107EEE37B9D8E46BC44754B9846A1390",
+      "size": [
+        184,
+        184
+      ]
+    },
+    "header.png": {
+      "alpha": 0,
+      "sha256": "F61C3F598B50FE9839057134BEC0AF0D698858A5337CEFBBE16E089B31FFEF21",
+      "size": [
+        920,
+        430
+      ]
+    },
+    "library.png": {
+      "alpha": 0,
+      "sha256": "B4CFE293AC4A6E4D0F7AF77B48915B18415576587E1162A1E444972311764923",
+      "size": [
+        600,
+        900
+      ]
+    },
+    "library_header.png": {
+      "alpha": 0,
+      "sha256": "F61C3F598B50FE9839057134BEC0AF0D698858A5337CEFBBE16E089B31FFEF21",
+      "size": [
+        920,
+        430
+      ]
+    },
+    "library_hero.png": {
+      "alpha": 0,
+      "sha256": "00840FC140F87202E0A3E9E51A56862EBED9F06F43F3587F9BB8FA65AF4BF229",
+      "size": [
+        3840,
+        1240
+      ]
+    },
+    "library_logo.png": {
+      "alpha": 2,
+      "sha256": "ACA077863519366CCBCD9DCDC354DC1178F7F2919527ECC8A2E2FAA4705E2CF2",
+      "size": [
+        1096,
+        720
+      ]
+    },
+    "main.png": {
+      "alpha": 0,
+      "sha256": "F36721F188EC5E71E62FFE571B9389D227B1736E47DBF44E5345A23F80810EBC",
+      "size": [
+        1232,
+        706
+      ]
+    },
+    "shortcut.png": {
+      "alpha": 2,
+      "sha256": "1A2C2ED79CC2F893D935CFAC113A0E6AF1D9EB3E994C552638928DBC8B9EB792",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "small.png": {
+      "alpha": 0,
+      "sha256": "3213710241AA3EF1B018130721CE40BC0C1F4D1759063791547801C8F7CF4834",
+      "size": [
+        462,
+        174
+      ]
+    },
+    "vertical.png": {
+      "alpha": 0,
+      "sha256": "3924626173EB68CF5F571808549F657E0C064077622B6C1F25072AE60EF0AB00",
+      "size": [
+        748,
+        896
+      ]
+    }
+  },
+  "illustrations": {
+    "panorama.png": {
+      "alpha": 0,
+      "sha256": "06325FCA499D6E53C539ABFC1A6E148BA266048E10005E8312E7737F70FD7FC9",
+      "size": [
+        2206,
+        713
+      ]
+    },
+    "rider.png": {
+      "alpha": 0,
+      "sha256": "442A24BE9929A4C06D81844A683DA0D13C3A0B4CCEFB8EBFF51C81B09161B1D7",
+      "size": [
+        1672,
+        941
+      ]
+    },
+    "watch.png": {
+      "alpha": 0,
+      "sha256": "75B74D1FC2BCCF7116EFA7591FA6EA4CFCCF7A4C453F5D969A6B6D245AF5404E",
+      "size": [
+        1024,
+        1536
+      ]
+    }
+  },
+  "layout": "DFACFA5ED077B02421ECBF63AFEE368ED69AF637560F3ADACDC92C28A6A6F328"
+}
