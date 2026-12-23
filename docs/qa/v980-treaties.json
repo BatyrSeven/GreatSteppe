@@ -1,15 +1,15 @@
 {
-  "run": "Mix treaties 60 fps limit | 93869FE565C4CF78519529B8D31385C2B886DA70E0D14EB7E5385428A4AAA45F",
+  "run": "Mix treaties 60 fps limit | 0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
   "clips": {
     "treaties": {
-      "frames": 550912,
-      "seconds": 11.4773,
-      "lufs": -34.97,
-      "peak_dbfs": -13.838,
-      "oversampled_db": -13.827,
+      "frames": 545280,
+      "seconds": 11.36,
+      "lufs": -35.52,
+      "peak_dbfs": -14.241,
+      "oversampled_db": -14.229,
       "rms_dbfs": [
-        -39.343,
-        -39.414
+        -39.756,
+        -39.847
       ]
     }
   },
@@ -19,6 +19,6 @@
     "order": [
       "treaties"
     ],
-    "sha256": "6e2affe90f2291d0d6620bb9bac1b7ac033562189d064f58e3690527c0fe2169"
+    "sha256": "2164271105cc99c469ab3b994313c0bd9e439d05eb335deb441f585ab9e54b4f"
   }
 }
