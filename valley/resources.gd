@@ -125,6 +125,12 @@ func refresh() -> Dictionary:
 	if plan.gold_gap: cells[0].tooltip_text+="\nНе хватает золота   ·   "+game.num(plan.gold_gap)
 	cells[1].tooltip_text=by_site(r.population,"Мирные жители")
 	cells[2].tooltip_text=by_site(r.livestock,"Скот")
+	if sim.politics.active:
+		var stock: Dictionary=sim.politics.goods[sim.politics.office]
+		cells[0].tooltip_text+="\nСнаряжение   ·   %s компл.  (+6 при найме)"%game.num(stock.gear)
+		if r.prisoners: cells[1].tooltip_text+="\nВ плену   ·   %s"%game.num(r.prisoners)
+		cells[2].tooltip_text+="\nЗерно   ·   %s мешк.  (до 25 голов за мешок)"%game.num(stock.grain)
+		if plan.has("grain_used"): cells[2].tooltip_text+="\nНа покрытие нехватки   −%s мешк."%game.num(plan.grain_used)
 	for site: Dictionary in plan.sites:
 		if site.has("purchase"): cells[2].tooltip_text+="\n"+site.title+"   ·   закупка +500"
 		if site.shortage: cells[2].tooltip_text+="\n"+site.title+"   ·   не хватает скота   "+game.num(site.shortage)

@@ -580,6 +580,8 @@ func editor() -> void:
 		game.button(center,"",623,y,54,49,adjust.bind(step),"plus","flat").name="PlusOne"
 		game.button(center,"+"+str(step*10),685,y,98,49,adjust.bind(step*10),"","flat").name="PlusTen"
 		y+=63
+		if k in ["grain","gear","prisoner","cattle","horses","restitution","famine","gold","dues","reparations"]:
+			game.label(center,"",2,y,775,46,18,game.GOLD,game.strong).name="AvailableGoods"
 	editor_footer()
 
 func toggle_service() -> void:
@@ -644,11 +646,31 @@ func update_editor() -> void:
 	stamp.tooltip_text=factors(q)
 	response.text=N.objection(m,trial,q)
 	finance.text=balance(trial)
+	var stock: Label=center.get_node_or_null("AvailableGoods")
+	var overdrawn:=false
+	if stock:
+		var giver: int=edited.giver
+		var amount: int=edited.amount
+		var available: int
+		var unit: String
+		if edited.kind in T.LIVESTOCK:
+			available=m.realm.livestock.get(T.source(m,giver),0)
+			amount*=100
+			unit="Скот, голов"
+		elif edited.kind in N.CASH:
+			available=p.gold(m,giver)
+			unit="Золото"
+		else:
+			available=m.realm.prisoners if edited.kind=="prisoner" and giver==p.office else p.goods[giver][edited.kind]
+			unit={"grain":"Мешков зерна","gear":"Комплектов снаряжения","prisoner":"Пленных"}[edited.kind]
+		stock.text="%s     ·     В наличии   %s     ·     К передаче   %s"%[unit,game.num(available),game.num(amount)]
+		overdrawn=amount>available and (edited.kind not in N.CASH or T.paid_now(m,edited))
+		stock.add_theme_color_override("font_color",game.RED if amount>available else game.GOLD)
 	# Some rows (e.g. winter pasture plus family passage) only become
 	# admissible together. Allow an incomplete draft, never a bad signature.
 	var button: Button=center.get_node("AddTerm")
-	button.disabled=not T.legal_row(edited)
-	if button.disabled: button.tooltip_text=q.error
+	button.disabled=overdrawn or not T.proposal_row(edited)
+	button.tooltip_text=q.error if button.disabled else ""
 
 func remove_item() -> void:
 	if edited.kind=="pasture":

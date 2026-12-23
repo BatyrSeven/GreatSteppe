@@ -178,7 +178,7 @@ func layout() -> void:
 		entry.name="CityCouncils"
 	else:
 		game.label(panel,caption,99,11,480,24,14,game.GOLD,game.strong)
-		game.label(panel,"Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)
+		game.label(panel,"Хозяйство рода" if sim.politics.local else "Хозяйство ханства",97,32,480,43,29,game.MILK,game.bold)
 	var empty:=sim.previous_budget.is_empty()
 	var current: Button=game.button(panel,"Прогноз",450,22,132,44,select_tab.bind(false),"rise","flat" if previous or fair or road else "active")
 	var market: Button=game.button(panel,"Ярмарка",590,22,135,44,select_tab.bind(false,true),"herd","active" if fair else "flat","Купить или продать скот")
@@ -455,7 +455,9 @@ func gold_account() -> void:
 
 func herd_account() -> void:
 	var hungry:=shown.any(func(row: Dictionary)->bool: return row.shortage>0)
+	var grain:=shown.any(func(row: Dictionary)->bool: return row.get("grain",0)>0)
 	var lines:=["Прирост стада","На питание нужно" if hungry else "Питание жителей","Продукты из деревни","Войскам нужно" if hungry else "Снабжение войск"]
+	if grain: lines.append("Зерно из запаса")
 	if report.has("purchase_cost"): lines.append("Закупка на ярмарке")
 	if hungry: lines.append("Нехватка скота")
 	lines.append("Изменение за сезон")
@@ -463,6 +465,7 @@ func herd_account() -> void:
 	for i in shown.size():
 		var site: Dictionary=shown[i]
 		var entries:=[site.growth,-site.food,site.village,-site.upkeep]
+		if grain: entries.append(site.get("grain",0))
 		if report.has("purchase_cost"): entries.append(site.get("purchase",0))
 		if hungry: entries.append(-site.shortage)
 		entries.append(site.herd_delta)
@@ -470,6 +473,11 @@ func herd_account() -> void:
 		var x: int=RIGHT-16-cell_width()*(shown.size()-i)
 		game.label(box,game.num(site.herd),x,196,cell_width(),37,19,game.MILK,game.strong,END)
 	game.label(box,"К концу сезона",16,196,230,37,16,game.MILK,game.strong)
+	if grain:
+		var label: Label=game.label(box,"Зерно   ·   −%s мешк."%game.num(report.grain_used),146,6,176,33,15,game.GOLD,game.strong)
+		label.name="GrainUsed"
+		label.mouse_filter=Control.MOUSE_FILTER_PASS
+		label.tooltip_text="Расход во всех владениях. Один мешок зерна заменяет до 25 голов расхода."
 
 func camp_index() -> int:
 	for site: Dictionary in report.sites:

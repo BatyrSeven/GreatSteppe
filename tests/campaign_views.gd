@@ -54,6 +54,7 @@ func run() -> void:
 	if not "--talk" in args and not await map_and_office(): return
 	if not "--talk" in args and not await goals(): return
 	if not await vocabulary(): return
+	if not await supplies(): return
 	if not await diplomacy(): return
 	if not await court_session(): return
 	if not await obligations(): return
@@ -326,6 +327,34 @@ func vocabulary() -> bool:
 	if not tap("Словарь",game.help): return false
 	key(KEY_F1)
 	if not verify(game.help.visible and not words.reading,"Back to F1 controls"): return false
+	key(KEY_ESCAPE)
+	return true
+
+func supplies() -> bool:
+	menu.begin(100,100)
+	game.guide.stop()
+	game.foreign_affairs(6)
+	var audience: Control=game.diplomacy.gathering
+	if not tap("Talk",audience) or not tap("Add1",audience) or not tap("Group1",audience): return false
+	if not await scroll_tap("Term_grain",audience): return false
+	var label: Label=audience.find_child("AvailableGoods",true,false)
+	if not verify(label!=null and label.text.contains("В наличии   2"),"Grain in the other storehouse"): return false
+	if not tap("PlusTen",audience): return false
+	if not verify(label.text.contains("11") and label.get_theme_color("font_color")==game.RED and find(audience,"AddTerm").disabled,"Insufficient grain is visible and cannot be promised"): return false
+	await shot("offer-grain")
+	if not tap("MinusTen",audience) or not tap("AddTerm",audience): return false
+	if not verify(sim.politics.goods[100].grain==2 and sim.politics.goods[6].grain==2,"Editing doesn't move any stock"): return false
+	game.diplomacy.close()
+	sim.realm.livestock[9]=0
+	sim.realm.provision=sim.Economy.Provisions.OFF
+	sim.measure()
+	game.orders.updated()
+	game.sync()
+	if not verify(game.resources.cells[2].tooltip_text.contains("−2 мешк."),"Stock tooltip previews grain use"): return false
+	key(KEY_F3)
+	var box: Control=game.budget_window
+	if not verify(box.panel.find_child("GrainUsed",true,false)!=null and box.report.grain_used==2,"Visible stock consumption"): return false
+	await shot("winter-grain")
 	key(KEY_ESCAPE)
 	return true
 

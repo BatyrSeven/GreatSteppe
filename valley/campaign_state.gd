@@ -305,8 +305,12 @@ static func report(q: Dictionary,sample: March) -> bool:
 	for field: Variant in q.pastures:
 		if not structure(field,example.pastures[0]) or not fraction(field.coverage) or not fraction(field.projected_coverage): return false
 	var spend:=0
+	var bags:=0
 	for site: Variant in q.sites:
 		if not structure(site,example.sites[0]) or site.id not in CENTRES or site.pasture< -1 or site.pasture>=Homes.Grazing.COUNT: return false
+		if site.has("grain"):
+			if not site.grain is int or site.grain<1 or site.grain>1000000000 or site.get("held",false): return false
+			bags+=ceili(site.grain/25.)
 		if site.has("cut") and (not March.Councils.city(site.id) or not site.cut is int or site.cut not in [1,2,3]): return false
 		if site.id==q.get("departed",-1): departed=true
 		if site.has("purchase"):
@@ -321,6 +325,7 @@ static func report(q: Dictionary,sample: March) -> bool:
 		elif site.id!=CAMP and site.id not in World.KIN and site.pasture>3: return false
 		elif site.pasture>=q.pastures.size(): return false
 	if q.has("departed") and not departed: return false
+	if not q.get("grain_used",0) is int or q.get("grain_used",0)!=bags: return false
 	if not q.get("purchase_cost",0) is int or q.get("purchase_cost",0)!=spend: return false
 	for unit: Variant in q.armies:
 		if not structure(unit,March.Economy.formation("",0,[],[])): return false

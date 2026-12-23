@@ -416,6 +416,27 @@ func routes() -> bool:
 	return true
 
 func accounts() -> bool:
+	var p:=m.politics
+	var stock: Dictionary=p.goods[p.office]
+	var grain: int=stock.grain
+	var source: int=p.goods[6].grain
+	play(N.draft(m,6,"grain",false))
+	expect(stock.grain==grain+1 and p.goods[6].grain==source-1,"real cargo, one delivery")
+	m.realm.provision=m.Economy.Provisions.OFF
+	m.realm.livestock[9]=0
+	var stores:=State.capture(m)
+	var plan:=m.forecast()
+	if not plan.has("grain_used"): return false
+	expect(plan.grain_used==grain+1 and plan.sites[0].get("grain",0)==25*(grain+1),"cover the shortfall once")
+	expect(m.forecast()==plan and State.capture(m)==stores,"forecast spends no sacks")
+	m.end_season()
+	expect(stock.grain==0 and m.previous_budget.grain_used==grain+1 and m.previous_budget.sites[0].shortage==plan.sites[0].shortage,"report matches grain used")
+	var balance:=State.capture(m)
+	expect(State.restore(m,balance) and m.politics.goods[100].grain==0,"load with spent grain")
+	balance.politics.goods[100].grain=10
+	balance.core.previous_budget.grain_used+=1
+	expect(not State.valid(balance),"invalid grain receipt")
+	reset()
 	var d:=N.draft(m,101,"dues")
 	d.rows[0].term=2
 	play(d)
