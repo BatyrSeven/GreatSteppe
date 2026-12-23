@@ -1,0 +1,976 @@
+{
+  "sha256": "0D8E942794E806756FFF365EB046CFC5DC6425395CB49626D05BDD0FD4684A17",
+  "budget_ms": 16.67,
+  "trials": [
+    {
+      "run": 1,
+      "samples": [
+        {
+          "avg": 7.575,
+          "draws": 268,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.333,
+          "p99": 8.757,
+          "peak_draws": 300,
+          "peak_primitives": 5303650,
+          "peaks": [
+            {
+              "draws": 272,
+              "frame": 52,
+              "height": 22.0,
+              "ms": 11.884,
+              "primitives": 4671360,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 277,
+              "frame": 96,
+              "height": 22.0,
+              "ms": 9.218,
+              "primitives": 4942859,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 276,
+              "frame": 97,
+              "height": 22.0,
+              "ms": 8.757,
+              "primitives": 4952375,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 289,
+              "frame": 8,
+              "height": 22.0,
+              "ms": 8.655,
+              "primitives": 4750716,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 275,
+              "frame": 232,
+              "height": 22.0,
+              "ms": 8.514,
+              "primitives": 4241787,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 271,
+              "frame": 85,
+              "height": 22.0,
+              "ms": 8.468,
+              "primitives": 4966805,
+              "terrain": 0,
+              "woods": 0
+            }
+          ],
+          "primitives": 4124907,
+          "render_scale": 1.0,
+          "video_bytes": 487635007,
+          "view": "orbit",
+          "width": 1920,
+          "worst": 11.884
+        },
+        {
+          "avg": 9.347,
+          "draws": 548,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.941,
+          "p99": 13.945,
+          "peak_draws": 708,
+          "peak_primitives": 9654817,
+          "peaks": [
+            {
+              "draws": 590,
+              "frame": 153,
+              "height": 130.3,
+              "ms": 14.571,
+              "primitives": 5705353,
+              "terrain": 1,
+              "woods": 1
+            },
+            {
+              "draws": 609,
+              "frame": 138,
+              "height": 103.95,
+              "ms": 14.395,
+              "primitives": 7152233,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 652,
+              "frame": 145,
+              "height": 115.51,
+              "ms": 13.945,
+              "primitives": 7742013,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 573,
+              "frame": 133,
+              "height": 96.4,
+              "ms": 13.697,
+              "primitives": 6593355,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 663,
+              "frame": 147,
+              "height": 119.04,
+              "ms": 13.671,
+              "primitives": 7955157,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 646,
+              "frame": 144,
+              "height": 113.78,
+              "ms": 13.662,
+              "primitives": 7647703,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 4745097,
+          "render_scale": 1.0,
+          "video_bytes": 494425975,
+          "view": "ascend",
+          "width": 1920,
+          "worst": 14.571
+        },
+        {
+          "avg": 11.401,
+          "draws": 392,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 13.684,
+          "p99": 13.942,
+          "peak_draws": 713,
+          "peak_primitives": 8689471,
+          "peaks": [
+            {
+              "draws": 690,
+              "frame": 136,
+              "height": 113.0,
+              "ms": 14.016,
+              "primitives": 8371778,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 712,
+              "frame": 143,
+              "height": 113.0,
+              "ms": 13.982,
+              "primitives": 8337373,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 661,
+              "frame": 115,
+              "height": 113.0,
+              "ms": 13.942,
+              "primitives": 8490949,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 647,
+              "frame": 82,
+              "height": 113.0,
+              "ms": 13.939,
+              "primitives": 6738354,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 713,
+              "frame": 146,
+              "height": 113.0,
+              "ms": 13.934,
+              "primitives": 8323491,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 693,
+              "frame": 108,
+              "height": 113.0,
+              "ms": 13.846,
+              "primitives": 8222241,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 3437599,
+          "render_scale": 1.0,
+          "video_bytes": 493870447,
+          "view": "survey",
+          "width": 1920,
+          "worst": 14.016
+        },
+        {
+          "avg": 8.734,
+          "draws": 170,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.355,
+          "p99": 13.281,
+          "peak_draws": 684,
+          "peak_primitives": 8743671,
+          "peaks": [
+            {
+              "draws": 658,
+              "frame": 97,
+              "height": 110.4,
+              "ms": 15.68,
+              "primitives": 7526640,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 684,
+              "frame": 94,
+              "height": 115.51,
+              "ms": 13.441,
+              "primitives": 7963623,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 456,
+              "frame": 127,
+              "height": 70.26,
+              "ms": 13.281,
+              "primitives": 4856738,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 675,
+              "frame": 95,
+              "height": 113.78,
+              "ms": 13.272,
+              "primitives": 7752397,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 653,
+              "frame": 98,
+              "height": 108.75,
+              "ms": 13.114,
+              "primitives": 7482552,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 636,
+              "frame": 100,
+              "height": 105.52,
+              "ms": 12.714,
+              "primitives": 7259048,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 2704558,
+          "render_scale": 1.0,
+          "video_bytes": 493884715,
+          "view": "descend",
+          "width": 1920,
+          "worst": 15.68
+        }
+      ],
+      "peak_working_set": 781381632,
+      "device": {
+        "courts": false,
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 3774,
+        "fps_limit": 0,
+        "height": 1080,
+        "initial_height": 1080,
+        "initial_width": 1920,
+        "msaa": 1,
+        "render_scale": 1.0,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920,
+        "winter": true
+      }
+    },
+    {
+      "run": 2,
+      "samples": [
+        {
+          "avg": 7.463,
+          "draws": 268,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.056,
+          "p99": 8.643,
+          "peak_draws": 300,
+          "peak_primitives": 5303650,
+          "peaks": [
+            {
+              "draws": 259,
+              "frame": 59,
+              "height": 22.0,
+              "ms": 10.866,
+              "primitives": 4245218,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 277,
+              "frame": 2,
+              "height": 22.0,
+              "ms": 8.669,
+              "primitives": 4529807,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 276,
+              "frame": 81,
+              "height": 22.0,
+              "ms": 8.643,
+              "primitives": 4710976,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 297,
+              "frame": 32,
+              "height": 22.0,
+              "ms": 8.642,
+              "primitives": 5123006,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 298,
+              "frame": 37,
+              "height": 22.0,
+              "ms": 8.433,
+              "primitives": 5088834,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 296,
+              "frame": 28,
+              "height": 22.0,
+              "ms": 8.362,
+              "primitives": 5303426,
+              "terrain": 0,
+              "woods": 0
+            }
+          ],
+          "primitives": 4124907,
+          "render_scale": 1.0,
+          "video_bytes": 487635007,
+          "view": "orbit",
+          "width": 1920,
+          "worst": 10.866
+        },
+        {
+          "avg": 9.014,
+          "draws": 548,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.616,
+          "p99": 13.823,
+          "peak_draws": 708,
+          "peak_primitives": 9654817,
+          "peaks": [
+            {
+              "draws": 609,
+              "frame": 138,
+              "height": 103.95,
+              "ms": 15.286,
+              "primitives": 7152233,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 663,
+              "frame": 147,
+              "height": 119.04,
+              "ms": 14.272,
+              "primitives": 7955157,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 660,
+              "frame": 146,
+              "height": 117.26,
+              "ms": 13.823,
+              "primitives": 7895043,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 634,
+              "frame": 142,
+              "height": 110.4,
+              "ms": 13.756,
+              "primitives": 7456613,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 646,
+              "frame": 144,
+              "height": 113.78,
+              "ms": 13.711,
+              "primitives": 7647703,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 643,
+              "frame": 143,
+              "height": 112.08,
+              "ms": 13.625,
+              "primitives": 7638463,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 4745097,
+          "render_scale": 1.0,
+          "video_bytes": 494425975,
+          "view": "ascend",
+          "width": 1920,
+          "worst": 15.286
+        },
+        {
+          "avg": 11.617,
+          "draws": 392,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 1,
+          "p95": 14.269,
+          "p99": 15.285,
+          "peak_draws": 713,
+          "peak_primitives": 8689471,
+          "peaks": [
+            {
+              "draws": 692,
+              "frame": 107,
+              "height": 113.0,
+              "ms": 16.749,
+              "primitives": 8137073,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 705,
+              "frame": 106,
+              "height": 113.0,
+              "ms": 15.402,
+              "primitives": 8049708,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 701,
+              "frame": 105,
+              "height": 113.0,
+              "ms": 15.285,
+              "primitives": 7928098,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 702,
+              "frame": 101,
+              "height": 113.0,
+              "ms": 15.045,
+              "primitives": 7779286,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 696,
+              "frame": 102,
+              "height": 113.0,
+              "ms": 14.861,
+              "primitives": 7721188,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 695,
+              "frame": 100,
+              "height": 113.0,
+              "ms": 14.756,
+              "primitives": 7684583,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 3437599,
+          "render_scale": 1.0,
+          "video_bytes": 493870447,
+          "view": "survey",
+          "width": 1920,
+          "worst": 16.749
+        },
+        {
+          "avg": 8.655,
+          "draws": 170,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.236,
+          "p99": 12.943,
+          "peak_draws": 684,
+          "peak_primitives": 8743671,
+          "peaks": [
+            {
+              "draws": 658,
+              "frame": 97,
+              "height": 110.4,
+              "ms": 15.782,
+              "primitives": 7526640,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 684,
+              "frame": 94,
+              "height": 115.51,
+              "ms": 13.393,
+              "primitives": 7963623,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 675,
+              "frame": 95,
+              "height": 113.78,
+              "ms": 12.943,
+              "primitives": 7752397,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 669,
+              "frame": 96,
+              "height": 112.08,
+              "ms": 12.79,
+              "primitives": 7705417,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 619,
+              "frame": 103,
+              "height": 100.86,
+              "ms": 12.659,
+              "primitives": 6971962,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 636,
+              "frame": 100,
+              "height": 105.52,
+              "ms": 12.543,
+              "primitives": 7259048,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 2704558,
+          "render_scale": 1.0,
+          "video_bytes": 493884715,
+          "view": "descend",
+          "width": 1920,
+          "worst": 15.782
+        }
+      ],
+      "peak_working_set": 771825664,
+      "device": {
+        "courts": false,
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 3692,
+        "fps_limit": 0,
+        "height": 1080,
+        "initial_height": 1080,
+        "initial_width": 1920,
+        "msaa": 1,
+        "render_scale": 1.0,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920,
+        "winter": true
+      }
+    },
+    {
+      "run": 3,
+      "samples": [
+        {
+          "avg": 7.472,
+          "draws": 268,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 8.225,
+          "p99": 8.677,
+          "peak_draws": 300,
+          "peak_primitives": 5303650,
+          "peaks": [
+            {
+              "draws": 259,
+              "frame": 59,
+              "height": 22.0,
+              "ms": 11.605,
+              "primitives": 4245218,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 300,
+              "frame": 34,
+              "height": 22.0,
+              "ms": 8.956,
+              "primitives": 5130490,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 291,
+              "frame": 16,
+              "height": 22.0,
+              "ms": 8.677,
+              "primitives": 5195635,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 288,
+              "frame": 38,
+              "height": 22.0,
+              "ms": 8.434,
+              "primitives": 5074716,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 298,
+              "frame": 37,
+              "height": 22.0,
+              "ms": 8.377,
+              "primitives": 5088834,
+              "terrain": 0,
+              "woods": 0
+            },
+            {
+              "draws": 272,
+              "frame": 98,
+              "height": 22.0,
+              "ms": 8.37,
+              "primitives": 4691979,
+              "terrain": 0,
+              "woods": 0
+            }
+          ],
+          "primitives": 4124907,
+          "render_scale": 1.0,
+          "video_bytes": 487635007,
+          "view": "orbit",
+          "width": 1920,
+          "worst": 11.605
+        },
+        {
+          "avg": 9.025,
+          "draws": 548,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.77,
+          "p99": 14.051,
+          "peak_draws": 708,
+          "peak_primitives": 9654817,
+          "peaks": [
+            {
+              "draws": 614,
+              "frame": 139,
+              "height": 105.52,
+              "ms": 15.11,
+              "primitives": 7201761,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 590,
+              "frame": 153,
+              "height": 130.3,
+              "ms": 14.098,
+              "primitives": 5705353,
+              "terrain": 1,
+              "woods": 1
+            },
+            {
+              "draws": 660,
+              "frame": 146,
+              "height": 117.26,
+              "ms": 14.051,
+              "primitives": 7895043,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 652,
+              "frame": 145,
+              "height": 115.51,
+              "ms": 13.943,
+              "primitives": 7742013,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 663,
+              "frame": 147,
+              "height": 119.04,
+              "ms": 13.928,
+              "primitives": 7955157,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 646,
+              "frame": 144,
+              "height": 113.78,
+              "ms": 13.743,
+              "primitives": 7647703,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 4745097,
+          "render_scale": 1.0,
+          "video_bytes": 494425975,
+          "view": "ascend",
+          "width": 1920,
+          "worst": 15.11
+        },
+        {
+          "avg": 11.568,
+          "draws": 392,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 14.74,
+          "p99": 15.774,
+          "peak_draws": 713,
+          "peak_primitives": 8689471,
+          "peaks": [
+            {
+              "draws": 671,
+              "frame": 126,
+              "height": 113.0,
+              "ms": 16.038,
+              "primitives": 8450945,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 673,
+              "frame": 124,
+              "height": 113.0,
+              "ms": 15.974,
+              "primitives": 8571851,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 673,
+              "frame": 125,
+              "height": 113.0,
+              "ms": 15.774,
+              "primitives": 8533321,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 701,
+              "frame": 105,
+              "height": 113.0,
+              "ms": 15.706,
+              "primitives": 7928098,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 659,
+              "frame": 114,
+              "height": 113.0,
+              "ms": 15.432,
+              "primitives": 8315293,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 692,
+              "frame": 107,
+              "height": 113.0,
+              "ms": 15.281,
+              "primitives": 8137073,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 3437599,
+          "render_scale": 1.0,
+          "video_bytes": 493870447,
+          "view": "survey",
+          "width": 1920,
+          "worst": 16.038
+        },
+        {
+          "avg": 8.708,
+          "draws": 170,
+          "frames": 240,
+          "frost": 1.0,
+          "height": 1080,
+          "over_30": 0,
+          "over_60": 0,
+          "p95": 12.293,
+          "p99": 13.42,
+          "peak_draws": 684,
+          "peak_primitives": 8743671,
+          "peaks": [
+            {
+              "draws": 658,
+              "frame": 97,
+              "height": 110.4,
+              "ms": 15.128,
+              "primitives": 7526640,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 653,
+              "frame": 98,
+              "height": 108.75,
+              "ms": 13.529,
+              "primitives": 7482552,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 684,
+              "frame": 94,
+              "height": 115.51,
+              "ms": 13.42,
+              "primitives": 7963623,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 675,
+              "frame": 95,
+              "height": 113.78,
+              "ms": 13.409,
+              "primitives": 7752397,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 625,
+              "frame": 101,
+              "height": 103.95,
+              "ms": 13.062,
+              "primitives": 7026764,
+              "terrain": 0,
+              "woods": 1
+            },
+            {
+              "draws": 645,
+              "frame": 99,
+              "height": 107.13,
+              "ms": 12.997,
+              "primitives": 7376808,
+              "terrain": 0,
+              "woods": 1
+            }
+          ],
+          "primitives": 2704558,
+          "render_scale": 1.0,
+          "video_bytes": 493884715,
+          "view": "descend",
+          "width": 1920,
+          "worst": 15.128
+        }
+      ],
+      "peak_working_set": 772816896,
+      "device": {
+        "courts": false,
+        "cpu": "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+        "debug": false,
+        "device": "NVIDIA GeForce RTX 3060",
+        "first_frame_ms": 3688,
+        "fps_limit": 0,
+        "height": 1080,
+        "initial_height": 1080,
+        "initial_width": 1920,
+        "msaa": 1,
+        "render_scale": 1.0,
+        "version": "4.7.2-stable (official)",
+        "vsync": 0,
+        "width": 1920,
+        "winter": true
+      }
+    }
+  ],
+  "name": "GreatSteppe-Valley-9.8.exe"
+}
