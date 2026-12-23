@@ -214,7 +214,7 @@ func begin(nation:=March.Sovereignty.KAZAKH,office: int=-1) -> void:
 	var p:=sim.politics
 	var v: Dictionary={} if p.office==p.KAZAKH else {"goal":p.point(sim,p.office),"zoom":90.}
 	return_to_map(v,"Весна 1465 года   ·   "+p.title(p.office)+"   ·   "+p.leader(sim,p.office))
-	if first and p.office==p.KAZAKH: game.guide.start()
+	if first: game.guide.start()
 
 func leave_campaign() -> void:
 	# Do not build an intermediate playable map. Drop moving units and old

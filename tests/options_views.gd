@@ -116,6 +116,9 @@ func start_khan() -> void:
 	var paused: bool=not menu.front
 	btn("Новый поход")
 	if paused: btn("Начать")
+	choose_khan()
+
+func choose_khan() -> void:
 	for id in ["ConfirmRealm","ConfirmOffice"]:
 		var confirm: Button=menu.find_child(id,true,false)
 		if not verify(confirm!=null and confirm.is_visible_in_tree() and not confirm.disabled,"Choose ruling office · "+id): return
@@ -523,7 +526,7 @@ func book() -> void:
 			elif str(label.name).begins_with("Text"):
 				if not verify(label.get_line_count()==label.get_visible_line_count() and label.size.y<=112.,"Passage overflow "+label.text): return
 			verify(Rect2(Vector2.ZERO,box.size).encloses(element.get_rect()),"Handbook frame "+str(element.get_rect()))
-		if i in [0,2,4,8,9]: await shot("handbook" if not i else "handbook-"+str(i))
+		if i in [0,2,4,8,9,11,12,13]: await shot("handbook" if not i else "handbook-"+str(i))
 	key(KEY_PAGEDOWN)
 	verify(library.page==0,"Cycle to controls")
 	key(KEY_PAGEUP)
@@ -1176,12 +1179,13 @@ func margins() -> void:
 		game.sync()
 		await RenderingServer.frame_post_draw
 		letter_check.inspect(game,"funds-"+str(n))
-		if not verify(game.resources.values[0].text==game.num(n) and game.resources.values[2].text==game.num(n),"Rounded amounts "+str(n)): return
+		var total: int=m.realm.total(m.realm.livestock)
+		if not verify(game.resources.values[0].text==game.num(n) and game.resources.values[2].text==game.num(total) and total>n,"Total stock includes all holdings "+str(n)): return
 	if size.x==1280:
 		root.size=Vector2i(1024,768)
 		await process_frame
 		await RenderingServer.frame_post_draw
-		if not verify(root.size==Vector2i(1024,768) and game.resources.cell_width==124,"4:3 margins"): return
+		if not verify(root.size==Vector2i(1024,768) and game.resources.cell_width>=128 and game.resources.get_rect().end.x<=game.hud.size.x-367,"4:3 margins"): return
 		for group: Array in [["borders","road","names"],["up","left","down","right"],["court","income","goals","season"]]:
 			var codes: Array=[KEY_SPACE,KEY_HOME,KEY_END,KEY_INSERT]
 			for j in group.size():
@@ -1709,14 +1713,14 @@ func winter_trial() -> void:
 
 func ended_controls(stopped: bool) -> bool:
 	var hud: Control=game.resources
-	var controls: Array=[game.month_button,game.orders.end_turn,game.orders.diplomacy_button,game.orders.lands_button]
+	if not verify(game.month_button is Label and game.month_button.mouse_filter==Control.MOUSE_FILTER_IGNORE,"Date displays time without a command"): return false
+	var controls: Array=[game.orders.end_turn,game.orders.diplomacy_button,game.orders.lands_button]
 	controls.append_array(hud.cells)
 	for item: Button in controls:
 		if not verify(item.disabled==stopped,"Action availability after defeat"): return false
 		if not verify((item.mouse_default_cursor_shape==Control.CURSOR_POINTING_HAND)!=stopped,"Cursor for "+item.text): return false
 		if not verify((item.tooltip_text=="Поход окончен")==stopped,"No pending orders in final tooltips"): return false
-	for hint_label: Label in hud.commands:
-		if not verify(hint_label.visible!=stopped,"Shortcut hints match availability"): return false
+	if not verify(hud.commands.is_empty() and not hud.cells[3].visible,"No key hints or army total in the resource strip"): return false
 	return true
 
 func last_family() -> void:
@@ -1728,6 +1732,7 @@ func last_family() -> void:
 	await process_frame
 	var m: RefCounted=game.march
 	m.campaign(192)
+	m.politics.begin(m,100,100,192,true)
 	menu.restore_scene({})
 	game.select(-1)
 	game.orders.updated()
@@ -1790,7 +1795,7 @@ func last_family() -> void:
 			key(KEY_ESCAPE)
 			await process_frame
 			if not verify(not menu.visible and game.detail.is_visible_in_tree(),"Return to the stopped map"): return
-		if not verify(not game.orders.open_book and game.month_button.disabled and game.orders.end_turn.disabled,"Show the map with time stopped"): return
+		if not verify(not game.orders.open_book and game.month_button.text==m.date() and game.orders.end_turn.disabled,"Show the map with time stopped"): return
 		advance_season()
 		key(KEY_F5)
 		await process_frame
@@ -1808,8 +1813,11 @@ func last_family() -> void:
 			await process_frame
 			if not on_panel(game.question,"Подтвердить"): return
 			await process_frame
+			if not verify(menu.mode==menu.REALMS and menu.visible,"Defeat opens the campaign selector"): return
+			choose_khan()
+			await process_frame
 			await shot("last-restart")
-			if not verify(not m.realm.defeated and m.season==0 and not game.month_button.disabled and m.total()==800,"Restart with original force"): return
+			if not verify(not m.realm.defeated and m.season==0 and not game.orders.end_turn.disabled and m.guard+m.in_field()==800 and m.total()>800,"Restart with original force and attached holdings"): return
 			advance_season()
 			if game.turn_show.visible: key(KEY_SPACE)
 			await process_frame

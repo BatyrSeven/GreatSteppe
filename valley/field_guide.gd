@@ -7,12 +7,14 @@ const Fields=Homes.Grazing
 enum { OFF, CAMP, SURVEY, FOLD, MARCH, PITCH, ACCOUNTS, TROOPS, ORDER, NEIGHBOURS, GOALS, SEASON, FINISH }
 const WIDTH:=339
 const STEPS:=11
+const OFFICE_LESSONS:=[CAMP,SURVEY,FOLD,ACCOUNTS,TROOPS,ORDER,NEIGHBOURS,GOALS,SEASON,FINISH]
 var game: Node
 var m: March
 var step:=OFF
 var box: Panel
 var printed: Array=[]
 var dismissed:=false
+var first_turn:=0
 
 func layout(root: Node) -> void:
 	game=root
@@ -24,12 +26,14 @@ func layout(root: Node) -> void:
 
 func restore(saved: Variant=OFF) -> void:
 	step=saved if saved is int and saved>=CAMP and saved<=FINISH else OFF
+	if m.politics.personal and step in [MARCH,PITCH]: step=ACCOUNTS
+	first_turn=m.season
 	printed=[]
 	box.hide()
 
 func start() -> void:
 	dismissed=false
-	restore(ACCOUNTS if m.realm.lost_camp else MARCH if m.realm.packed else CAMP)
+	restore(CAMP if m.politics.personal else ACCOUNTS if m.realm.lost_camp else MARCH if m.realm.packed else CAMP)
 
 func stop() -> void:
 	dismissed=true
@@ -45,6 +49,14 @@ func ordered(actor: int) -> void:
 
 func observe() -> void:
 	var r:=m.realm
+	if m.politics.personal and step<=FOLD:
+		if step==CAMP and game.banner.active: step=SURVEY
+		elif step==SURVEY and game.map_text.selected==home_id(): step=FOLD
+		elif step==FOLD:
+			if m.politics.local:
+				if game.banner.active or game.budget_window.visible or game.diplomacy.visible: step=ACCOUNTS
+			elif game.court_window.visible or game.diplomacy.visible: step=ACCOUNTS
+		return
 	if step<=PITCH and r.lost_camp: step=ACCOUNTS
 	if step<=FOLD and r.packed: step=MARCH
 	if step in [MARCH,PITCH] and not r.packed: step=ACCOUNTS
@@ -66,7 +78,7 @@ func observe() -> void:
 		GOALS:
 			if game.orders.open_book and game.orders.chronicle.page==2: step=SEASON
 		SEASON:
-			if m.season>0: step=FINISH
+			if m.season>first_turn: step=FINISH
 
 func tick() -> void:
 	if not step or game.session.visible: return
@@ -75,7 +87,7 @@ func tick() -> void:
 		return
 	var busy: bool=m.encounter or m.ending or m.meetings or m.court.pending
 	if not busy: observe()
-	box.visible=not (busy or game.hidden_ui or game.court_window.visible or game.turn_show.visible
+	box.visible=not (busy or game.hidden_ui or game.banner.active or game.map_tools.opened or game.court_window.visible or game.turn_show.visible
 		or game.land_window.visible or game.command_window.visible or game.budget_window.visible
 		or game.diplomacy.visible or game.help.visible or game.orders.open_book or game.orders.warning)
 	if not box.visible: return
@@ -110,7 +122,9 @@ func lesson(heading: String,body: String,button: String,fn: Callable) -> void:
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
-	var guide: String="ПЕРВЫЙ ГОД    /    %02d ИЗ %d"%[step,STEPS] if step<FINISH else "ПЕРВЫЙ ГОД    /    ИТОГ"
+	var index:=OFFICE_LESSONS.find(step)+1 if m.politics.personal else step
+	var count:=OFFICE_LESSONS.size()-1 if m.politics.personal else STEPS
+	var guide: String="ПЕРВЫЙ ГОД    /    %02d ИЗ %d"%[index,count] if step<FINISH else "ПЕРВЫЙ ГОД    /    ИТОГ"
 	game.label(box,guide,17,8,263,26,14,game.GOLD,game.strong)
 	var cancel: Button=game.button(box,"",WIDTH-44,6,38,34,stop,"close","bare","Убрать подсказки   ·   Вернуть через F1")
 	cancel.name="Dismiss"
@@ -128,8 +142,42 @@ func lesson(heading: String,body: String,button: String,fn: Callable) -> void:
 	var next: Button=game.button(box,"Готово" if step==FINISH else "Дальше",219,y,105,40,skip,"","bare","Закрыть подсказки" if step==FINISH else "Пропустить совет")
 	next.name="Skip"
 
+func home_id() -> int:
+	if m.politics.local: return m.politics.office
+	if m.politics.origin()==m.Sovereignty.STEPPE and m.realm.controls(15): return 15
+	return m.realm.support()
+
+func office_lesson() -> void:
+	var p:=m.politics
+	match step:
+		CAMP:
+			var text: String=p.title(p.office)+". "+("У вас своя казна и свои отряды. Мир и войну решает хан." if p.local else "Вы отвечаете за казну, договоры и судьбу всех владений.")
+			lesson("Кто правит",text+" Откройте сводку у портрета слева вверху.","Сводка",game.banner.open)
+		SURVEY:
+			var home:=home_id()
+			var name: String="Орда" if home==Homes.CAMP else p.title(home)
+			lesson("Ваши владения",name+". Выберите владение на карте. В карточке видны местные запасы и войско. Отдельно можно открыть найм и проверить цену отряда.","Показать",game.select.bind(home))
+		FOLD:
+			if p.local and p.tribe(p.office):
+				lesson("Дорога к зимовке","В своей сводке выберите «Перекочёвка». Сравните летние и зимние угодья. Оставьте время на обратный путь и корм к весне.","Полномочия   ·   F4",game.banner.open)
+			elif p.local:
+				lesson("Горожане и совет","Откройте городской совет и сравните налог с поддержкой. Верните подвоз из обеих деревень и накопите золото на расширение.","Совет города",game.budget_window.open_councils.bind(p.office))
+			elif p.origin()==m.Sovereignty.MOGHUL:
+				lesson("Кочевья Семиречья","Нужен ещё один род. В F2 выберите независимый род, проверьте его отношение и условия присяги. Предложите защиту.","Дипломатия   ·   F2",game.diplomacy.open)
+			else:
+				lesson("Рынки Сыгнака","Откройте совет знати. До смены хана нужно найти два рынка и сохранить Сыгнак. В сводке у портрета указана дата совета.","Совет знати   ·   F4",game.court_window.open)
+		NEIGHBOURS:
+			lesson("Условия договора","Выберите партнёра на карте F2. Предложите товар, запросите плату и проверьте шанс согласия. Можно вернуться из подтверждения без затрат.","Дипломатия   ·   F2",game.diplomacy.open)
+		GOALS:
+			lesson(p.title_of_goal(),p.objective(p.origin())+". Откройте цели похода (J), чтобы проверить условия победы.","Цели похода   ·   J",game.orders.book.bind(2))
+		FINISH:
+			lesson("После первого сезона","Сверьте прогноз с итогами в F3. Следите за письмами у сводки и сроками договоров в F2. В справке есть словарь и глава о переговорах.","Справка   ·   F1",game.toggle_help)
+
 func draw_step() -> void:
 	var r:=m.realm
+	if m.politics.personal and step in [CAMP,SURVEY,FOLD,NEIGHBOURS,GOALS,FINISH]:
+		office_lesson()
+		return
 	match step:
 		CAMP:
 			lesson("Найдите ставку","Белые юрты под бирюзовым знаменем — дом вашего народа. Нажмите левой кнопкой на юрты или на подпись ставки.", "Показать Орду",camp)
@@ -137,7 +185,7 @@ func draw_step() -> void:
 			lesson("Корм для стада","На одном лугу трава не успеет отрасти к зиме. Откройте «Выпас» (V) и сравните Открытый луг с Жайлау. Обратите внимание на цену пути.","Пастбища   ·   V",game.budget_window.plan_ranges)
 		FOLD:
 			if r.lock_turn==m.season:
-				lesson("Стоянка до смены сезона","Найм, стройка и разбивка лагеря удерживают Орду на месте. Завершите сезон кнопкой T или пропустите переезд.","К ставке",camp)
+				lesson("Стоянка до смены сезона","Найм, стройка и разбивка лагеря удерживают Орду на месте. Нажмите «Завершить сезон» или пропустите переезд.","К ставке",camp)
 			else:
 				lesson("Дайте лугу отдохнуть","Выберите Орду и нажмите «Свернуть ставку». Семьи, охрана и постройки поедут вместе. Попробуйте перевести обоз на Жайлау.","К ставке",camp)
 		MARCH: march_hint()
@@ -150,7 +198,7 @@ func draw_step() -> void:
 			var change: String="не изменится" if delta==0 else ("вырастет на " if delta>0 else "уменьшится на ")+game.num(absi(delta))
 			lesson("Чем проживём зиму","К концу сезона поголовье "+change+". Откройте хозяйство (F3). Сопоставьте прирост с расходом на жителей и войско.","Хозяйство   ·   F3",game.budget_window.open)
 		TROOPS:
-			lesson("Войско в поле","Выберите свой отряд под бирюзовым знаменем. Нажатие Q перебирает войска. В карточке видны люди и командир каждого отряда.","Войска   ·   Q",game.orders.cycle)
+			lesson("Войско в поле","Выберите свой отряд. Нажатие Q перебирает войска. В карточке видны люди и командир каждого отряда.","Войска   ·   Q",game.orders.cycle)
 		ORDER:
 			lesson("Отдайте приказ","Зажмите правую кнопку на свободной земле. Светлая область — ход этого сезона, пунктир — путь на будущее. Отпустите для перехода.","Войска   ·   Q",game.orders.cycle)
 		NEIGHBOURS:
@@ -166,7 +214,7 @@ func march_hint() -> void:
 	var u: Dictionary=m.forces[0]
 	var why:=m.pitch_reason()
 	if March.left(u)<10.:
-		lesson("Стоянка в новом сезоне","Обозу не хватает 10 ОД на лагерь. Смена сезона (T) вернёт очки движения. Пока Орда в пути, стадо расходует запасы.","К обозу",camp)
+		lesson("Стоянка в новом сезоне","Обозу не хватает 10 ОД на лагерь. Смена сезона вернёт очки движения. Пока Орда в пути, стадо расходует запасы.","К обозу",camp)
 	elif u.plan:
 		lesson("Дальний переход","После смены сезона можно пересмотреть пунктирный маршрут. Орда продолжит путь при следующем завершении сезона.","К обозу",camp)
 	elif why and m.realm.camp!=Homes.START:

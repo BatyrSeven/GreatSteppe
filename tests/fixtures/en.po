@@ -5,7 +5,7 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-msgid "Слово хана   ·   F8"
+msgid "Решения   ·   F8"
 msgstr "Petitions   ·   F8"
 
 msgid "Карагай"

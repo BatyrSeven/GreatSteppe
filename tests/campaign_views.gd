@@ -132,6 +132,8 @@ func compare_roles() -> bool:
 	if not tap("ConfirmOffice",menu): return false
 	if not verify(not menu.visible and sim.politics.state==101 and sim.politics.office==27,"Commit chosen role"): return false
 	await shot("local")
+	if not verify(game.guide.step==game.guide.CAMP and game.guide.box.is_visible_in_tree(),"First visit to a local office has an introduction"): return false
+	game.guide.stop()
 	return true
 
 func map_and_office() -> bool:
@@ -218,10 +220,37 @@ func correspondence() -> bool:
 	key(KEY_F2)
 	return true
 
+func guidance(role: int) -> bool:
+	var guide: RefCounted=game.guide
+	var before:=sim.realm.gold
+	key(KEY_F1)
+	if not tap("Chapter10",game.help): return false
+	await shot("handbook-"+str(role))
+	if not tap("Первые шаги",game.help): return false
+	for step: int in [guide.CAMP,guide.SURVEY,guide.FOLD]:
+		await process_frame
+		await process_frame
+		if not verify(guide.step==step and guide.box.is_visible_in_tree(),"Guide step %d for %d"%[step,role]): return false
+		if step==guide.FOLD: await shot("lesson-"+str(role))
+		if not tap("Go",guide.box): return false
+		await process_frame
+		await process_frame
+		if step==guide.SURVEY:
+			if not verify(game.map_text.selected==guide.home_id(),"Guide selects the right home"): return false
+		else:
+			if not verify(not guide.box.visible and (game.banner.active or game.budget_window.visible or game.court_window.visible or game.diplomacy.visible),"Guide yielded to role panel"): return false
+			key(KEY_ESCAPE)
+	await process_frame
+	if not verify(guide.step==guide.ACCOUNTS and sim.season==0 and sim.realm.gold==before,"No cost and no forced travel during introduction"): return false
+	guide.stop()
+	game.select(-1)
+	return true
+
 func goals() -> bool:
 	for role: int in [101,102,15,29]:
 		menu.begin(101 if role==101 else (100 if role==29 else 102),role)
 		game.guide.stop()
+		if not await guidance(role): return false
 		key(KEY_J)
 		var card: Panel=game.orders.journal
 		if not verify(game.orders.open_book and game.orders.chronicle.page==2 and sim.ambitions.chosen==M.Ambitions.ROLE,"Role-specific objective"): return false
