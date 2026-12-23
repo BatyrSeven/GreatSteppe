@@ -2139,7 +2139,14 @@ func battle_path() -> void:
 
 # Replay the same adjacent clan rows with no frame boundary, then split
 # hover/press/release across drawings. This runs after the actual recording.
+var council_interruptions:=0
+
+func council_unfocused() -> void:
+	council_interruptions+=1
+
 func quick_council() -> void:
+	council_interruptions=0
+	root.focus_exited.connect(council_unfocused)
 	var win: Control=demo.land_window
 	var original:=Archives.State.capture(demo.march)
 	var count:=0
@@ -2153,6 +2160,8 @@ func quick_council() -> void:
 				if b is Button and b.get_meta("land",-1)==seat: row=b
 			if not verify(row!=null,"Council row "+str(seat)): return
 			var point:=row.get_global_rect().get_center()
+			var exits:=council_interruptions
+			var prior: int=win.active
 			var move:=InputEventMouseMotion.new()
 			move.position=point
 			root.push_input(move,true)
@@ -2163,13 +2172,17 @@ func quick_council() -> void:
 				event.position=point
 				event.pressed=down
 				root.push_input(event,true)
-			if not verify(win.active==seat and win.chosen.get_meta("land")==seat,"Council selected a different seat on attempt "+str(count)): return
+			var chosen: int=win.chosen.get_meta("land",-1) if is_instance_valid(win.chosen) else -1
+			if not verify(win.active==seat and chosen==seat,
+				"Council attempt %d, prior %d expected %d active %d chosen %d, focused %s exits in click %d"%
+				[count,prior,seat,win.active,chosen,root.has_focus(),council_interruptions-exits]): return
 			count+=1
 		key(KEY_ESCAPE)
 		if not verify(not win.visible,"Dismiss after selecting a clan"): return
 		await process_frame
 	if not verify(original==Archives.State.capture(demo.march),"Opening the council changed the simulation"): return
-	print("Council selection ",count," clicks in 36 sessions, campaign unchanged")
+	root.focus_exited.disconnect(council_unfocused)
+	print("Council selection ",count," clicks in 36 sessions, campaign unchanged, focus exits ",council_interruptions)
 
 func ambitions_check(long_run:=false) -> void:
 	var m: Archives.March=demo.march
