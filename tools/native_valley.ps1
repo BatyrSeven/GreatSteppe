@@ -391,7 +391,7 @@ function Invoke-CampaignInputs {
 
 function Compare-UpgradedCampaign {
     param([string] $Name,$Old,$New)
-    if ($Old.version -ne 13 -or $New.version -ne 14) { throw "Unexpected schema at $Name" }
+    if ($Old.version -ne 13 -or $New.version -ne 15) { throw "Unexpected schema at $Name" }
     $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
     $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
     $ledger=$b.centres.accounts
@@ -399,12 +399,17 @@ function Compare-UpgradedCampaign {
     if ($ledger.carry -ne 379 -or $ledger.start -ne 15 -or $ledger.carry+$posted -ne $b.centres.seasonal_gold) {
         throw "Upgrade changed historical treasury at $Name"
     }
+    if ($b.centres.city_loyalty -ne 60 -or $b.centres.tax_orders -isnot [System.Collections.IDictionary] -or $b.centres.tax_orders.Count) {
+        throw "Upgrade assigned a new tax policy or changed initial city support at $Name"
+    }
+    [void]$b.centres.Remove('city_loyalty')
+    [void]$b.centres.Remove('tax_orders')
     [void]$b.centres.Remove('accounts')
     Compare-CampaignProof $Name @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
     $timeline.Add([ordered]@{
         event="upgrade-$Name"; season=$b.core.season; old_schema=$Old.version; new_schema=$New.version
         carried=$ledger.carry; posted=$posted; gold=$b.centres.gold
-        compared='all campaign and view data except the new accounts object'
+        compared='all campaign and view data except the new accounts, initial support and tax orders checked separately'
     })
 }
 

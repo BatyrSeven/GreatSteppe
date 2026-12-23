@@ -180,7 +180,12 @@ func generations() -> bool:
 	m.accords.governor="Бекзат"
 	var c:=m.court
 	c.act(m,"marry",3,0)
+	var winter: Dictionary={}
 	for turn in 200:
+		if March.Councils.danger(m)>=0:
+			expect(turn==123 and winter.is_empty() and m.realm.population[9]==6,"Last winter before the town leaves")
+			winter=State.capture(m)
+			expect(March.Councils.order(m,6,March.Councils.RELIEF),"The council keeps the city")
 		m.end_season()
 		if c.pending:
 			var front: int=c.ranking(m)[0].id
@@ -188,4 +193,13 @@ func generations() -> bool:
 		expect(not m.realm.defeated and m.season==turn+1,"Open campaign season %d"%turn)
 		expect(State.valid(State.capture(m)),"Valid history season %d"%turn)
 	expect(c.decisions>=5 and c.history.size()==c.decisions,"More than one generation")
+	expect(m.realm.lost_camp and m.realm.owned,"The city alone sustains the succession")
+	if winter.is_empty() or not State.restore(m,winter): return false
+	# Repeat the original hands-off sequence from the same decision. The
+	# council leaves after the 124th season, then the starving camp dissolves.
+	for turn in range(123,129):
+		m.end_season()
+		expect(not m.realm.owned and m.realm.defeated==(turn==128),"No concessions, season %d"%turn)
+		if not m.realm.defeated: expect(State.valid(State.capture(m)),"Legal government without city")
+	expect(m.season==129 and m.realm.lost_camp,"Loss of the last family")
 	return true

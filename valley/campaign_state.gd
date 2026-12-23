@@ -12,7 +12,7 @@ const World=Frontier.World
 const CENTRES:=[CAMP,CITY,TRIBE,12,15,18,21,24,27,28,29,30,31,32]
 const LANDS:="holds seats unions season_paid bulletin last_raid"
 const CORE:="season serial forage reserve guard_share forces selected station marked previous_budget war passage"
-const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold accounts city_treasury under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
+const ECONOMY:="stockpile provision last_fair exchange_gold rent_paid grazing_until seasonal_gold accounts city_treasury city_loyalty tax_orders under_attack grain_blocked craft_blocked gold authority loot prisoners missing recruitment_cost construction_cost infantry_season camp rally packed captive lock_turn occupied owned level city_share buildings garrison kin population livestock"
 const CLAN:="treasury spent authority leader standing patronage contact joined other_lord hostile defeated coerced loyalty protection gift_turn oath_turn aid_turn joining_turn grazing_gift call_turn ultimatum grievance motion_turn p zone goal share local_stock winter_until"
 const ACCORDS:="standing pass_until alliance_until last_gift last_levy status trade deliveries spent governor"
 const Goals=March.Ambitions
@@ -202,6 +202,16 @@ static func assets(d: Dictionary) -> bool:
 	if not point(r.camp) or not point(r.rally) or not fraction(r.city_share) or not fraction(d.core.guard_share): return false
 	if r.provision not in March.Economy.Provisions.MODES or r.stockpile not in March.Economy.Provisions.TARGETS: return false
 	if r.gold<0 or r.authority<0 or r.authority>100 or r.city_treasury<0 or r.level<1 or r.level>10: return false
+	if r.city_loyalty<0 or r.city_loyalty>100: return false
+	if not r.owned and r.city_loyalty!=March.Councils.ESTABLISHED: return false
+	for id: Variant in r.tax_orders:
+		if not id is int or not March.Councils.city(id): return false
+		if not (r.owned if id==CITY else d.lands.seats[id].attached): return false
+		var law: Variant=r.tax_orders[id]
+		if not law is int or law not in [March.Councils.RELIEF,March.Councils.LEVY]: return false
+		if law==March.Councils.LEVY:
+			var trust: int=r.city_loyalty if id==CITY else d.lands.seats[id].loyalty
+			if trust<March.Councils.REQUIREMENT: return false
 	if r.occupied and (r.owned or not d.core.war): return false
 	if r.owned and d.core.war: return false
 	if r.packed and r.captive: return false

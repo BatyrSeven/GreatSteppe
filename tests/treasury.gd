@@ -133,14 +133,20 @@ func caravans() -> void:
 func update() -> void:
 	var base:=OS.get_environment("GREAT_STEPPE_FIXTURES")
 	if base.is_empty(): base=ProjectSettings.globalize_path("res://tests/fixtures")
-	for version in range(1,14):
+	for version in range(1,15):
 		var path:=base.path_join("valley-v%d.json"%version)
 		var bytes:=FileAccess.get_file_as_bytes(path)
 		var entry:=Archive.read_one(path)
 		if not expect(not entry.has("error") and entry.version==version,"Read v"+str(version)): continue
 		if not expect(State.restore(m,entry.state),"Restore v"+str(version)): continue
 		var r:=m.realm
-		expect(r.accounts==Treasury.book(m.season,r.seasonal_gold),"Keep recorded net without inventing history")
+		expect(r.tax_orders.is_empty() and r.city_loyalty==60,"No new taxes on a migrated campaign")
+		if version==14:
+			expect(m.season==15 and m.ambitions.earned.has(2) and r.owned,"Windows V9.4 trade victory")
+			expect(r.accounts.start==0 and r.accounts.trade>0,"Original accounts preserved")
+			check_books("beta save")
+		else:
+			expect(r.accounts==Treasury.book(m.season,r.seasonal_gold),"Keep recorded net without inventing history")
 		if version==13:
 			expect(r.gold==314 and m.season==15 and r.accounts.carry==379 and m.ambitions.earned.has(2),"Windows V8.0 trade victory")
 			check_books("actual alpha save")

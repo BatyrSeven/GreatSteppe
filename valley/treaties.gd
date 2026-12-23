@@ -139,6 +139,7 @@ func act(m: RefCounted,action: String) -> bool:
 func annex(m: RefCounted,peaceful: bool) -> void:
 	var r: Homes=m.realm
 	r.owned=true
+	r.city_loyalty=m.Councils.PEACEFUL if peaceful else m.Councils.CONQUEST
 	r.occupied=false
 	r.grazing_until=-1
 	r.clan.winter_until=-1

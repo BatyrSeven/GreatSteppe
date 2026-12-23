@@ -209,7 +209,7 @@ static func feed(s: Dictionary,r: Homes,unpaid: bool) -> void:
 	s.people+=s.people_delta
 
 # Optional lot quotes change only the inputs of this calculation.
-static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2,fee: int=0) -> Dictionary:
+static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2,fee: int=0,tax_preview: Dictionary={}) -> Dictionary:
 	var r: Homes=m.realm
 	var zone: int=-1 if r.packed or r.lost_camp else r.pasture(r.camp)
 	if not r.can_graze(zone): zone=-1
@@ -233,6 +233,9 @@ static func forecast(m: RefCounted,fair_site: int=-1,buy:=true,clan_zone: int=-2
 			for key in ["taxes","crafts","market","trade","growth","food","rate"]: s[key]=0
 		elif id==Homes.CITY: s.trade+=q.freight.toll
 		elif id==Homes.CAMP: s.trade+=q.freight.share
+		if s.taxes and Homes.Frontier.Councils.city(id):
+			var law: int=tax_preview.get(id,Homes.Frontier.Councils.rate(r,id))
+			s.taxes=Homes.Frontier.Councils.collect(s.taxes,law)
 		sites[id]=s
 		for key: String in ["taxes","crafts","market","trade"]:
 			q[key]+=s[key]
@@ -285,6 +288,7 @@ static func attrition(rows: Array) -> void:
 static func settle(m: RefCounted) -> Dictionary:
 	var r: Homes=m.realm
 	var report:=forecast(m)
+	Homes.Frontier.Councils.settle(m,report)
 	r.gold=report.gold
 	r.city_treasury+=report.freight.city-report.tribute
 	m.rivals.settle(m,report.pastures)

@@ -15,6 +15,7 @@ const THRESHOLD:=50
 const Grazing=preload("res://valley/grazing.gd")
 const Markets=preload("res://valley/markets.gd")
 var markets:=Markets.new()
+const Councils=preload("res://valley/city_councils.gd")
 const Occupation=preload("res://valley/occupation.gd")
 var holds: Dictionary={}
 const Patrols=preload("res://valley/patrols.gd")
@@ -266,7 +267,7 @@ func act(m: RefCounted,id: int,action: String) -> bool:
 				# Defenders return to their households. The invader must leave a guard.
 				r.population[id]+=Squads.amount(s.rows)
 				s.rows=[]
-			s.loyalty=oath_value(id) if kin else 100
+			s.loyalty=oath_value(id) if kin else Councils.CONQUEST
 			s.grievance=""
 			s.change=""
 			s.coerced=kin and s.occupied

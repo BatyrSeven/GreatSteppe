@@ -67,6 +67,7 @@ $suites = [ordered]@{
     markets = '(?m)^Markets: [1-9]\d* checks, 0 failed\r?$'
     provisions= '(?m)^Provisions: [1-9]\d* checks, 0 failed\r?$'
     occupation= '(?m)^Occupation: [1-9]\d* checks, 0 failed\r?$'
+    councils = '(?m)^Councils: [1-9]\d* checks, 0 failed\r?$'
     stories = '(?m)^Stories: [1-9]\d* checks, 0 failed\r?$'
     ambitions= '(?m)^Ambitions: [1-9]\d* checks, 0 failed\r?$'
     shutdown= '(?m)^ExitTest: [1-9]\d* checks, 0 failed\r?\nShutdown complete menu\r?$'

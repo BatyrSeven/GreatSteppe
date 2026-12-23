@@ -71,7 +71,18 @@ static func release(m: RefCounted,id: int) -> void:
 	claimant.war=false
 	claimant.standing=0
 	claimant.calm=m.season+m.Patrols.PEACE
+	independence(m,id,r.support(id))
+	r.authority=maxi(0,r.authority-6)
+	var result:=title(id)+". По условиям мира городской совет восстановил независимость. Авторитет −6."
+	if r.defeated: result+=" У ханства не осталось владений."
+	land.announce(m,front.source,result)
+
+static func independence(m: RefCounted,id: int,supplier: int) -> void:
+	var r: RefCounted=m.realm
+	var land: RefCounted=r.lands
+	r.tax_orders.erase(id)
 	if id==CITY:
+		r.city_loyalty=m.Councils.ESTABLISHED
 		r.owned=false
 		m.accords.status=m.Treaties.WHITE
 		m.accords.governor=""
@@ -91,15 +102,12 @@ static func release(m: RefCounted,id: int) -> void:
 		town.calm=m.season+m.Patrols.PEACE
 		town.battle_turn=m.season
 		m.Homes.Grazing.terminate(m,id)
-	var supplier: int=r.support()
 	for u: Dictionary in m.forces.values():
 		if u.foreign: continue
 		if u.plan.get("site",-1)==id: u.plan={}
+		if u.plan.get("supply",-1)==id: u.plan.supply=-1
+		if u.get("pending_source",-1)==id: u.erase("pending_source")
 		if u.source==id and supplier>=0: u.source=supplier
-	r.authority=maxi(0,r.authority-6)
-	var result:=title(id)+". По условиям мира городской совет восстановил независимость. Авторитет −6."
-	if r.defeated: result+=" У ханства не осталось владений."
-	land.announce(m,front.source,result)
 
 static func check(m: RefCounted,deadline:=false) -> void:
 	var land: RefCounted=m.realm.lands

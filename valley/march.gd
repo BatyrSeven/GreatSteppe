@@ -5,6 +5,7 @@ const Frontier=preload("res://valley/frontier.gd")
 const World=Frontier.World
 const Patrols=Frontier.Patrols
 const Occupation=Frontier.Occupation
+const Councils=Frontier.Councils
 const Economy=preload("res://valley/economy.gd")
 const Surface=preload("res://valley/surface.gd")
 var road: Curve2D
@@ -24,6 +25,7 @@ var council_rng:=RandomNumberGenerator.new()
 var duel_rng:=RandomNumberGenerator.new()
 var encounter: Battle
 var ending:=false
+var winter_council:=-1
 var queue: Array=[]
 var focus:=-1
 const Migration=preload("res://valley/migration.gd")
@@ -86,6 +88,7 @@ func reset() -> void:
 	ambitions=Ambitions.new()
 	encounter=null
 	ending=false
+	winter_council=-1
 	queue.clear()
 	realm=Homes.new()
 	accords=Treaties.new()
@@ -211,10 +214,10 @@ func at_road() -> bool:
 
 # Display only. At settlement the caravan has already moved and its fee is
 # in rent_paid. Never pass this projected fee back into the posting routine.
-func forecast(fair_site: int=-1,buy:=true) -> Dictionary:
+func forecast(fair_site: int=-1,buy:=true,tax_preview: Dictionary={}) -> Dictionary:
 	var change:=0 if fair_site<0 else (-Homes.BUY_PRICE if buy else Homes.SELL_PRICE)
 	var arrival:=migration.arrival(self,change)
-	return Economy.forecast(self,fair_site,buy,arrival.get("zone",-2),arrival.get("fee",0))
+	return Economy.forecast(self,fair_site,buy,arrival.get("zone",-2),arrival.get("fee",0),tax_preview)
 
 func exchange_error(site: int,buy: bool) -> String:
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"
@@ -375,6 +378,7 @@ func end_season(observe:=false) -> Array:
 	if court.pending or encounter or ending or not meetings.is_empty() or realm.defeated: return []
 	# Give the player the entire next season to redirect an army. Consume
 	# that season's remaining budget before restoring points for the new one.
+	winter_council=Councils.danger(self)
 	realm.clan.leave(self)
 	realm.lands.before_orders(self)
 	focus=selected
@@ -440,6 +444,7 @@ func continue_season() -> Array:
 	Occupation.check(self,true)
 	if realm.defeated:
 		ending=false
+		winter_council=-1
 		queue.clear()
 		choose(-1)
 		return motions
@@ -455,6 +460,8 @@ func continue_season() -> Array:
 		detail+=" Кризис. Войска %d, авторитет %d."%[b.troops_delta,b.authority_delta]
 	note(detail)
 	if had_camp and realm.lost_camp: dissolve_camp()
+	var departed:=Councils.resolve(self,winter_council)
+	winter_council=-1
 	ending=false
 	season+=1
 	for unit: Dictionary in forces.values():
@@ -468,7 +475,7 @@ func continue_season() -> Array:
 	realm.clan.share=1.
 	note("Новый сезон. Движение стоит на 25 % дороже." if season%4==3 else "Новый сезон. Очки движения восстановлены.")
 	if season%4==0 and not realm.defeated:
-		note("Зима позади. В ханстве %s и %s скота."%[Count.say(b.people,Count.PEOPLE),Count.say(b.herd,Count.HERD)])
+		note("Зима позади. В ханстве %s и %s скота."%[Count.say(realm.total(realm.population),Count.PEOPLE),Count.say(realm.total(realm.livestock),Count.HERD)])
 	if realm.grazing_until==season: end_lease()
 	Homes.Grazing.expire(self)
 	if realm.clan.winter_until==season: Migration.fold_winter(self)
@@ -490,6 +497,9 @@ func continue_season() -> Array:
 		court.season(self)
 		petitions.turn(self)
 		ambitions.settle(self)
+	var council:=Councils.danger(self)
+	if council>=0: message=Councils.warning(council)
+	elif departed: message=departed
 	choose(focus)
 	return motions
 
