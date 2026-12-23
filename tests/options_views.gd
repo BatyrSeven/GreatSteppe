@@ -1667,7 +1667,8 @@ func last_family() -> void:
 		await process_frame
 		if attempt==0: await shot("last-legend")
 		if not verify(m.realm.defeated and game.orders.open_book and game.orders.chronicle.page==3 and not m.ending,"Show the end of this campaign"): return
-		print("Defeat ",m.date()," season ",m.season," residents ",m.realm.total(m.realm.population))
+		print("Defeat ",m.date()," season ",m.season," residents ",m.realm.total(m.realm.population)," crises ",m.ambitions.hunger)
+		if not verify(m.ambitions.hunger==105 and has_copy(game.orders.journal,"105"),"The fatal shortage appears in the report"): return
 		key(KEY_ESCAPE)
 		await process_frame
 		if not ended_controls(true): return

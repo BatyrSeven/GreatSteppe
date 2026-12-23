@@ -16,7 +16,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	var scenarios: Array[Callable]=[nomads,cities,long_game]
+	var scenarios: Array[Callable]=[nomads,cities,long_game,last_household]
 	for scenario in scenarios:
 		m.reset()
 		expect(scenario.call()==true,"Incomplete "+scenario.get_method())
@@ -164,4 +164,24 @@ func long_game() -> bool:
 			expect(m.own() and m.left(m.movers())>0,"Orders available")
 	expect(m.season==200 and m.court.decisions>=4 and m.ambitions.winters==50,"Fifty years")
 	print("Mixed, 50 years. Trade ",m.ambitions.trade_income,", gold ",m.realm.gold,", people ",m.realm.total(m.realm.population),", herd ",m.realm.total(m.realm.livestock),", troops ",m.total(),", rulers ",m.court.decisions+1,", shortages ",m.ambitions.hunger)
+	return true
+
+func last_household() -> bool:
+	m.campaign(192)
+	var crises:=0
+	var income:=0
+	for t in 129:
+		if m.court.pending and not election(): return false
+		m.end_season()
+		if m.encounter or m.ending or m.season!=t+1: return false
+		crises+=int(m.previous_budget.crisis)
+		income+=int(m.previous_budget.trade)
+		if t<128 and m.realm.defeated: return false
+	var report:=m.ambitions.totals(m)
+	print("Defeat after settlement ",report.season," seasons, ",crises," crises, chronicle ",report.hunger)
+	expect(m.realm.defeated and m.previous_budget.crisis and crises==105,"Loss was caused by the last budget")
+	expect(report.hunger==crises and report.trade==income,"Show all settled budgets including the last")
+	expect(report.winters==32 and not m.ambitions.pending and not m.ambitions.earned,"Survived winters and no prize")
+	m.end_season()
+	expect(m.ambitions.totals(m)==report,"Stopped campaign cannot charge the final budget twice")
 	return true

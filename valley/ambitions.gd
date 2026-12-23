@@ -122,12 +122,14 @@ func award(m: RefCounted,id: int) -> void:
 	m.note("Достигнута цель «"+NAMES[id]+"». Итоги в летописи.")
 
 func settle(m: RefCounted) -> void:
-	if m.realm.defeated: return
+	# A supply loss happens after a real settlement. Capture in battle
+	# interrupts the turn before settlement and never reaches this method.
 	var q: Dictionary=m.previous_budget
-	winters+=int(m.season%4==0)
 	trade_income+=int(q.trade)
-	peak=maxi(peak,m.realm.total(m.realm.population))
 	hunger+=int(q.crisis)
+	if m.realm.defeated: return
+	winters+=int(m.season%4==0)
+	peak=maxi(peak,m.realm.total(m.realm.population))
 	for id: int in CLANS:
 		if trusted(m,id):
 			since[id]=maxi(since.get(id,m.season-1),affiliated(m,id))

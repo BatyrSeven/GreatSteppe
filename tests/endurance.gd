@@ -77,7 +77,7 @@ func run_case() -> void:
 	var start:=Time.get_ticks_msec()
 	var before:=checks
 	totals={"seed":key_id,"strategy":strategy,"requests":0,"actions":0,"active_orders":0,
-		"crises":0,"income":0,"upkeep":0,"purchases":0,"max_bytes":0,"restores":0}
+		"trade_sum":0,"crises":0,"income":0,"upkeep":0,"purchases":0,"max_bytes":0,"restores":0}
 	bench={"summary":totals,"history":[]}
 	for m: March in [main,replay]: m.campaign(key_id)
 	desk=Saves.new(folder)
@@ -109,6 +109,9 @@ func stream() -> void:
 			if not settle(m,m==main): return
 		if not check(main.realm.defeated==replay.realm.defeated,"different defeat"): return
 		if main.realm.defeated:
+			# A settled fatal season is not a resumable turn. Account for
+			# its budget without adding a fictitious restore to the history.
+			if main.season==t+1: add_budget(main.previous_budget)
 			check(main.ambitions.totals(main)==replay.ambitions.totals(replay),"defeat totals")
 			break
 		if not check(main.season==t+1 and replay.season==main.season,"season stopped"): return
@@ -136,10 +139,7 @@ func stream() -> void:
 		if not same(state,State.capture(replay),"restored state differs"): return
 		var r:=main.realm
 		var b:=main.previous_budget
-		totals.income+=int(b.income)
-		totals.upkeep+=int(b.upkeep)
-		totals.crises+=int(b.crisis)
-		totals.purchases+=int(b.get("purchase_cost",0))
+		add_budget(b)
 		bench.history.append({"season":main.season,"gold":r.gold,"balance":r.gold-old_money,
 			"trade":b.trade,"upkeep":b.upkeep,"herd":r.total(r.livestock),"people":r.total(r.population),
 			"troops":main.total(),"authority":r.authority,"war":main.war,"crisis":b.crisis,
@@ -147,6 +147,14 @@ func stream() -> void:
 			"issues":main.ambitions.issue,"camps":main.ambitions.cohort(main).size(),"level":r.level if r.owned else 0})
 		if (t+1)%50==0: print("Season ",strategy," ",t+1," loaded, gold ",r.gold," herd ",r.total(r.livestock))
 	check(main.season==TURNS or main.realm.defeated,"missing ending")
+	check(totals.crises==main.ambitions.hunger and totals.trade_sum==main.ambitions.trade_income,"missing final budget")
+
+func add_budget(b: Dictionary) -> void:
+	totals.income+=int(b.income)
+	totals.upkeep+=int(b.upkeep)
+	totals.crises+=int(b.crisis)
+	totals.trade_sum+=int(b.trade)
+	totals.purchases+=int(b.get("purchase_cost",0))
 
 func same(a: Dictionary,b: Dictionary,why: String) -> bool:
 	if a==b: return check(true,why)
