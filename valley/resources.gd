@@ -12,12 +12,14 @@ var cells: Array[Control]=[]
 var game: Node
 var sim: March
 var overview:=false
+var cell_width:=124
 
 func setup(root: Node,state: March,parent: Control,left: float,right: float,y: float,diplomatic:=false) -> void:
 	game=root
 	sim=state
 	overview=diplomatic
 	var width:=minf(740.,right-left)
+	cell_width=floori((width-26.)/5.)
 	add_theme_stylebox_override("panel",game.box(Color("0d2525f7"),game.LINE,6))
 	game.place(self,parent,roundf((left+right-width)*.5),y,width,68)
 	var row:=HBoxContainer.new()
@@ -42,15 +44,72 @@ func setup(root: Node,state: March,parent: Control,left: float,right: float,y: f
 		cell.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		cells.append(cell)
 		if i in [1,2] or (overview and i>0): game.stripe(cell,-2,8,1,42,game.DIM)
-		game.art(cell,Crests.plates[Crests.RESOURCES[i]],2 if i==4 else 5,0,28,28)
-		game.label(cell,TITLES[i],30 if i==4 else 36,4,82,21,13 if i==4 else 14,game.TEXT if i==ARMY and not overview else game.MUTED,game.strong)
-		if i in [0,4] and not overview: game.label(cell,"F3" if i==0 else "F4",99 if i==4 else 91,4,22,21,13 if i==4 else 14,game.GOLD,game.strong)
+		heading(cell,i)
 		values.append(game.label(cell,"",10,22,87,33,22,game.MILK,game.strong))
 		var delta: Label=game.label(cell,"",0,25,69,28,15,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
-		delta.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		delta.position.x=cell.size.x-79
 		changes.append(delta)
 	refresh()
+
+func required(txt: String,px: int) -> float:
+	return ceilf(game.strong.get_string_size(txt,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)
+
+func heading(cell: Control,i: int) -> void:
+	var size_px:=13 if i==4 else 14
+	var left:=30 if i==4 else 36
+	var color: Color=game.TEXT if i==ARMY and not overview else game.MUTED
+	var title: String=TITLES[i]
+	var shortcut: String=game.shortcut_hint("F3" if i==0 else "F4") if i in [0,4] and not overview else ""
+	var gap:=6 if shortcut else 0
+	# A long remapped key can take the place of the icon. Keep both the
+	# action name and the exact key visible even in a 4:3 window.
+	var both:=required(title,size_px)+required(shortcut,size_px)+gap
+	if left+both+5>cell_width: left=30
+	if left+both+5<=cell_width:
+		game.art(cell,Crests.plates[Crests.RESOURCES[i]],left-30,0,28,28)
+	else:
+		left=6
+		while size_px>12 and left+both+5>cell_width:
+			size_px-=1
+			both=required(title,size_px)+required(shortcut,size_px)+gap
+	var label_width:=required(title,size_px)
+	game.label(cell,title,left,3,label_width+2,21,size_px,color,game.strong)
+	if shortcut:
+		var command: Label=game.label(cell,"",left+label_width+gap,3,cell_width-left-label_width-gap-5,21,size_px,game.GOLD,game.strong,HORIZONTAL_ALIGNMENT_RIGHT)
+		command.text=shortcut
+
+func numbers(i: int) -> void:
+	var amount:=values[i]
+	var delta:=changes[i]
+	var key:=amount.text+"|"+delta.text
+	if amount.get_meta("shown","")==key: return
+	amount.set_meta("shown",key)
+	var available:=cell_width-18
+	var main:=22
+	var small:=15
+	var before:=required(amount.text,main)
+	var after:=required(delta.text,small)
+	while main>17 and before+after+6>available:
+		main-=1
+		small=14
+		before=required(amount.text,main)
+		after=required(delta.text,small)
+	if before+after+6<=available:
+		amount.position=Vector2(9,22)
+		amount.size=Vector2(before+1,33)
+		delta.position=Vector2(cell_width-9-after-1,25)
+		delta.size=Vector2(after+1,28)
+	else:
+		# Preserve the precise balance and forecast for large holdings.
+		main=18
+		small=14
+		while main>13 and required(amount.text,main)>available: main-=1
+		while small>12 and required(delta.text,small)>available: small-=1
+		amount.position=Vector2(9,18)
+		amount.size=Vector2(available,23)
+		delta.position=Vector2(9,37)
+		delta.size=Vector2(available,19)
+	amount.add_theme_font_size_override("font_size",main)
+	delta.add_theme_font_size_override("font_size",small)
 
 func by_site(stock: Dictionary,unit: String) -> String:
 	var realm:=sim.realm
@@ -77,10 +136,7 @@ func refresh() -> Dictionary:
 		var change: int=deltas[i]
 		changes[i].text=("! " if shortage else "")+(game.signed_num(change) if change else "")
 		changes[i].add_theme_color_override("font_color",game.RED if change<0 or shortage else game.GREEN)
-		# At the narrowest viewport each cell has 104 units of space for both numbers.
-		var small:=values[i].text.length()+changes[i].text.length()>10
-		values[i].add_theme_font_size_override("font_size",18 if small else 22)
-		changes[i].add_theme_font_size_override("font_size",14 if small else 15)
+		numbers(i)
 	cells[0].tooltip_text="Общая казна   ·   с начала похода\nВ начале   %s\nНайм   %s\nПостройки   %s"%[
 		game.num(Homes.INITIAL_GOLD),game.num(-r.recruitment_cost),game.num(-r.construction_cost)]
 	if r.loot: cells[0].tooltip_text+="\nТрофеи   "+game.signed_num(r.loot)

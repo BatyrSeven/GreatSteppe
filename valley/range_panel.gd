@@ -96,10 +96,12 @@ func item(host: Panel,i: int) -> void:
 		game.label(card,wording,533,14,196,36,16,game.GREEN,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		var text: String="Аккала" if owner==Homes.CITY else March.Frontier.name_of(owner)
+		var hint: String="Договор о выпасе   ·   "+text
 		if f.allowed:
 			var expiry: int=sim.realm.grazing_until if owner==Homes.CITY else sim.realm.lands.seats[owner].lease
-			text="Выпас  ·  "+sim.calendar(expiry-1).to_lower()
-		var treaty: Button=game.button(card,text,538,11,192,44,negotiate.bind(owner),"dip","flat","Договор о выпасе")
+			hint+="\nПоследний доступный сезон   ·   "+sim.calendar(expiry-1)
+			text="Выпас · "+sim.calendar(expiry-1).to_lower()
+		var treaty: Button=game.button(card,text,538,11,192,44,negotiate.bind(owner),"" if f.allowed else "dip","flat",hint)
 		treaty.set_meta("lease",owner)
 	var show: Button=game.button(card,"К пастбищу",538,68,192,48,reveal.bind(i),"map","active" if f.allowed else "flat","Показать на карте без приказа")
 	show.set_meta("pasture",i)

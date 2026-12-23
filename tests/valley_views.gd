@@ -5,6 +5,7 @@ var four_k:=false
 var expected: Vector2i
 var suffix:=""
 var failed:=false
+var letter_check: RefCounted
 
 func _initialize() -> void:
 	# Avoid hover popups at the desktop pointer intercepting synthetic clicks.
@@ -14,6 +15,10 @@ func _initialize() -> void:
 func shot(id: String) -> void:
 	await create_timer(.79).timeout
 	await RenderingServer.frame_post_draw
+	if letter_check==null:
+		var file_name: String=OS.get_environment("GREAT_STEPPE_QA_TYPE")
+		letter_check=load(file_name if file_name else "res://tests/typography.gd").new()
+	letter_check.inspect(demo,id)
 	var img:=root.get_texture().get_image()
 	var folder:=OS.get_environment("GREAT_STEPPE_QA_DIR")
 	var name:=("res://builds" if folder.is_empty() else folder).path_join("v700-"+id+suffix)

@@ -11,6 +11,7 @@ var size: Vector2i
 var suffix: String
 var checks:=0
 var failed:=false
+var letter_check: RefCounted
 
 func _initialize() -> void:
 	ProjectSettings.set_setting("gui/timers/tooltip_delay_sec",600.)
@@ -46,7 +47,8 @@ func capture() -> void:
 	await process_frame
 	await process_frame
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
-	if "--skip" in args: await fast_duels()
+	if "--margins" in args: await margins()
+	elif "--skip" in args: await fast_duels()
 	elif "--people" in args: await people()
 	elif "--signs" in args: await signs()
 	elif "--guide" in args: await lesson()
@@ -61,6 +63,10 @@ func capture() -> void:
 func shot(tag: String) -> void:
 	await create_timer(.38).timeout
 	await RenderingServer.frame_post_draw
+	if letter_check==null:
+		var file_name: String=OS.get_environment("GREAT_STEPPE_QA_TYPE")
+		letter_check=load(file_name if file_name else "res://tests/typography.gd").new()
+	letter_check.inspect(game,tag)
 	var frame:=root.get_texture().get_image()
 	var file:=directory.path_join("v800-"+tag+suffix+".png")
 	verify(frame.get_size()==size and frame.save_png(file)==OK,"Missing or incorrect "+tag)
@@ -788,3 +794,87 @@ func fast_duels() -> void:
 		if i>4:
 			verify(used[0]<=baseline[0]+128*1024,"Steady texture count "+str(i))
 			verify(used[3]<=baseline[3],"Orphan count "+str(i))
+
+func margins() -> void:
+	var m: RefCounted=game.march
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	var baseline: Dictionary=menu.Archives.State.capture(m)
+	for task: Array in [["income",KEY_SPACE],["court",KEY_HOME],["stories",KEY_F11],["goals",KEY_F10],
+			["lands",KEY_INSERT],["army",KEY_DELETE],["diplomacy",KEY_END],["trade",KEY_F12]]:
+		if not verify(prefs.rebind(prefs.data,task[0],task[1],true),"Set hotkey "+task[0]): return
+	prefs.use_keyboard()
+	game.layout()
+	await shot("long-keys")
+	if not verify(game.resources.cells[0].tooltip_text.contains("Пробел") and game.resources.cells[4].tooltip_text.contains("Home"),"Stale resource shortcuts"): return
+	key(KEY_SPACE)
+	if not verify(game.budget_window.visible,"Long income key"): return
+	await shot("long-budget")
+	key(KEY_ESCAPE)
+	key(KEY_HOME)
+	if not verify(game.court_window.visible,"Long court key"): return
+	await shot("long-court")
+	key(KEY_ESCAPE)
+	key(KEY_END)
+	if not verify(game.diplomacy.visible,"Long embassy key"): return
+	await shot("long-envoys")
+	key(KEY_ESCAPE)
+	key(KEY_F10)
+	if not verify(game.orders.open_book,"Long goal key"): return
+	await shot("long-goals")
+	key(KEY_ESCAPE)
+	key(KEY_F1)
+	for i in game.handbook.TOPICS.size():
+		if i: key(KEY_PAGEDOWN)
+		await RenderingServer.frame_post_draw
+		if not verify(game.handbook.page==i,"Long advice "+str(i)): return
+		if i==0: await shot("long-help")
+		else: letter_check.inspect(game,"help-"+str(i))
+	key(KEY_ESCAPE)
+	var saved: Dictionary=menu.Archives.State.capture(m)
+	if not verify(baseline==saved,"UI testing changed campaign data"): return
+	for task: Array in [["near",KEY_SPACE],["region",KEY_HOME],["overview",KEY_END],["valley",KEY_INSERT]]:
+		if not verify(prefs.rebind(prefs.data,task[0],task[1],true),"Zoom assignment "+task[0]): return
+	prefs.use_keyboard()
+	game.layout()
+	key(KEY_F1)
+	await shot("long-zoom")
+	key(KEY_ESCAPE)
+	# Limit fixtures for display only. No turn or new account is saved.
+	m.realm.livestock[9]=3456789
+	m.realm.population[9]=234567
+	m.realm.gold=13579024
+	m.measure()
+	game.sync()
+	await shot("wealth")
+	for n in [1000000000,99999999,95000,10001,9000,670]:
+		m.realm.livestock[9]=n
+		m.realm.population[9]=n
+		m.realm.gold=n
+		m.measure()
+		game.sync()
+		await RenderingServer.frame_post_draw
+		letter_check.inspect(game,"funds-"+str(n))
+		if not verify(game.resources.values[0].text==game.num(n) and game.resources.values[2].text==game.num(n),"Rounded amounts "+str(n)): return
+	if size.x==1280:
+		root.size=Vector2i(1024,768)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not verify(root.size==Vector2i(1024,768) and game.resources.cell_width==124,"4:3 margins"): return
+		for group: Array in [["borders","road","names"],["up","left","down","right"],["court","income","goals","season"]]:
+			var codes: Array=[KEY_SPACE,KEY_HOME,KEY_END,KEY_INSERT]
+			for j in group.size():
+				if not verify(prefs.rebind(prefs.data,group[j],codes[j],true),"Short actions "+group[j]): return
+			prefs.use_keyboard()
+			game.layout()
+			await RenderingServer.frame_post_draw
+			letter_check.inspect(game,"narrow-"+group[0])
+			key(KEY_F1)
+			await RenderingServer.frame_post_draw
+			letter_check.inspect(game,"narrow-help-"+group[0])
+			key(KEY_ESCAPE)
+		root.size=size
+		await process_frame
+	print("Checked ",letter_check.inspected," labels and actions")

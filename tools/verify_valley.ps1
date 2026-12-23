@@ -15,7 +15,7 @@ Runs the headless campaign checks or one real GPU sequence on the project or an 
 param(
     [ValidateNotNullOrEmpty()][string] $Pack,
     [string] $Godot = $env:GODOT_BIN,
-    [ValidateSet('skip','people','signs','guide','welcome','options','duels','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
+    [ValidateSet('margins','skip','people','signs','guide','welcome','options','duels','ambitions','stories','grievance','occupation','provisions','markets','patrol','grazing','unions','lands','world','archive','court','rivals','clans','trade','economy','full')][string] $View,
     [ValidateSet('1280x720','1920x1080','2560x1080','3840x2160')][string] $Resolution='1920x1080',
     [ValidateRange(1, 3600)][int] $TimeoutSeconds = 180
 )
@@ -70,7 +70,7 @@ $suites = [ordered]@{
 if ($View) {
     $run = "$run-$View-$Resolution"
     $suites = [ordered]@{ valley_views = '(?m)^(?:Duels|Ambitions|Stories|Grievance|Occupation|Provisions|Markets|Patrol|Grazing|Unions|Lands|World|Archive|Court|Rivals|Clan|Silk Road|Economy|Valley) captures complete, failed false\r?$' }
-    if ($View -in @('options','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
+    if ($View -in @('options','margins','skip','people','signs','guide','welcome')) { $suites = [ordered]@{ options_views = '(?m)^Options captures complete, failed false\r?$' } }
     $viewArgs = @()
     if ($View -ne 'full') { $viewArgs += "--$View" }
     $sizeArg = @{'1280x720'='--720'; '2560x1080'='--wide'; '3840x2160'='--4k'}[$Resolution]
@@ -110,8 +110,9 @@ foreach ($suite in $suites.Keys) {
     $info.RedirectStandardError = $true
     if ($View) {
         $info.EnvironmentVariables['GREAT_STEPPE_QA_DIR'] = $captures
+        $info.EnvironmentVariables['GREAT_STEPPE_QA_TYPE'] = Join-Path $project 'tests/typography.gd'
         if ($View -in @('archive','options')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $builds $baseRun).Replace('\','/') }
-        if ($View -in @('skip','people','signs','guide','welcome')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $captures 'profile').Replace('\','/') }
+        if ($View -in @('margins','skip','people','signs','guide','welcome')) { $info.EnvironmentVariables['GREAT_STEPPE_QA_PROFILE'] = (Join-Path $captures 'profile').Replace('\','/') }
         $arguments += @('--') + $viewArgs
     }
     $info.Arguments = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
@@ -134,7 +135,7 @@ foreach ($suite in $suites.Keys) {
 
     # A script exception or --quit-after can leave an exit code of zero.
     $report = [IO.File]::ReadAllText($log)
-    $errorPattern = '(?im)^[ \t]*(?:(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error|Leaked instance):|WARNING: .*?(?:leak|still in use)).*$'
+    $errorPattern = '(?im)^[ \t]*(?:(?:SCRIPT ERROR|ERROR|FATAL ERROR|Parse Error|Compile Error|Leaked instance):|TYPE!|WARNING: .*?(?:leak|still in use)).*$'
     $problem = [regex]::Match($report + [Environment]::NewLine + $console, $errorPattern)
     $done = [regex]::Match($report, $suites[$suite])
     if ($View) {
@@ -143,7 +144,15 @@ foreach ($suite in $suites.Keys) {
         $rendered = [regex]::Matches($report,$pattern).Count
         $images = @(Get-ChildItem -LiteralPath $captures -Filter '*.png' -File | Where-Object { $_.Name -notmatch '-detail\.png$' -and $_.Length -gt 1024 })
         if (!$rendered -or $rendered -ne $images.Count) { throw "Missing or unexpected GPU frames ($rendered reported, $($images.Count) images). See $log" }
-        Write-Output "$rendered frames in $captures"
+        $validated = [regex]::Matches($report,'(?m)^Type (\S+) checked (\d+) issues 0\r?$')
+        $tags = @($validated | ForEach-Object { $_.Groups[1].Value })
+        $frames = [regex]::Matches($report,$pattern)
+        foreach ($frame in $frames) {
+            $tag = $frame.Value.Split(' ')[0]
+            if ($tag -notin $tags -and !$problem.Success) { throw "Missing text layout check for $tag. See $log" }
+        }
+        $n = ($validated | ForEach-Object { [int]$_.Groups[2].Value } | Measure-Object -Sum).Sum
+        Write-Output "$rendered frames in $captures, $n labels and buttons in $($validated.Count) clean frames"
     }
     if ($code -ne 0 -or $problem.Success -or -not $done.Success) {
         [IO.File]::WriteAllText("$log.console.txt",$console)

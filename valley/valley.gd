@@ -147,7 +147,12 @@ func _process(dt: float) -> void:
 	columns.detail_for()
 	scenery.sightlines(view,columns)
 	places.art.guard(dt,march.realm,march.war)
-	if is_instance_valid(region_label): region_label.text=Places.World.atlas_title(view.focus,view.size)
+	if is_instance_valid(region_label):
+		var region:=Places.World.atlas_title(view.focus,view.size)
+		if region_label.text!=region:
+			region_label.text=region
+			var width:=bold.get_string_size(region,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x
+			region_label.add_theme_font_size_override("font_size",18 if width>160 else 19)
 	if old_angle!=view.bearing: compass.queue_redraw()
 	var blend:=smoothstep(84.,120.,view.scale_height) if layer==0 else float(layer==2)
 	atlas=move_toward(atlas,1. if diplomacy.visible else blend,dt*4.)

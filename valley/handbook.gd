@@ -145,11 +145,12 @@ func controls() -> void:
 			game.label(card,entry[0],x,y,376,29,16,game.MILK,game.strong)
 			continue
 		var hint: String=entry[0] if entry.size()>2 else game.shortcut_hint(entry[0])
-		var k: Label=game.label(card,"",x,y,135,29,16,game.GOLD,game.strong)
+		var span:=188 if entry.size()>2 else 135
+		var k: Label=game.label(card,"",x,y,span,29,16,game.GOLD,game.strong)
 		k.text=hint
 		var fs:=16
-		while fs>12 and game.strong.get_string_size(k.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>132:
+		while fs>12 and game.strong.get_string_size(k.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x>span-2:
 			k.text=k.text.replace("  "," ")
 			fs-=1
 		k.add_theme_font_size_override("font_size",fs)
-		game.label(card,entry[1],x+138,y,246,29,16,game.TEXT)
+		game.label(card,entry[1],x+span+3,y,381-span,29,16,game.TEXT)
