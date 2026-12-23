@@ -6,6 +6,20 @@ var tag: String
 var inspected:=0
 var problems:=0
 var seen: Dictionary={}
+var covered: Dictionary={}
+
+func glyphs(item: Control) -> void:
+	var font:=item.get_theme_font("font")
+	if not covered.has(font): covered[font]={}
+	var glyph: Dictionary=covered[font]
+	var text: String=item.text
+	if item is Label and item.uppercase: text=text.to_upper()
+	for i in text.length():
+		var code:=text.unicode_at(i)
+		if code<32: continue
+		if not glyph.has(code): glyph[code]=font.has_char(code)
+		if not glyph[code]:
+			issue("missing sign",item,"U+%04X in %s"%[code,font.resource_path.get_file()])
 
 func issue(reason: String,control: Control,info: String) -> void:
 	var txt: String=control.text.replace("\n"," / ")
@@ -36,6 +50,7 @@ func inspect(game: Node,screen: String) -> bool:
 		for item: Control in game.find_children("*",kind,true,false):
 			if not item.is_visible_in_tree() or item.is_queued_for_deletion() or not item.text: continue
 			amount+=1
+			glyphs(item)
 			var shape:=item.get_global_rect()
 			var fit:=shape.size.x
 			var width:=0.

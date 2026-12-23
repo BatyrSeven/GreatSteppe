@@ -44,7 +44,10 @@ def face(path=OUTPUT):
     circle = [(385+round(311*math.cos(a*math.tau/48)), 283-round(311*math.sin(a*math.tau/48)))
               for a in range(48)]
     draw("filledcircle", 770, 0x25CF, (circle,))
+    draw("checkmark", 875, 0x2713, (
+        ((61, 271), (155, 355), (320, 172), (704, 636), (807, 558), (326, -21)),))
     f = FontBuilder(1000, isTTF=True)
+    f.font["head"].fontRevision = 1.001
     f.font.recalcTimestamp = False
     f.setupGlyphOrder(list(forms))
     f.setupCharacterMap(cmap)
@@ -52,9 +55,9 @@ def face(path=OUTPUT):
     f.setupHorizontalMetrics(metrics)
     f.setupHorizontalHeader(ascent=900, descent=-200)
     f.setupNameTable({"familyName": "Steppe Marks", "styleName": "Regular",
-                      "uniqueFontIdentifier": "GreatSteppe-SteppeMarks-1.000",
+                      "uniqueFontIdentifier": "GreatSteppe-SteppeMarks-1.001",
                       "fullName": "Steppe Marks Regular", "psName": "SteppeMarks-Regular",
-                      "version": "Version 1.000"})
+                      "version": "Version 1.001"})
     f.setupOS2(sTypoAscender=900, sTypoDescender=-200, usWinAscent=900, usWinDescent=200)
     f.setupPost()
     f.font["head"].created = EPOCH

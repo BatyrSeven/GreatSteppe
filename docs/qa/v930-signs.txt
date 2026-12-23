@@ -1,0 +1,11 @@
+Steppe Marks 1.001. Two local rebuilds via python -B tools/art/symbols.py. Matching SHA-256 and file length
+70B14509043EF3F6BEDB59C31B967CB0489510601AF219E445294E9D3EDA8723 1372 bytes
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Typeface SteppeMarks.ttf 1372 bytes 70b14509043ef3f6bedb59c31b967cb0489510601af219e445294e9d3eda8723
+Typeface PT_Serif-Web-Regular.ttf 359048 bytes a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a
+Typeface PT_Serif-Web-Bold.ttf 339996 bytes 038ba7336bd7ea14f12ad155bed51a4345cac5153275d521dec3ba04021c526e
+Typeface PT_Sans-Web-Regular.ttf 442960 bytes 9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a
+Typeface PT_Sans-Web-Bold.ttf 470240 bytes 3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05
+Coverage 2558 messages, 148 distinct characters on all four text faces
+Settings: 1890 checks, 0 failed

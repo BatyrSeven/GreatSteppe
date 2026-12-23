@@ -114,6 +114,7 @@ foreach ($suite in $suites.Keys) {
     $info.FileName = $editor
     $info.WorkingDirectory = $project
     $info.UseShellExecute = $false
+    $info.EnvironmentVariables['GREAT_STEPPE_QA_CATALOG'] = Join-Path $project 'docs/localization/GreatSteppe.pot'
     $info.EnvironmentVariables['GREAT_STEPPE_FIXTURES'] = Join-Path $project 'tests/fixtures'
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true

@@ -1967,20 +1967,21 @@
     {
       "id": "SteppeMarks-ttf",
       "path": "valley/fonts/SteppeMarks.ttf",
-      "role": "Fallback glyphs for thin spaces, forecast arrow, market square and circle",
+      "role": "Fallback glyphs for thin spaces, forecast arrow, market markers and guarded route check",
       "status": "tested in Godot",
-      "sha256": "555D9BB45293C43855D1038F91C3446229AD4ACFBD1B86363C12DE70BDCC6C22",
-      "bytes": 1308,
+      "sha256": "70B14509043EF3F6BEDB59C31B967CB0489510601AF219E445294E9D3EDA8723",
+      "bytes": 1372,
       "technical": {
         "format": "TrueType",
         "style": "Regular",
-        "version": "1.000",
-        "cmap_entries": 5
+        "version": "1.001",
+        "cmap_entries": 6
       },
       "visual_locks": [
         "unambiguous direction of forecast arrow",
         "thin digit groups",
-        "solid marker shapes"
+        "solid marker shapes",
+        "open check matching the guard on the route"
       ],
       "source": {
         "kind": "Original project typeface with AI-assisted authoring",
@@ -1996,7 +1997,7 @@
         "in_engine_reviewed": true,
         "technical_checks_passed": true,
         "approved_by": null,
-        "evidence": "docs/qa/v800-fonts.txt"
+        "evidence": "docs/qa/v930-signs.txt"
       }
     }
   ]

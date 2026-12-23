@@ -22,6 +22,7 @@ func _initialize() -> void:
 	storage()
 	outputs()
 	faces()
+	catalog_marks()
 	cleanup()
 	print("Settings: %d checks, %d failed"%[checks,errors])
 	quit(1 if errors else 0)
@@ -35,9 +36,9 @@ func faces() -> void:
 		"PT_Serif-Web-Regular.ttf":"a4951fade06ff8f09b7673aa81ffb65a8cd409e24d3289a6dc670bc4dda2557a",
 		"PT_Sans-Web-Bold.ttf":"3128bd5ecf01816e59a23d54c57a7a6b14615b07db53ff277c77376010265b05",
 		"PT_Sans-Web-Regular.ttf":"9cc831490532009bae2b3ce0d39c62adfc889060beb421593bfd9d2396d0f10a",
-		"SteppeMarks.ttf":"555d9bb45293c43855d1038f91c3446229ad4acfbd1b86363c12de70bdcc6c22"}
+		"SteppeMarks.ttf":"70b14509043ef3f6bedb59c31b967cb0489510601af219e445294e9d3eda8723"}
 	const WORDS:="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯӘҒҚҢӨҰҮҺІABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	const KEYS:="0123456789«±·»× –—…‹›№→−≈■● :,.?!/()[]%+-"
+	const KEYS:="0123456789«±·»× –—…‹›№→−≈■●✓ :,.?!/()[]%+-"
 	for face: FontFile in [Type.MARKS,Type.SERIF,Type.BOLD,Type.SANS,Type.STRONG]:
 		var path:=face.resource_path.get_file()
 		var hash:=HashingContext.new()
@@ -48,7 +49,7 @@ func faces() -> void:
 		expect(key==ORIGINALS.get(path,""),"Font file differs "+path)
 		expect(not face.allow_system_fallback,"Depends on the operating system "+path)
 		if face==Type.MARKS:
-			for mark in "  →■●": expect(face.has_char(mark.unicode_at(0)),"Missing sign "+mark)
+			for mark in "  →■●✓": expect(face.has_char(mark.unicode_at(0)),"Missing sign "+mark)
 			continue
 		expect(face.fallbacks==[Type.MARKS],"Unexpected fallback "+path)
 		for c in WORDS+WORDS.to_lower()+KEYS:
@@ -56,6 +57,32 @@ func faces() -> void:
 		var thin:=face.get_string_size(" ",HORIZONTAL_ALIGNMENT_LEFT,-1,32).x
 		var normal:=face.get_string_size(" ",HORIZONTAL_ALIGNMENT_LEFT,-1,32).x
 		expect(thin>0 and thin<normal,"Thin digit spacing "+path)
+
+func catalog_marks() -> void:
+	# A late-game message or rare symbol might not be in a screenshot.
+	# The catalog stays outside the pack and uses one JSON-quoted msgid per line.
+	const Type=preload("res://valley/typefaces.gd")
+	var filename:=OS.get_environment("GREAT_STEPPE_QA_CATALOG")
+	if filename.is_empty(): filename="res://docs/localization/GreatSteppe.pot"
+	var catalog:=FileAccess.get_file_as_string(filename)
+	var printed: Dictionary={}
+	var lines:=0
+	for line in catalog.split("\n",false):
+		if not line.begins_with("msgid "): continue
+		var key: Variant=JSON.parse_string(line.substr(6))
+		if not key is String:
+			expect(false,"Malformed msgid in the language template")
+			return
+		if key.is_empty(): continue
+		lines+=1
+		for c in key:
+			var code: int=c.unicode_at(0)
+			if code>=32: printed[code]=true
+	expect(lines>0 and printed.size()>0,"Missing Russian source catalog")
+	for face: FontFile in [Type.SERIF,Type.BOLD,Type.SANS,Type.STRONG]:
+		for code: int in printed:
+			expect(face.has_char(code),"Missing U+%04X in %s"%[code,face.resource_path.get_file()])
+	print("Coverage ",lines," messages, ",printed.size()," distinct characters on all four text faces")
 
 func cleanup() -> void:
 	for suffix: String in ["",".bak",".tmp"]:
