@@ -23,6 +23,7 @@ const GROUND: Array[Vector4]=[
 	Vector4(5.88,3.89,.48,.37),Vector4(7.16,3.92,.30,.52),Vector4(7.91,4.23,.35,.31),
 	Vector4(6.45,4.59,.28,.25)]
 var duel_sky: Sky
+var duel_hills: PlaneMesh
 var fabric:=ShaderMaterial.new()
 var livestock: ShaderMaterial
 var cold: ShaderMaterial

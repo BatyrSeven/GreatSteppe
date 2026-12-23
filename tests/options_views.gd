@@ -975,6 +975,51 @@ func rendering_load() -> Array:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED),
 		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)]
 
+func wait_at_roster(fight: Control,frames: int,cancel: bool) -> bool:
+	var picks: RefCounted=fight.duels
+	var saved: int=game.march.duel_rng.state
+	for tick in frames:
+		await RenderingServer.frame_post_draw
+	if not verify(picks.standby!=null and picks.stage==null,"Only the arena is warming up"): return false
+	var field_id: int=picks.standby.get_instance_id()
+	if frames>=16 and not verify(picks.standby.prepared,"All spectators ready"): return false
+	for which in [1,0]:
+		var card: Button=fight.panel.get_node("Fighter"+str(which))
+		click(card.get_global_rect().get_center())
+		if not verify(picks.chosen==which and picks.standby.get_instance_id()==field_id,"Switch without restarting"): return false
+	if cancel:
+		key(KEY_ESCAPE)
+		for tick in 3: await RenderingServer.frame_post_draw
+		if not verify(not is_instance_id_valid(field_id) and picks.standby==null,"Dispose cancelled preparation"): return false
+		if not on_panel(fight.panel,"Жекпе-жек"): return false
+	print("Roster frames ",frames," cancelled ",cancel," state ",game.march.duel_rng.state==saved)
+	return verify(game.march.duel_rng.state==saved and not picks.duel.result,"Choosing a fighter consumes no roll")
+
+func resize_at_contact(fight: Control,events: Array[String]) -> bool:
+	var picks: RefCounted=fight.duels
+	var stage_id: int=picks.stage.get_instance_id()
+	var old:=root.size
+	var other:=Vector2i(1280,720) if old.y>=1080 else Vector2i(1920,1080)
+	fight.set_process(false)
+	picks.tick(1.307)
+	picks.tick(.251)
+	picks.tick(.514)
+	var result: String=picks.headline.text
+	var time: float=picks.elapsed
+	var point: Vector3=picks.stage.riders[0].tip()
+	if not verify(result.contains("победил"),"Winner at contact"): return false
+	for screen: Vector2i in [other,old]:
+		root.size=screen
+		for tick in 4: await RenderingServer.frame_post_draw
+		var expected:=Vector2i(27,11)*clampi(roundi(screen.y/16.875),48,96)
+		if not verify(picks.stage.get_instance_id()==stage_id and picks.stage.size==expected,"Resize keeps stage at new resolution"): return false
+		if not verify(picks.elapsed==time and picks.stage.riders[0].tip().is_equal_approx(point),"Preserve time and lance"): return false
+		if not verify(picks.headline.text==result,"Winner survives layout"): return false
+	await shot("after-impact")
+	fight.set_process(true)
+	print("Resize after hit ",old," to ",other," to ",old,", sound triggers ",events)
+	return verify(events.count("rush")==1 and events.count("swing")==1 and events.count("clash")==1,"One sound per event")
+
 func fast_duels() -> void:
 	var m: RefCounted=game.march
 	var fight: Control=game.battle_window
@@ -984,7 +1029,11 @@ func fast_duels() -> void:
 	await process_frame
 	var baseline: Array=[]
 	var summary: Dictionary={}
+	var events: Array[String]=[]
+	game.sounds.sounded.connect(func(what: String) -> void:
+		if what in ["rush","swing","clash","drop"]: events.append(what))
 	for i in 50:
+		events.clear()
 		m.reset()
 		m.treaty(true)
 		m.choose(1)
@@ -996,12 +1045,19 @@ func fast_duels() -> void:
 		fight.begin()
 		if not verify(fight.panel!=null,"Show battle "+str(i)): return
 		if not on_panel(fight.panel,"Жекпе-жек"): return
+		if i in [1,2,3,7]:
+			if not await wait_at_roster(fight,5 if i in [1,2] else 17,i in [1,3]): return
+			if not verify(events.is_empty(),"No early duel effects"): return
+		var waiting: SubViewport=fight.duels.standby
 		if not on_panel(fight.panel,"Бросить вызов"): return
+		if waiting and not verify(waiting==fight.duels.stage,"Reuse the prepared arena"): return
 		if not verify(fight.duels.stage!=null,"Created riders "+str(i)): return
 		var check: Dictionary=m.encounter.duel.result.duplicate(true)
 		if i==0: summary=check
 		if i==0 or i==49:
 			await shot("regular-"+str(i))
+		elif i==7:
+			if not await resize_at_contact(fight,events): return
 		elif i%2: await process_frame
 		key(KEY_SPACE if i%3 else KEY_ESCAPE)
 		if not verify(fight.duels.stage==null and m.encounter.duel.result==summary,"Skip must preserve outcome"): return
@@ -1014,8 +1070,17 @@ func fast_duels() -> void:
 		print("Exit ",i," texture bytes ",used[0]," buffers ",used[1]," nodes ",used[2]," orphans ",used[3])
 		if i==4: baseline=used
 		if i>4:
+			verify(used[2]<=baseline[2]+2,"Node count "+str(i))
 			verify(used[0]<=baseline[0]+128*1024,"Steady texture count "+str(i))
 			verify(used[3]<=baseline[3],"Orphan count "+str(i))
+		if i in [4,24,49]:
+			# The end-of-frame counter still includes the most recent draw.
+			# Check a settled map as well, even after capturing a full frame.
+			for step in 25: await RenderingServer.frame_post_draw
+			var settled:=rendering_load()
+			print("Settled ",i," texture bytes ",settled[0]," buffers ",settled[1]," nodes ",settled[2]," orphans ",settled[3])
+			if i==4: baseline=settled
+			verify(settled[1]<=baseline[1]+128*1024,"No retained buffers "+str(i))
 
 func margins() -> void:
 	var m: RefCounted=game.march

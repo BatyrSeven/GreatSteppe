@@ -4,6 +4,7 @@ extends RefCounted
 const Duel=preload("res://valley/duel.gd")
 const Stage=preload("res://valley/duel_stage.gd")
 const Faces=preload("res://valley/portraits.gd")
+const REVEAL:=Stage.HIT+.43
 enum { CLOSED, PICKS, RIDING }
 var mode:=CLOSED
 var game: Node
@@ -12,15 +13,29 @@ var duel: Duel
 var chosen:=0
 var elapsed:=0.
 var stage: Stage
+var standby: Stage
 var headline: Label
 var subtitle: Label
 
 func reset(host: Control,root: Node,current: Duel) -> void:
+	clear_stage()
 	window=host
 	game=root
 	duel=current
 	mode=CLOSED
+
+func clear_stage() -> void:
+	if stage: stage.queue_free()
+	if standby: standby.queue_free()
 	stage=null
+	standby=null
+
+func new_arena() -> Stage:
+	var scene:=Stage.new(game.get_window().size.y)
+	# The panel is recreated when resizing or choosing a different fighter.
+	# Keep the field under the campaign root until the challenge closes.
+	game.add_child(scene)
+	return scene
 
 func button(host: Panel,hint: String) -> void:
 	var prompt:=hint
@@ -52,7 +67,7 @@ func back() -> void:
 	if mode==CLOSED: return
 	var playing:=mode==RIDING
 	mode=CLOSED
-	stage=null
+	clear_stage()
 	if playing:
 		game.soundscape.leave_duel()
 		game.sounds.play("accord" if duel.result.won else "low")
@@ -120,10 +135,14 @@ func pick_list(panel: Panel) -> void:
 
 func play(panel: Panel) -> void:
 	var r:=duel.result
-	stage=Stage.new()
-	panel.add_child(stage)
-	stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait,game.places.art,game.field.detail,
-			game.frost,r.unfit,game.get_window().size.y)
+	if not stage:
+		stage=standby if standby else new_arena()
+		standby=null
+		stage.process_mode=Node.PROCESS_MODE_INHERIT
+		stage.build(r.won,duel.candidates[chosen].portrait,duel.rival.portrait,game.places.art,game.field.detail,
+				game.frost,r.unfit,game.get_window().size.y)
+	else:
+		stage.fit(game.get_window().size.y)
 	stage.pose(elapsed)
 	var view: TextureRect=game.art(panel,stage.get_texture(),24,115,864,352)
 	view.stretch_mode=TextureRect.STRETCH_SCALE
@@ -135,7 +154,22 @@ func play(panel: Panel) -> void:
 	subtitle=game.label(panel,"Жекпе-жек   ·   "+region,24,523,864,31,17,game.MUTED,game.strong,HORIZONTAL_ALIGNMENT_CENTER)
 	game.button(panel,"Пропустить",334,583,244,54,back,"next","active","Пробел или Esc")
 
+	if elapsed>=REVEAL: show_outcome()
+
+func show_outcome() -> void:
+	headline.text=duel.result.winner+" победил"
+	headline.add_theme_color_override("font_color",game.GREEN if duel.result.won else game.RED)
+	subtitle.text=duel.result.consequence+"   ·   Боевой дух наших войск  %+d %%"%duel.morale
+
 func tick(dt: float) -> void:
+	if mode==PICKS:
+		# No participants, audio or campaign RNG until the call is accepted.
+		if not standby:
+			standby=new_arena()
+			standby.process_mode=Node.PROCESS_MODE_DISABLED
+		elif not standby.prepared:
+			standby.prepare(game.places.art,game.field.detail,game.frost)
+		return
 	if mode!=RIDING or not stage: return
 	var old:=elapsed
 	elapsed+=dt
@@ -149,7 +183,4 @@ func tick(dt: float) -> void:
 	if old<sweep and sweep<=elapsed and elapsed<Stage.HIT: game.sounds.play("swing")
 	if old<Stage.HIT and elapsed>=Stage.HIT: game.sounds.play("clash")
 	if duel.result.unfit and old<ground and elapsed>=ground: game.sounds.play("drop")
-	if elapsed>=Stage.HIT+.43:
-		headline.text=duel.result.winner+" победил"
-		headline.add_theme_color_override("font_color",game.GREEN if duel.result.won else game.RED)
-		subtitle.text=duel.result.consequence+"   ·   Боевой дух наших войск  %+d %%"%duel.morale
+	if old<REVEAL and elapsed>=REVEAL: show_outcome()

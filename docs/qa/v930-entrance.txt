@@ -1,0 +1,164 @@
+Valley V9.3 • duel render study (source prior to application version bump)
+Before eeb9635 | after stage preparation and half-sized background | same tests/duel_profile.gd, --windowed --resolution 1920x1080 --disable-vsync --audio-driver Dummy
+wait = 24 render frames on the roster, instant = -- --immediate. Picker redraw separately. All measurements in ms except parts in microseconds.
+Probe before optimization. Times per component in microseconds, with nested terrain, verge and witnesses inside field.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Parts {"draw":92636,"field":34142,"riders":811,"run":0,"terrain":15249,"total":138194,"verge":3048,"view":10605,"witnesses":13585}
+Parts {"draw":13484,"field":30447,"riders":816,"run":1,"terrain":13302,"total":54953,"verge":2565,"view":10206,"witnesses":13612}
+Parts {"draw":11930,"field":29032,"riders":837,"run":2,"terrain":11168,"total":50626,"verge":2547,"view":8827,"witnesses":14358}
+Parts {"draw":11778,"field":28526,"riders":799,"run":3,"terrain":10854,"total":47813,"verge":2498,"view":6710,"witnesses":14245}
+Parts {"draw":11664,"field":28277,"riders":805,"run":4,"terrain":11302,"total":47630,"verge":2975,"view":6884,"witnesses":12904}
+Parts {"draw":11918,"field":27463,"riders":801,"run":5,"terrain":10941,"total":49945,"verge":2520,"view":9763,"witnesses":13020}
+Parts {"draw":10585,"field":25783,"riders":705,"run":6,"terrain":10565,"total":45944,"verge":2503,"view":8871,"witnesses":11879}
+Parts {"draw":10979,"field":25794,"riders":707,"run":7,"terrain":10479,"total":48206,"verge":2378,"view":10726,"witnesses":12097}
+DUEL COMPLETE
+
+enter-930-control-instant-a
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[],"open_ms":19.286}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 48.732 setup_ms 39.826
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.191,"over_60":0,"p95":7.713,"p99":7.965,"run":1,"worst":8.086}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.224,"over_60":0,"p95":7.753,"p99":7.814,"run":2,"worst":8.42}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.209,"over_60":0,"p95":7.697,"p99":7.82,"run":3,"worst":8.429}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.206,"over_60":2,"p95":7.735,"p99":11.749,"run":4,"worst":25.743}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.248,"over_60":0,"p95":7.709,"p99":7.924,"run":5,"worst":7.978}
+Returning two frames_ms 26.174
+DUEL COMPLETE
+
+enter-930-control-wait-a
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[5.423,5.926,5.851,6.256,6.225,5.856,6.576,8.006,7.562,6.591,6.66,6.245,6.421,6.648,6.126,6.3,5.888,5.805,5.703,5.892,6.228,6.884,6.411,5.93],"open_ms":19.594}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 59.805 setup_ms 50.753
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.177,"over_60":0,"p95":7.68,"p99":7.773,"run":1,"worst":8.855}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.211,"over_60":0,"p95":8.503,"p99":9.315,"run":2,"worst":10.855}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.164,"over_60":0,"p95":8.136,"p99":9.131,"run":3,"worst":10.122}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.198,"over_60":0,"p95":7.702,"p99":8.313,"run":4,"worst":8.588}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.194,"over_60":0,"p95":8.002,"p99":8.767,"run":5,"worst":9.298}
+Returning two frames_ms 27.773
+DUEL COMPLETE
+
+enter-930-control-wait-b
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[5.571,5.735,5.922,5.72,5.097,5.323,5.618,5.43,5.392,5.362,5.275,5.222,5.55,5.689,6.065,6.066,6.506,5.684,6.095,6.106,6.067,5.704,6.465,6.078],"open_ms":21.078}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 56.11 setup_ms 47.287
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.24,"over_60":0,"p95":7.688,"p99":7.918,"run":1,"worst":8.607}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.265,"over_60":0,"p95":7.738,"p99":7.806,"run":2,"worst":7.916}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.234,"over_60":0,"p95":7.728,"p99":7.876,"run":3,"worst":9.381}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.254,"over_60":0,"p95":7.698,"p99":7.862,"run":4,"worst":8.013}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.221,"over_60":0,"p95":7.678,"p99":7.787,"run":5,"worst":7.948}
+Returning two frames_ms 27.687
+DUEL COMPLETE
+
+enter-930-control-wait-c
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[5.494,6.34,5.971,5.897,5.75,6.312,5.757,5.833,5.962,5.693,5.616,5.405,5.547,5.844,5.741,5.735,5.795,5.576,5.346,5.828,5.355,5.858,7.279,6.323],"open_ms":19.92}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 55.114 setup_ms 45.655
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.238,"over_60":0,"p95":9.465,"p99":10.394,"run":1,"worst":10.6}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.275,"over_60":0,"p95":8.344,"p99":9.304,"run":2,"worst":10.5}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.284,"over_60":0,"p95":7.893,"p99":8.075,"run":3,"worst":8.316}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.267,"over_60":0,"p95":7.782,"p99":7.934,"run":4,"worst":8.842}
+Duel {"arena_draws":305,"arena_primitives":690692,"frames":219,"median":7.221,"over_60":0,"p95":7.677,"p99":7.766,"run":5,"worst":7.818}
+Returning two frames_ms 28.385
+DUEL COMPLETE
+
+enter-930-new-instant-a
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[],"open_ms":19.486}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 42.256 setup_ms 33.571
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.132,"over_60":0,"p95":7.688,"p99":7.904,"run":1,"worst":8.891}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.08,"over_60":0,"p95":7.845,"p99":9.541,"run":2,"worst":13.35}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.097,"over_60":0,"p95":7.676,"p99":8.086,"run":3,"worst":8.974}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.081,"over_60":0,"p95":7.961,"p99":9.039,"run":4,"worst":11.583}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.122,"over_60":0,"p95":7.687,"p99":7.758,"run":5,"worst":8.026}
+Returning two frames_ms 25.715
+DUEL COMPLETE
+
+enter-930-new-wait-a
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[11.563,7.171,15.627,8.456,8.013,8.499,7.905,8.461,8.743,6.938,9.346,6.236,5.899,6.047,5.765,5.72,5.857,5.715,7.109,5.99,6.682,5.79,5.659,5.575],"open_ms":19.411}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 12.435 setup_ms 2.872
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.101,"over_60":0,"p95":8.557,"p99":9.499,"run":1,"worst":9.723}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.136,"over_60":0,"p95":7.551,"p99":7.672,"run":2,"worst":7.761}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.154,"over_60":0,"p95":7.648,"p99":7.849,"run":3,"worst":8.093}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.14,"over_60":0,"p95":7.604,"p99":8.195,"run":4,"worst":8.311}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.129,"over_60":0,"p95":7.681,"p99":7.777,"run":5,"worst":7.784}
+Returning two frames_ms 25.578
+DUEL COMPLETE
+
+enter-930-new-wait-b
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[11.698,6.723,14.234,8.084,7.716,7.97,10.291,8.174,8.288,7.055,9.237,5.758,5.243,5.812,5.798,5.892,5.546,5.851,5.288,5.813,5.907,5.916,5.494,5.436],"open_ms":19.193}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 14.575 setup_ms 3.175
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.181,"over_60":0,"p95":7.651,"p99":7.818,"run":1,"worst":7.944}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.189,"over_60":0,"p95":8.176,"p99":8.743,"run":2,"worst":9.743}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.159,"over_60":0,"p95":7.653,"p99":7.791,"run":3,"worst":7.945}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.174,"over_60":0,"p95":8.485,"p99":10.358,"run":4,"worst":10.825}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.133,"over_60":0,"p95":7.595,"p99":7.694,"run":5,"worst":7.763}
+Returning two frames_ms 26.238
+DUEL COMPLETE
+
+enter-930-new-wait-c
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.2 3072 intervals
+Selection {"frames":[11.714,6.787,14.75,8.641,7.889,8.362,8.134,7.846,8.07,7.232,9.377,5.642,5.583,5.576,5.345,6.175,5.246,5.339,5.644,6.096,5.531,5.735,5.495,5.388],"open_ms":19.88}
+Duel device NVIDIA GeForce RTX 3060 display (1920, 1080) engine 4.7.2-stable (official) debug true vsync 0 cap 0 arena (1728, 704) rider triangles 51718 first_ms 15.059 setup_ms 2.761
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.164,"over_60":0,"p95":7.808,"p99":8.897,"run":1,"worst":9.741}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.176,"over_60":0,"p95":7.647,"p99":7.726,"run":2,"worst":7.976}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.188,"over_60":0,"p95":7.657,"p99":7.825,"run":3,"worst":7.926}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.17,"over_60":0,"p95":7.626,"p99":7.703,"run":4,"worst":7.811}
+Duel {"arena_draws":305,"arena_primitives":571748,"frames":219,"median":7.164,"over_60":0,"p95":7.675,"p99":7.822,"run":5,"worst":7.868}
+Returning two frames_ms 26.477
+DUEL COMPLETE
+
+Frame comparison. tests/duel_views.gd --fixed-fps 60 -- sample win loss snow. Image.compute_image_metrics(before,after,false), raw channels.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+loss-0500.png (1728, 704) {"max":57.0,"mean":0.00175748369107744,"mean_squared":0.00882399844802188,"peak_snr":68.6741493782013,"root_mean_squared":0.0939361402657246}
+loss-1530.png (1728, 704) {"max":57.0,"mean":0.00121104436289983,"mean_squared":0.00731291594328704,"peak_snr":69.4898977931792,"root_mean_squared":0.0855155888904885}
+loss-2100.png (1728, 704) {"max":56.0,"mean":0.00148518880208333,"mean_squared":0.00858335141782407,"peak_snr":68.7942346718284,"root_mean_squared":0.0926463783308558}
+loss-2435.png (1728, 704) {"max":30.0,"mean":0.00146833734480219,"mean_squared":0.00494014855587121,"peak_snr":71.1934035202016,"root_mean_squared":0.0702861903639058}
+loss-2865.png (1728, 704) {"max":37.0,"mean":0.00163767393992003,"mean_squared":0.00744402850115741,"peak_snr":69.4127233361073,"root_mean_squared":0.0862787836096303}
+loss-3100.png (1728, 704) {"max":37.0,"mean":0.00163561888415404,"mean_squared":0.00614153415667088,"peak_snr":70.2480348931116,"root_mean_squared":0.0783679408729799}
+snow-0500.png (1728, 704) {"max":53.0,"mean":0.00222357033880471,"mean_squared":0.010082103587963,"peak_snr":68.0952920561049,"root_mean_squared":0.100409678756398}
+snow-1530.png (1728, 704) {"max":53.0,"mean":0.00150245127051768,"mean_squared":0.00706959734059343,"peak_snr":69.6368568225324,"root_mean_squared":0.084080897596264}
+snow-2100.png (1728, 704) {"max":53.0,"mean":0.0017383716724537,"mean_squared":0.00834537596012205,"peak_snr":68.9163445439686,"root_mean_squared":0.0913530292881525}
+snow-2435.png (1728, 704) {"max":53.0,"mean":0.00199648667666246,"mean_squared":0.00875556509101431,"peak_snr":68.7079617983857,"root_mean_squared":0.0935711766037721}
+snow-2865.png (1728, 704) {"max":43.0,"mean":0.00202587397411616,"mean_squared":0.00843929200862795,"peak_snr":68.8677434666444,"root_mean_squared":0.0918656192959474}
+snow-3100.png (1728, 704) {"max":46.0,"mean":0.00209410182554714,"mean_squared":0.00942407473169192,"peak_snr":68.3884163951224,"root_mean_squared":0.0970776737035448}
+win-0000.png (1728, 704) {"max":56.0,"mean":0.00186434659090909,"mean_squared":0.0107910978272306,"peak_snr":67.800147311938,"root_mean_squared":0.103880209025736}
+win-0780.png (1728, 704) {"max":37.0,"mean":0.00154149733007155,"mean_squared":0.00597096452809343,"peak_snr":70.3703586970607,"root_mean_squared":0.0772720164619342}
+win-1330.png (1728, 704) {"max":35.0,"mean":0.00120631773463805,"mean_squared":0.00488733362268519,"peak_snr":71.2400837470534,"root_mean_squared":0.0699094673322947}
+win-1530.png (1728, 704) {"max":57.0,"mean":0.00112534853745791,"mean_squared":0.0060106271043771,"peak_snr":70.3416057542712,"root_mean_squared":0.0775282342400309}
+win-1591.png (1728, 704) {"max":43.0,"mean":0.00114487156723485,"mean_squared":0.00580902613373317,"peak_snr":70.4897703057681,"root_mean_squared":0.0762169674923712}
+win-1682.png (1728, 704) {"max":48.0,"mean":0.00113336325494529,"mean_squared":0.00532074488373317,"peak_snr":70.8710792476654,"root_mean_squared":0.0729434361936231}
+win-1879.png (1728, 704) {"max":46.0,"mean":0.00121864806923401,"mean_squared":0.0050061158459596,"peak_snr":71.1357946552002,"root_mean_squared":0.0707539104640839}
+win-2380.png (1728, 704) {"max":61.0,"mean":0.00155937631523569,"mean_squared":0.00726092303240741,"peak_snr":69.5208852771599,"root_mean_squared":0.0852110499431113}
+win-2870.png (1728, 704) {"max":34.0,"mean":0.00166623921506734,"mean_squared":0.00651000565551347,"peak_snr":69.9949899500982,"root_mean_squared":0.0806846060628263}
+win-3600.png (1728, 704) {"max":39.0,"mean":0.00163479686184764,"mean_squared":0.00635978107901936,"peak_snr":70.0963819456073,"root_mean_squared":0.0797482355856188}
+22 pairs

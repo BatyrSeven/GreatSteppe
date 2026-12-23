@@ -13,22 +13,37 @@ var won:=false
 var gap:=0.
 var contact:=Vector3.ZERO
 var field: Field
+var prepared:=false
+
+func _init(height:=1080) -> void:
+	own_world_3d=true
+	gui_disable_input=true
+	fit(height)
+	msaa_3d=Viewport.MSAA_2X
+	transparent_bg=false
+
+func fit(height: int) -> void:
+	size=Vector2i(27,11)*clampi(roundi(height/16.875),48,96)
+
+func prepare(art: RefCounted,grain: Texture2D,winter: float) -> void:
+	if not field:
+		add_child(lens)
+		lens.current=true
+		lens.near=.4
+		lens.far=226.
+		lens.fov=26.
+		field=Field.new()
+		add_child(field)
+		field.begin(lens,grain,art,winter)
+	elif not prepared:
+		prepared=field.prepare(art)
 
 func build(victory: bool,first: int,second: int,art: RefCounted,grain: Texture2D,winter: float,
 		injury:=false,height:=1080) -> void:
 	won=victory
-	own_world_3d=true
-	size=Vector2i(27,11)*clampi(roundi(height/16.875),48,96)
-	msaa_3d=Viewport.MSAA_2X
-	transparent_bg=false
-	add_child(lens)
-	lens.current=true
-	lens.near=.4
-	lens.far=226.
-	lens.fov=26.
-	field=Field.new()
-	add_child(field)
-	field.build(lens,grain,art,winter)
+	fit(height)
+	while not prepared: prepare(art,grain,winter)
+	field.weather(lens,winter)
 	for i in 2:
 		var figure:=Rider.new()
 		add_child(figure)

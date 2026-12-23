@@ -31,10 +31,30 @@ func measure() -> void:
 			return
 		await process_frame
 	panel.set_process(false)
+	# A tester has read the balance of forces before opening the roster.
+	for i in 24: await RenderingServer.frame_post_draw
+	var source_state: int=game.march.duel_rng.state
+	var picking:=Time.get_ticks_usec()
 	panel.duels.open()
 	await RenderingServer.frame_post_draw
+	var open_ms:=(Time.get_ticks_usec()-picking)/1000.
+	var waiting:=PackedFloat64Array()
+	var previous:=Time.get_ticks_usec()
+	var preview_frames:=0 if "--immediate" in OS.get_cmdline_user_args() else 24
+	for i in preview_frames:
+		panel.duels.tick(1./60.)
+		await RenderingServer.frame_post_draw
+		var now:=Time.get_ticks_usec()
+		waiting.append((now-previous)/1000.)
+		previous=now
+	if not game.march.encounter.duel.result.is_empty() or game.march.duel_rng.state!=source_state:
+		push_error("Preview must not resolve the challenge")
+		quit(1)
+		return
+	print("Selection ",JSON.stringify({"open_ms":open_ms,"frames":waiting}))
 	var first:=Time.get_ticks_usec()
 	panel.duels.confirm()
+	var prepare_ms:=(Time.get_ticks_usec()-first)/1000.
 	await RenderingServer.frame_post_draw
 	var ready:=(Time.get_ticks_usec()-first)/1000.
 	var stage: SubViewport=panel.duels.stage
@@ -46,7 +66,7 @@ func measure() -> void:
 		" engine ",Engine.get_version_info().string," debug ",OS.is_debug_build(),
 		" vsync ",DisplayServer.window_get_vsync_mode()," cap ",Engine.max_fps,
 		" arena ",stage.size," rider triangles ",skin.mesh.surface_get_array_index_len(0)/3,
-		" first_ms ",ready)
+		" first_ms ",ready," setup_ms ",prepare_ms)
 	for run in range(REPLAYS+1):
 		var times:=PackedFloat64Array()
 		var draws:=0
@@ -69,7 +89,10 @@ func measure() -> void:
 			"p95":times[ceili(.95*FRAMES)-1],"p99":times[ceili(.99*FRAMES)-1],
 			"worst":times[-1],"over_60":FRAMES-times.bsearch(1000./60.,false),
 			"arena_draws":draws,"arena_primitives":count}))
+	var exiting:=Time.get_ticks_usec()
 	panel.duels.back()
-	await process_frame
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	print("Returning two frames_ms ",(Time.get_ticks_usec()-exiting)/1000.)
 	print("DUEL COMPLETE")
 	quit()

@@ -8,15 +8,22 @@ var dust: MultiMesh
 var glints: MultiMesh
 var grass: ShaderMaterial
 var rng:=RandomNumberGenerator.new()
+var present:=0
+var faction_cloth: ShaderMaterial
+var sun: DirectionalLight3D
+var paints: Array[ShaderMaterial]=[]
+const PER_SIDE:=26
+const PER_FRAME:=8
 
 func material(shader: Shader) -> ShaderMaterial:
 	var paint:=ShaderMaterial.new()
 	paint.shader=shader
 	paint.set_shader_parameter("grain",grain)
 	paint.set_shader_parameter("frost",frost)
+	paints.append(paint)
 	return paint
 
-func build(lens: Camera3D,detail: Texture2D,art: RefCounted,winter: float) -> void:
+func begin(lens: Camera3D,detail: Texture2D,art: RefCounted,winter: float) -> void:
 	frost=winter
 	grain=detail
 	rng.seed=1465
@@ -37,7 +44,7 @@ func build(lens: Camera3D,detail: Texture2D,art: RefCounted,winter: float) -> vo
 	env.ambient_light_energy=.716
 	env.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
 	lens.environment=env
-	var sun:=DirectionalLight3D.new()
+	sun=DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees=Vector3(-21,-151,0)
 	sun.light_color=Color("ffd293").lerp(Color("ffe3cc"),winter)
@@ -52,18 +59,39 @@ func build(lens: Camera3D,detail: Texture2D,art: RefCounted,winter: float) -> vo
 	fill.rotation_degrees=Vector3(-23,36,0)
 	fill.light_color=Color("ffe3c7")
 	fill.light_energy=.546
-	var hills:=PlaneMesh.new()
-	hills.size=Vector2(226.,266.)
-	hills.subdivide_width=412
-	hills.subdivide_depth=287
-	bed(hills,preload("res://valley/duel_ridge.gdshader"),AABB(Vector3(-114,-1,-134),Vector3(228,46,134)))
-	var soil:=PlaneMesh.new()
-	soil.size=Vector2(72.,33.)
-	bed(soil,preload("res://valley/duel_soil.gdshader"),AABB(Vector3(-36,-.2,-16.5),Vector3(72,.5,33)))
-	dust=puffs()
-	witnesses(art)
-	verge()
-	glints=sparks()
+
+func weather(lens: Camera3D,winter: float) -> void:
+	if is_equal_approx(frost,winter): return
+	frost=winter
+	lens.environment.ambient_light_color=Color("bdc6da").lerp(Color("dee6f1"),winter)
+	lens.environment.sky.sky_material.set_shader_parameter("frost",winter)
+	sun.light_color=Color("ffd293").lerp(Color("ffe3cc"),winter)
+	for paint in paints: paint.set_shader_parameter("frost",winter)
+
+func prepare(art: RefCounted) -> bool:
+	if not dust:
+		# Only the half beyond the arena rises above the ground. Keep its
+		# original vertex spacing and reuse the same grid for later duels.
+		if not art.duel_hills:
+			var hills:=PlaneMesh.new()
+			hills.size=Vector2(226.,133.)
+			hills.center_offset=Vector3(0.,0.,-66.5)
+			hills.subdivide_width=412
+			hills.subdivide_depth=143
+			art.duel_hills=hills
+		bed(art.duel_hills,preload("res://valley/duel_ridge.gdshader"),AABB(Vector3(-114,-1,-134),Vector3(228,46,134)))
+		var soil:=PlaneMesh.new()
+		soil.size=Vector2(72.,33.)
+		bed(soil,preload("res://valley/duel_soil.gdshader"),AABB(Vector3(-36,-.2,-16.5),Vector3(72,.5,33)))
+		dust=puffs()
+		return false
+	if present<2*PER_SIDE:
+		witnesses(art)
+		return false
+	if not glints:
+		verge()
+		glints=sparks()
+	return true
 
 func bed(mesh: PlaneMesh,shader: Shader,bounds: AABB) -> void:
 	var body:=MeshInstance3D.new()
@@ -74,29 +102,33 @@ func bed(mesh: PlaneMesh,shader: Shader,bounds: AABB) -> void:
 	add_child(body)
 
 func witnesses(art: RefCounted) -> void:
-	for faction in 2:
+	# Keep the order of samples identical for immediate and deferred starts.
+	for index in range(present,mini(2*PER_SIDE,present+PER_FRAME)):
+		var faction:=int(index>=PER_SIDE)
 		var side:=1. if faction==1 else -1.
-		var cloth:=Soldier.appearance(art.livestock,4 if faction==1 else 3,1)
-		cloth.set_shader_parameter("atlas",0.)
-		cloth.set_shader_parameter("haze",.319)
-		for j in 26:
-			var guard:=Soldier.new()
-			add_child(guard)
-			var rank:=j%13
-			var second:=j>=13
-			guard.position=Vector3((4.61+rank*.954+rng.randf_range(-.125,.125)-(.526 if second else 0.))*side,
-				0.,-9.61+rng.randf_range(-.76,.23)-(1.648 if second else 0.)+.147*rank)
-			guard.scale=Vector3.ONE*rng.randf_range(.86,1.046)
-			guard.rotation.y=-PI*.5-side*(.171+.051*rank)+rng.randf_range(-.11,.11)
-			var flag: Node3D
-			var key: String="Pike" if j%3 and j%7!=1 else "Saber"
-			if j in [4,14,23]:
-				flag=standard(faction,j)
-				key="Standard"
-			guard.enlist(art,null,cloth,2*j+faction,false,key,flag)
-			guard.detail_for(1)
-			guard.equipment.mesh=art.library[key+"Village"]
-			guard.shield.mesh=art.library["ShieldVillage"]
+		var j:=index%PER_SIDE
+		if j==0:
+			faction_cloth=Soldier.appearance(art.livestock,4 if faction==1 else 3,1)
+			faction_cloth.set_shader_parameter("atlas",0.)
+			faction_cloth.set_shader_parameter("haze",.319)
+		var guard:=Soldier.new()
+		add_child(guard)
+		var rank:=j%13
+		var second:=j>=13
+		guard.position=Vector3((4.61+rank*.954+rng.randf_range(-.125,.125)-(.526 if second else 0.))*side,
+			0.,-9.61+rng.randf_range(-.76,.23)-(1.648 if second else 0.)+.147*rank)
+		guard.scale=Vector3.ONE*rng.randf_range(.86,1.046)
+		guard.rotation.y=-PI*.5-side*(.171+.051*rank)+rng.randf_range(-.11,.11)
+		var flag: Node3D
+		var key: String="Pike" if j%3 and j%7!=1 else "Saber"
+		if j in [4,14,23]:
+			flag=standard(faction,j)
+			key="Standard"
+		guard.enlist(art,null,faction_cloth,2*j+faction,false,key,flag)
+		guard.detail_for(1)
+		guard.equipment.mesh=art.library[key+"Village"]
+		guard.shield.mesh=art.library["ShieldVillage"]
+		present+=1
 
 func standard(faction: int,index: int) -> Node3D:
 	var flag:=Node3D.new()

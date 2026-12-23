@@ -1,0 +1,210 @@
+{
+  "run": "Mix commands 60 fps limit | source",
+  "clips": {
+    "paper": {
+      "frames": 157184,
+      "seconds": 3.2747,
+      "lufs": -32.66,
+      "peak_dbfs": -15.494,
+      "oversampled_db": -15.449,
+      "rms_dbfs": [
+        -35.779,
+        -35.862
+      ]
+    },
+    "camp": {
+      "frames": 220160,
+      "seconds": 4.5867,
+      "lufs": -35.73,
+      "peak_dbfs": -14.921,
+      "oversampled_db": -14.915,
+      "rms_dbfs": [
+        -38.585,
+        -38.391
+      ]
+    },
+    "recruit": {
+      "frames": 215552,
+      "seconds": 4.4907,
+      "lufs": -36.06,
+      "peak_dbfs": -16.777,
+      "oversampled_db": -16.775,
+      "rms_dbfs": [
+        -38.498,
+        -38.247
+      ]
+    },
+    "deal": {
+      "frames": 197120,
+      "seconds": 4.1067,
+      "lufs": -36.08,
+      "peak_dbfs": -18.316,
+      "oversampled_db": -18.316,
+      "rms_dbfs": [
+        -41.477,
+        -41.51
+      ]
+    },
+    "escort": {
+      "frames": 106496,
+      "seconds": 2.2187,
+      "lufs": -30.38,
+      "peak_dbfs": -15.987,
+      "oversampled_db": -15.949,
+      "rms_dbfs": [
+        -32.586,
+        -33.425
+      ]
+    },
+    "turn": {
+      "frames": 271360,
+      "seconds": 5.6533,
+      "lufs": -30.71,
+      "peak_dbfs": -15.137,
+      "oversampled_db": -15.123,
+      "rms_dbfs": [
+        -33.545,
+        -33.632
+      ]
+    },
+    "rally": {
+      "frames": 160256,
+      "seconds": 3.3387,
+      "lufs": -30.82,
+      "peak_dbfs": -16.392,
+      "oversampled_db": -16.392,
+      "rms_dbfs": [
+        -33.164,
+        -33.601
+      ]
+    },
+    "steel": {
+      "frames": 266752,
+      "seconds": 5.5573,
+      "lufs": -26.19,
+      "peak_dbfs": -9.324,
+      "oversampled_db": -9.32,
+      "rms_dbfs": [
+        -29.772,
+        -29.872
+      ],
+      "clash": {
+        "event_seconds": 1.5333,
+        "event_master_frame": 73216,
+        "waveform": {
+          "cosine": 0.8559,
+          "shift_ms": 3.417,
+          "shift_frames": 164,
+          "take": 2,
+          "pitch": 0.997
+        },
+        "transient_frame": 73380,
+        "mix_delay_ms": 3.42,
+        "peak_100ms_dbfs": -9.324,
+        "previous_47ms_rms_dbfs": -31.92
+      }
+    },
+    "won": {
+      "frames": 124928,
+      "seconds": 2.6027,
+      "lufs": -31.66,
+      "peak_dbfs": -14.885,
+      "oversampled_db": -14.878,
+      "rms_dbfs": [
+        -33.119,
+        -33.228
+      ]
+    },
+    "snow_rally": {
+      "frames": 159232,
+      "seconds": 3.3173,
+      "lufs": -29.74,
+      "peak_dbfs": -14.608,
+      "oversampled_db": -14.591,
+      "rms_dbfs": [
+        -32.187,
+        -32.214
+      ]
+    },
+    "snow_duel": {
+      "frames": 266752,
+      "seconds": 5.5573,
+      "lufs": -25.7,
+      "peak_dbfs": -7.671,
+      "oversampled_db": -7.667,
+      "rms_dbfs": [
+        -30.088,
+        -30.013
+      ],
+      "clash": {
+        "event_seconds": 1.5333,
+        "event_master_frame": 73216,
+        "waveform": {
+          "cosine": 0.824,
+          "shift_ms": 3.396,
+          "shift_frames": 163,
+          "take": 1,
+          "pitch": 1.0085
+        },
+        "transient_frame": 73379,
+        "mix_delay_ms": 3.4,
+        "peak_100ms_dbfs": -7.671,
+        "previous_47ms_rms_dbfs": -27.548
+      }
+    },
+    "lost": {
+      "frames": 125952,
+      "seconds": 2.624,
+      "lufs": -32.55,
+      "peak_dbfs": -17.073,
+      "oversampled_db": -17.07,
+      "rms_dbfs": [
+        -34.491,
+        -33.79
+      ]
+    },
+    "last_rally": {
+      "frames": 159232,
+      "seconds": 3.3173,
+      "lufs": -30.39,
+      "peak_dbfs": -16.792,
+      "oversampled_db": -16.792,
+      "rms_dbfs": [
+        -32.562,
+        -32.933
+      ]
+    },
+    "skip": {
+      "frames": 164864,
+      "seconds": 3.4347,
+      "lufs": -31.69,
+      "peak_dbfs": -12.143,
+      "oversampled_db": -12.135,
+      "rms_dbfs": [
+        -34.016,
+        -34.333
+      ]
+    },
+    "skipped_result": {
+      "frames": 126976,
+      "seconds": 2.6453,
+      "lufs": -32.5,
+      "peak_dbfs": -16.335,
+      "oversampled_db": -16.312,
+      "rms_dbfs": [
+        -34.163,
+        -34.353
+      ]
+    }
+  },
+  "sample_rate": 48000,
+  "listening_copy": {
+    "file": "listen.flac",
+    "order": [
+      "steel",
+      "snow_duel",
+      "skip"
+    ],
+    "sha256": "a4e496b597a66c4ecda642f2ac1b04711b2c7aa320ad1b82cbf02f1c3898b631"
+  }
+}

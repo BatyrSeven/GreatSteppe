@@ -1017,6 +1017,49 @@ func equine_cycle(scene: PackedScene,clip: StringName) -> void:
 	figure.free()
 
 
+func duel_preparation() -> void:
+	const Stage=preload("res://valley/duel_stage.gd")
+	var art: RefCounted=demo.places.art
+	var first: Array=[]
+	var hills: PlaneMesh
+	for frames: int in [0,1,2,5,9,10,15]:
+		var stage:=Stage.new(720)
+		root.add_child(stage)
+		for i in frames: stage.prepare(art,demo.field.detail,.19)
+		expect(stage.riders.is_empty(),"No participants before accepting")
+		if frames>=10: expect(stage.prepared,"Finished the field while choosing")
+		stage.build(true,2,5,art,demo.field.detail,.92,true,1080)
+		var field:=stage.field
+		var signatures: Array=[field.rng.state,field.get_child_count(),stage.contact]
+		var witnesses:=0
+		var meadows:=0
+		var slopes:=0
+		var guards:=0
+		for child in field.get_children():
+			if child is Stage.Field.Soldier:
+				signatures.append(child.transform)
+				witnesses+=1
+				if child.equipment.mesh==art.library["StandardVillage"]: guards+=1
+			elif child is MultiMeshInstance3D and child.material_override==field.grass:
+				meadows+=1
+				expect(child.multimesh.instance_count==2700,"Grass count")
+				for i in [0,816,2699]: signatures.append(child.multimesh.get_instance_transform(i))
+			elif child is MeshInstance3D and child.mesh==art.duel_hills:
+				slopes+=1
+				if frames==0: hills=child.mesh
+				var bounds:=hills.get_aabb()
+				expect(child.mesh==hills and is_zero_approx(bounds.end.z) and is_equal_approx(bounds.size.z,133.),"Reusable background behind the field")
+		expect(field.present==52 and witnesses==52 and guards==6,"Two companies of spectators, six standards")
+		expect(slopes==1 and meadows==1,"Exactly one hillside and meadow")
+		for paint in field.paints:
+			expect(is_equal_approx(paint.get_shader_parameter("frost"),.92),"Final season for all field materials")
+		var sky:=stage.lens.environment.sky.sky_material
+		expect(is_equal_approx(sky.get_shader_parameter("frost"),.92),"Season on cached sky")
+		expect(stage.size==Vector2i(1728,704) and stage.riders.size()==2,"Final window and riders")
+		if frames==0: first=signatures
+		else: expect(signatures==first,"Same scene at every point of preparation, frame "+str(frames))
+		stage.free()
+
 func duel_motion(won: bool,unfit: bool) -> void:
 	const Stage=preload("res://valley/duel_stage.gd")
 	var stage:=Stage.new()
@@ -1492,6 +1535,7 @@ func test() -> void:
 	footsteps()
 	equine_cycle(preload("res://valley/art/workshop/riders.glb"),&"Pace")
 	equine_cycle(preload("res://valley/art/workshop/champion.glb"),&"Gallop")
+	duel_preparation()
 	for outcome in [false,true]:
 		for unfit in [false,true]: duel_motion(outcome,unfit)
 	winter_air()
