@@ -1,0 +1,112 @@
+{
+  "build": "GreatSteppe-Valley-8.0.exe",
+  "sha256": "1A64EB76D7D783FAC3806D8E723A03D666814A76CB3FE2B39110CE43BE4C5F8F",
+  "resolution": "1280x720",
+  "audio": "Dummy",
+  "checks": [
+    "resume",
+    "backup",
+    "quickload",
+    "replay"
+  ],
+  "timeline": [
+    {
+      "event": "spring",
+      "process": 2224,
+      "season": 0,
+      "schema": 13,
+      "gold": 145,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 6230,
+      "hash": "91EDF91D3684BBE1D690716E2B3C553808D1AD0B6556F810D8FDDD945EDF166B"
+    },
+    {
+      "event": "summer",
+      "process": 2224,
+      "season": 1,
+      "schema": 13,
+      "gold": 143,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 7016,
+      "hash": "78061403B8BA633D56DBE55ED6E76CB7AB6A0FEEAD4EDB1DD661446E9208132D"
+    },
+    {
+      "event": "start-exit",
+      "process": 2224,
+      "code": 0,
+      "ms": 7542,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V8.0 3072 intervals\nShutdown complete window"
+    },
+    {
+      "event": "resumed",
+      "process": 5684,
+      "season": 1,
+      "schema": 13,
+      "gold": 143,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 13681,
+      "hash": "B961F3BCAD672C909032EC8274A8ED9CF62054F74F4349FDF84BFCB5A5988BD9"
+    },
+    {
+      "event": "backup",
+      "process": 5684,
+      "season": 0,
+      "schema": 13,
+      "gold": 145,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 13691,
+      "hash": "91EDF91D3684BBE1D690716E2B3C553808D1AD0B6556F810D8FDDD945EDF166B"
+    },
+    {
+      "event": "autumn",
+      "process": 5684,
+      "season": 2,
+      "schema": 13,
+      "gold": 141,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 14467,
+      "hash": "2800CA59015CB934A69F66BED0DBD3308413E090EEED2A8DEE1F4147E6DFF1A2"
+    },
+    {
+      "event": "quickload",
+      "process": 5684,
+      "season": 1,
+      "schema": 13,
+      "gold": 143,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 15954,
+      "hash": "3110F6898630278E795ED0A144EBA6F028142F7CA69F57E1E50F5B8959410A27"
+    },
+    {
+      "event": "repeated",
+      "process": 5684,
+      "season": 2,
+      "schema": 13,
+      "gold": 141,
+      "forces": 2,
+      "guide": 1,
+      "seed": 195228,
+      "ms": 16745,
+      "hash": "8FC87C56852248D857D051800857F40C50B5EE307768305BFFBBF8717F5A8347"
+    },
+    {
+      "event": "resume-exit",
+      "process": 5684,
+      "code": 0,
+      "ms": 17232,
+      "output": "Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org\nOpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060\n\nShu valley loaded V8.0 3072 intervals\nShutdown complete window"
+    }
+  ]
+}
