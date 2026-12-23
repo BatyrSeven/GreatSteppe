@@ -278,11 +278,33 @@ static func league_change(m: RefCounted,group: Dictionary) -> void:
 	if group.members.size()<2:
 		p.coalitions.erase(group)
 		group.members=[]
+	for v: Dictionary in p.votes.duplicate():
+		if v.league==group.id and v.members!=group.members:
+			p.votes.erase(v)
+			p.record(m,"Голосование отменено · изменился состав объединения. "+T.label(v.row.kind)+".")
 	for entry: Dictionary in p.ledger:
 		if entry.kind not in ["military","coalition"] or entry.get("league",-1)!=group.id or entry.has("end"): continue
 		if entry.giver not in group.members or entry.taker not in group.members:
 			finish(m,entry,"Выход участника")
 		elif group.military: entry.kind="military"
+
+static func join_realm(m: RefCounted,id: int,ruler: int) -> void:
+	var p: P=m.politics
+	var group:=T.league(m,id)
+	if group:
+		group.members.erase(id)
+		league_change(m,group)
+		p.record(m,P.title(id)+" покидает объединение при смене власти.")
+	for v: Dictionary in p.votes.duplicate():
+		if T.obsolete_ballot(v,id):
+			p.votes.erase(v)
+			p.record(m,"Голосование отменено · смена власти. "+T.label(v.row.kind)+".")
+	# The new subject has no independent foreign policy. Keep the crown's
+	# own wars and attackers intact, including those against the same foe.
+	var foes:=T.separate_wars(m,id)
+	for foe: int in foes: p.set_war(id,foe,false)
+	if foes: p.record(m,P.title(id)+" завершает отдельные войны при вступлении в державу.")
+	transfer(m,id,ruler,T.occupied(m,id))
 
 static func vote(m: RefCounted,row: Dictionary) -> void:
 	var p: P=m.politics
@@ -448,8 +470,7 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 			elif b==10: m.realm.clan.loyalty=mini(m.realm.clan.loyalty+8,100)
 			p.change(m,b,a,8,"Отсрочка подати")
 		"oath","annex":
-			transfer(m,a,b,T.occupied(m,a))
-			p.set_war(a,b,false)
+			join_realm(m,a,b)
 		"unify":
 			unite(m,a,b)
 		"land":
@@ -738,7 +759,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 		if group.against!=-1 and group.against not in P.ACTORS: return false
 		groups.append(group.id)
 		for a: Variant in group.members:
-			if a not in P.ACTORS or a in members: return false
+			if a not in P.ACTORS or a in members or p.owners.get(a,a)!=a: return false
 			members.append(a)
 	var votes: Array=[]
 	for v: Variant in p.votes:
@@ -754,6 +775,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 				if who not in P.ACTORS or who in distinct: return false
 				distinct.append(who)
 		if v.members.size()<2 or (v.row.taker if v.row.kind=="join_league" else v.row.giver) not in v.members: return false
+		if not p.coalitions.any(func(g: Dictionary)->bool: return g.id==v.league and g.members==v.members): return false
 		for who: int in v.yes+v.no:
 			if who not in v.members or (who in v.yes and who in v.no): return false
 	var senders: Array=[]

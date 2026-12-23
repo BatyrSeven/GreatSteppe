@@ -358,6 +358,15 @@ static func superseded(m: RefCounted,row: Dictionary) -> Array:
 			list.append(agreement)
 	return list
 
+static func obsolete_ballot(vote: Dictionary,id: int) -> bool:
+	return id in vote.members or id in [vote.row.giver,vote.row.taker,vote.row.site]
+
+static func separate_wars(m: RefCounted,id: int) -> Array:
+	var foes: Array=[]
+	for actor: int in P.ACTORS:
+		if m.politics.war(id,actor): foes.append(actor)
+	return foes
+
 static func succession_summary(m: RefCounted,row: Dictionary) -> String:
 	var p: P=m.politics
 	var lines:=PackedStringArray()
@@ -377,6 +386,15 @@ static func succession_summary(m: RefCounted,row: Dictionary) -> String:
 		if row.kind=="annex" and occupied(m,id):
 			policy="Подчинение силой. Лояльность снизится, уцелевшая охрана города вернётся к семьям." if not P.tribe(id) else "Подчинение силой. Род может восстать."
 		lines.append(policy)
+		if row.kind in ["oath","annex"]:
+			var group:=league(m,id)
+			if group:
+				lines.append("Выход из объединения · "+P.title(id)+". "+("Объединение распадётся." if group.members.size()==2 else "Остальные участники сохранят союз."))
+			for vote: Dictionary in p.votes:
+				if obsolete_ballot(vote,id): lines.append("Отменяется голосование · "+label(vote.row.kind))
+			for foe: int in separate_wars(m,id):
+				var enemy_title:=P.title(foe) if contacts(m,foe) else "неизвестная сторона"
+				lines.append("Завершится отдельная война · %s и %s. Войны державы сохраняются."%[P.title(id),enemy_title])
 	for agreement: Dictionary in superseded(m,row):
 		lines.append("Прекращается · "+label(agreement.kind)+" · "+P.title(agreement.giver)+" и "+P.title(agreement.taker))
 	return "\n".join(lines)
