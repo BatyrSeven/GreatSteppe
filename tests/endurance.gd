@@ -7,7 +7,9 @@ const Field=preload("res://valley/surface.gd")
 const Saves=preload("res://valley/archives.gd")
 const State=Saves.State
 const H=March.Homes
-const Cases:=["trade","oath","border","siege","wait","petitions","relief","lastchance"]
+const C=March.Councils
+const COUNCILS:=["levy","steward","rotation"]
+const Cases:=COUNCILS+["trade","oath","border","siege","wait","petitions","relief","lastchance"]
 var main:=March.new()
 var replay:=March.new()
 var strategy: String
@@ -78,8 +80,12 @@ func run_case() -> void:
 	var before:=checks
 	totals={"seed":key_id,"strategy":strategy,"requests":0,"actions":0,"active_orders":0,
 		"trade_sum":0,"crises":0,"income":0,"upkeep":0,"purchases":0,"max_bytes":0,"restores":0}
+	if strategy in COUNCILS:
+		totals.council={"changes":0,"terms":0,"seasons":0,"levies":0,"concessions":0,"winter_loads":0,
+			"lowest":100,"taxes":0,"revised":0}
 	if strategy=="border": totals.fronts={}
 	bench={"summary":totals,"history":[]}
+	if strategy in COUNCILS: bench.orders=[]
 	for m: March in [main,replay]: m.campaign(key_id)
 	desk=Saves.new(folder)
 	if check(State.capture(main)==State.capture(replay),"different starts"):
@@ -92,6 +98,10 @@ func run_case() -> void:
 	for id: int in main.ambitions.earned:
 		totals["victory_"+str(id)]=main.ambitions.earned[id].season
 	if not failure:
+		if strategy in COUNCILS and key_id==0:
+			check(main.ambitions.earned.has(2) and main.season==TURNS,"city strategy victory")
+			check(totals.council.levies>=20 and totals.council.winter_loads>=40,"insufficient council activity")
+			if strategy=="rotation": check(totals.council.concessions>=30 and totals.council.changes>=50,"no turnover")
 		if strategy=="trade" and key_id==0: check(main.ambitions.earned.has(2),"trading victory")
 		if strategy=="oath" and key_id==1223: check(main.ambitions.earned.has(1),"oath victory")
 		if strategy in ["relief","lastchance"] and key_id==192:
@@ -120,6 +130,7 @@ func stream() -> void:
 		if not check(State.valid(state),"invalid checkpoint"): return
 		if not same(state,State.capture(replay),"skipped animation changed simulation"): return
 		if not audit(main): return
+		if strategy in COUNCILS and not after_council(): return
 		var saved:=desk.automatic(replay)
 		if not check(saved,"automatic save failed "+desk.last_notice): return
 		# Verify a real selection and navigation budget in the disposable copy.
@@ -226,6 +237,64 @@ func action(m: March,ok: bool) -> bool:
 	if ok and m==main: totals.actions+=1
 	return ok
 
+# Three comparable strategies follow the identical trade route. In one
+# control the council stays in charge. In a second the same law has a
+# permanent steward. A third changes officers, recalls and relief.
+func administer(m: March) -> bool:
+	var r:=m.realm
+	var town:=H.CITY
+	if not r.owned or town in r.lands.holds: return true
+	var cycle:=m.season%12
+	var hero: int=2 if strategy=="steward" else (floori(cycle/3.)-1 if strategy=="rotation" else -1)
+	if m.leaders.posts.get(town,-1)!=hero:
+		if not check(action(m,C.commission(m,town,hero)),"assignment "+str(hero)): return false
+		if m==main: totals.council.changes+=1
+	var law:=C.LEVY if C.error(m,town,C.LEVY).is_empty() else C.ORDINARY
+	if strategy=="rotation" and cycle<2: law=C.RELIEF
+	if C.rate(r,town)!=law:
+		if not check(action(m,C.order(m,town,law)),"order "+str(law)): return false
+	var quote:=C.outlook(m,m.forecast(),town,law)
+	if not check(m.chief_at(town).id==hero and m.leaders.posts.size()==int(hero>=0),"wrong governor"): return false
+	if hero>=0:
+		if not check(m.leaders.post_of(hero)==town and not m.leaders.unavailable(m.forces,hero,m.season).is_empty(),"duplicate service"): return false
+	if m==main:
+		totals.council.seasons+=1
+		totals.council.levies+=int(law==C.LEVY)
+		totals.council.concessions+=int(law==C.RELIEF)
+		totals.council.terms+=int(hero>=0)
+		totals.council.lowest=mini(totals.council.lowest,r.city_loyalty)
+		bench.orders.append({"season":m.season,"officer":hero,"law":law,"support":r.city_loyalty,
+			"expected":quote.after,"tax":quote.tax})
+	elif m.season%4==3:
+		# In addition to the automatic save on the following turn, load
+		# the winter decision before any opponent or settlement can act.
+		var snapshot:=State.capture(m)
+		if not check(desk.store(Saves.QUICK,m),"decision save"): return false
+		m.reset()
+		var saved:=desk.resume(Saves.QUICK,m)
+		if not check(not saved.has("error") and not saved.backup,"decision load"): return false
+		if not same(snapshot,State.capture(m),"pending order after quickload"): return false
+		totals.council.winter_loads+=1
+	return true
+
+func after_council() -> bool:
+	var r:=main.realm
+	if not check(C.rate(r,H.CITY)!=C.LEVY,"levy failed to expire"): return false
+	if bench.orders.is_empty() or bench.orders.back().season!=main.season-1: return true
+	var item: Dictionary=bench.orders.back()
+	item.after=r.city_loyalty
+	item.collected=-1
+	for site: Dictionary in main.previous_budget.sites:
+		if site.id==H.CITY: item.collected=site.taxes
+	totals.council.taxes+=maxi(0,item.collected)
+	totals.council.lowest=mini(totals.council.lowest,item.after)
+	if not check(item.collected>=0,"missing city settlement"): return false
+	# AI attacks may affect support and tax. Track changes to the quote
+	# separately from skipped turns or a divergent save.
+	if item.tax!=item.collected or item.expected!=item.after:
+		totals.council.revised+=1
+	return true
+
 func prepare(m: March) -> bool:
 	if m.ambitions.pending: m.ambitions.continue_reign()
 	if m.court.pending:
@@ -235,7 +304,7 @@ func prepare(m: March) -> bool:
 	var lands:=r.lands
 	if m.season==0:
 		match strategy:
-			"trade","border","petitions":
+			"trade","border","petitions","levy","steward","rotation":
 				r.provision=0
 				action(m,m.ambitions.track(m,March.Ambitions.TRADE))
 				action(m,m.accords.act(m,"trade"))
@@ -258,7 +327,7 @@ func prepare(m: March) -> bool:
 			if not lands.seats[id].known or lands.hands(id): continue
 			if lands.relation(id)<55: action(m,lands.act(m,id,"gift"))
 			if lands.relation(id)>=55: action(m,lands.act(m,id,"oath"))
-	if strategy in ["trade","border","petitions"]:
+	if strategy in ["trade","border","petitions","levy","steward","rotation"]:
 		if not r.owned and not r.occupied:
 			if m.accords.standing<85: action(m,m.accords.act(m,"gift"))
 			if not m.accords.error(m,"union"): action(m,m.accords.act(m,"union"))
@@ -268,6 +337,7 @@ func prepare(m: March) -> bool:
 			if not lands.seats[id].known or lands.seats[id].trade or lands.seats[id].war: continue
 			if lands.relation(id)<25: action(m,lands.act(m,id,"gift"))
 			if lands.relation(id)>=25: action(m,lands.act(m,id,"trade"))
+	if strategy in COUNCILS and not administer(m): return false
 	if strategy=="border" and m.season>=15:
 		var foe: int=12 if m.season%24<12 else 15
 		if m.season%12==3: action(m,lands.act(m,foe,"war"))
