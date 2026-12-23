@@ -75,7 +75,7 @@ func shot(tag: String) -> void:
 		letter_check=load(file_name if file_name else "res://tests/typography.gd").new()
 	letter_check.inspect(game,tag)
 	var frame:=root.get_texture().get_image()
-	var file:=directory.path_join("v900-"+tag+suffix+".png")
+	var file:=directory.path_join("v910-"+tag+suffix+".png")
 	verify(frame.get_size()==size and frame.save_png(file)==OK,"Missing or incorrect "+tag)
 	print(tag," ",frame.get_size()," labels ",menu.mode," time ",Time.get_ticks_msec())
 

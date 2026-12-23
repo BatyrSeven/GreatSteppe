@@ -1,4 +1,4 @@
-# V9.0 · Бета
+# V9.1 · Бета
 
 Сцена по [GDD 3.0](GREAT_STEPPE_GDD_3.0.md). Ставки и города долины Шу связаны путями со степью, Семиречьем и Сырдарьёй. Пользователь выбрал [вариант A](concepts/a-steppe.png) с упрощёнными силуэтами B, атласом C и общим планом D. Снимки ниже сделаны в Godot.
 
@@ -12,7 +12,7 @@
 
 ## Запуск
 
-Запустите `builds/GreatSteppe-Valley-9.0.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-8.0-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
+Запустите `builds/GreatSteppe-Valley-9.1.exe`. Установки и дополнительных файлов не требуется. Можно распаковать `builds/GreatSteppe-Valley-9.1-Windows-x64.zip` на другой компьютер. В редакторе нажатие F5 запускает [долину](../valley/valley.tscn). Для 2D откройте [прежнюю сцену](../main.tscn) и нажмите F6.
 
 ## Первая весна
 
@@ -279,9 +279,9 @@ python -B -X utf8 tools/campaign_text.py --po tests/fixtures/en.po
 python -B -X utf8 tests/test_campaign_text.py
 pwsh -File tools/verify_valley.ps1
 pwsh -File tools/verify_valley.ps1 -View guide -Resolution 1280x720
-pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-9.0.exe
-pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-9.0.exe
-pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.0.exe -Directory builds/inventory
+pwsh -File tools/verify_valley.ps1 -View ambitions -Pack builds/GreatSteppe-Valley-9.1.exe
+pwsh -File tools/verify_valley.ps1 -View archive -Pack builds/GreatSteppe-Valley-9.1.exe
+pwsh -File tools/audit_valley.ps1 -Pack builds/GreatSteppe-Valley-9.1.exe -Directory builds/inventory
 ```
 
 Собирайте ZIP через `build_valley.ps1`. Он включает руководство, титры, уведомления Godot и обе лицензии шрифтов. Вызов `-Pack` читает данные EXE через редактор, запуск самого EXE проверяется при упаковке. [Подготовка переводов](localization/README.md) описывает проверку PO и обновление каталога.

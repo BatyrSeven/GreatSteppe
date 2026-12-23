@@ -3,11 +3,11 @@
 .SYNOPSIS
 Exercise an unmodified exported Windows campaign across two local sessions.
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.1.exe
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.1.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.0.exe -Upgrade
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.1.exe -Upgrade
 .NOTES
 -Upgrade checks winter save migration against two recorded states from V8.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
