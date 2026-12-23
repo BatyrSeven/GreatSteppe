@@ -22,6 +22,7 @@ if (-not $Godot) {
     $Godot=Join-Path (Split-Path -Parent $project) 'Godot/Godot_v4.7.2-stable_mono_win64_console.exe'
 }
 $engine=(Get-Command $Godot -CommandType Application -ErrorAction Stop).Source
+$Python=& (Join-Path $PSScriptRoot 'verify_catalog.ps1') -Python $Python
 $preset=Get-Content (Join-Path $project 'export_presets.cfg') -Encoding utf8 -Raw
 if ($preset -notmatch 'export_path="builds/GreatSteppe-Valley-(\d+(?:\.\d+)+)\.exe"') { throw 'Missing campaign export version' }
 $version=$Matches[1]

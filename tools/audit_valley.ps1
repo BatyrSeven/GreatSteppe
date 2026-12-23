@@ -21,18 +21,8 @@ $exe=(Get-Item -LiteralPath $Pack -ErrorAction Stop).FullName
 if (-not $Directory) { $Directory=Join-Path $project "builds/audit-$((Get-Date).ToString('yyyyMMdd-HHmmss'))-$PID" }
 $folder=(New-Item -ItemType Directory -Path $Directory -Force).FullName
 if (-not $Godot) { $Godot=Join-Path (Split-Path -Parent $project) 'Godot/Godot_v4.7.2-stable_mono_win64_console.exe' }
-if (-not $Python) {
-    $Python=Get-Command python.exe,python3.exe -CommandType Application -All -ErrorAction SilentlyContinue |
-        Where-Object { $_.Source -notlike '*\WindowsApps\*' } |
-        Select-Object -First 1 -ExpandProperty Source
-}
-if (-not $Python) {
-    $bundled=Join-Path $env:ProgramFiles 'Blender Foundation/Blender 5.3/5.3/python/bin/python.exe'
-    if (Test-Path -LiteralPath $bundled) { $Python=$bundled }
-}
-if (-not $Python) { throw 'Provide -Python or GREAT_STEPPE_PYTHON (Python 3.10+).' }
 $engine=(Get-Command $Godot -CommandType Application).Source
-$interpreter=(Get-Command $Python -CommandType Application).Source
+$interpreter=& (Join-Path $PSScriptRoot 'verify_catalog.ps1') -Python $Python
 $receipt=Join-Path $folder 'resources.json'
 $proof=Join-Path $folder 'inventory.json'
 $log=Join-Path $folder 'resources.log'
@@ -45,8 +35,6 @@ try {
         -not (Select-String -LiteralPath $console -Pattern '^Inspected \d+ resources, 0 errors$')) {
         throw "Could not read package. See $console and $log"
     }
-    & $interpreter -B -X utf8 (Join-Path $PSScriptRoot 'campaign_text.py') --po (Join-Path $project 'tests/fixtures/en.po')
-    if ($LASTEXITCODE -ne 0) { throw 'Text catalog or translation fixture failed' }
     $parameters=@('-B','-X','utf8',(Join-Path $PSScriptRoot 'check_assets.py'),'--pack',$receipt,'--report',$proof)
     if ($Masters) { $parameters+='--masters' }
     # Independently re-derive the compressed scenes from the restored imports.
