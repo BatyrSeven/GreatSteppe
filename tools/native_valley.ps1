@@ -11,7 +11,7 @@ pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.4.exe
 .NOTES
 -ReviewDirectory verifies the eight optional manual saves and plays through
 both endings from isolated copies, including the election and continuation.
--Upgrade checks winter save migration against two recorded states from V8.
+-Upgrade checks a V8 winter against its recorded spring and a V9.4 one-time levy.
 -ReplayFps sets the frame cap of a replay. Replays record input times and window responses. Battles include FPS.
 -PaceSeconds leaves the real renderer running between each turn of a replay.
 Eighteen seconds per turn in two 200-turn campaigns adds two hours of play.
@@ -399,7 +399,8 @@ function Compare-UpgradedCampaign {
     if ($ledger.carry -ne 379 -or $ledger.start -ne 15 -or $ledger.carry+$posted -ne $b.centres.seasonal_gold) {
         throw "Upgrade changed historical treasury at $Name"
     }
-    if ($b.centres.city_loyalty -ne 60 -or $b.centres.tax_orders -isnot [System.Collections.IDictionary] -or $b.centres.tax_orders.Count) {
+    $expectedSupport=if ($b.core.season -eq 16) {64} else {60}
+    if ($b.centres.city_loyalty -ne $expectedSupport -or $b.centres.tax_orders -isnot [System.Collections.IDictionary] -or $b.centres.tax_orders.Count) {
         throw "Upgrade assigned a new tax policy or changed initial city support at $Name"
     }
     [void]$b.centres.Remove('city_loyalty')
@@ -408,7 +409,7 @@ function Compare-UpgradedCampaign {
     Compare-CampaignProof $Name @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
     $timeline.Add([ordered]@{
         event="upgrade-$Name"; season=$b.core.season; old_schema=$Old.version; new_schema=$New.version
-        carried=$ledger.carry; posted=$posted; gold=$b.centres.gold
+        carried=$ledger.carry; posted=$posted; gold=$b.centres.gold; support=$expectedSupport
         compared='all campaign and view data except the new accounts, initial support and tax orders checked separately'
     })
 }
@@ -433,6 +434,62 @@ function Invoke-CampaignUpgrade {
     $reference=Get-Content -LiteralPath $olderWinter -Encoding utf8 -Raw|ConvertFrom-Json -AsHashtable
     Compare-UpgradedCampaign 'winter-replayed' $reference $new
     if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $oldHash) { throw 'Backup must preserve original bytes' }
+}
+
+function Compare-CouncilUpgrade {
+    param([string] $Name,$Old,$New,[switch] $Levy)
+    if ($Old.version -ne 14 -or $New.version -ne 15) {throw "Unexpected council migration at $Name"}
+    $a=$Old.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $b=$New.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $orders=$b.centres.tax_orders
+    if ($b.centres.city_loyalty -ne 60 -or $orders -isnot [System.Collections.IDictionary] -or
+        ($Levy -and ($orders.Count -ne 1 -or $orders['~6'] -ne 1)) -or (!$Levy -and $orders.Count)) {
+        throw "Invalid council state at $Name"
+    }
+    [void]$b.centres.Remove('city_loyalty')
+    [void]$b.centres.Remove('tax_orders')
+    Compare-CampaignProof $Name @{body=($a|ConvertTo-Json -Depth 100 -Compress)} @{body=($b|ConvertTo-Json -Depth 100 -Compress)}
+    $timeline.Add([ordered]@{event="council-$Name"; support=60; tax_orders=$orders; compared='all remaining campaign and view data'})
+}
+
+function Invoke-CouncilUpgrade {
+    $old=Read-CampaignProof 'legacy-v14' $quick 15
+    # On the 1280x720 client, open F3, the newly visible city tab and the
+    # military levy row. Save before settlement to separate orders and payments.
+    Send-CampaignKey 0x72 350
+    foreach ($point in @( @{x=486;y=84}, @{x=619;y=557} )) {
+        [SteppeFrame]::Click($window,$game.Id,$point.x,$point.y)
+        $script:lastResponse=[SteppeFrame]::ResponseTime($window,$game.Id)
+        Start-Sleep -Milliseconds 250
+    }
+    Send-CampaignKey 0x1b 250
+    Send-CampaignKey 0x74 400
+    $before=Read-CampaignProof 'levy-ordered' $quick 15 $old.time
+    Compare-CouncilUpgrade 'levy' $old $before -Levy
+    if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $priorHash) {throw 'Original V9.4 save missing'}
+    Advance-Campaign
+    $new=Read-CampaignProof 'levy-spring' $summer 16 $before.time
+    $state=$new.body | ConvertFrom-Json -AsHashtable -Depth 100
+    $city=$state.centres
+    if ($new.version -ne 15 -or $city.tax_orders.Count -or $city.city_loyalty -ne 50 -or
+        $city.gold -ne 352 -or $state.core.previous_budget.taxes -ne 15 -or $city.accounts.taxes -ne 123) {
+        throw "Unexpected receipts after the tax order in $dir"
+    }
+    $timeline.Add([ordered]@{event='collected'; support=$city.city_loyalty; gold=$city.gold; taxes=$state.core.previous_budget.taxes; lifetime=$city.accounts.taxes})
+    Send-CampaignKey 0x78 400
+    Send-CampaignKey 0x09
+    Send-CampaignKey 0x0d 550
+    Advance-Campaign
+    $repeat=Read-CampaignProof 'levy-repeat' $summer 16 $new.time
+    Compare-CampaignProof 'repeat council' $new $repeat
+    Advance-Campaign
+    $later=Read-CampaignProof 'ordinary' $autumn 17 $repeat.time
+    $restored=$later.body | ConvertFrom-Json -AsHashtable -Depth 100
+    if ($restored.core.previous_budget.taxes -ne 10 -or $restored.centres.accounts.taxes -ne 133 -or $restored.centres.tax_orders.Count) {
+        throw "Military levy continued into following season in $dir"
+    }
+    if ((Get-FileHash -LiteralPath "$quick.bak").Hash -cne $priorHash) {throw 'Reload replaced V9.4 original'}
+    $timeline.Add([ordered]@{event='normal-tax-restored'; taxes=$restored.core.previous_budget.taxes; lifetime=$restored.centres.accounts.taxes})
 }
 
 function Confirm-TrialResult {
@@ -554,8 +611,13 @@ if ($WinterTrial) {
 }
 if ($Upgrade) {
     if ($TraceDirectory) { throw 'Use a separate run for campaign replay' }
-    $phases=@('upgrade')
-    $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring')
+    $phases=@('upgrade','councils')
+    $checks=@('load-v13','validate-all-fields','preserve-v13-backup','winter-orders','compare-spring','load-v14','levy','quickload-levy','ordinary-rate')
+    $priorSave=Join-Path $project 'tests/fixtures/valley-v14.json'
+    $priorTrace=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v940-traces.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    $priorHash=($priorTrace.timeline | Where-Object { $_.event -eq 'trade-15' }).hash
+    if ($priorHash -cne (Get-FileHash -LiteralPath $priorSave).Hash) {throw 'Changed V9.4 checkpoint'}
+    $timeline.Add([ordered]@{event='origin-v14'; build=$priorTrace.build; sha256=$priorTrace.sha256; quick=$priorHash})
     $olderSave=Join-Path $project 'tests/fixtures/valley-v13.json'
     $olderWinter=Join-Path $project 'tests/fixtures/valley-v13-spring.json'
     $recording=Get-Content -LiteralPath (Join-Path $project 'docs/qa/v800-reign.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
@@ -594,7 +656,7 @@ if ($ReplayFps -ne 30 -and !$TraceDirectory) {throw 'Use -ReplayFps with a repla
 if ($SkipDuel -and (!$TraceDirectory -or !$sortie)) {throw 'Use -SkipDuel with a sortie recording'}
 foreach ($phase in $phases) {
     $roaming=$dir
-    if ($TraceDirectory -or $ReviewDirectory) { $roaming=Join-Path $dir $phase }
+    if ($TraceDirectory -or $ReviewDirectory -or $Upgrade) { $roaming=Join-Path $dir $phase }
     $sandbox=@{ APPDATA=$roaming; LOCALAPPDATA=$roaming }
     $profile=Join-Path $roaming 'GreatSteppe'
     $log=Join-Path $profile 'logs/godot.log'
@@ -627,7 +689,8 @@ foreach ($phase in $phases) {
     }
     if ($Upgrade) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
-        Copy-Item -LiteralPath $olderSave -Destination $quick
+        $source=if ($phase -eq 'councils') {$priorSave} else {$olderSave}
+        Copy-Item -LiteralPath $source -Destination $quick
     }
     if ($WinterTrial) {
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $quick))
@@ -671,7 +734,7 @@ foreach ($phase in $phases) {
         } elseif ($WinterTrial) {
             Invoke-WinterTrial
         } elseif ($Upgrade) {
-            Invoke-CampaignUpgrade
+            if ($phase -eq 'councils') {Invoke-CouncilUpgrade} else {Invoke-CampaignUpgrade}
         } elseif ($AutumnTrial) {
             # Force a sharing violation on a private copy, never on a live game file.
             $probe=Join-Path $dir 'locked.json'
@@ -683,7 +746,7 @@ foreach ($phase in $phases) {
             Compare-CampaignProof 'blocked copy' $record $old
             Send-CampaignKey 0x74 350
             $next=Read-CampaignProof 'resumed' $quick 122 $old.time
-            Compare-CampaignProof 'resumed' $old $next
+            Compare-CouncilUpgrade 'resumed' $old $next
             Advance-Campaign
             $then=Read-CampaignProof 'continued' (Join-Path $profile 'campaigns/auto-1.json') 123 $next.time
             if (($then.body|ConvertFrom-Json -AsHashtable).centres.gold -ne 227) { throw 'Unexpected treasury' }

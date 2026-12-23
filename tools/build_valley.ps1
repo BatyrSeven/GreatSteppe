@@ -7,7 +7,7 @@ pwsh -File tools/build_valley.ps1
 .NOTES
 The verified EXE and ZIP are copied out of an isolated staging folder last.
 Python 3.10+ (stdlib only) checks the asset inventory. Use -Masters to recheck the authoring libraries too.
--Native includes cold resume, a V8 winter upgrade, and both Windows campaign victories (PowerShell 7.4+).
+-Native includes cold resume, upgrades from V8 and V9.4, and both Windows campaign victories (PowerShell 7.4+).
 Old milestones are never deleted. A repeated build uses the same versioned names.
 #>
 [CmdletBinding()]
