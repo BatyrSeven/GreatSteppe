@@ -168,7 +168,6 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 		purses[state]=r.gold
 		r.gold=seat.treasury
 		seat.treasury=0
-		cash_delta=r.gold-Homes.INITIAL_GOLD
 		r.authority=55
 		r.population[Homes.CAMP]=0
 		r.livestock[Homes.CAMP]=0
@@ -177,7 +176,7 @@ func begin(m: RefCounted,nation: int,role: int,world_seed: int,old:=false) -> vo
 		var row: Dictionary=seat.rows.pop_front()
 		var serial_id: int=m.deploy(r.place(office),[row],false,1.)
 		m.forces[serial_id].source=office
-		mandate={"level":seat.level,"succession":0,"autonomy":false,"aid":0,"moved":false,"choice":-1,"patron":state,"travel":-1}
+		mandate={"opening":r.gold,"level":seat.level,"succession":0,"autonomy":false,"aid":0,"moved":false,"choice":-1,"patron":state,"travel":-1}
 	else:
 		if state!=KAZAKH:
 			r.pitch(NATIONS[state].camp,-1)
@@ -372,6 +371,7 @@ static func valid(d: Dictionary,turn: Variant) -> bool:
 	for id: Variant in d.owners:
 		if id not in SEATS or d.owners[id] not in STATES: return false
 	if d.office in SEATS:
+		if not d.mandate.get("opening",0) is int or d.mandate.get("opening",0) not in range(0,501): return false
 		for k: String in ["level","succession","aid","choice","patron","travel"]:
 			if not d.mandate.get(k) is int: return false
 		for k: String in ["autonomy","moved"]:
@@ -403,10 +403,6 @@ func local_season(m: RefCounted) -> void:
 		s.summer=false
 		m.footprint()
 		record(m,"Срок выпаса истёк. Семьи вернулись на свою зимовку.")
-	if not mandate.autonomy and m.realm.gold>0 and not m.Clauses.has(m,state,office,["respite"]):
-		var due:=mini(m.realm.gold,1 if tribe(office) else 2)
-		pay(m,office,-due)
-		pay(m,state,due)
 	if m.season%4==0 and s.loyalty>=55:
 		m.realm.authority=mini(100,m.realm.authority+2)
 
@@ -414,6 +410,7 @@ func inheritance(m: RefCounted,accept: bool) -> bool:
 	if not local or mandate.choice!=office: return false
 	if mandate.patron!=state:
 		if accept:
+			change(m,state,office,-25,"Смена покровителя")
 			state=mandate.patron
 			owners[office]=state
 			for i in 4: m.court.princes[i].name=NATIONS[state].court[i]

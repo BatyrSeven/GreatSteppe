@@ -15,8 +15,9 @@ static func other_side(m: RefCounted,a: int,b: int) -> int:
 	if b in [p.office,p.state]: return a
 	return -1
 
-static func trade(m: RefCounted,a: int,b: int,on: bool) -> void:
-	var other:=other_side(m,a,b)
+static func trade(m: RefCounted,a: int,b: int,on: bool,market: int=-1) -> void:
+	if m.politics.office not in [a,b]: return
+	var other:=market if market>=0 else other_side(m,a,b)
 	if other<0: return
 	if other in P.STATES: other=T.owned_market(m,other)
 	if other==6:
@@ -40,7 +41,9 @@ static func change_war(m: RefCounted,a: int,b: int,on: bool,direct:=true) -> voi
 	if on:
 		if direct: p.attackers[P.key(b,a)]=true
 		for row: Dictionary in p.ledger.duplicate():
-			if T.pair(row,a,b) and T.current(m,row): finish(m,row,"Война")
+			var x:=p.owner(row.giver)
+			var y:=p.owner(row.taker)
+			if x!=y and x in [a,b] and y in [a,b] and T.current(m,row): finish(m,row,"Война")
 		p.change(m,b,a,-40,"Объявление войны")
 		p.change(m,a,b,-15,"Начало войны")
 	else:
@@ -155,7 +158,9 @@ static func finish(m: RefCounted,row: Dictionary,reason: String) -> void:
 	if k in T.SOLDIERS: demobilise(m,row)
 	var other:=other_side(m,a,b)
 	if other<0: return
-	if k=="trade": trade(m,a,b,false)
+	if k=="trade":
+		trade(m,a,b,false,row.get("market",-1))
+		for dependent: Dictionary in T.contracts(m,a,b,["tariff"]): finish(m,dependent,reason)
 	if k=="vassal" and a==6: m.accords.status=m.Treaties.WHITE
 	if other==6:
 		if k=="defence": m.accords.alliance_until=-1
@@ -181,6 +186,9 @@ static func transfer(m: RefCounted,id: int,to: int,force:=false) -> void:
 		p.mandate.patron=to
 		p.mandate.choice=id
 		return
+	for agreement: Dictionary in T.contracts(m,p.office,-1,["trade"]):
+		if agreement.get("market",-1)==id:
+			finish(m,agreement,"Смена владельца рынка")
 	if to==p.state and not p.local:
 		if id==6:
 			m.war=false
@@ -302,12 +310,14 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 		"peace","truce":
 			change_war(m,a,b,false)
 		"trade":
-			trade(m,a,b,true)
+			if p.office in [a,b]:
+				row.market=T.owned_market(m,b if a==p.office else a)
+				trade(m,a,b,true,row.market)
 			p.change(m,b,a,5,"Торговый договор")
 		"pass","mutual":
 			if other==6 and (a==6 or k=="mutual"): m.accords.pass_until=row.until
 		"gold","dues","reparations":
-			cash(m,a,b,n)
+			if previous==m.season: cash(m,a,b,n)
 		"grain","gear":
 			p.goods[a][k]-=n
 			p.goods[b][k]+=n
@@ -384,7 +394,6 @@ static func apply(m: RefCounted,term: Dictionary,deal: int) -> void:
 				if old.kind in ["vassal","autonomy"]: finish(m,old,"Независимость")
 			if other==6: m.accords.status=m.Treaties.WHITE
 		"patron":
-			p.change(m,p.state,a,-25,"Смена покровителя")
 			p.mandate.patron=b
 			p.mandate.choice=a
 		"support_exit":
@@ -472,20 +481,65 @@ static func settle_service(m: RefCounted,row: Dictionary) -> bool:
 		var arrived: bool=party.p.distance_to(row.target)<10.
 		if not arrived and not party.plan: return false
 		if row.until<=m.season and not arrived: return false
-		if arrived and row.kind=="convoy" and m.previous_budget.get("freight",{}).get("open",false):
-			cash(m,row.taker,row.giver,5)
-	if row.kind=="mercenary" and row.until<=m.season: return cash(m,row.taker,row.giver,8)
 	return true
+
+# Amounts are signed from the giver's perspective. An escort is paid by
+# its employer. The last season of a renewed instalment is never paid twice.
+static func scheduled(m: RefCounted,row: Dictionary,turn_id: int,q: Dictionary) -> int:
+	match row.kind:
+		"dues":
+			if turn_id<row.until: return row.amount
+		"tariff":
+			if turn_id<=row.until and T.trading(m,row.giver,row.taker): return mini(3,row.amount)
+		"vassal":
+			if not (row.giver==6 and row.taker==m.politics.office): return 3
+		"mercenary":
+			if turn_id==row.until: return -8
+		"convoy":
+			if row.giver!=m.politics.office or not q.freight.open: return 0
+			var unit: Dictionary=m.forces.get(row.get("serving",-1),{})
+			if unit and unit.p.distance_to(row.target)<10.: return -5
+	return 0
+
+static func local_due(m: RefCounted,season_id: int) -> int:
+	var p: P=m.politics
+	if not p.local or p.mandate.autonomy: return 0
+	for row: Dictionary in p.ledger:
+		if row.kind=="respite" and T.pair(row,p.office,p.state) and not row.has("end") and row.until>=season_id: return 0
+	return 1 if P.tribe(p.office) else 2
+
+static func post(q: Dictionary,delta: int) -> void:
+	if not delta: return
+	q.contracts=q.get("contracts",0)+delta
+	q.gold+=delta
+	q.gold_delta+=delta
+
+static func forecast(m: RefCounted,q: Dictionary) -> void:
+	var p: P=m.politics
+	if not p.active: return
+	var balances:={p.office:q.gold}
+	balances[p.office]-=mini(q.gold,local_due(m,m.season+1))
+	for row: Dictionary in p.ledger:
+		if row.has("end"): continue
+		var fee:=scheduled(m,row,m.season+1,q)
+		if fee==0: continue
+		var payer: int=row.giver if fee>0 else row.taker
+		var payee: int=row.taker if fee>0 else row.giver
+		for actor: int in [payer,payee]:
+			if not balances.has(actor): balances[actor]=p.gold(m,actor)
+		if balances[payer]>=absi(fee):
+			balances[payer]-=absi(fee)
+			balances[payee]+=absi(fee)
+	post(q,balances[p.office]-q.gold)
 
 static func honour(m: RefCounted,row: Dictionary) -> bool:
 	var k: String=row.kind
 	var a: int=row.giver
 	var b: int=row.taker
-	if k in T.SOLDIERS: return settle_service(m,row)
+	if k in T.SOLDIERS and not settle_service(m,row): return false
 	if k=="calves" and m.season==row.until: return herd(m,a,b,100*row.amount)
-	if k=="dues" and m.season<row.until: return cash(m,a,b,row.amount)
-	if k=="tariff" and m.season<=row.until and T.trading(m,a,b): return cash(m,a,b,mini(3,row.amount))
-	if k=="vassal" and not (a==6 and b==m.politics.office): return cash(m,a,b,3)
+	var fee:=scheduled(m,row,m.season,m.previous_budget)
+	if fee!=0: return cash(m,a,b,fee) if fee>0 else cash(m,b,a,-fee)
 	if k=="trade" and m.politics.office not in [a,b]:
 		var p: P=m.politics
 		p.pay(m,a,2)
@@ -497,6 +551,9 @@ static func honour(m: RefCounted,row: Dictionary) -> bool:
 static func turn(m: RefCounted) -> void:
 	var p: P=m.politics
 	if not p.active: return
+	var opening:=p.cash_delta
+	var taxes:=mini(m.realm.gold,local_due(m,m.season))
+	if taxes: cash(m,p.office,p.state,taxes)
 	for row: Dictionary in p.ledger.duplicate():
 		if row.has("end"): continue
 		if not honour(m,row):
@@ -509,6 +566,8 @@ static func turn(m: RefCounted) -> void:
 			var home:=T.source(m,row.taker)
 			if home>=0 and m.realm.livestock[home]>row.amount and H.Grazing.meadow(p.point(m,row.taker))==row.site:
 				p.change(m,row.giver,row.taker,-5,"Превышен предел стада")
+	if m.previous_budget: post(m.previous_budget,p.cash_delta-opening)
+	if p.cash_delta!=opening: m.note("Договоры и подати · казна %+d."%(p.cash_delta-opening))
 	for ballot_row: Dictionary in p.votes.duplicate():
 		if ballot_row.deadline<=m.season: decide(m,ballot_row)
 	for row: Dictionary in p.ledger.duplicate():
@@ -544,6 +603,7 @@ static func valid(d: Dictionary,turn_number: int) -> bool:
 		if row.has("end") and (not row.end is int or row.end<row.since or row.end>turn_number): return false
 		if row.has("serving") and (not row.serving is int or row.serving<1 or row.serving>d.core.serial): return false
 		if row.has("target") and (not row.target is Vector2 or not row.target.is_finite()): return false
+		if row.has("market") and (row.kind!="trade" or row.market not in P.SEATS): return false
 		if row.kind in T.SOLDIERS and (row.unit==0 or (row.unit<0 and -row.unit not in P.SEATS)): return false
 		if row.kind in ["claim","renounce"] and (row.site<0 or row.site>=d.court.princes.size()): return false
 	for u: Dictionary in d.core.forces.values():

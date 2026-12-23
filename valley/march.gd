@@ -245,7 +245,9 @@ func at_road() -> bool:
 func forecast(fair_site: int=-1,buy:=true,tax_preview: Dictionary={}) -> Dictionary:
 	var change:=0 if fair_site<0 else (-Homes.BUY_PRICE if buy else Homes.SELL_PRICE)
 	var arrival:=migration.arrival(self,change)
-	return Economy.forecast(self,fair_site,buy,arrival.get("zone",-2),arrival.get("fee",0),tax_preview)
+	var q:=Economy.forecast(self,fair_site,buy,arrival.get("zone",-2),arrival.get("fee",0),tax_preview)
+	Covenants.forecast(self,q)
+	return q
 
 func exchange_error(site: int,buy: bool) -> String:
 	if encounter or ending or realm.defeated or not meetings.is_empty(): return "Завершите текущее действие"

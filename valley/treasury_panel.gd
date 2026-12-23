@@ -9,7 +9,7 @@ const OPERATIONS:={"taxes":"Налоги городов","dues":"Сборы с �
 	"trade":"Караваны и проводка","tribute":"Дань","upkeep":"Жалованье войскам","purchases":"Закупки казначея","unpaid":"Невыплаченное жалованье"}
 const ACTIONS:={"muster":"Наём войск","works":"Строительство","fair":"Сделки на ярмарке","pastures":"Аренда пастбищ",
 	"gifts":"Дары Аккале","boztau":"Переговоры с Бозтау","lands":"Договоры, роды и жузы","court":"Двор и браки",
-	"petitions":"Просители","loot":"Военные трофеи","raids":"Потери в набегах","diplomacy":"Договоры и доля казны"}
+	"petitions":"Просители","loot":"Военные трофеи","raids":"Потери в набегах","diplomacy":"Договоры и подати"}
 var host: Control
 var game: Node
 var sim: RefCounted
@@ -45,6 +45,7 @@ func compare(panel: Panel) -> void:
 	var lifetime: Dictionary=r.accounts
 	var one:=Funds.season(host.report)
 	var lease: int=host.report.get("lease_due",0)
+	var paid: int=host.report.get("contracts",0)
 	var left: Panel=game.panel(panel,24,105,565,536,game.DARK,game.DIM,6)
 	game.label(left,"Сезонные платежи",17,7,239,40,20,game.MILK,game.bold)
 	game.label(left,"Итоги" if host.previous else "Прогноз",262,9,116,36,16,game.GOLD,game.strong,END)
@@ -58,7 +59,7 @@ func compare(panel: Panel) -> void:
 		game.label(left,OPERATIONS[k],17,y,263,31,16,game.TEXT)
 		line(left,one[k]*factor,281,y,97,"Season"+k,false,debt)
 		line(left,lifetime[k]*factor,389,y,157,"History"+k,false,debt)
-		y+=29 if lease else 33
+		y+=26 if lease and paid else (29 if lease or paid else 33)
 		if k=="tribute":
 			game.stripe(left,17,y+4,529,1,game.DIM)
 			y+=10
@@ -66,10 +67,15 @@ func compare(panel: Panel) -> void:
 		game.label(left,"Выпас Бозтау по прибытии",17,y,263,31,16,game.TEXT)
 		line(left,-lease,281,y,97,"SeasonLease")
 		game.label(left,"Аренда   →",389,y,157,31,14,game.MUTED,game.sans,END)
-		y=364
-	var net:=Funds.net(one)-lease
+		y+=26
+	if paid:
+		game.label(left,"Договоры и подати",17,y,263,31,16,game.TEXT)
+		line(left,paid,281,y,97,"SeasonTreaties")
+		game.label(left,"Справа   →",389,y,157,31,14,game.MUTED,game.sans,END)
+	y=364
+	var net:=Funds.net(one)-lease+paid
 	game.stripe(left,17,364,529,1,game.LINE)
-	for row: Array in [["Доход",Funds.income(one),Funds.income(lifetime)],["Расходы" if lease else "Оплачено",-one.upkeep-one.purchases+one.unpaid-lease,-lifetime.upkeep-lifetime.purchases+lifetime.unpaid]]:
+	for row: Array in [["Доход",Funds.income(one)+maxi(0,paid),Funds.income(lifetime)],["Расходы" if lease else "Оплачено",-one.upkeep-one.purchases+one.unpaid-lease+mini(0,paid),-lifetime.upkeep-lifetime.purchases+lifetime.unpaid]]:
 		y+=4
 		game.label(left,row[0],17,y,228,31,17,game.MILK,game.strong)
 		line(left,row[1],272,y,106,"Now"+str(y))
@@ -87,7 +93,7 @@ func compare(panel: Panel) -> void:
 	game.label(right,"Казна с начала похода",17,7,409,40,20,game.MILK,game.bold)
 	game.stripe(right,17,51,424,1,game.DIM)
 	game.label(right,"Начальный запас",17,57,290,31,16,game.TEXT)
-	game.label(right,game.num(r.INITIAL_GOLD),286,57,155,31,18,game.MILK,game.strong,END)
+	game.label(right,game.num(Funds.opening(sim)),286,57,155,31,18,game.MILK,game.strong,END)
 	game.label(right,"Итог всех сезонов",17,87,272,31,16,game.GOLD,game.strong)
 	line(right,r.seasonal_gold,295,87,146,"Posted")
 	y=120
@@ -114,7 +120,7 @@ func compare(panel: Panel) -> void:
 	footer(panel,text,one.unpaid>0)
 
 func any_shared() -> bool:
-	return Funds.lease_account(host.report)==-1 or Funds.trade_at(host.report)[-1]!=0 or host.report.armies.any(func(row: Dictionary) -> bool: return row.source<0 and row.gold>0)
+	return host.report.get("contracts",0)!=0 or Funds.lease_account(host.report)==-1 or Funds.trade_at(host.report)[-1]!=0 or host.report.armies.any(func(row: Dictionary) -> bool: return row.source<0 and row.gold>0)
 
 func height() -> int:
 	if not districts: return host.H
@@ -151,6 +157,7 @@ func sites(panel: Panel) -> void:
 	var payer:=Funds.lease_account(q)
 	var other:="Закупки"
 	if q.has("lease_due"): other="Прочее" if q.has("purchase_cost") else "Выпас"
+	if q.get("contracts",0): other="Прочее" if q.has("purchase_cost") or q.has("lease_due") else "Договоры"
 	var columns:=["Сборы","Ремесло","Рынок","Торговля","Войска",other,"Итого"]
 	var totals: Array[int]=[0,0,0,0,0,0,0]
 	var box: Panel=game.panel(panel,24,105,1040,height()-205,game.DARK,game.DIM,6)
@@ -163,6 +170,7 @@ func sites(panel: Panel) -> void:
 		var id: int=site.id
 		var entries: Array=[site.taxes,site.crafts,site.market,trade[id],-int(charges.get(id,0)),-sim.Homes.BUY_PRICE if site.has("purchase") else 0]
 		if id==payer: entries[5]-=q.lease_due
+		if id==-1: entries[5]+=int(q.get("contracts",0))
 		var amount:=0
 		for value: int in entries: amount+=value
 		entries.append(amount)
@@ -180,6 +188,7 @@ func sites(panel: Panel) -> void:
 	for k in totals.size(): line(box,totals[k],227+115*k,y+7,104,"Sum"+str(k),true)
 	var text: String="Доход идёт рынку назначения. При торговле через чужую Аккалу его получает ставка."
 	if any_shared(): text="В общей казне учтены проводка, дань и платежи без своего рынка."
+	if q.get("contracts",0): text="В общей казне учтены договоры и подати · %+d золота."%q.contracts
 	if q.has("lease_due"):
 		text="Выпас Бозтау обойдётся в %d золота, если обоз успеет встать на зимовку."%q.lease_due
 		if q.has("purchase_cost"): text="В «Прочее» входят закупки и %d золота за стоянку Бозтау в конце сезона."%q.lease_due

@@ -18,7 +18,7 @@ const KINDS:={
 	"grain":[1,"Запасы зерна","Передать запас для кормления жителей. Один мешок заменяет 25 голов расхода.",0,3,"either"],
 	"horses":[1,"Верховые кони","Одна партия в 100 голов переходит в стадо и годится для торговли.",0,4,"either"],
 	"gear":[1,"Снаряжение","Комплект для найма отряда. При найме казначей вернёт 6 золота.",0,6,"either"],
-	"tariff":[1,"Доля пошлины","Передавать часть дохода рынка каждый сезон при наличии торговли.",4,3,"either"],
+	"tariff":[1,"Доля пошлины","Платить из казны каждый сезон, пока открыт торговый путь. Даже при задержке каравана.",4,3,"either"],
 	"pass":[2,"Проход войскам","Указать округ и срок прохода. Право выпаса согласуется отдельно.",4,6,"either"],
 	"mutual":[2,"Взаимный проход","Обе стороны открывают границы для войск.",4,8,"both"],
 	"pact":[2,"Ненападение","Обе стороны обязуются сохранять мир. Разрыв подрывает доверие.",4,6,"both"],
@@ -140,6 +140,7 @@ static func source(m: RefCounted,a: int) -> int:
 	if a in P.SEATS: return a
 	if a==p.office: return m.realm.support()
 	var seats:=p.domains(a)
+	if p.local: seats.erase(p.office)
 	return seats.front() if seats else -1
 
 static func army(m: RefCounted,a: int) -> Array:
@@ -221,9 +222,13 @@ static func ends(m: RefCounted,row: Dictionary) -> int:
 		if shared(row.kind) or old.giver==row.giver: date=maxi(date,old.until+row.term)
 	return date
 
+static func paid_now(m: RefCounted,row: Dictionary) -> bool:
+	return row.kind!="dues" or ends(m,row)==m.season+row.term
+
 static func describe(m: RefCounted,row: Dictionary) -> String:
 	var k: String=row.kind
 	var parts:=PackedStringArray([label(k)])
+	if k=="tariff": parts.append("%d за сезон"%row.amount)
 	if k in GOODS:
 		parts.append("%d голов"%(row.amount*100) if k in LIVESTOCK or k=="calves" else str(row.amount))
 	if k=="marriage":
@@ -254,8 +259,21 @@ static func occupied(m: RefCounted,id: int) -> bool:
 static func owned_market(m: RefCounted,id: int) -> int:
 	if id in P.SEATS: return id
 	for s: int in m.politics.domains(id):
-		if s in World.CAPITALS: return s
+		if s in World.CAPITALS and s!=m.politics.office: return s
 	return -1
+
+# A state negotiates the agreement, its market handles the delivery.
+# Old campaigns can have a local route without a signed diplomatic entry.
+static func trade_partner(m: RefCounted,market: int) -> int:
+	var office: int=m.politics.office
+	for row: Dictionary in contracts(m,office,-1,["trade"]):
+		var partner: int=row.taker if row.giver==office else row.giver
+		if row.get("market",owned_market(m,partner))==market: return partner
+	return market
+
+static func open_route(m: RefCounted,market: int) -> bool:
+	if market==6: return m.accords.trade
+	return market in P.Frontier.SEATS and m.realm.lands.seats[market].trade
 
 static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=0) -> String:
 	var p: P=m.politics
@@ -302,7 +320,11 @@ static func availability(m: RefCounted,k: String,a: int,b: int,beneficiary: int=
 			if has(m,a,b,["call"]): return "Помощь уже в пути"
 		"trade":
 			if trading(m,a,b): return "Торговля уже открыта"
-			if 10 in [a,b] and not p.tribe(p.office): return "Для рода доступен обмен скотом"
+			if 10 in [a,b]: return "Для Бозтау доступен обмен скотом"
+			if p.office in [a,b]:
+				var port:=owned_market(m,b if a==p.office else a)
+				if port<0 or m.realm.controls(port) or occupied(m,port): return "Нужен свободный чужой рынок"
+				if open_route(m,port): return "Путь уже открыт · "+P.title(trade_partner(m,port))
 			if p.local and P.tribe(p.office) and not p.mandate.autonomy and p.office in [a,b]: return "Нужно полномочие хана"
 		"stop","tariff":
 			if not trading(m,a,b): return "Нужен торговый договор"
@@ -368,8 +390,7 @@ static func trading(m: RefCounted,a: int,b: int) -> bool:
 	if has(m,a,b,["trade"]): return true
 	if m.politics.office not in [a,b]: return false
 	var id:=b if a==m.politics.office else a
-	if id==6: return m.accords.trade
-	return id in P.Frontier.SEATS and m.realm.lands.seats[id].trade
+	return open_route(m,id) and trade_partner(m,id)==id
 
 static func protected_by(m: RefCounted,victim: int,ally: int) -> bool:
 	if has(m,victim,ally,["defence","military"]): return true
@@ -392,6 +413,7 @@ static func legal_row(row: Variant) -> bool:
 	if row.giver not in P.ACTORS or row.taker not in P.ACTORS or row.giver==row.taker: return false
 	if row.term<0 or row.term>12 or bool(row.term)!=bool(KINDS[row.kind][3]): return false
 	if row.amount<=0 or row.amount>1000000: return false
+	if row.kind=="tariff" and row.amount>3: return false
 	if row.kind not in SOLDIERS and row.unit!=0 and not (row.kind=="pasture" and row.site==2 and row.giver==6 and row.unit==-10): return false
 	if row.kind in ["pasture","border"]: return row.site>=0 and row.site<P.Homes.Grazing.COUNT
 	if row.kind in THIRD or row.kind in ["land","expel"]: return row.site in P.ACTORS

@@ -442,10 +442,16 @@ func gold_account() -> void:
 		if report.has("purchase_cost"): entries.append(-March.Homes.BUY_PRICE if site.has("purchase") else 0)
 		if lease: entries.append(-lease if site.id==payer else 0)
 		column(box,i,entries)
-	game.label(box,"Доход   "+game.num(report.income)+"       Расход   "+game.num(total-report.gold_gap),16,196,278,37,16,game.MILK,game.strong)
-	var balance: int=report.income-total+report.gold_gap
+	var paid: int=report.get("contracts",0)
+	var income: int=report.income+maxi(0,paid)
+	total-=mini(0,paid)
+	game.label(box,"Доход   "+game.num(income)+"       Расход   "+game.num(total-report.gold_gap),16,196,278,37,16,game.MILK,game.strong)
+	var balance: int=income-total+report.gold_gap
 	var net: Label=game.label(box,signed_amount(balance),316,196,112,37,19,ink(balance),game.strong,END)
 	net.name="GoldNet"
+	if paid:
+		net.mouse_filter=Control.MOUSE_FILTER_PASS
+		net.tooltip_text="Учтены договоры и подати   "+game.signed_num(paid)
 
 func herd_account() -> void:
 	var hungry:=shown.any(func(row: Dictionary)->bool: return row.shortage>0)

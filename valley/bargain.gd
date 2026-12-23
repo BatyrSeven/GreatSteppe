@@ -346,10 +346,11 @@ func balance(offer: Dictionary) -> String:
 	var due:={offer.a:0,offer.b:0}
 	var forage:=""
 	for row: Dictionary in offer.rows:
-		if row.kind in N.CASH:
-			coins[row.giver]-=row.amount
-			coins[row.taker]+=row.amount
-			if row.kind=="dues" and row.term>1:
+		if row.kind in N.CASH or row.kind=="tariff":
+			if row.kind in N.CASH and T.paid_now(m,row):
+				coins[row.giver]-=row.amount
+				coins[row.taker]+=row.amount
+			if row.kind=="tariff" or (row.kind=="dues" and T.ends(m,row)>m.season+1):
 				due[row.giver]-=row.amount
 				due[row.taker]+=row.amount
 		if row.kind=="pasture" and row.site>=0:
@@ -475,6 +476,9 @@ func editor() -> void:
 		var periods: Array=[1,2] if k=="pasture" and edited.site==2 else N.DURATIONS
 		var expiry:=T.through(T.ends(m,edited)-1)
 		choice_line("term","Сезонов",str(edited.term)+"    ·    "+expiry,y,periods)
+		y+=63
+	if k=="tariff":
+		choice_line("amount","За сезон",str(edited.amount)+" золота",y,[1,2,3])
 		y+=63
 	if k in T.GOODS or k=="pasture":
 		var what: String="Предел стада" if k=="pasture" else ("Сотни голов" if k in T.LIVESTOCK or k=="calves" else ("Золото за сезон" if k=="dues" else "Количество"))

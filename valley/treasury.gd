@@ -47,8 +47,11 @@ static func direct(m: RefCounted) -> Dictionary:
 		"fair":r.exchange_gold,"gifts":-m.accords.spent,"lands":-r.lands.season_paid,
 		"boztau":-r.clan.spent,"pastures":-r.rent_paid,"court":-m.court.spent}
 
+static func opening(m: RefCounted) -> int:
+	return m.politics.mandate.get("opening",m.realm.INITIAL_GOLD)
+
 static func recorded(m: RefCounted) -> int:
-	var amount: int=m.realm.INITIAL_GOLD+net(m.realm.accounts)
+	var amount: int=opening(m)+net(m.realm.accounts)
 	for change: int in direct(m).values(): amount+=change
 	return amount
 

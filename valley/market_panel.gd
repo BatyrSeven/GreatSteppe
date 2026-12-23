@@ -69,7 +69,7 @@ func locate() -> void:
 
 func discuss() -> void:
 	menu.close()
-	game.land_window.open(active)
+	game.land_window.open(March.Clauses.trade_partner(sim,active) if sim.politics.active else active)
 
 static func position(pins: Control,p: Vector2) -> Vector2:
 	return pins.size*(Vector2.ONE*.5+p/Vector2(680,450))
@@ -139,6 +139,10 @@ func info(host: Panel) -> void:
 		text="Отношения   ·   %d     /     Нужно 25 для торговли"%s.standing if s.known else "Нужна встреча с правителем"
 		sub=land.error(sim,active,"trade") if s.known else "Отправьте послов или подведите войско к воротам."
 		if s.known and s.standing<25 and not s.war: sub="Подарок на совете земель улучшит отношения с правителем."
+		if sim.politics.active and March.Clauses.contacts(sim,active):
+			text="Отношение к нам   ·   %+d"%sim.politics.attitude(active,sim.politics.office)
+			sub=March.Clauses.availability(sim,"trade",sim.politics.office,active)
+			if not sub: sub="Предложите обмен в переговорах. Цена зависит от условий договора."
 		if not sub: sub="Можно заключить договор. Поставки начнутся в этом сезоне."
 	else:
 		text="Договоров с дальними землями нет."

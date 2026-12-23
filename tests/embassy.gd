@@ -22,7 +22,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	m.start(field.navigation,field.trail)
-	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,validation,third_party,probability]:
+	for test: Callable in [basic,stale,nomads,second_herd,political,war,aid,commerce,routes,accounts,validation,third_party,probability]:
 		reset()
 		expect(test.call()==true,"Incomplete · "+test.get_method())
 	print("Embassy: %d checks, %d failed"%[checks,failures])
@@ -199,10 +199,52 @@ func commerce() -> bool:
 	var herd: int=m.realm.livestock[9]
 	play(d)
 	expect(m.realm.livestock[9]==herd+500 and m.realm.gold==142 and m.realm.lands.seats[24].trade,"assets settle together")
+	var q:=m.forecast()
+	expect(q.get("contracts",0)==-3 and q.gold==q.gold_delta+m.realm.gold,"instalment projected")
 	m.end_season()
 	expect(m.politics.cash_delta==-6 and March.Homes.Treasury.recorded(m)==m.realm.gold,"second payment")
+	expect(m.previous_budget.get("contracts",0)==-3 and q.gold==m.realm.gold,"projection equals cash")
 	m.end_season()
 	expect(m.politics.cash_delta==-6 and State.valid(State.capture(m)),"no third payment")
+	return true
+
+func routes() -> bool:
+	play(N.draft(m,101,"trade"))
+	expect(m.politics.trade_count(m)==1 and T.trade_partner(m,24)==101,"one partner via one market")
+	expect(not T.trading(m,100,24) and T.availability(m,"trade",100,24)!="","no duplicate agreement at the capital")
+	play(N.draft(m,101,"stop"))
+	expect(not m.realm.lands.seats[24].trade and not m.politics.trade_count(m),"closed market and agreement")
+	play(N.draft(m,24,"trade"))
+	expect(T.trade_partner(m,24)==24 and T.availability(m,"trade",100,101)!="","no second signature through the state")
+	play(N.draft(m,24,"tariff"))
+	play(N.draft(m,101,"war"))
+	expect(not T.trading(m,100,24) and not T.has(m,24,100,["tariff"]),"war ends city route and dependent tariff")
+	m.campaign(1465,100,29)
+	C.apply(m,T.make(m,"trade",100,101),m.politics.serial+1)
+	expect(not m.realm.lands.seats[24].trade and not T.trading(m,29,24),"ruler's caravan does not belong to a local player")
+	return true
+
+func accounts() -> bool:
+	var d:=N.draft(m,101,"dues")
+	d.rows[0].term=2
+	play(d)
+	m.end_season()
+	d=N.draft(m,101,"dues")
+	d.rows[0].term=2
+	play(d)
+	expect(m.politics.cash_delta==-6,"renewal is not an extra instalment")
+	for n in 3:
+		m.end_season()
+	expect(m.politics.cash_delta==-12,"four payments over two terms")
+	for site: int in [12,29]:
+		m.campaign(1465,100,site)
+		var initial:=m.realm.gold
+		expect(March.Homes.Treasury.opening(m)==initial and not m.politics.cash_delta,"actual opening purse")
+		var preview:=m.forecast()
+		expect(preview.get("contracts",0)==(-1 if site==29 else -2),"local levy shown")
+		m.end_season()
+		expect(m.realm.gold==preview.gold and m.previous_budget.gold_delta==m.realm.gold-initial,"local ledger matches projection")
+		expect(March.Homes.Treasury.recorded(m)==m.realm.gold and State.valid(State.capture(m)),"local purse recorded")
 	return true
 
 func validation() -> bool:

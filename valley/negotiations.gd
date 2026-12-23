@@ -61,7 +61,7 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 			if row.site in lands or row.site==p.office: return "Владение уже обещано"
 			lands.append(row.site)
 			if m.realm.controls(row.site) and m.realm.support(row.site)<0: return "Это последнее владение"
-		if k in CASH:
+		if k in CASH and T.paid_now(m,row):
 			if not consume(sums,"gold"+str(a),row.amount,p.gold(m,a)): return "В казне не хватает золота · "+P.title(a)
 		if k in T.LIVESTOCK:
 			var source:=T.source(m,a)
@@ -106,6 +106,7 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 static func value(row: Dictionary) -> int:
 	var k: String=row.kind
 	if k in CASH: return row.amount*maxi(1,row.term)
+	if k=="tariff": return row.amount*row.term
 	var v: int=T.KINDS[k][4]
 	if k in T.GOODS: return v*row.amount if k!="prisoner" else ceili(row.amount*.2)
 	if k in T.SOLDIERS: return v+5*(row.term-1)
@@ -203,7 +204,7 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		var side:=P.title(row.giver)+" → "+P.title(row.taker)
 		if T.shared(k): side="Обе стороны"
 		lines.append(side+" · "+T.describe(m,row))
-		if k in CASH:
+		if k in CASH and T.paid_now(m,row):
 			balance[row.giver]-=row.amount
 			balance[row.taker]+=row.amount
 		if k=="pasture":
@@ -214,7 +215,9 @@ static func summary(m: RefCounted,d: Dictionary) -> String:
 		if k=="war":
 			lines.append("Соглашения прекратятся. Сосед вправе призвать своих союзников.")
 		if k=="end": lines.append("Доверие снизится на 12.")
-		if k=="dues": lines.append("Всего %d золота за %d сез."%[row.term*row.amount,row.term])
+		if k=="dues":
+			var first: String="сейчас" if T.paid_now(m,row) else m.calendar(T.ends(m,row)-row.term)
+			lines.append("Всего %d золота за %d сез. Первый платёж — %s."%[row.term*row.amount,row.term,first])
 	for id: int in balance:
 		if balance[id]: lines.append("Казна · %s   %d → %d"%[P.title(id),p.gold(m,id),p.gold(m,id)+balance[id]])
 	if d.threat: lines.append("Ультиматум · доверие −10. При отказе начнётся война.")
