@@ -112,7 +112,7 @@ func apply_term(k: String) -> bool:
 	var d:=set_up(k)
 	if not expect(State.valid(State.capture(m)),"setup invalid"): return false
 	d.by=d.b
-	d.seal=N.signature(m,d)
+	d.seal=N.pledge(m,d)
 	var before:=State.capture(m)
 	var ticket:=N.review(m,d)
 	if not expect(not ticket.error,ticket.error+" "+str(d.rows)): return false
@@ -145,7 +145,7 @@ func apply_term(k: String) -> bool:
 func signed_offer(d: Dictionary) -> Dictionary:
 	d.by=d.b
 	if not expect(N.check(m,d)=="",N.check(m,d)): return {}
-	d.seal=N.signature(m,d)
+	d.seal=N.pledge(m,d)
 	return N.review(m,d)
 
 func districts() -> void:

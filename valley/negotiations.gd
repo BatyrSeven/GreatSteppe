@@ -161,7 +161,9 @@ static func check(m: RefCounted,d: Dictionary) -> String:
 	if vote and d.rows.size()>1: return "Вопрос на голосование выносится отдельно"
 	return ""
 
-static func signature(m: RefCounted,d: Dictionary) -> String:
+# A promise concerns these parties, their standing and the named assets.
+# Concluding a separate deal does not withdraw other letters for the season.
+static func pledge(m: RefCounted,d: Dictionary) -> String:
 	var p: P=m.politics
 	var parts:=PackedStringArray()
 	for r: Dictionary in d.rows:
@@ -183,7 +185,14 @@ static func signature(m: RefCounted,d: Dictionary) -> String:
 				part+="/"+str([u.p,u.horse,u.foot,u.share,u.leader])
 		parts.append(part)
 	parts.sort()
-	var conditions: Array=[d.a,d.b,d.threat,parts,m.season,p.serial,p.owners,p.coalitions,p.wars,m.court.ruler,
+	return str(hash([d.a,d.b,d.threat,parts,m.season,p.owner(d.a),p.owner(d.b),p.leader(m,d.a),
+		p.leader(m,d.b),p.attitude(d.b,d.a),T.enemy(m,d.a,d.b)]))
+
+# A confirmation, on the other hand, is only valid for the exact situation
+# just reviewed. Check legality, summary, chances and the parties again.
+static func signature(m: RefCounted,d: Dictionary,seal: String="") -> String:
+	var p: P=m.politics
+	var conditions: Array=[seal if seal else pledge(m,d),d.by,d.seal,p.serial,p.owners,p.coalitions,p.wars,m.court.ruler,
 		p.attitude(d.b,d.a),p.attitude(d.a,d.b),m.realm.authority,m.realm.livestock,m.realm.prisoners,m.forage,
 		m.accords.trade,m.accords.pass_until,m.accords.alliance_until,m.realm.owned,m.war]
 	for id: int in [d.a,d.b]: conditions.append([p.leader(m,id),p.gold(m,id),p.goods[id],T.army(m,id)])
@@ -206,7 +215,8 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 	var why:=check(m,d)
 	var out:={"error":why,"chance":-1,"factors":[],"signature":"","firm":false,"single":false,"vote":false}
 	if why: return out
-	out.signature=signature(m,d)
+	var seal:=pledge(m,d)
+	out.signature=signature(m,d,seal)
 	var first: Dictionary=d.rows[0]
 	out.vote=first.kind in T.JOINT
 	out.single=T.solo(first.kind)
@@ -261,7 +271,7 @@ static func rate(m: RefCounted,d: Dictionary) -> Dictionary:
 		if (d.b==6 and k=="trade" and standing>=10) or (k=="pass" and d.b==6 and request.giver==6 and standing>=0) or (k=="defence" and d.b==6 and standing>=40) or (k=="oath" and d.b==10 and m.realm.clan.offers(m)) or (k=="annex" and d.b==6) or (k in T.PEACE and T.occupied(m,d.b)):
 			out.factors.append(["Условия совета выполнены",100-score])
 			score=100
-	out.firm=d.by==d.b and d.seal==out.signature
+	out.firm=d.by==d.b and d.seal==seal
 	if out.firm or demands.is_empty():
 		out.factors.append(["Ответ собеседника" if out.firm else "Безвозмездный дар",100-score])
 		score=100
@@ -288,7 +298,7 @@ static func counter(m: RefCounted,d: Dictionary) -> Dictionary:
 			offer.rows.append(coins)
 	if check(m,offer) or rate(m,offer).chance<100: return {}
 	offer.by=d.b
-	offer.seal=signature(m,offer)
+	offer.seal=pledge(m,offer)
 	return offer
 
 static func summary(m: RefCounted,d: Dictionary) -> String:
@@ -454,7 +464,7 @@ static func offer(m: RefCounted,other: int,rows: Array) -> bool:
 	d.rows=rows
 	d.by=other
 	if check(m,d): return false
-	d.seal=signature(m,d)
+	d.seal=pledge(m,d)
 	if previous: p.inbox.erase(previous)
 	p.inbox.append(d)
 	m.note("%s · встречное письмо, %s. Ответ до конца сезона в F2."%[P.title(other),T.label(rows[0].kind).to_lower()])

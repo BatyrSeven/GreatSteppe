@@ -36,7 +36,7 @@ func reset() -> void:
 func play(d: Dictionary,firm:=true) -> Dictionary:
 	if firm:
 		d.by=d.b
-		d.seal=N.signature(m,d)
+		d.seal=N.pledge(m,d)
 	var q:=N.review(m,d)
 	expect(not q.error,"Invalid · "+str(d.rows)+" "+q.error)
 	if q.error: return {"status":"invalid"}
@@ -109,6 +109,18 @@ func stale() -> bool:
 	expect(revised and N.rate(m,revised).firm and m.realm.gold==145 and not m.passage,"counter held for confirmation")
 	revised.rows.back().amount+=1
 	expect(not N.rate(m,revised).firm,"changed counter is a new bid")
+	expect(N.offer(m,6,[T.make(m,"trade",6,100)]),"first letter from the city")
+	expect(N.offer(m,101,[T.make(m,"gold",101,100)]),"a second independent letter")
+	var first:=N.review(m,m.politics.inbox[0])
+	var second:=N.review(m,m.politics.inbox[1])
+	expect(first.firm and second.firm,"both authors stand by their terms")
+	expect(N.send(m,first).status=="signed" and m.politics.inbox.size()==1,"only the city's letter is handled")
+	expect(N.send(m,second).status=="stale","a previous confirmation screen must be refreshed")
+	var fresh:=N.review(m,m.politics.inbox[0])
+	expect(fresh.firm,"independent promises remain valid when read again")
+	var previous:=m.realm.gold
+	expect(N.send(m,fresh).status=="signed" and m.realm.gold==previous+8,"the second promise can be accepted")
+	expect(m.politics.inbox.is_empty() and State.valid(State.capture(m)),"no outstanding reply")
 	return true
 
 func nomads() -> bool:
@@ -663,14 +675,15 @@ func third_party() -> bool:
 	expect(d.by==101 and d.rows[0].kind=="levy","khan asks for a temporary host")
 	var q:=N.review(m,d)
 	expect(not q.error and q.firm,"a new levy request is binding")
+	var original: String=q.signature
 	var mail:=Archive.Codec.new().write(State.capture(m))
 	expect(State.restore(m,Archive.Codec.new().read(mail)),"save and load before reading the letter")
 	p=m.politics
 	q=N.review(m,p.inbox[0])
-	expect(q.firm and q.signature==d.seal,"a sealed offer must survive a round trip with the named clan squad")
+	expect(q.firm and q.signature==original,"a sealed offer must survive a round trip with the named clan squad")
 	var squad: Dictionary=T.contingent(m,d.rows[0])[0]
 	squad.size_now-=1
-	expect(N.signature(m,p.inbox[0])!=d.seal,"a real change of squad size must invalidate the seal")
+	expect(not N.rate(m,p.inbox[0]).firm,"a real change of squad size must invalidate the seal")
 	squad.size_now+=1
 	expect(not q.error and q.firm and N.send(m,q).status=="signed","accept an incoming offer")
 	expect(p.gold(m,p.state)<home and State.valid(State.capture(m)),"payment from AI, no access to its treasury")
