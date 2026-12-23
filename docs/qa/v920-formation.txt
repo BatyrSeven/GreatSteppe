@@ -1,0 +1,45 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V9.1 3072 intervals
+Field survey cells 233791 shifted 56620 layouts 1126023 invalid 0 radius 4.2240079538964
+Closest cavalry 1.99617389435946 mixed 0.84938253246389 escort riders 1.71164476242586 foot 0.84887635628979
+Ink 1812 gold markers, 14679 cells, max 23 records, 1877 caravan points, worst 0.01103714760393
+Rush anchors 37836 exposed 0 max delta -0.12656367258987
+Vegetation and stones 217460, occupied forest zones 36, max elevation error 0.00009059242061, in road 0
+Grazing head samples [0.05552203953266, 0.0495181530714, 0.04081304371357, 0.03908485174179, 0.05969285964966, 0.05419969558716, 0.05708812177181, 0.05544380843639, 0.03656688332558, 0.03617261350155] to [0.53738701343536, 0.48785719275475, 0.3974107503891, 0.41584849357605, 0.61991184949875, 0.55235362052917, 0.53406715393066, 0.58318215608597, 0.4116658270359, 0.38956171274185]
+Basket grip 0.00133065390401. Clay gap error 0.00152824207211. Foot slip, walk 0.00099960400257 and turn 0.00055155903101
+Sole anchors 6521 max 0.00426054000854 mean 0.0006470829774
+Wagon samples 65 flag offset 0.00000116800777 wheel angle error 0.00000159131629
+Stance 3 world false layouts 11920 invalid 0 changed slots 4797 minimum gap 2.29306648734948 mounted 2.29306648734948 radius 2.42746321252513
+Stance 5 world false layouts 11920 invalid 0 changed slots 8750 minimum gap 0.96653250730682 mounted 1.71166955623859 radius 3.02780789662662
+Stance 6 world false layouts 11920 invalid 0 changed slots 9102 minimum gap 0.85930740784211 mounted - radius 2.6890213674517
+Stance 3 world true layouts 34256 invalid 0 changed slots 11094 minimum gap 2.21972871067868 mounted 2.21972871067868 radius 4.20299022132304
+Stance 5 world true layouts 34256 invalid 0 changed slots 21145 minimum gap 0.89730398571898 mounted 1.71165813441442 radius 3.87200295003668
+Stance 6 world true layouts 34256 invalid 0 changed slots 23946 minimum gap 0.85930314197088 mounted - radius 3.16800246591183
+Formation 3 contacts 464 max 0.00280165672302 socket drift 0.0 spacing 3.02500176429749
+Turn 3 deck samples 125 drift 0.0 separation 2.14047980308533
+Formation 6 contacts 680 max 0.00390779972076 socket drift 0.0 spacing 1.06800019741058
+Turn 6 deck samples 261 drift 0.0 separation 0.75731307268143
+Formation 5 contacts 584 max 0.00299549102783 socket drift 0.0 spacing 1.13100004196167
+Turn 5 deck samples 200 drift 0.0 separation 1.10125350952148
+Crossing Мост Шу samples 953 grounded 511 wet 0 on deck 953 lowest 0.98505616188049 penetration 0.00214922428131
+Crossing Брод Шу samples 1229 grounded 650 wet 1023 on deck 0 lowest -0.27301466464996 penetration 0.00234171003103
+Crossing Таласский мост samples 714 grounded 387 wet 0 on deck 714 lowest 1.07594120502472 penetration 0.00282883644104
+Crossing Таласский брод samples 631 grounded 333 wet 369 on deck 0 lowest -0.10036140680313 penetration 0.00232344865799
+Crossing Северный брод samples 565 grounded 300 wet 336 on deck 0 lowest -0.09887687861919 penetration 0.00246800482273
+Crossing Южный брод samples 727 grounded 382 wet 432 on deck 0 lowest -0.09928338229656 penetration 0.00265617668629
+Crossing Сырдарьинский брод samples 882 grounded 471 wet 534 on deck 0 lowest -0.09890080988407 penetration 0.00273995101452
+Crossing Отрарская переправа samples 900 grounded 484 wet 0 on deck 900 lowest 1.05822026729584 penetration 0.00355505943298
+Foot strikes over two cycles { "Rider": 8, "Guard": 4, "Camel": 8, "Draught": 8 }. Surfaces over eight orders { 4: 37, 1: 69, 0: 86, 3: 42, 2: 6 }
+Duel win false unfit false ms 28.981 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.97108680009842
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win false unfit true ms 23.234 contact 0.00000020267771 penetration -0.00000015899531 grip 0.00000024575624 to head 0.30366781353951 to ears 0.19956687092781 step 0.09672291576862 lower 0.06099999696016
+Gallop contacts 706 horizontal 0.00109267429352 vertical 0.00145592726767 lowest -0.00145592726767
+Duel win true unfit false ms 23.38 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.97110253572464
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Duel win true unfit true ms 24.253 contact 0.00000016858739 penetration -0.000000115484 grip 0.00000024575624 to head 0.30429321527481 to ears 0.17797297239304 step 0.09928400814533 lower 0.06099999696016
+Gallop contacts 692 horizontal 0.00109267429352 vertical 0.00144568830729 lowest -0.00144568830729
+Passage spread (0.966912, 1.241024), vertical motion (-0.26613, 0.38685), asymmetry 0.0000008382529
+Soar spread (1.406761, 1.692434), vertical motion (-0.317781, 0.433114), asymmetry 0.00117861572653
+Flight poses 50172, min wing clearance 5.4729473081096, flock spacing 1.5639979839325, highest body 34.5040893554688, heading delta 24.2671703474351
+Workshop: 3408 checks, 0 failed

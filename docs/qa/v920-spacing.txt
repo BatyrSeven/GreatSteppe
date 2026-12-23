@@ -1,0 +1,51 @@
+Great Steppe / V9.2 development, 23 Dec 2026. Source, default 1465 mask.
+Initial test, wider rank with water-only correction. Anchors in the Chu valley, including approaches.
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+Shu valley loaded V9.1 3072 intervals
+Roster 3 checked 11920 conflicts 1093 water 40 site 463 steep 597 key sites 8
+Roster 5 checked 11920 conflicts 1351 water 168 site 435 steep 757 key sites 12
+Roster 6 checked 11920 conflicts 1129 water 64 site 343 steep 722 key sites 11
+Initial body pick with just the centre segment at zoom 13, 1280x720
+ERROR: Missed body 1 in force 1 at 36
+Wide survey seed 140. Before allocating the constrained gaps to the standard and then the horses
+Failed 5 at (176.0, -220.0) direction 0.0 #1 slots [(176.9931, -220.4899), (176.574, -218.8303), (179.73, -218.6931), (178.6897, -218.9097), (179.0214, -220.0109)]
+Failed 5 at (176.0, -220.0) direction 1.5707963267949 #1 slots [(176.9931, -220.4899), (176.574, -218.8303), (179.73, -218.6931), (178.6897, -218.9097), (179.0214, -220.0109)]
+Failed 5 at (176.0, -220.0) direction 3.14159265358979 #1 slots [(176.9931, -220.4899), (176.574, -218.8303), (179.73, -218.6931), (178.6897, -218.9097), (179.0214, -220.0109)]
+TOTAL fields 233037 offset 55112 layouts 1112451 invalid [0, 0, 0, 133, 0, 45, 3] min 2.01840656772411 0.84711512859797 0.84950143413411
+Same survey after. Counts in the invalid array are indexed by number of figures (3,5,6).
+field -300 positions 0 layouts 0 invalid [0, 0, 0, 0, 0, 0, 0]
+field -200 positions 12836 layouts 53343 invalid [0, 0, 0, 0, 0, 0, 0]
+field -100 positions 72853 layouts 279219 invalid [0, 0, 0, 0, 0, 0, 0]
+field 0 positions 121625 layouts 540090 invalid [0, 0, 0, 0, 0, 0, 0]
+field 100 positions 174319 layouts 828672 invalid [0, 0, 0, 0, 0, 0, 0]
+field 200 positions 220657 layouts 1059651 invalid [0, 0, 0, 0, 0, 0, 0]
+field 300 positions 233037 layouts 1112451 invalid [0, 0, 0, 0, 0, 0, 0]
+TOTAL fields 233037 offset 55112 layouts 1112451 invalid [0, 0, 0, 0, 0, 0, 0] min 1.98933679407976 0.84938253246389 0.85098106763066 cases []
+Stability of positions when refacing onto the same ground. Seed 20579, 13500 pairs, four bearings, three rosters.
+Angle changed 11171 changed twice 0
+Final views from art_views.gd
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.1 3072 intervals
+LOOK riders (1360, 765) draws 123 primitives 3882152
+LOOK mixed (1360, 765) draws 134 primitives 3507654
+LOOK leader (1360, 765) draws 125 primitives 3740614
+LOOK infantry (1360, 765) draws 143 primitives 3642956
+LOOK knights (1360, 765) draws 122 primitives 3791926
+LOOK guards (1360, 765) draws 146 primitives 3643166
+LOOK marching (1360, 765) draws 154 primitives 3924332
+LOOK patrol (1360, 765) draws 159 primitives 4026886
+STEP canter instances 22
+LOOK canter (1360, 765) draws 128 primitives 3795618
+STEP winter-ride instances 22
+LOOK winter-ride (1360, 765) draws 134 primitives 4139080
+STUDIO COMPLETE
+Additional outer columns x=-335 and x=335 included in tests/workshop.gd --field. This also changes the seeded offset sequence. Before sampling both shoulders
+Failed 5 at (-78.79286, 220.003) direction 1.83898380581131 #4 slots [(-78.79286, 220.003), (-80.5312, 220.2783), (-81.5953, 220.279), (-82.655, 220.2792), (-77.58575, 219.8374)]
+Field survey cells 233791 shifted 56620 layouts 1126023 invalid 1 radius 4.2240079538964
+Closest cavalry 1.99617389435946 mixed 0.84938253246389 escort riders 1.71164476242586 foot 0.36499699104715
+ERROR: No invalid centre in the field survey
+ERROR: Space for infantry
+Workshop: 3408 checks, 2 failed

@@ -161,13 +161,16 @@ func file_distance(count: int,i: int) -> float:
 	if count==5: return i*3.025 if i<2 else 5.31+(i-2)*1.131
 	return i*1.068
 
+# A shallow wedge leaves the officer and the two flank riders legible even
+# on the low camera preset. Keep every saddle inside the selection ring.
+const CAVALRY:=[Vector2(1.03,.0),Vector2(-1.17,1.765),Vector2(-1.413,-1.607)]
+const ESCORT:=[Vector2(1.08,1.058),Vector2(.765,-1.094),
+	Vector2(-1.579,-1.392),Vector2(-1.68,.028),Vector2(-1.534,1.482)]
+
 func formation(count: int,i: int) -> Vector2:
-	if count==5:
-		return Vector2(.626,(i-.5)*1.366) if i<2 else Vector2(-1.531,(i-3)*1.138)
-	if count==3:
-		if i==0: return Vector2.ZERO
-		return Vector2(-1.37,1.185 if i==1 else -1.185)
-	return Vector2(.51 if i<3 else -1.128,[0.,1.183,-1.183][i%3])
+	if count==5: return ESCORT[i]
+	if count==3: return CAVALRY[i]
+	return Vector2(.689 if i<3 else -1.138,[0.,1.334,-1.334][i%3])
 
 func crossing_width(p: Vector2) -> float:
 	var distance_sq:=p.distance_squared_to(Vector2(clampf(p.x,-5.,5.),0.))
@@ -188,16 +191,114 @@ func narrow_file(tail: float) -> float:
 		factor=maxf(factor,1.-smoothstep(.13,4.25,outside))
 	return factor
 
-func dry_bearing(p: Vector2,count: int,angle: float) -> float:
-	for turn: float in [0.,.7854,-.7854,PI*.5,-PI*.5,2.356,-2.356,PI]:
-		var good:=true
-		for i in count:
-			var at:=p+formation(count,i).rotated(-angle-turn)
-			if ground.altitude(at.x,at.y)<.025:
-				good=false
+const TURN_ORDER:=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]
+const STANCES:=[Vector2(1.,0.),Vector2(.813,0.),Vector2(.82,-.88),Vector2(.815,1.09),
+	Vector2(.787,-1.58),Vector2(.79,1.84)]
+func firm(p: Vector2) -> bool:
+	return (sim.nav.terrain[Surface.Routes.cell(p)]&15)>=3 and ground.altitude(p.x,p.y)>=.025
+
+class Stance:
+	var angle: float
+	var slots: PackedVector2Array
+	func _init(direction: float,points: PackedVector2Array) -> void:
+		angle=direction
+		slots=points
+
+# The campaign anchor never moves. Allow the rear rank to close up or
+# dress to the other side of it beside a wall, a bank or a steep slope.
+func standing(p: Vector2,count: int,angle: float) -> Stance:
+	var best:=Transform2D(-angle,Vector2.ZERO)
+	var least:=count+1
+	var points:=PackedVector2Array()
+	points.resize(count)
+	for shape: Vector2 in STANCES:
+		for step: int in TURN_ORDER:
+			var rotation: float=-angle-float(step)*PI/8.
+			var stance:=Transform2D(rotation,Vector2.ONE*shape.x,0.,Vector2.from_angle(rotation)*shape.y)
+			var invalid:=0
+			for i in count:
+				points[i]=p+stance*formation(count,i)
+				if not firm(points[i]):
+					invalid+=1
+					if invalid>=least: break
+			if invalid==0: return Stance.new(-rotation,points)
+			if invalid<least:
+				least=invalid
+				best=stance
+	if count==3:
+		# A long, one-cell mountain pass may fit a staggered file but no wedge.
+		for shift: float in [0.,-1.,1.,-1.88,1.88]:
+			for step: int in TURN_ORDER:
+				var rotation: float=-angle-float(step)*PI/8.
+				var axis:=Vector2.from_angle(rotation)
+				for side: float in [.439,-.439]:
+					var first:=p+axis*shift+axis.orthogonal()*side
+					points[0]=first+axis*2.3
+					points[1]=first-axis.orthogonal()*(2.*side)
+					points[2]=first-axis*2.3
+					if firm(points[0]) and firm(points[1]) and firm(points[2]):
+						return Stance.new(-rotation,points)
+	# A bend may leave no room for a complete rank. Keep the standard in
+	# the middle and place the mounts first, then the foot soldiers. Try
+	# another bearing if a nose or rump would block the last opening.
+	var candidates:=PackedVector2Array()
+	for band in range(13):
+		for sample in maxi(1,band*8):
+			var q:=p+Vector2.from_angle(TAU*sample/maxf(1.,band*8.))*float(band)*.352
+			if firm(q): candidates.append(q)
+	var largest:=PackedVector2Array()
+	var turn:=best.get_rotation()
+	for step: int in TURN_ORDER:
+		var rotation: float=best.get_rotation()-float(step)*PI/8.
+		var slots:=ranks(count,rotation,candidates)
+		if slots.size()==count: return Stance.new(-rotation,slots)
+		if slots.size()>largest.size():
+			largest=slots
+			turn=rotation
+	# An approach beside a lake can be exactly one routing cell wide.
+	# Sample both shoulders too, so two guards can stand side by side.
+	for z in range(-5,6):
+		for x in range(-5,6):
+			var centre:=p.round()+Vector2(x,z)
+			for offset: Vector2 in [Vector2(-.448,-.448),Vector2(-.448,.448),Vector2(.448,-.448),Vector2(.448,.448)]:
+				var q:=centre+offset
+				if q.distance_squared_to(p)<=18. and firm(q): candidates.append(q)
+	for step: int in TURN_ORDER:
+		var rotation: float=snappedf(turn,PI/8.)-float(step)*PI/8.
+		var slots:=ranks(count,rotation,candidates)
+		if slots.size()==count: return Stance.new(-rotation,slots)
+		if slots.size()>largest.size():
+			largest=slots
+			turn=rotation
+	# No fit within four metres. Leave room along the bank behind the unit.
+	for band in range(13,20):
+		for sample in band*8:
+			var q:=p+Vector2.from_angle(TAU*sample/(band*8.))*float(band)*.352
+			if firm(q): candidates.append(q)
+	var file:=ranks(count,turn,candidates)
+	if file.size()==count: return Stance.new(-turn,file)
+	# Last resort for an invalid order inside a settlement.
+	for i in range(largest.size(),count): largest.append(p+best*formation(count,i))
+	return Stance.new(-turn,largest)
+
+func ranks(count: int,rotation: float,points: PackedVector2Array) -> PackedVector2Array:
+	var slots:=PackedVector2Array()
+	var mounts:=3 if count==3 else (2 if count==5 else 0)
+	for q in points:
+		var horse:=slots.size()<mounts
+		var open:=true
+		for j in slots.size():
+			var gap:=(q-slots[j]).rotated(-rotation)
+			var reach:=Vector2(.99,.846)
+			if horse: reach=Vector2(2.45,1.955 if count==3 else 1.675)
+			elif j<mounts: reach=Vector2(1.72,.964)
+			if (gap/reach).length_squared()<1.:
+				open=false
 				break
-		if good: return angle+turn
-	return angle
+		if open:
+			slots.append(q)
+			if slots.size()==count: break
+	return slots
 
 func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 	var group: Node3D=columns[id]
@@ -207,11 +308,14 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 		haul(group,p,angle,moving)
 		return
 	var count:=group.get_child_count()-1
+	var slots:=PackedVector2Array()
 	if not moving:
 		if p.is_equal_approx(group.get_meta("halt",Vector2.INF)):
 			for i in count: group.get_child(i).rest()
 			return
-		angle=dry_bearing(p,count,angle)
+		var stance:=standing(p,count,angle)
+		slots=stance.slots
+		angle=stance.angle
 		facing[id]=angle
 	var following:=moving and active==id and path_distances.size()>=2
 	var tail:=file_distance(count,count-1)
@@ -228,7 +332,7 @@ func pose(id: int,p: Vector2,angle: float,moving:=false) -> void:
 		if following: middle=sample_route(progress-back)
 		var bearing:=angle
 		if following and narrow>0.: bearing=lerp_angle(angle,heading_at(progress-back),narrow)
-		var point:=(p+formation(count,i).rotated(-angle)).lerp(middle,narrow)
+		var point:=(p+formation(count,i).rotated(-angle)).lerp(middle,narrow) if moving else slots[i]
 		var basis:=Basis(Vector3.UP,bearing)
 		var axis:=Vector2.from_angle(-bearing)
 		var fore:=surface(point+axis*.54)

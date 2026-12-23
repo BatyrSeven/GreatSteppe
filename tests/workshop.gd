@@ -536,6 +536,108 @@ func wagons() -> void:
 	expect(not army.columns.has(0),"No leftover convoy")
 
 
+# Optional full survey. Vary the bearing once per open cell and check
+# six approaches at the edges of cliffs, water and built-up ground.
+func field_survey() -> void:
+	var m: RefCounted=demo.march
+	var army: Node=demo.columns
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=140
+	var count_cells:=0
+	var shifted:=0
+	var layouts:=0
+	var invalid:=0
+	var min_gap:={3:INF,5:INF,6:INF}
+	var mount_gap:=INF
+	var furthest:=0.
+	for index in m.nav.terrain.size():
+		if (m.nav.terrain[index]&15)<3: continue
+		var p: Vector2=m.Routes.center(index)
+		if not m.World.inside(p): continue
+		count_cells+=1
+		var edge:=false
+		for step: int in m.Routes.STEPS:
+			if (m.nav.terrain[index+step]&15)<3:
+				edge=true
+				break
+		for variant in (6 if edge else 1):
+			var point:=p
+			if variant>=4:
+				shifted+=1
+				point+=Vector2(rng.randf_range(-.49,.49),rng.randf_range(-.49,.49))
+			var angle:=float(variant)*PI*.5 if variant<4 and edge else rng.randf()*TAU
+			for count: int in [3,5,6]:
+				var stance: RefCounted=army.standing(point,count,angle)
+				var slots: PackedVector2Array=stance.slots
+				layouts+=1
+				for i in count:
+					var q:=slots[i]
+					if point.distance_squared_to(q)>maxf(furthest,18.01):
+						print("Spread ",count," at ",point," direction ",angle," slots ",slots)
+					furthest=maxf(furthest,point.distance_squared_to(q))
+					if (m.nav.terrain[m.Routes.cell(q)]&15)<3 or army.ground.altitude(q.x,q.y)<.025:
+						invalid+=1
+						if invalid<=12: print("Failed ",count," at ",point," direction ",angle," #",i," slots ",slots)
+						break
+					for j in i:
+						var gap:=q.distance_squared_to(slots[j])
+						if gap<min_gap[count] and gap<=.84*.84:
+							print("Narrow ",count," at ",point," direction ",angle," slots ",slots)
+						min_gap[count]=minf(min_gap[count],gap)
+						if count==5 and i==1: mount_gap=minf(mount_gap,gap)
+	print("Field survey cells ",count_cells," shifted ",shifted," layouts ",layouts," invalid ",invalid," radius ",sqrt(furthest))
+	print("Closest cavalry ",sqrt(min_gap[3])," mixed ",sqrt(min_gap[5])," escort riders ",sqrt(mount_gap)," foot ",sqrt(min_gap[6]))
+	expect(count_cells>230000 and shifted>55000 and layouts>1100000,"Survey all regions")
+	expect(invalid==0 and furthest<=18.01,"No invalid centre in the field survey")
+	expect(min_gap[3]>1.93*1.93 and mount_gap>1.66*1.66,"Space for horses")
+	expect(min_gap[5]>.84*.84 and min_gap[6]>.84*.84,"Space for infantry")
+
+func standing_space(world: bool) -> void:
+	# Repeat the same stress sample before and after changing the shape of a
+	# company. Positions are campaign anchors, including ends of real links.
+	var army: Node=demo.columns
+	var m: RefCounted=demo.march
+	var points: Array[Vector2]=[]
+	for span: Dictionary in m.World.crossings:
+		points.append(span.a)
+		points.append(span.b)
+	points.append_array([m.forces[1].p,Vector2(-5,0),Vector2(5,0),Vector2(-12,26),Vector2(4,26),
+		m.Homes.GATE,m.realm.camp+Vector2(0,6),m.realm.camp+Vector2(9,0),Vector2(13,-7)])
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=20579
+	for trial in (13500 if world else 3600):
+		var p:=Vector2(rng.randi_range(-301,301),rng.randi_range(-270,270)) if world else Vector2(rng.randi_range(-55,55),rng.randi_range(-35,42))
+		if world and not m.World.inside(p): continue
+		if (m.nav.terrain[m.Routes.cell(p)]&15)>=3: points.append(p)
+	expect(points.size()>(8200 if world else 2700),"Representative passable ground")
+	for count: int in [3,5,6]:
+		var cases:=0
+		var moved:=0
+		var clearance:=INF
+		var horse_gap:=INF
+		var furthest:=0.
+		for p in points:
+			for angle: float in [0.,PI*.5,PI,PI*1.5]:
+				var stance: RefCounted=army.standing(p,count,angle)
+				var slots: PackedVector2Array=stance.slots
+				for i in count:
+					var q:=slots[i]
+					if (m.nav.terrain[m.Routes.cell(q)]&15)<3 or army.ground.altitude(q.x,q.y)<.025:
+						expect(false,"Bad footing at %s for %d in %d looking %.2f"%[p,i,count,angle])
+						return
+					if not q.is_equal_approx(p+army.formation(count,i).rotated(-angle)): moved+=1
+					furthest=maxf(furthest,q.distance_squared_to(p))
+					for j in i:
+						var distance:=q.distance_squared_to(slots[j])
+						clearance=minf(clearance,distance)
+						if count==3 or (count==5 and i==1): horse_gap=minf(horse_gap,distance)
+				cases+=1
+		print("Stance ",count," world ",world," layouts ",cases," invalid 0 changed slots ",moved," minimum gap ",sqrt(clearance)," mounted ",sqrt(horse_gap) if count!=6 else "-"," radius ",sqrt(furthest))
+		expect(furthest<=18.01 and clearance>.84*.84,"Stay together without stacking")
+		if count==3: expect(horse_gap>1.93*1.93,"Leave room for the horses")
+		if count==5: expect(horse_gap>1.66*1.66,"Keep the escort clear")
+		if count==6 and not world: expect(moved>0,"Exercise a narrow shoulder")
+
 func troops() -> void:
 	var m: RefCounted=demo.march
 	var army: Node=demo.columns
@@ -1247,6 +1349,7 @@ func test() -> void:
 	root.add_child(demo)
 	await process_frame
 	await process_frame
+	if "--field" in OS.get_cmdline_user_args(): field_survey()
 	group("Royal",60000)
 	group("Clan",70000)
 	group("Flock",24000)
@@ -1264,6 +1367,8 @@ func test() -> void:
 	craftsmanship()
 	caravans()
 	wagons()
+	standing_space(false)
+	standing_space(true)
 	troops()
 	crossing_water()
 	footsteps()

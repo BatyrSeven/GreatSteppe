@@ -534,6 +534,37 @@ func inspect_marks(dense: bool) -> void:
 		verify(game.orders.badges.has_all([1,2]),"Missing army on the overview")
 	print("Map signs ",posts.size()," army ",game.orders.badges.size()," seats ",text.badges.size()," zoom ",snappedf(game.view.size,.1)," angle ",roundi(rad_to_deg(game.view.bearing)))
 
+func pick_soldiers() -> bool:
+	var view: Camera3D=game.view
+	var inspect:=0
+	var side:=0
+	for id in [1,2]:
+		var company: Node3D=game.columns.columns[id]
+		for degrees in [36,-56,90,0,180,260,315]:
+			view.goal=game.march.forces[id].p
+			view.yaw_goal=deg_to_rad(float(degrees))
+			view.preset(0,true)
+			await RenderingServer.frame_post_draw
+			for i in company.get_child_count()-1:
+				var person: Node3D=company.get_child(i)
+				var button: Vector2=view.unproject_position(person.global_position+Vector3.UP*(1.46 if person.mounted else 1.1))
+				if game.map_text.sign_at(button)>=0: continue
+				if not verify(game.orders.pick(button)==id,"Missed body %d in force %d at %d"%[i,id,degrees]): return false
+				inspect+=1
+				var pivot:=view.unproject_position(company.global_position)
+				if absf(button.x-pivot.x)>1.65*game.orders.size.y/view.size:
+					side+=1
+					if side==1:
+						click(button)
+						if not verify(game.march.selected==id and game.detail.visible,"Select with a flank rider"): return false
+						key(KEY_ESCAPE)
+			if id==1 and degrees==36: await shot("flanks")
+	print("Picked ",inspect," troops in 14 views including ",side," outside the old pivot radius")
+	view.home()
+	view.preset(1,true)
+	await RenderingServer.frame_post_draw
+	return verify(inspect>45 and side>=4,"Exercise the whole formation")
+
 func signs() -> void:
 	var text: Control=game.map_text
 	var view: Camera3D=game.view
@@ -551,6 +582,7 @@ func signs() -> void:
 	await shot("river")
 	if not verify(text.targets.has_all([0,1,2,6,7,8,9,10,11]),"Missing river labels "+str(text.targets.keys())): return
 	inspect_marks(false)
+	if not await pick_soldiers(): return
 	for id: int in [6,7,8,9,10,0,1,2]:
 		if not verify(text.targets.has(id),"Missing point "+str(id)): return
 		var sign: Rect2=text.targets[id]

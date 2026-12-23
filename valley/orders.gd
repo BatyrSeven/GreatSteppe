@@ -535,7 +535,8 @@ func pick(pos: Vector2) -> int:
 	# A name or shield in the foreground takes precedence over 3D figures
 	# underneath. This matters when an army is standing in the city gate.
 	if game.map_text.sign_at(pos)>=0: return -1
-	var nearest: float=maxf(12.,size.y/game.view.size*1.65)
+	var pixels: float=size.y/game.view.size
+	var nearest: float=maxf(12.,pixels*1.65)
 	var chosen:=-1
 	for id: int in sim.forces:
 		var p: Vector3=figures.columns[id].position
@@ -546,6 +547,24 @@ func pick(pos: Vector2) -> int:
 			for i in 4:
 				var cart: Vector3=figures.columns[0].get_child(i).global_position
 				d=minf(d,pos.distance_to(game.view.unproject_position(cart+Vector3.UP)))
+		elif d<nearest+pixels*10.:
+			# Include the actual flank, including the tail of a file on a bridge.
+			# Keep the centre forgiving without making the entire field clickable.
+			var company: Node3D=figures.columns[id]
+			for i in company.get_child_count()-1:
+				var figure: Node3D=company.get_child(i)
+				var base:=figure.global_position
+				var height:=2.37 if figure.mounted else 1.67
+				var feet: Vector2=game.view.unproject_position(base)
+				var helmet: Vector2=game.view.unproject_position(base+Vector3.UP*height)
+				var distance:=Geometry2D.get_closest_point_to_segment(pos,feet,helmet).distance_to(pos)
+				if figure.mounted:
+					var body:=base+Vector3.UP*1.11
+					var axis:=figure.global_basis.x
+					var rump: Vector2=game.view.unproject_position(body-axis*.75)
+					var muzzle: Vector2=game.view.unproject_position(body+axis*1.16+Vector3.UP*.23)
+					distance=minf(distance,Geometry2D.get_closest_point_to_segment(pos,rump,muzzle).distance_to(pos))
+				if distance<maxf(4.,pixels*(.55 if figure.mounted else .42)): d=minf(d,distance)
 		if d<nearest:
 			nearest=d
 			chosen=id
