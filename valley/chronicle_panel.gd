@@ -34,6 +34,7 @@ func show(tab: int) -> void:
 	if page==3 and tab!=3: sim.ambitions.continue_reign()
 	host.open_book=true
 	host.shade.show()
+	game.window_focus(host.shade,true)
 	host.cancel_aim()
 	game.view.drag=0
 	game.view.velocity=Vector2.ZERO
@@ -56,7 +57,7 @@ func render() -> void:
 	game.button(panel,"Записи",349,21,170,45,show.bind(0),"book","active" if page==0 else "flat")
 	game.button(panel,"Просители",528,21,177,45,show.bind(1),"people","active" if page==1 else "flat","Слово хана   ·   F8")
 	game.button(panel,"Цели",714,21,158,45,show.bind(2),"flag","active" if page==2 else "flat","Цели похода   ·   J")
-	game.button(panel,"",970,21,46,45,host.book,"close","flat")
+	game.button(panel,"",970,21,46,45,host.book,"close","flat","К карте   ·   Esc").grab_focus()
 	game.ornament(panel,20,83,W-40)
 	game.stripe(panel,24,617,W-48,1,game.DIM)
 	game.button(panel,"К карте",798,635,218,44,host.book,"map","active","Закрыть   ·   Esc")

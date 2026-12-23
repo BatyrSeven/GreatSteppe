@@ -49,6 +49,7 @@ func capture() -> void:
 	if not verify(menu.front and menu.visible and prefs.folder==profile,"Startup did not use the isolated folder"): return
 	if "--margins" in args: await margins()
 	elif "--skip" in args: await fast_duels()
+	elif "--keys" in args: await shortcuts_in_play()
 	elif "--paintings" in args: await paintings()
 	elif "--people" in args: await people()
 	elif "--signs" in args: await signs()
@@ -644,6 +645,119 @@ func wearing(panel: Node,sheet: Texture2D,span: int,tile: int) -> bool:
 		var uv: Vector4=item.material.get_shader_parameter("square")
 		if roundi(uv.x*span)+span*roundi(uv.y*span)==tile and is_equal_approx(uv.w*span,1.): return true
 	return false
+
+func in_sheet(panel: Control,where: String,times:=35) -> bool:
+	for i in times:
+		key(KEY_TAB)
+		var current:=root.gui_get_focus_owner()
+		if not verify(is_instance_valid(current) and current.is_visible_in_tree() and panel.is_ancestor_of(current),"Tab left "+where+" at "+str(i)+": "+str(current)): return false
+	for arrow in [KEY_DOWN,KEY_LEFT,KEY_UP,KEY_RIGHT]:
+		key(arrow)
+		var current:=root.gui_get_focus_owner()
+		if not verify(is_instance_valid(current) and panel.is_ancestor_of(current),"Arrow left "+where): return false
+	return true
+
+func shortcuts_in_play() -> void:
+	var m: RefCounted=game.march
+	if not in_sheet(menu,"title",12): return
+	btn("Новый поход")
+	if not await hint(game.guide.CAMP): return
+	guide_button("Dismiss")
+	await process_frame
+	m.reset()
+	game.select(-1)
+	if not verify(prefs.rebind(prefs.data,"income",KEY_SPACE,true),"Income key"): return
+	prefs.use_keyboard()
+	game.layout()
+	await process_frame
+	click(game.options[0].get_global_rect().get_center())
+	var edges: int=game.edges
+	key(KEY_SPACE)
+	if not verify(game.budget_window.visible and edges==game.edges,"Space also pressed the current button"): return
+	if not in_sheet(game.budget_window,"budget"): return
+	key(KEY_ESCAPE)
+	await process_frame
+	var baseline: Dictionary=menu.Archives.State.capture(m)
+	var chosen: int=m.selected
+	key(KEY_H)
+	key(KEY_Q)
+	key(KEY_T)
+	if not verify(game.hidden_ui and chosen==m.selected and baseline==menu.Archives.State.capture(m),"Commands issued with hidden controls"): return
+	key(KEY_3)
+	key(KEY_ESCAPE)
+	if not verify(not game.hidden_ui and game.hud.is_visible_in_tree(),"Show controls with Escape"): return
+	var focus: Button=game.resources.cells[0]
+	focus.grab_focus()
+	key(KEY_F1)
+	if not in_sheet(game.help,"handbook"): return
+	key(KEY_PAGEDOWN)
+	key(KEY_SPACE)
+	key(KEY_F2)
+	if not verify(game.help.visible and not game.budget_window.visible and not game.diplomacy.visible,"Map opened another window under help"): return
+	key(KEY_ESCAPE)
+	if not verify(root.gui_get_focus_owner()==focus,"Focus not restored after help"): return
+	for code in [KEY_B,KEY_J,KEY_F8]:
+		key(code)
+		if not verify(game.orders.open_book and game.orders.journal.is_visible_in_tree(),"Open chronicle"): return
+		if not in_sheet(game.orders.journal,"chronicle "+str(code)): return
+		key(KEY_ESCAPE)
+		if not verify(root.gui_get_focus_owner()==focus,"Focus not restored after chronicle"): return
+	for action in ["last","reset"]:
+		game.orders.confirm(action)
+		await process_frame
+		key(KEY_F1)
+		key(KEY_F6)
+		key(KEY_SPACE)
+		key(KEY_H)
+		key(KEY_T)
+		click(game.orders.end_turn.get_global_rect().get_center())
+		if not verify(game.orders.warning==action and not game.help.visible and not game.hidden_ui and not game.land_window.visible and not game.budget_window.visible,"Question lost control "+action): return
+		if not in_sheet(game.question,"confirmation "+action,9): return
+		if action=="last": game.layout()
+		await shot("confirm-"+action)
+		if not in_sheet(game.question,"redrawn "+action,7): return
+		key(KEY_ESCAPE)
+		if not verify(not game.orders.warning and not game.mask.visible and game.hud.focus_behavior_recursive==Control.FOCUS_BEHAVIOR_INHERITED,"Return to map "+action): return
+	key(KEY_F1)
+	game.layout()
+	if not in_sheet(game.help,"redrawn handbook"): return
+	key(KEY_ESCAPE)
+	key(KEY_J)
+	game.layout()
+	if not in_sheet(game.orders.journal,"redrawn chronicle"): return
+	key(KEY_ESCAPE)
+	if not verify(baseline==menu.Archives.State.capture(m),"Browsing or cancelling changed campaign"): return
+	key(KEY_Q)
+	if not verify(m.selected>=0,"Select army by keyboard after confirmation"): return
+	await shot("after-tab")
+	# Two groups, distinct sources. Cancelling must preserve both ledgers.
+	m.realm.owned=true
+	m.nav.access(true)
+	var near: int=m.spawn(m.forces[1].p+Vector2(-3.,.3),0,200)
+	m.forces[near].source=6
+	game.columns.refresh()
+	game.orders.choose(1)
+	var total: int=m.total()
+	game.orders.join(near)
+	if not verify(game.orders.warning=="source" and m.forces.has(near),"Ask before unifying supplies"): return
+	game.layout()
+	await shot("confirm-source")
+	if not in_sheet(game.question,"supply",10): return
+	key(KEY_ESCAPE)
+	if not verify(m.total()==total and m.forces.has(near) and m.forces[1].source==9 and m.forces[near].source==6,"Cancelling changed supply"): return
+	game.orders.join(near)
+	if not on_panel(game.question,"Аккала"): return
+	if not verify(not m.meetings.is_empty() and m.forces.has(near) and m.forces[1].source==9 and m.forces[1].pending_source==6,"Wait for the detachments to meet"): return
+	var started:=Time.get_ticks_msec()
+	while not m.meetings.is_empty() and Time.get_ticks_msec()-started<6000: await process_frame
+	print("Supply transfer on arrival in ",Time.get_ticks_msec()-started," ms")
+	if not verify(m.meetings.is_empty(),"Army failed to reach the other banner"): return
+	if not verify(not game.orders.warning and not game.mask.visible and m.total()==total and m.forces[m.selected].source==6 and m.forces[m.selected].horse==200 and m.forces[m.selected].foot==200,"City must supply all 400 troops"): return
+	await shot("united")
+	game.orders.confirm("reset")
+	key(KEY_ENTER)
+	if not verify(m.total()==total and not game.orders.warning,"Enter must default to cancelling a reset"): return
+	print("Map, hidden controls, handbook, chronicle, budget, order confirmation and redraw focus verified")
 
 func paintings() -> void:
 	var plates: GDScript=load("res://valley/paintings.gd")

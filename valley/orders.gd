@@ -80,6 +80,7 @@ func layout(w: float,h: float) -> void:
 	journal=game.panel(shade,(w-Chronicle.W)*.5,(h-Chronicle.H)*.5,Chronicle.W,Chronicle.H,game.DEEP,game.GOLD,7)
 	shade.visible=open_book
 	if open_book:
+		game.window_focus(shade,true)
 		chronicle.panel=journal
 		chronicle.render()
 	refresh_text()
@@ -91,6 +92,7 @@ func book(tab:=0) -> void:
 		open_book=false
 		refresh_text()
 		shade.hide()
+		game.window_focus(shade,false)
 		return
 	if sim.encounter or sim.ending or warning: return
 	game.sounds.play("page")
@@ -256,7 +258,7 @@ func cycle() -> void:
 	choose(ids[(ids.find(sim.selected)+1)%ids.size()],true)
 
 func next_season() -> void:
-	if game.land_window.visible or game.court_window.visible: return
+	if game.hidden_ui or game.land_window.visible or game.court_window.visible: return
 	if sim.court.pending:
 		game.court_window.open()
 		return
@@ -299,26 +301,30 @@ func confirm(action: String) -> void:
 	game.show_detail()
 
 func action_prompt(host: Panel) -> void:
-	host.visible=true
-	host.size.y=173
-	if warning=="source":
-		game.label(host,"Снабжение армии",16,12,327,34,22,game.GOLD,game.bold)
-		game.label(host,"Какой центр будет снабжать войска?",16,51,326,30,16)
+	var supply:=warning=="source"
+	var reset:=warning=="reset"
+	host.size=Vector2(532,223)
+	var title: String="Снабжение армии" if supply else "Начать заново?" if reset else "Забрать всю охрану?"
+	var msg: String="После ухода отрядов ставку некому будет защищать."
+	if reset: msg="Вы потеряете весь несохранённый прогресс похода."
+	if supply: msg="Какое хозяйство будет снабжать объединённое войско?"
+	game.art(host,game.BADGE if reset else Crests.plates[Crests.WAGON if supply else Crests.CAMP],23,14,56,56)
+	game.label(host,title,89,19,371,46,25,game.MILK,game.bold)
+	game.ornament(host,23,81,486)
+	game.label(host,msg,24,94,486,43,18,game.TEXT)
+	if supply:
 		var n:=0
 		for id: int in sim.realm.centres():
 			if not sim.realm.controls(id): continue
 			var title_text: String=March.Frontier.name_of(id) if id in March.Frontier.SEATS else {9:"Ханская ставка",6:"Аккала",10:"Бозтау"}[id]
-			game.button(host,title_text,15 if n%2==0 else 183,91+48*(n>>1),162,42,source.bind(id),"city" if id==6 or id in March.World.CAPITALS else "tent","active" if not n else "flat")
+			var pick: Button=game.button(host,title_text,24 if n%2==0 else 272,147+56*(n>>1),236,48,source.bind(id),"","flat")
+			game.art(pick,Crests.plates[Crests.landmark(id)],8,3,42,42)
 			n+=1
-		host.size.y=104.+48.*ceili(n/2.)
-		game.button(host,"",306,9,40,34,updated,"close","bare")
+		host.size.y=167.+56.*ceili(n/2.)
+		game.button(host,"",464,17,44,44,updated,"close","bare","Отмена   ·   Esc").grab_focus()
 		return
-	var msg: String={"reset":"Все приказы и потери будут сброшены.","last":"Ставка останется без охраны." if sim.realm.owned else "Последняя ставка останется без охраны."}[warning]
-	var title: String={"reset":"Начать заново?","last":"Забрать всю охрану?"}[warning]
-	game.label(host,title,15,13,331,36,21,game.GOLD,game.bold)
-	game.label(host,msg,15,56,332,32,15)
-	game.button(host,"Отмена",15,111,127,44,updated,"","flat")
-	game.button(host,"Подтвердить",152,111,191,44,accept,"","war")
+	game.button(host,"Отмена",24,146,216,52,updated,"","flat","Отмена   ·   Esc").grab_focus()
+	game.button(host,"Подтвердить",252,146,256,52,accept,"","war")
 
 func source(site: int) -> void:
 	pending_action.supply=site

@@ -121,7 +121,7 @@ func finish(tag: int) -> void:
 	game.label(panel,caption,37,31,500,36,18,game.GOLD,game.strong)
 	game.label(panel,heading,35,66,616,66,39,game.MILK,game.bold)
 	game.label(panel,sim.calendar(t.season)+"    /    "+sim.court.princes[t.ruler].name,37,138,580,36,21,game.MILK,game.strong)
-	game.button(panel,"",973,19,44,43,host.book,"close","flat")
+	game.button(panel,"",973,19,44,43,host.book,"close","flat","К карте   ·   Esc").grab_focus()
 	var body: String="Все свободные кочевья и города утрачены. Даже если в поле остались воины, им больше некуда вернуться."
 	if tag==Goals.OATH:
 		var clans:=PackedStringArray()

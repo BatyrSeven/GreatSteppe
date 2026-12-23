@@ -1,0 +1,17 @@
+Shu valley loaded V7.0 3072 intervals
+Command focus Action:<Button#261506476390> edges 1
+With Space revenue true edges now 1
+Hidden controls true selection 1
+Season from 0 to 1 during hidden controls true ending false replay false
+Reset and help reset help true
+Reset and budget reset budget true
+Help true focus Chapter0:<Button#298399575373>
+Tab focus Chapter1:<Button#298567347540> in book true
+After tabs focus people:<Button#259107333335> in book false
+Options 16 checks, process 13928
+Options captures complete, failed false
+key(KEY_SPAC  false false false false gold:<Button#259291882681>
+key(KEY_H)  false true false false <Object#null>
+key(KEY_T)  false true false false <Object#null>
+ERROR: Question lost control last
+TYPE! confirm-source width [Ханская ставка] 114 > 107 at 17 /root/ShuValley/HUD/@Control@3687/@Panel@4284/@Panel@4285/Action

@@ -132,7 +132,7 @@ func _process(dt: float) -> void:
 	var old_angle:=view.bearing
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	var old_atlas:=atlas>.5
-	if not land_window.visible and not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
+	if not land_window.visible and not court_window.visible and not turn_show.visible and not session.visible and not help.visible and not orders.open_book and not orders.warning and not diplomacy.visible and not march.encounter and not command_window.visible and not budget_window.visible:
 		var dir:=Input.get_vector("valley_west","valley_east","valley_north","valley_south")
 		if dir!=Vector2.ZERO: follow=false
 		var caravan:=places.caravan
@@ -193,6 +193,9 @@ var options: Array[Button]=[]
 var detail: Panel
 var help: Panel
 var curtain: Panel
+var mask: Panel
+var question: Panel
+var map_focus: Control
 var mode_button: Button
 var month_button: Button
 var region_label: Label
@@ -274,6 +277,9 @@ func layout() -> void:
 	detail=panel(hud,20,102,359,88,Color("0e2325f4"),LINE,5)
 	orders.layout(w,h)
 	guide.layout(self)
+	mask=panel(hud,0,0,w,h,Color("06151591"))
+	mask.hide()
+	question=panel(mask,0,0,532,223,DEEP,GOLD,6)
 	show_detail()
 	curtain=panel(hud,0,0,w,h,Color("0615157a"))
 	curtain.visible=false
@@ -329,16 +335,46 @@ func go(level: int) -> void:
 func pastures_visible() -> bool:
 	return not session.visible and not diplomacy.visible and ((march.selected==0 and not march.dispatching()) or march.Homes.Grazing.index(map_text.selected)>=0)
 
+func window_focus(sheet: Control,opened: bool) -> void:
+	# Help, the chronicle and confirmation dialogs are children of the
+	# campaign HUD. Keep keyboard navigation inside the visible sheet.
+	if opened:
+		if hud.focus_behavior_recursive!=Control.FOCUS_BEHAVIOR_DISABLED:
+			map_focus=get_viewport().gui_get_focus_owner()
+		hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_DISABLED
+		sheet.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_ENABLED
+	else:
+		sheet.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
+		hud.focus_behavior_recursive=Control.FOCUS_BEHAVIOR_INHERITED
+		if is_instance_valid(map_focus) and map_focus.is_visible_in_tree() and not map_focus.is_queued_for_deletion() and map_focus.get_focus_mode_with_override()!=Control.FOCUS_NONE:
+			map_focus.grab_focus()
+		map_focus=null
+
+func show_question() -> void:
+	detail.hide()
+	view.drag=0
+	view.velocity=Vector2.ZERO
+	mask.show()
+	window_focus(mask,true)
+	for old in question.get_children():
+		question.remove_child(old)
+		old.queue_free()
+	orders.action_prompt(question)
+	question.position=((mask.size-question.size)*.5).round()
+
 func show_detail() -> void:
 	places.update_camp(march.realm,field,scenery)
 	field.land.set_shader_parameter("control_state",2 if march.realm.owned else (1 if march.realm.occupied else 0))
 	field.land.set_shader_parameter("moving_camp",pastures_visible())
 	for old in detail.get_children(): old.queue_free()
+	if mask.visible and not orders.warning:
+		mask.hide()
+		window_focus(mask,false)
 	if march.encounter:
 		detail.hide()
 		return
 	if orders.warning:
-		orders.action_prompt(detail)
+		show_question()
 		return
 	if march.realm.defeated:
 		detail.visible=true
@@ -467,6 +503,7 @@ func toggle_help(keep_page:=false) -> void:
 	orders.cancel_aim()
 	help.visible=not help.visible
 	curtain.visible=help.visible
+	window_focus(curtain,help.visible)
 	if help.visible: handbook.open(self,keep_page)
 
 func guide_start() -> void:
@@ -522,10 +559,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif key==KEY_F2: diplomacy.close()
 			elif key==KEY_F6: land_window.open()
 			return
+		if orders.warning:
+			if key==KEY_ESCAPE: orders.updated()
+			return
+		if hidden_ui and key in [KEY_Q,KEY_T,KEY_SPACE]: return
 		if help.visible and key in [KEY_PAGEUP,KEY_PAGEDOWN]:
 			handbook.turn(1 if key==KEY_PAGEDOWN else -1)
 			return
-		if not hidden_ui and not orders.warning and not orders.open_book and not help.visible:
+		if not hidden_ui and not orders.open_book and not help.visible:
 			if key==KEY_J:
 				orders.book(2)
 				return
@@ -573,7 +614,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if key==KEY_ESCAPE:
 			if help.visible: toggle_help()
-			elif orders.warning: orders.updated()
 			elif map_text.selected<0 and march.selected<0: menu()
 			else: select(-1)
 			return
@@ -598,7 +638,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			diplomacy.pick(event.position)
 		return
-	if help.visible or orders.open_book: return
+	if help.visible or orders.open_book or orders.warning: return
 	if event is InputEventMouseButton and event.pressed:
 		if event.is_action("valley_order"):
 			orders.begin_aim(event.position)
@@ -621,6 +661,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync()
 
 func _input(event: InputEvent) -> void:
+	# Space is a bindable campaign command and also part of Godot's ui_accept.
+	# Route it once before a focused button can submit an order or a purchase.
+	# Enter remains available for keyboard navigation, as does Space in menus.
+	if event is InputEventKey and not session.visible and (event.physical_keycode==KEY_SPACE or (event.physical_keycode==KEY_NONE and event.keycode==KEY_SPACE)):
+		get_viewport().set_input_as_handled()
+		_unhandled_input(event)
+		return
 	if session.visible and session.mode==session.SETTINGS and session.options.capture and not session.options.conflict and event is InputEventKey:
 		session.options.receive(event)
 		get_viewport().set_input_as_handled()
