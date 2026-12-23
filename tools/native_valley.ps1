@@ -3,11 +3,11 @@
 .SYNOPSIS
 Exercise an unmodified exported Windows campaign across two local sessions.
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.6.exe
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.6.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe -TraceDirectory builds/verify-valley-pack-...-ambitions-1280x720
 .EXAMPLE
-pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.6.exe -Upgrade
+pwsh -File tools/native_valley.ps1 -Executable builds/GreatSteppe-Valley-9.7.exe -Upgrade
 .NOTES
 -ReviewDirectory verifies the eight optional manual saves and plays through
 both endings from isolated copies, including the election and continuation.
