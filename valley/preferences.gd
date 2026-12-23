@@ -39,8 +39,8 @@ const COMMANDS:={
 	"skip":[KEY_SPACE,"Пропуск показа и караван"],"book":[KEY_B,"Летопись"],
 	"goals":[KEY_J,"Цели похода"],"pasture":[KEY_V,"Земли для выпаса"],
 	"help":[KEY_F1,"Справка"],"diplomacy":[KEY_F2,"Дипломатия"],
-	"income":[KEY_F3,"Хозяйство"],"court":[KEY_F4,"Ханский совет"],
-	"lands":[KEY_F6,"Совет земель"],"trade":[KEY_F7,"Торговля"],
+	"income":[KEY_F3,"Хозяйство"],"court":[KEY_F4,"Совет и полномочия"],
+	"lands":[KEY_F6,"Мои земли"],"trade":[KEY_F7,"Торговля"],
 	"stories":[KEY_F8,"Просители"],"save":[KEY_F5,"Быстрая запись"],
 	"load":[KEY_F9,"Быстрая загрузка"]
 }

@@ -268,7 +268,7 @@ func refresh_alert(q: Dictionary) -> void:
 	food_alert(q)
 	if alert.visible:
 		alert.text=game.shortcut_hint(risks[0])+("   +%d"%(risks.size()-1) if risks.size()>1 else "")
-		alert.tooltip_text="\n".join(risks)+("\n"+March.Councils.warning(city_alert) if city_alert>=0 else "\nСовет земель   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nСовет рода   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
+		alert.tooltip_text="\n".join(risks)+("\n"+March.Councils.warning(city_alert) if city_alert>=0 else "\nМои земли   ·   F6" if occupation_alert>=0 or land_alert>=0 or raid_alert>=0 or lease_alert>=0 else "\nБозтау   ·   F2" if council_warning else "\nПродлить проход   ·   F2" if border_warning else "\nДальние рынки   ·   F7" if blocked_partner>=0 else "\nПрогноз хозяйства   ·   F3")
 		alert.tooltip_text=game.shortcut_hint(alert.tooltip_text)
 		alert.add_theme_color_override("font_color",game.RED if q.crisis or city_alert>=0 or occupation_alert>=0 or land_alert>=0 or raid_alert>=0 else game.GOLD)
 

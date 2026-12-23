@@ -332,7 +332,7 @@ func show_fair(height: int) -> void:
 		elif site.id==March.Homes.TRIBE or site.id in March.World.KIN:
 			var boztau: bool=site.id==March.Homes.TRIBE
 			game.label(box,"Стадом распоряжается предводитель рода.",366,16,645,35,19,game.MILK,game.strong)
-			var action: Button=game.button(box,"Совет Бозтау   ·   F2" if boztau else "Совет земель   ·   F6",365,72,252,49,open_food.bind(site.id),"dip","active" if site.shortage else "flat")
+			var action: Button=game.button(box,"Бозтау   ·   F2" if boztau else "Мои земли   ·   F6",365,72,252,49,open_food.bind(site.id),"dip","active" if site.shortage else "flat")
 			action.name="Clan"+str(site.id)
 			game.label(box,"Передать 500 голов из ставки" if boztau else "Купить 500 голов за %d золота"%sim.realm.lands.cost(site.id,"relief"),639,72,385,49,17,game.TEXT)
 		elif last.get("season",-1)==sim.season:
