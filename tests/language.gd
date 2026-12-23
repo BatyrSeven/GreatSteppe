@@ -13,6 +13,8 @@ func expect(ok: bool,detail: String) -> void:
 
 func _initialize() -> void:
 	endings()
+	expect(Count.percent(.999999)==99 and Count.percent(1.)==100,"Show a one-head shortage below full coverage")
+	expect(Count.percent(5./9.)==56 and Count.percent(0.)==0,"Consistent rounding for both herds")
 	print("Language: %d checks, %d failed"%[checks,errors])
 	quit(1 if errors else 0)
 

@@ -165,12 +165,12 @@ func terms() -> void:
 	line("Жители   +%s     Скот   +%s"%[game.num(m.realm.population[10]),game.num(m.realm.livestock[10])],437,game.TEXT)
 	var e:=March.Economy.proposal(m,c.zone)
 	line("%s   ·   Содержание %d зол."%[Count.say(c.kin_count(m),Count.WARRIORS),e.cost],465,game.TEXT)
-	line(c.site_name()+"   ·   Корм %d %%"%roundi(e.coverage*100),501,game.GREEN if e.coverage>=1 else game.RED,true)
+	line(c.site_name()+"   ·   Корм %d %%"%Count.percent(e.coverage),501,game.GREEN if e.coverage>=1 else game.RED,true)
 	var here:=m.realm.pasture(m.realm.camp)
 	var shared:=March.Economy.proposal(m,here if here in [0,1,2] and not m.realm.packed and not m.realm.lost_camp else 0)
 	line("На стоянке хана при двух стадах" if shared.shared else "При переходе на открытый луг",541,game.MUTED)
 	line("Нужно %s   ·   Есть %s"%[game.num(shared.demand),game.num(shared.stock)],569,game.TEXT)
-	line("Корм без рода %d %%   →   с родом %d %%"%[roundi(shared.before*100),roundi(shared.coverage*100)],597,game.GOLD if shared.coverage>=1 else game.RED,true)
+	line("Корм без рода %d %%   →   с родом %d %%"%[Count.percent(shared.before),Count.percent(shared.coverage)],597,game.GOLD if shared.coverage>=1 else game.RED,true)
 	if force:
 		line("Первые 4 сезона верность −3.",640,game.RED)
 		line("Служба от 35   ·   Выплаты от 45",668,game.MUTED)
@@ -191,7 +191,7 @@ func pastures() -> void:
 		if m.migration.payment_due(m):
 			var offer:=March.Economy.winter_offer(m,true)
 			line("В конце сезона   ·   −%d золота"%March.Homes.GRAZING_FEE,561,game.GOLD,true)
-			line("Корм на два сезона   ·   %d %% → %d %%"%[floori(offer.periods[0].coverage*100),floori(offer.periods[1].coverage*100)],591,game.RED if offer.short else game.GREEN)
+			line("Корм на два сезона   ·   %d %% → %d %%"%[Count.percent(offer.periods[0].coverage),Count.percent(offer.periods[1].coverage)],591,game.RED if offer.short else game.GREEN)
 			line("Если остановиться, выпаса не будет.",625,game.MUTED)
 		else:
 			line("Выберите стоянку для расчёта.",568,game.TEXT)
@@ -207,11 +207,11 @@ func pastures() -> void:
 		var next: Dictionary=winter.periods[1]
 		line("Прибытие   ·   "+March.calendar(first.turn),548,game.GOLD,true)
 		line("%s   ·   %s"%["Два стада" if winter.other else "Бозтау",Count.say(first.demand,Count.HERD,game.num(first.demand))],576,game.TEXT)
-		line("Корм на два сезона   ·   %d %% → %d %%"%[floori(first.coverage*100),floori(next.coverage*100)],604,game.RED if winter.short else game.GREEN)
+		line("Корм на два сезона   ·   %d %% → %d %%"%[Count.percent(first.coverage),Count.percent(next.coverage)],604,game.RED if winter.short else game.GREEN)
 	else:
 		var e:=March.Economy.proposal(m,focus)
 		line("Два стада" if e.shared else "Стадо рода",548,game.MUTED)
-		game.label(owner.panel,"Корм %d %%"%roundi(e.coverage*100),175,548,180,27,16,game.GREEN if e.coverage>=1 else game.RED,game.strong)
+		game.label(owner.panel,"Корм %d %%"%Count.percent(e.coverage),175,548,180,27,16,game.GREEN if e.coverage>=1 else game.RED,game.strong)
 		line("Нужно %s   ·   Есть %s"%[game.num(e.demand),game.num(e.stock)],576,game.TEXT)
 		line("Прирост при стоянке   ·   "+Count.say(e.growth,Count.HERD,"%+d"%e.growth),604,game.MUTED)
 	if preview.has("error"):

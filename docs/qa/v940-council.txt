@@ -1,0 +1,31 @@
+12 captures, 733 labels and buttons inspected
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.3 3072 intervals
+Type envoy checked 38 issues 0
+envoy (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 371
+Type grazing checked 45 issues 0
+grazing (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 395
+Type invitation checked 31 issues 0
+invitation (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 549
+Type oath checked 43 issues 0
+oath (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 379
+Type council checked 43 issues 0
+council (1280, 720) labels [6, 9, 11, 7, 8, 10, 0, 1, 2] draws 382
+Type boztau checked 47 issues 0
+boztau (1280, 720) labels [10, 9, 11] draws 279
+Type three checked 196 issues 0
+three (1280, 720) labels [10, 9, 11] draws 468
+Type fairs checked 110 issues 0
+fairs (1280, 720) labels [10, 9, 11] draws 395
+Type ultimatum checked 49 issues 0
+ultimatum (1280, 720) labels [10, 9, 11] draws 289
+Type break checked 43 issues 0
+break (1280, 720) labels [10, 9, 11] draws 382
+Type relief checked 45 issues 0
+relief (1280, 720) labels [10, 9, 11] draws 397
+Winter loyalty at exhausted pasture 34, with fresh grazing 46
+Type tamga checked 43 issues 0
+tamga (1280, 720) labels [6, 9, 11, 7, 10, 0] draws 568
+Clan captures complete, failed false

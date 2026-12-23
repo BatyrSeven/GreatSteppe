@@ -9,6 +9,10 @@ const TROOPS_OBJECT:=["бойца","бойца","бойцов"]
 const WARRIORS:=["воин","воина","воинов"]
 const SEASONS:=["сезон","сезона","сезонов"]
 
+# Near the limit the rounded number must still agree with the warning tint.
+static func percent(fraction: float) -> int:
+	return mini(99,roundi(fraction*100.)) if fraction<1. else 100
+
 static func index(n: int) -> int:
 	var pair:=absi(n%100)
 	if pair>=11 and pair<=14: return 2

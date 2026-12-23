@@ -454,12 +454,16 @@ func pasture_table() -> void:
 		game.label(row,field.title,9,0,140,32,16,tint,game.strong if i==active else game.sans)
 		game.label(row,game.num(field.stock),151,0,90,32,16,tint,game.strong,END)
 		game.label(row,game.num(field.left),241,0,90,32,16,tint,game.strong,END)
-		var gain: String=(signed_amount(field.projected_growth) if field.projected_growth else "0") if field.allowed else "Закрыто"
-		var color: Color=ink(field.projected_growth) if field.allowed else game.MUTED
+		var gain: String=(signed_amount(field.projected_growth) if field.projected_growth else "0") if field.allowed else ("Бозтау" if field.clan>0 else "Закрыто")
+		var color: Color=ink(field.projected_growth) if field.allowed else (game.GOLD if field.clan>0 else game.MUTED)
 		game.label(row,"—" if active==-2 else gain,331,0,90,32,16,color,game.strong,END)
+		row.mouse_filter=Control.MOUSE_FILTER_PASS
 		row.tooltip_text="Ёмкость   %s\nНужно корма   %s\nК следующему сезону   %s"%[game.num(field.capacity),game.num(field.demand),game.num(field.next)]
+		if field.clan>0:
+			row.tooltip_text+="\nБозтау   ·   "+Count.say(field.clan,Count.HERD,game.num(field.clan))
+			if not field.allowed: row.tooltip_text+="\nУ Орды нет права выпаса."
 	game.stripe(box,16,144,LEFT-32,1,game.DIM)
-	game.label(box,"Прирост при выборе стоянки, до расходов.",16,146,LEFT-32,34,15,game.MUTED)
+	game.label(box,"Прирост стада Орды до вычета расходов.",16,146,LEFT-32,34,15,game.MUTED)
 
 func army_table() -> void:
 	var box: Panel=game.panel(panel,484,448,RIGHT,184,game.DARK,game.DIM,5)
@@ -515,10 +519,10 @@ func guidance() -> void:
 	elif active>=0:
 		var field: Dictionary=report.pastures[active]
 		var rate: int=field.rate
-		var percent:=mini(99,(mini(99,roundi(field.coverage*100)) if field.coverage<1. else 100)) if field.coverage<1. else 100
+		var percent:=Count.percent(field.coverage)
 		var growth: String=game.signed_num(rate) if rate else "0"
 		title="%s    ·    Корма на %d %% стада    ·    Базовый прирост %s %%"%[field.title,percent,growth]
-		advice="К следующему сезону корма хватит на %s. "%Count.say(field.next,Count.HERD_OBJECT,game.num(field.next))
+		advice="К следующему сезону корма хватит на %s. "%Count.say(field.next,Count.HERD_OBJECT,game.num(field.next)) if field.next else "К следующему сезону травы не останется. "
 		if field.coverage<1.:
 			advice+="От нехватки корма часть стада гибнет."
 			tint=game.RED

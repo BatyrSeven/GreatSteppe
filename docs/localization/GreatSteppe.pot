@@ -33,6 +33,11 @@ msgid "\nБез разбивки   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
+#: valley/budget_window.gd:463
+msgid "\nБозтау   ·   "
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
 #: valley/roster.gd:48
 msgid "\nВ случае ухода рода эта сотня вернётся к предводителю."
 msgstr ""
@@ -159,6 +164,11 @@ msgid "\nТрофеи   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
+#: valley/budget_window.gd:464
+msgid "\nУ Орды нет права выпаса."
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
 #: valley/resources.gd:190
 msgid "\nХан "
 msgstr ""
@@ -245,7 +255,7 @@ msgid "   ·   Влияние −24"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:541
+#: valley/budget_window.gd:545
 msgid "   ·   Возвращение жителей   ·   %d / 100"
 msgstr ""
 
@@ -260,7 +270,7 @@ msgid "   ·   Жайлау"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:536
+#: valley/budget_window.gd:540
 msgid "   ·   Запас меньше сезонного расхода"
 msgstr ""
 
@@ -398,7 +408,7 @@ msgid " · Оккупация"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:504
+#: valley/budget_window.gd:508
 msgid " · скот −"
 msgstr ""
 
@@ -453,7 +463,7 @@ msgid " У ханства не осталось владений."
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/counts.gd:25
+#: valley/counts.gd:29
 msgid " бойцов"
 msgstr ""
 
@@ -661,7 +671,7 @@ msgid "%s     /     Противник   %d     /     Защита   %d"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:520
+#: valley/budget_window.gd:524
 msgid "%s    ·    Корма на %d %% стада    ·    Базовый прирост %s %%"
 msgstr ""
 
@@ -975,7 +985,7 @@ msgid "×   Угроза"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:460
+#: valley/budget_window.gd:461
 msgid "Ёмкость   %s\nНужно корма   %s\nК следующему сезону   %s"
 msgstr ""
 
@@ -1326,7 +1336,7 @@ msgstr ""
 msgid "Бозжон"
 msgstr ""
 
-#: valley/council.gd:209 valley/diplomacy.gd:125 valley/diplomacy.gd:134 valley/diplomacy.gd:135 valley/economy.gd:100 valley/legacy_panel.gd:31 valley/orders.gd:378 valley/orders.gd:473 valley/patrols.gd:258 valley/roster.gd:47 valley/turn_show.gd:99
+#: valley/budget_window.gd:457 valley/council.gd:209 valley/diplomacy.gd:125 valley/diplomacy.gd:134 valley/diplomacy.gd:135 valley/economy.gd:100 valley/legacy_panel.gd:31 valley/orders.gd:378 valley/orders.gd:473 valley/patrols.gd:258 valley/roster.gd:47 valley/turn_show.gd:99
 msgid "Бозтау"
 msgstr ""
 
@@ -1385,7 +1395,7 @@ msgstr ""
 msgid "Бой с дозором"
 msgstr ""
 
-#: valley/budget_window.gd:468
+#: valley/budget_window.gd:472
 msgid "Бойцы"
 msgstr ""
 
@@ -1613,7 +1623,7 @@ msgstr ""
 msgid "В пути действие приостановлено"
 msgstr ""
 
-#: valley/budget_window.gd:514
+#: valley/budget_window.gd:518
 msgid "В пути нет выпаса и дохода от построек. Зимой стадо несёт потери от холода."
 msgstr ""
 
@@ -1801,7 +1811,7 @@ msgstr ""
 msgid "Вертикальная синхронизация"
 msgstr ""
 
-#: valley/captions.gd:14
+#: valley/captions.gd:15
 msgid "Весеннее пастбище в долине"
 msgstr ""
 
@@ -1932,7 +1942,7 @@ msgstr ""
 msgid "Войны нет"
 msgstr ""
 
-#: valley/budget_window.gd:488
+#: valley/budget_window.gd:492
 msgid "Войск нет"
 msgstr ""
 
@@ -1984,7 +1994,7 @@ msgstr ""
 msgid "Войскам нужно"
 msgstr ""
 
-#: valley/budget_window.gd:466 valley/legacy_panel.gd:136
+#: valley/budget_window.gd:470 valley/legacy_panel.gd:136
 msgid "Войско"
 msgstr ""
 
@@ -2005,7 +2015,7 @@ msgstr ""
 msgid "Войско Сырыма"
 msgstr ""
 
-#: valley/budget_window.gd:505
+#: valley/budget_window.gd:509
 msgid "Войско без снабжения"
 msgstr ""
 
@@ -2087,7 +2097,7 @@ msgstr ""
 msgid "Все сотни этого рода уйдут с ним"
 msgstr ""
 
-#: valley/budget_window.gd:490 valley/treasury_panel.gd:179
+#: valley/budget_window.gd:494 valley/treasury_panel.gd:179
 msgid "Всего"
 msgstr ""
 
@@ -2502,7 +2512,7 @@ msgstr ""
 msgid "Голосов   %d   ·   %s"
 msgstr ""
 
-#: valley/captions.gd:12
+#: valley/captions.gd:13
 msgid "Горный перевал"
 msgstr ""
 
@@ -2804,7 +2814,7 @@ msgstr ""
 msgid "Дипломатия"
 msgstr ""
 
-#: valley/budget_window.gd:545
+#: valley/budget_window.gd:549
 msgid "Для возвращения семей нужен безопасный путь из деревень и запас еды."
 msgstr ""
 
@@ -2905,7 +2915,7 @@ msgstr ""
 msgid "До боя"
 msgstr ""
 
-#: valley/budget_window.gd:527
+#: valley/budget_window.gd:531
 msgid "До весны трава не отрастёт."
 msgstr ""
 
@@ -3495,7 +3505,7 @@ msgid "Закупка скота"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:531
+#: valley/budget_window.gd:535
 msgid "Закупка скота   ·   %d золота"
 msgstr ""
 
@@ -3737,7 +3747,7 @@ msgstr ""
 msgid "Зимовка Бозтау"
 msgstr ""
 
-#: valley/budget_window.gd:525
+#: valley/budget_window.gd:529
 msgid "Зимовка защищает стадо от мороза."
 msgstr ""
 
@@ -3766,11 +3776,11 @@ msgstr ""
 msgid "Знать"
 msgstr ""
 
-#: valley/budget_window.gd:404 valley/budget_window.gd:468
+#: valley/budget_window.gd:404 valley/budget_window.gd:472
 msgid "Золото"
 msgstr ""
 
-#: valley/budget_window.gd:506
+#: valley/budget_window.gd:510
 msgid "Золото нужно всему ханству, скот — своему хозяйству. Проверьте цены на ярмарке."
 msgstr ""
 
@@ -3791,7 +3801,7 @@ msgid "ИТОГИ СЕЗОНА"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:543
+#: valley/budget_window.gd:547
 msgid "Из деревень   %s. Рынок и сборы возобновятся после возвращения 100 жителей."
 msgstr ""
 
@@ -3941,7 +3951,7 @@ msgid "К концу сезона   "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:537
+#: valley/budget_window.gd:541
 msgid "К концу сезона останется %s при расходе %d. Проверьте ярмарку."
 msgstr ""
 
@@ -3974,7 +3984,7 @@ msgstr ""
 msgid "К началу осени"
 msgstr ""
 
-#: valley/budget_window.gd:528
+#: valley/budget_window.gd:532
 msgid "К новому сезону отрастёт до четверти запаса."
 msgstr ""
 
@@ -4003,8 +4013,13 @@ msgid "К противнику"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:521
+#: valley/budget_window.gd:525
 msgid "К следующему сезону корма хватит на %s. "
+msgstr ""
+
+#. Check runtime formatting or composition before enabling a translation.
+#: valley/budget_window.gd:525
+msgid "К следующему сезону травы не останется. "
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
@@ -4217,7 +4232,7 @@ msgstr ""
 msgid "Караванные пути"
 msgstr ""
 
-#: valley/captions.gd:11
+#: valley/captions.gd:12
 msgid "Караванный мост"
 msgstr ""
 
@@ -4421,7 +4436,7 @@ msgid "Красно-золотые штрихи у моста означают �
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:505
+#: valley/budget_window.gd:509
 msgid "Кризис   /   "
 msgstr ""
 
@@ -4515,7 +4530,7 @@ msgstr ""
 msgid "Летнее пастбище"
 msgstr ""
 
-#: valley/captions.gd:15
+#: valley/captions.gd:16
 msgid "Летнее пастбище в предгорьях"
 msgstr ""
 
@@ -4620,7 +4635,7 @@ msgstr ""
 msgid "Между родами нет спора"
 msgstr ""
 
-#: valley/captions.gd:13
+#: valley/captions.gd:14
 msgid "Мелководье на обходной тропе"
 msgstr ""
 
@@ -4650,7 +4665,7 @@ msgstr ""
 msgid "Местная торговля   "
 msgstr ""
 
-#: valley/budget_window.gd:498
+#: valley/budget_window.gd:502
 msgid "Местные продукты уменьшают расход скота."
 msgstr ""
 
@@ -5164,7 +5179,7 @@ msgstr ""
 msgid "Непроходимый склон"
 msgstr ""
 
-#: valley/budget_window.gd:478
+#: valley/budget_window.gd:482
 msgid "Нет"
 msgstr ""
 
@@ -5864,7 +5879,7 @@ msgstr ""
 msgid "Орда без охраны"
 msgstr ""
 
-#: valley/budget_window.gd:513 valley/center_card.gd:64
+#: valley/budget_window.gd:517 valley/center_card.gd:64
 msgid "Орда в пути"
 msgstr ""
 
@@ -5971,7 +5986,7 @@ msgstr ""
 msgid "От голода часть стада может погибнуть."
 msgstr ""
 
-#: valley/budget_window.gd:523
+#: valley/budget_window.gd:527
 msgid "От нехватки корма часть стада гибнет."
 msgstr ""
 
@@ -7132,7 +7147,7 @@ msgstr ""
 msgid "Потенциал  ·  80 ед. за сезон"
 msgstr ""
 
-#: valley/budget_window.gd:468
+#: valley/budget_window.gd:472
 msgid "Потери"
 msgstr ""
 
@@ -7305,7 +7320,7 @@ msgid "Преданность ниже 25"
 msgstr ""
 
 #. Preserve key names. Current bindings are substituted at run time.
-#: valley/budget_window.gd:510
+#: valley/budget_window.gd:514
 msgid "Преданность ниже 25. В F2 можно вручить дар или передать скот."
 msgstr ""
 
@@ -7497,10 +7512,6 @@ msgstr ""
 msgid "Прирост за текущий сезон до расходов. Указан для всего стада при стоянке на выбранной земле."
 msgstr ""
 
-#: valley/budget_window.gd:462
-msgid "Прирост при выборе стоянки, до расходов."
-msgstr ""
-
 #. Check runtime formatting or composition before enabling a translation.
 #: valley/council.gd:216
 msgid "Прирост при стоянке   ·   "
@@ -7508,6 +7519,10 @@ msgstr ""
 
 #: valley/budget_window.gd:421
 msgid "Прирост стада"
+msgstr ""
+
+#: valley/budget_window.gd:466
+msgid "Прирост стада Орды до вычета расходов."
 msgstr ""
 
 #: valley/treaties.gd:5
@@ -8052,12 +8067,12 @@ msgstr ""
 msgid "Род "
 msgstr ""
 
-#: valley/budget_window.gd:497 valley/budget_window.gd:498 valley/clan.gd:7 valley/diplomacy.gd:9 valley/handbook.gd:33 valley/neighbours.gd:15
+#: valley/budget_window.gd:501 valley/budget_window.gd:502 valley/clan.gd:7 valley/diplomacy.gd:9 valley/handbook.gd:33 valley/neighbours.gd:15
 msgid "Род Бозтау"
 msgstr ""
 
 #. Check runtime formatting or composition before enabling a translation.
-#: valley/budget_window.gd:509
+#: valley/budget_window.gd:513
 msgid "Род Бозтау   ·   "
 msgstr ""
 
@@ -8410,7 +8425,7 @@ msgstr ""
 msgid "Северный брод"
 msgstr ""
 
-#: valley/captions.gd:12
+#: valley/captions.gd:13
 msgid "Седловина на пути через Тянь-Шань"
 msgstr ""
 
@@ -8507,7 +8522,7 @@ msgstr ""
 msgid "Скорость камеры"
 msgstr ""
 
-#: valley/budget_window.gd:468 valley/center_card.gd:91 valley/land_window.gd:257 valley/petitions.gd:15 valley/resources.gd:173 valley/resources.gd:6
+#: valley/budget_window.gd:472 valley/center_card.gd:91 valley/land_window.gd:257 valley/petitions.gd:15 valley/resources.gd:173 valley/resources.gd:6
 msgid "Скот"
 msgstr ""
 
@@ -8515,7 +8530,7 @@ msgstr ""
 msgid "Скот +500   ·   Преданность +12"
 msgstr ""
 
-#: valley/budget_window.gd:532
+#: valley/budget_window.gd:536
 msgid "Скот поступает после выпаса и до кормления. Изменить правило можно на ярмарке."
 msgstr ""
 
@@ -8647,7 +8662,7 @@ msgstr ""
 msgid "Смешанное войско"
 msgstr ""
 
-#: valley/budget_window.gd:269 valley/budget_window.gd:467 valley/orders.gd:78
+#: valley/budget_window.gd:269 valley/budget_window.gd:471 valley/orders.gd:78
 msgid "Снабжение"
 msgstr ""
 
@@ -9147,7 +9162,7 @@ msgstr ""
 msgid "Стада"
 msgstr ""
 
-#: valley/budget_window.gd:498
+#: valley/budget_window.gd:502
 msgid "Стада и помощь рода зависят от выпаса и преданности."
 msgstr ""
 
@@ -9427,7 +9442,7 @@ msgstr ""
 msgid "Торги у переправы"
 msgstr ""
 
-#: valley/captions.gd:11
+#: valley/captions.gd:12
 msgid "Торговая дорога пересекает Шу"
 msgstr ""
 
@@ -9704,7 +9719,7 @@ msgstr ""
 msgid "Укомплектованность   ·   %d из %d"
 msgstr ""
 
-#: valley/budget_window.gd:526
+#: valley/budget_window.gd:530
 msgid "Укрытие защищает стадо от потерь из-за мороза."
 msgstr ""
 
@@ -9716,7 +9731,7 @@ msgstr ""
 msgid "Укрытие от мороза"
 msgstr ""
 
-#: valley/captions.gd:16
+#: valley/captions.gd:17
 msgid "Укрытие у восточного склона"
 msgstr ""
 
@@ -9953,7 +9968,7 @@ msgstr ""
 msgid "Хозяйство   ·   F3"
 msgstr ""
 
-#: valley/budget_window.gd:497
+#: valley/budget_window.gd:501
 msgid "Хозяйство Аккалы"
 msgstr ""
 
@@ -10122,7 +10137,7 @@ msgstr ""
 msgid "Этот дом уже связан брачным союзом"
 msgstr ""
 
-#: valley/captions.gd:13 valley/regions.json:crossings.3.0
+#: valley/captions.gd:14 valley/regions.json:crossings.3.0
 msgid "Южный брод"
 msgstr ""
 
@@ -10212,7 +10227,7 @@ msgstr ""
 msgid "зимы"
 msgstr ""
 
-#: valley/budget_window.gd:502
+#: valley/budget_window.gd:506
 msgid "золото −"
 msgstr ""
 

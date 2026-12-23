@@ -141,7 +141,7 @@ func winter_terms(offer: Dictionary,second:=false,renew:=false) -> void:
 		var color: Color=game.GREEN if period.stock>=period.demand else game.RED
 		var box: Panel=game.panel(panel,17,460+i*66,355,60,game.DEEP,game.LINE,4)
 		game.label(box,March.calendar(period.turn),12,3,205,27,17,game.MILK,game.strong)
-		game.label(box,"Корм   %d %%"%floori(period.coverage*100.),210,3,132,27,16,color,game.bold,HORIZONTAL_ALIGNMENT_RIGHT)
+		game.label(box,"Корм   %d %%"%Count.percent(period.coverage),210,3,132,27,16,color,game.bold,HORIZONTAL_ALIGNMENT_RIGHT)
 		game.label(box,"Запас   %s"%game.num(period.stock),12,29,144,26,15,game.TEXT)
 		game.label(box,"Нужно   %s"%game.num(period.demand),153,29,189,26,15,game.TEXT,game.sans,HORIZONTAL_ALIGNMENT_RIGHT)
 	var warning:="Корма хватит при таком поголовье."

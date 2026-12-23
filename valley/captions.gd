@@ -1,5 +1,6 @@
 extends Control
 
+const Count=preload("res://valley/counts.gd")
 const Crests=preload("res://valley/insignia.gd")
 const Places=preload("res://valley/places.gd")
 const World=Places.World
@@ -138,8 +139,7 @@ func nameplate(id: int) -> void:
 	draw_string(font,rect.position+Vector2(30,21),caption,HORIZONTAL_ALIGNMENT_CENTER,width-38,fs,Color("fff0cc",alpha[id]))
 
 func coverage(fraction: float) -> String:
-	# Never round a shortfall up to full supply.
-	return "%d %%"%mini(99,roundi(fraction*100.)) if fraction<1. else "100 %"
+	return "%d %%"%Count.percent(fraction)
 
 func pasture_plate(id: int) -> void:
 	var fade:=alpha[id]
