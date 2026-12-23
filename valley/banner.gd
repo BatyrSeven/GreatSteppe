@@ -41,7 +41,7 @@ func setup(host: Node,w: float,h: float) -> void:
 		var b: Button=game.button(links,"",4+47*i,4,45,60,show_category.bind(i),"","bare")
 		b.name="Ties"+str(i)
 		icons.append(b)
-	news=game.button(game.hud,"",w-268,145,248,42,letters,"book","active")
+	news=game.button(game.hud,"Письма",w-268,145,248,42,letters,"book","active")
 	news.name="Dispatches"
 	news.hide()
 	sheet=game.panel(game.hud,0,0,w,h,Color("041318bd"))
@@ -90,7 +90,8 @@ func refresh() -> void:
 	subtitle.add_theme_font_size_override("font_size",n)
 	badge.tooltip_text=P.title(p.state)+"  ·  "+line.text+"\n"+P.rank_of(p.office)+" "+principal+"  ·  "+P.title(p.office)+"\nМои права, владения и преемство"
 	news.visible=p.active and (letters_count>0 or succession) and not m.realm.defeated
-	news.text="Решение совета" if succession else "Письма и голосования   ·   "+str(letters_count)
+	news.position.y=96+48*(int(game.orders.visitor.visible)+int(game.orders.goal.visible))
+	news.text="Решение совета" if succession else "Письма и голоса   ·   "+str(letters_count)
 	news.tooltip_text="Преемство и присяга" if succession else "Предложения от соседей и решения союзников"
 	var lists:=S.parties(m,p.office)
 	for i in 4:

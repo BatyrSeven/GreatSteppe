@@ -131,6 +131,7 @@ func layout() -> void:
 	var note: String=window.last if window.last else g.get("news","")
 	if not note: note="Нажмите на род, чтобы отправить послов, заключить договор или принять присягу."
 	window.paragraph(panel,note,388,694,741,57,17,game.RED if window.failed else game.TEXT)
+	game.glossary.card(panel)
 	current.grab_focus()
 
 func influence(g: Dictionary) -> void:

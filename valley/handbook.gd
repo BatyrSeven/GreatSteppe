@@ -88,7 +88,10 @@ func populate(id: int) -> void:
 	else: controls()
 	game.stripe(card,24,633,WIDTH-48,1,game.LINE)
 	game.button(card,"Первые шаги",24,651,235,50,game.guide_start,"tent","active","Начать подсказки на карте",game.march.realm.defeated)
-	game.label(card,"Можно закрыть в любой момент",281,651,330,50,16,game.MUTED)
+	if game.march.politics.active:
+		game.button(card,"Словарь",274,651,226,50,game.glossary.read,"book","flat","Понятия и правила игры")
+		if page: game.glossary.card(card)
+	else: game.label(card,"Можно закрыть в любой момент",281,651,330,50,16,game.MUTED)
 	game.button(card,"Меню похода",621,651,196,50,game.menu,"","flat")
 	game.button(card,"Вернуться к карте",832,651,253,50,game.toggle_help,"","gold")
 
@@ -120,7 +123,7 @@ func controls() -> void:
 		[scale,"Высота обзора",true],
 		["Home  /  N","К ставке  /  Север вверх"],
 		["Q","Следующее войско"],
-		["T","Завершить сезон"],
+		["T  /  Enter","Выбрать конец сезона / принять"],
 		["Пробел","Пропустить показ хода"],
 		["Esc","Отменить или закрыть"],
 		["H","Скрыть панели"],
@@ -133,8 +136,8 @@ func controls() -> void:
 		["V","Пастбища"],
 		["F2","Дипломатия"],
 		["F3","Хозяйство"],
-		["F4","Ханский совет"],
-		["F6","Земли и жузы"],
+		["F4","Полномочия" if game.march.politics.local else "Ханский совет"],
+		["F6","Мои земли и жузы"],
 		["F7","Торговля"],
 		["F8","Просители"],
 		["F5","Быстрая запись"],

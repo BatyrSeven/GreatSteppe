@@ -91,6 +91,7 @@ func render() -> void:
 		MAIL: mail()
 		JOURNAL: journal()
 		INTERNAL: domestic.draw(panel)
+	if page in [MAIL,JOURNAL,INTERNAL]: game.glossary.card(panel)
 
 func header() -> void:
 	game.art(panel,game.BADGE,23,15,60,60)

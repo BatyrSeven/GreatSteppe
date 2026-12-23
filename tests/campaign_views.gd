@@ -49,6 +49,7 @@ func run() -> void:
 	if not verify(menu.visible and menu.front,"Title not visible"): return
 	if not await compare_roles(): return
 	if not "--talk" in args and not await map_and_office(): return
+	if not await vocabulary(): return
 	if not await diplomacy(): return
 	print("Typography: %d labels, %d issues"%[typography.inspected,typography.problems])
 	verify(typography.problems==0,"Unreadable UI")
@@ -210,6 +211,54 @@ func correspondence() -> bool:
 	key(KEY_F2)
 	return true
 
+func vocabulary() -> bool:
+	menu.begin(100,100)
+	game.guide.stop()
+	var words: Control=game.glossary
+	var found: Array=words.library.matches("Бий просит созвать ополчение обоих родов. Бию из города помогает ханский совет. Добровольные союзы. Жузы.",{})
+	if not verify(found.map(func(part: Array):return part[0])==["biy","militia","clan","council","voluntary","zhuz"],"First mention and inflection "+str(found)): return false
+	sim.petitions.issue(sim,"blades",29)
+	var before:=sim.petitions.current.duplicate()
+	key(KEY_F8)
+	await process_frame
+	await process_frame
+	var card: Panel=game.orders.journal
+	var biy:=find(card,"Word_biy")
+	var clan:=find(card,"Word_clan")
+	if not verify(biy and clan and biy.size.x>10 and clan.global_position.x>biy.global_position.x,"Words in the petition"): return false
+	var ev:=InputEventMouseMotion.new()
+	ev.position=biy.get_global_rect().get_center()
+	root.push_input(ev,true)
+	if not verify(words.word=="biy" and not words.pinned,"Biy on hover "+str([ev.position,words.word])): return false
+	await shot("term")
+	click(ev.position)
+	if not verify(words.pinned and sim.petitions.current==before,"Pin does not choose a reply"): return false
+	await shot("pinned")
+	key(KEY_F1)
+	if not verify(words.reading,"Inspect a term in the handbook"): return false
+	await shot("definition")
+	if not await scroll_tap("Entry_voluntary",words.article): return false
+	if "--all-words" in args:
+		for name: String in words.BOOK:
+			if not await scroll_tap("Entry_"+name,words.article): return false
+			await shot("term-"+name)
+	if not tap("BackToChoice",words): return false
+	if not verify(not words.reading and words.pinned and game.orders.open_book and sim.petitions.current==before,"Back to the original decision"): return false
+	key(KEY_ESCAPE)
+	clan.grab_focus()
+	if not verify(words.word=="clan","Keyboard focus opens the next definition"): return false
+	key(KEY_ENTER)
+	if not verify(words.pinned,"Pin with Enter"): return false
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	if not verify(not game.orders.open_book and sim.petitions.current==before,"Exit without committing an event"): return false
+	key(KEY_F1)
+	if not tap("Словарь",game.help): return false
+	key(KEY_F1)
+	if not verify(game.help.visible and not words.reading,"Back to F1 controls"): return false
+	key(KEY_ESCAPE)
+	return true
+
 func diplomacy() -> bool:
 	menu.begin(100,100)
 	game.guide.stop()
@@ -275,6 +324,13 @@ func diplomacy() -> bool:
 	if not verify(table.d.rows.size()==4 and table.d.b==6,"Round trip preserves draft"): return false
 	if not tap("Review",meeting): return false
 	await shot("review")
+	var note:=find(meeting,"Word_winter")
+	if not verify(note!=null,"Annotated term on the confirmation screen"): return false
+	note.grab_focus()
+	key(KEY_F1)
+	if not verify(game.glossary.reading,"Review definition before sending the offer"): return false
+	key(KEY_ESCAPE)
+	if not verify(table.stage==table.CONFIRM and table.d.rows.size()==4 and not game.glossary.reading,"Preserve proposal on return"): return false
 	if not tap("CancelReview",meeting): return false
 	if not verify(sim.realm.gold==cash and sim.politics.attitude(6,100)==rep and not sim.forces[1].has("duty"),"Cancel leaves the world unchanged"): return false
 	key(KEY_F2)

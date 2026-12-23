@@ -57,6 +57,7 @@ func render() -> void:
 		child.queue_free()
 	if page==3:
 		legacy.finish(accolade)
+		game.glossary.card(panel)
 		return
 	game.art(panel,game.BADGE,20,15,54,54)
 	game.label(panel,"Летопись",85,15,215,34,26,game.MILK,game.bold)
@@ -71,6 +72,7 @@ func render() -> void:
 	if page==0: events()
 	elif page==2: legacy.cards()
 	else: visitors()
+	if page: game.glossary.card(panel)
 
 func events() -> void:
 	var rows: VBoxContainer=game.scroll_box(panel,30,105,982,493)
@@ -94,6 +96,7 @@ func events() -> void:
 		item.add_theme_font_size_override("font_size",18)
 		item.add_theme_color_override("font_color",game.MILK if i==sim.logbook.size()-1 else game.TEXT)
 		rows.add_child(item)
+		game.glossary.annotate(item)
 	game.button(panel,"Заново",24,635,155,44,host.confirm.bind("reset"),"load","flat","Вернуться к весне 1465 года")
 	game.label(panel,"Последние события похода",205,635,540,44,16,game.MUTED)
 

@@ -171,6 +171,7 @@ func draw(host: Panel) -> void:
 		CONFIRM: verification()
 		RECEIPT: outcome()
 		DECLINE: refusal()
+	if stage in [EDIT,COMPARE,CONFIRM,RECEIPT,DECLINE]: game.glossary.card(center)
 
 func leader(id: int,right: bool) -> void:
 	var x:=1103 if right else 22

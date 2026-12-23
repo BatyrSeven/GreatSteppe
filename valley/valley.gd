@@ -6,6 +6,7 @@ const Surface=preload("res://valley/surface.gd")
 const Villages=preload("res://valley/villages.gd")
 const Orbit=preload("res://valley/orbit.gd")
 var handbook:=preload("res://valley/handbook.gd").new()
+var glossary:=preload("res://valley/glossary.gd").new()
 var guide:=preload("res://valley/field_guide.gd").new()
 var preferences:=preload("res://valley/preferences.gd").new()
 var presentation:=preload("res://valley/presentation.gd").new()
@@ -237,6 +238,8 @@ func setup() -> void:
 	battle_window.setup(self,march)
 	$HUD.add_child(session)
 	session.setup(self,march)
+	$HUD.add_child(glossary)
+	glossary.setup(self)
 	get_viewport().size_changed.connect(layout)
 	layout()
 
@@ -545,6 +548,7 @@ func menu() -> void:
 	session.open()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if glossary.reading: return
 	if turn_show.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
 			var code: Key=preferences.command(event)
@@ -704,6 +708,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				sync_camera()
 
 func _input(event: InputEvent) -> void:
+	if glossary.consume(event):
+		get_viewport().set_input_as_handled()
+		return
+	if glossary.reading: return
 	if diplomacy.visible and get_viewport().gui_get_focus_owner() is LineEdit and event is InputEventKey:
 		if event.keycode==KEY_ESCAPE and event.pressed:
 			get_viewport().gui_release_focus()

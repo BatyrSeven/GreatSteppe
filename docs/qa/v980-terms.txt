@@ -1,0 +1,102 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3060
+
+Shu valley loaded V9.8 3072 intervals
+Type courts checked 22 issues 0
+Image courts (1280, 720)
+Type clan checked 27 issues 0
+Image clan (1280, 720)
+Type city checked 27 issues 0
+Image city (1280, 720)
+Type local checked 11 issues 0
+Image local (1280, 720)
+Type state checked 37 issues 0
+Image state (1280, 720)
+Type journey checked 26 issues 0
+Image journey (1280, 720)
+Type tools checked 42 issues 0
+Image tools (1280, 720)
+Type armies checked 29 issues 0
+Image armies (1280, 720)
+Type trade checked 24 issues 0
+Image trade (1280, 720)
+Type pastures checked 24 issues 0
+Image pastures (1280, 720)
+Type relations checked 24 issues 0
+Image relations (1280, 720)
+Type mail checked 13 issues 0
+Image mail (1280, 720)
+Type letter checked 27 issues 0
+Image letter (1280, 720)
+Type history checked 12 issues 0
+Image history (1280, 720)
+Type term checked 33 issues 0
+Image term (1280, 720)
+Type pinned checked 34 issues 0
+Image pinned (1280, 720)
+Type definition checked 56 issues 0
+Image definition (1280, 720)
+Type term-voluntary checked 56 issues 0
+Image term-voluntary (1280, 720)
+Type term-town checked 56 issues 0
+Image term-town (1280, 720)
+Type term-council checked 56 issues 0
+Image term-council (1280, 720)
+Type term-advice checked 56 issues 0
+Image term-advice (1280, 720)
+Type term-biy checked 56 issues 0
+Image term-biy (1280, 720)
+Type term-zhuz checked 56 issues 0
+Image term-zhuz (1280, 720)
+Type term-clan checked 56 issues 0
+Image term-clan (1280, 720)
+Type term-khan checked 56 issues 0
+Image term-khan (1280, 720)
+Type term-militia checked 56 issues 0
+Image term-militia (1280, 720)
+Type term-oath checked 56 issues 0
+Image term-oath (1280, 720)
+Type term-camp checked 56 issues 0
+Image term-camp (1280, 720)
+Type term-winter checked 56 issues 0
+Image term-winter (1280, 720)
+Type term-herd checked 56 issues 0
+Image term-herd (1280, 720)
+Type term-frost checked 56 issues 0
+Image term-frost (1280, 720)
+Type term-pass checked 56 issues 0
+Image term-pass (1280, 720)
+Type term-league checked 56 issues 0
+Image term-league (1280, 720)
+Type term-bond checked 56 issues 0
+Image term-bond (1280, 720)
+Type term-caravan checked 56 issues 0
+Image term-caravan (1280, 720)
+Type term-market checked 56 issues 0
+Image term-market (1280, 720)
+Type term-dues checked 56 issues 0
+Image term-dues (1280, 720)
+Type f2 checked 97 issues 0
+Image f2 (1280, 720)
+Type partners checked 31 issues 0
+Image partners (1280, 720)
+Type counter checked 23 issues 0
+Image counter (1280, 720)
+Type akh checked 94 issues 0
+Image akh (1280, 720)
+Type causes checked 100 issues 0
+Image causes (1280, 720)
+Type audience checked 27 issues 0
+Image audience (1280, 720)
+Type winter-term checked 26 issues 0
+Image winter-term (1280, 720)
+Type winter-draft checked 30 issues 0
+Image winter-draft (1280, 720)
+Type review checked 29 issues 0
+Image review (1280, 720)
+Type signed checked 14 issues 0
+Image signed (1280, 720)
+Type contract checked 94 issues 0
+Image contract (1280, 720)
+Typography: 2153 labels, 0 issues
+Campaign views: 286 checks, ok
